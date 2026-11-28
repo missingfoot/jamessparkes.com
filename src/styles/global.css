@@ -2216,12 +2216,10 @@ a.nav-identity {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--border);
 }
 .highlight {
     display: block;
     padding: 0.75rem 0;
-    border-bottom: 1px solid var(--border);
     font-size: 14px;
     line-height: 1.6;
     color: color-mix(in srgb, var(--text) 78%, var(--bg));
@@ -2229,6 +2227,12 @@ a.nav-identity {
 .highlight-value {
     color: var(--text);
 }
+/* Rules only between rows, not above the first or below the last */
+.highlight + .highlight {
+    border-top: 1px solid var(--border);
+}
+.highlight:first-child { padding-top: 0; }
+.highlight:last-child { padding-bottom: 0; }
 .highlight-category {
     display: flex;
     align-items: center;
