@@ -970,6 +970,13 @@ a.nav-identity {
     right: 0;
 }
 
+/* Role and years, right under the case study title */
+.project-role {
+    margin: -0.35rem 0 1rem;
+    font-size: 14px;
+    color: var(--text-dim);
+}
+
 .project-description {
     font-size: 14px;
     line-height: 1.6;
