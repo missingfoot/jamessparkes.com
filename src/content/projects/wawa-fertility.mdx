@@ -107,7 +107,7 @@ Reporting to fertility regulators, built on data clinics already record.
 
 ### Result
 
-The UK integration with HFEA's PRISM system went live, followed by Canada and Australia through CSV. Clinics singled out never having to log into the regulator's portal, and the Canadian regulator was keen enough on the design to look into it for themselves.
+The UK integration with HFEA's PRISM system went live, followed by Canada and Australia through CSV. It also made the case for the patient health information project below, which supplies the patient data reporting needs. Clinics singled out never having to log into the regulator's portal, and the Canadian regulator was keen enough on the design to look into it for themselves.
 
 <figure class="project-figure">
   <Image src={reportingIssue} alt="An overdue Early Outcome report with one issue left: the test date is out of range, highlighted in the record and corrected in place with a link to the source" loading="lazy" />
@@ -213,7 +213,9 @@ Rolled out to all clinics in the app and on the web, working alongside the team 
 
 ### Getting it built
 
-I started early because so much of the platform depended on this data, but for almost a year there was no developer to build it into the app or the web. I used that time to design the complete system and do the research behind the question bank, so when a React developer joined it moved from design to release quickly.
+I started early because so much of the platform depended on this data, but for almost a year there was no developer to build it into the app or the web. I used that time to design the complete system and do the research behind the question bank.
+
+What changed was the regulatory reporting work. PRISM needed patient fields that only a structured intake could reliably capture, so the reporting I'd designed created the business case and the question bank was the ready-made way to supply the data. With both in place, the company hired a React developer and it moved from design to release quickly.
 
 <figure class="project-figure">
   <Image src={healthSurvey} alt="The patient health survey on phones: the list of sections Dr. James has requested, and a question about how often periods occur with one answer chosen" loading="lazy" />
