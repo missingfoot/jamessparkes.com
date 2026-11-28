@@ -1437,8 +1437,9 @@ a.nav-identity {
     margin-right: auto;
 }
 
+/* No bold in body text; a lead-in like "Discovery:" is enough on its own */
 .project-case-study strong {
-    font-weight: 500;
+    font-weight: inherit;
 }
 
 .project-case-study hr {
@@ -2232,7 +2233,6 @@ a.nav-identity {
     color: color-mix(in srgb, var(--text) 78%, var(--bg));
 }
 .highlight-value {
-    font-weight: 500;
     color: var(--text);
 }
 .highlight-category {
