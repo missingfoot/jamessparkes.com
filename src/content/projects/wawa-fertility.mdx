@@ -70,24 +70,25 @@ wawa makes clinical software for fertility clinics in the UK, US, Canada and Aus
 
 ### Why
 
-wawa is dense: big tables, lots of linked data and more states than static Figma frames could keep track of.
+When I joined, wawa had two designers working entirely in Figma. The product was too dense for it: big tables, lots of linked data and more states than static frames could keep track of, and design tools then had no good way to work with realistic data.
 
 ### What I did
 
-- Rebuilt almost the whole wawa platform from scratch in React as a database-driven app and used it as my design tool, so every design was a working prototype with real interactions and data.
+- Pioneered designing with AI at wawa. I rebuilt almost the whole platform from scratch in React with Claude Code, as a database-driven app with realistic data based on cleaned-up wawa data, and used it as my design tool.
+- Anyone could open a prototype from a link, and feedback was built in within minutes, so iteration was faster than it had ever been.
 - The bigger projects, like the question bank, the patient app and the onboarding tool, ran on a real-time database (InstantDB), so clinics and colleagues could use them with live data rather than click through mock-ups.
-- As the team grew confident with AI, the design team, me included, moved to designing straight in the production codebase (Ruby on Rails, Phlex and Tailwind) with Claude Code.
+- Started making small edits in the production codebase (Ruby on Rails, Phlex and Tailwind) with the lead developer's support, months before the design team officially moved to designing in production with Claude Code.
 - Owned each feature through the whole cycle, like a product manager:
   - **Discovery:** clinic visits to understand their problems and workflows, listening before designing.
   - **Scope:** writing the brief, agreeing it with stakeholders and deciding what made the MVP.
   - **Validation:** presenting designs back to clinics, and beta testing with a few engaged clinic contacts, first on my React prototypes and later in production.
   - **Delivery:** handing over to developers, or building it myself and getting my pull requests reviewed and approved by other engineers.
   - **Release:** final checks with those beta clinics before rolling out to every clinic and announcing it.
-- Built a components page in the prototype that became the groundwork for wawa's design system redesign.
 
 ### Result
 
-A design became a pull request for engineers to review, not a file to rebuild: smaller features went from one or two days of developer time to about an hour.
+- Prototypes looked and behaved like the real product, so the CEO could ask for a feature and demo it to prospective clients a day later, which helped win deals.
+- Once the team designed in production, a design became a pull request for engineers to review, not a file to rebuild: smaller features went from one or two days of developer time to about an hour.
 
 <figure class="project-figure">
   <Image src={replicaGrid} alt="Nine screens from the React recreation of wawa: home dashboard, calendar, patient overview, treatment plans, donors, a cryo device, referrals, the clinical inbox and protocol settings" loading="lazy" />
@@ -349,14 +350,21 @@ It was in active development with our React Native developer when I left, headin
 
 ## Design system
 
+A design system built in the real codebase, not in Figma.
+
+### Why
+
+A Figma design system would have been a second copy that drifted from what engineers actually built. I wanted one source of truth that designers and developers both worked on.
+
 ### What I did
 
-- A components page documenting every part of the prototype's UI kit, with live controls for each component's options.
-- Design Mode, an experiment for editing components and their styles inside the running prototype, Figma-style.
+- Argued for building the design system directly in the production frontend, and turned down Figma-based design systems for months while I made the case for developer time to set it up properly.
+- Built a components page in my React prototype documenting every part of the UI kit, with live controls for each component's options, as the groundwork.
+- Explored Design Mode, an experiment for editing components and their styles inside the running prototype, Figma-style.
 
 ### Result
 
-The components page became the groundwork for the redesign of wawa's design system, which now runs across the platform. Design Mode stayed an experiment.
+When developers joined, we set it up as I'd proposed: wawa UI components packaged as Ruby gems that ship straight to the platform, with Claude Code built into the workflow. Developers take components from it, and designers improve and extend them in the same place, so it became the single source of truth. Design Mode stayed an experiment.
 
 <figure class="project-figure">
   <Image src={components} alt="The component documentation page, with a live playground for a button and a toggle" loading="lazy" />
