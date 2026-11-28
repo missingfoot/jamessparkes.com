@@ -209,9 +209,9 @@ One health survey for every clinic, filled in by patients, checked by clinicians
 
 Rolled out to all clinics in the app and on the web, together with the team building the platform's data collection. Clinicians review instead of transcribe, and the missing regulator fields are now captured during intake.
 
-### What I'd do differently
+### Getting it built
 
-The first version of the staff page showing a patient's health information shipped under a tight deadline, before the underlying data was fully worked out, and it didn't get the adoption we wanted. I took that on: I spoke to more clinics, redesigned it around what they needed, and later rebuilt it myself on the platform, where it became one of the most requested features. The lesson I carry is to involve clinics from the very start, and to push for a smaller release that's genuinely useful over a larger one that isn't ready.
+The design was ready well before there was capacity to build it: the survey lives in the patient app, and for a long time there was no React developer to take it on. I kept it moving by showing how many parts of the platform depended on structured health data. Once a React developer joined, it went from design to release quickly, because so much of the system was waiting on it.
 
 <figure class="project-figure">
   <Image src={healthSurvey} alt="The patient health survey on phones: the list of sections Dr. James has requested, and a question about how often periods occur with one answer chosen" loading="lazy" />
