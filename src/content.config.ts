@@ -22,7 +22,7 @@ const projects = defineCollection({
       role: z.string().optional(),
       // Work projects only: headline results shown at the top of the case study.
       // Optional `category`: a one- or two-word topic shown above the point.
-      highlights: z.array(z.object({ category: z.string().optional(), value: z.string(), label: z.string() })).optional(),
+      highlights: z.array(z.object({ category: z.string().optional(), icon: z.string().optional(), value: z.string(), label: z.string() })).optional(),
       order: z.number(),
       visible: z.boolean().default(true),
       images: z.array(z.object({ src: image(), alt: z.string() })),

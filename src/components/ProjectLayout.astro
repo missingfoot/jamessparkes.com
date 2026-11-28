@@ -3,6 +3,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { Image, getImage } from 'astro:assets';
 import { tagTip } from '../data/tag-glossary';
+import { highlightIcons } from '../data/highlight-icons';
 import { getCollection } from 'astro:content';
 
 export interface Props {
@@ -16,7 +17,7 @@ export interface Props {
   path: string;
   role?: string;
   years?: string;
-  highlights?: { category?: string; value: string; label: string }[];
+  highlights?: { category?: string; icon?: string; value: string; label: string }[];
 }
 const { title, seoTitle, cover, coverAlt, description, tags, images, path, role, years, highlights = [] } = Astro.props;
 const pageTitle = seoTitle ? `${title}: ${seoTitle} — James Sparkes` : `${title} — James Sparkes`;
@@ -60,7 +61,12 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
         <ul class="highlights-grid">
           {highlights.map((h) => (
             <li class="highlight">
-              {h.category && <span class="highlight-category">{h.category}</span>}
+              {h.category && (
+                <span class="highlight-category">
+                  {h.icon && highlightIcons[h.icon] && <svg class="highlight-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" set:html={highlightIcons[h.icon]} />}
+                  {h.category}
+                </span>
+              )}
               <span class="highlight-value">{h.value}</span>{' '}<span class="highlight-label">{h.label}</span>
             </li>
           ))}
