@@ -54,10 +54,7 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
 
     {highlights.length > 0 && (
       <section class="project-highlights" aria-labelledby="highlights-heading">
-        <div class="highlights-head">
-          <h2 id="highlights-heading" class="highlights-title">What I achieved</h2>
-          {(role || years) && <div class="highlights-role">{[role, years].filter(Boolean).join(' · ')}</div>}
-        </div>
+        <h2 id="highlights-heading" class="highlights-title">What I achieved</h2>
         <ul class="highlights-grid">
           {highlights.map((h) => (
             <li class="highlight">

@@ -2199,24 +2199,11 @@ a.nav-identity {
 .project-highlights {
     margin: 0 0 2rem;
 }
-.highlights-head {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    margin-bottom: 1rem;
-}
+/* Same look as the case study's own section headings (plain h2) */
 .highlights-title {
-    font-size: 11px;
-    font-weight: 400;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--accent);
-    margin: 0;
+    margin: 0 0 0.75rem;
 }
-.highlights-role {
-    font-size: 13px;
-    color: var(--text-dim);
-}
+
 /* Each highlight reads as one sentence with a bold opening, e.g. "Pioneered designing in code…" */
 .highlights-grid {
     list-style: none;
