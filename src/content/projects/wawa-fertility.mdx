@@ -70,6 +70,7 @@ import appItems from '../../assets/images/wawa-app-items.jpg';
 import appDesktop from '../../assets/images/wawa-app-desktop.jpg';
 import components from '../../assets/images/wawa-components.jpg';
 import designMode from '../../assets/images/wawa-design-mode.jpg';
+import designModeClasses from '../../assets/images/wawa-design-mode-classes.jpg';
 import aiBooking from '../../assets/images/wawa-ai-booking.jpg';
 import schedulerLinked from '../../assets/images/wawa-scheduler-linked.jpg';
 
@@ -401,11 +402,11 @@ A design system built in the real codebase, not in Figma.
 - Got engineers using Rails Blocks, a ready-made Rails component library (similar to shadcn/ui), before we had our own system, so new work started from consistent components.
 - Set up a quick design check before developer-built features went live: confirming the right components were used, catching duplicates and UX problems, and suggesting improvements before release.
 - Built a components page in my React prototype documenting every part of the UI kit, with live controls for each component's options, as the groundwork.
-- Explored Design Mode, an experiment for editing components and their styles inside the running prototype, Figma-style.
+- Built Design Mode, a visual editor for Tailwind inside the running prototype: pick any component, then change its layout, spacing, colours, borders and states, Figma-style. My idea was that it would output the changes as a set of rules an AI could apply to the real code at the press of a button. I built it before the team moved to AI, when I wasn't yet sure it was realistic to bring every designer into a code environment.
 
 ### Result
 
-It worked, and it happened because I kept pushing for designers to work directly on the platform rather than through a Figma-to-code handover. My early Rails Blocks groundwork became the foundation of much of the final system, and when developers joined we set it up as I'd proposed: wawa UI components packaged as Ruby gems that ship straight to the platform, with Claude Code built into the workflow. Developers take components from it, and designers improve and extend them in the same place, so it became the single source of truth. Design Mode stayed an experiment.
+It worked, and it happened because I kept pushing for designers to work directly on the platform rather than through a Figma-to-code handover. My early Rails Blocks groundwork became the foundation of much of the final system, and when developers joined we set it up as I'd proposed: wawa UI components packaged as Ruby gems that ship straight to the platform, with Claude Code built into the workflow. Developers take components from it, and designers improve and extend them in the same place, so it became the single source of truth. Design Mode stayed an experiment, but it tested the idea that designers could change real code without writing it, which is where the team ended up once everyone moved to AI.
 
 <figure class="project-figure">
   <Image src={components} alt="The component documentation page, with a live playground for a button and a toggle" loading="lazy" />
@@ -415,6 +416,11 @@ It worked, and it happened because I kept pushing for designers to work directly
 <figure class="project-figure">
   <Image src={designMode} alt="Design Mode in the prototype: a card outlined in purple with its Card.jsx label, and the component editor showing its layers, a live preview and editable props" loading="lazy" />
   <figcaption>Design Mode: hover any component to see what it is, then open it in an editor with its layers, props and styles, inside the running prototype.</figcaption>
+</figure>
+
+<figure class="project-figure">
+  <Image src={designModeClasses} alt="Design Mode's Classes tab: a searchable list of every Tailwind property to add, and a colour picker showing the full Tailwind palette" loading="lazy" />
+  <figcaption>The Classes tab is a full visual editor for Tailwind: search any property to add, or pick from the whole colour palette.</figcaption>
 </figure>
 
 ## AI booking assistant (prototype)
