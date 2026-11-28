@@ -1,6 +1,12 @@
 // Short plain-English explanations shown as tooltips on project tags.
 // Keys are matched case-insensitively; tags without an entry get no tooltip.
 const glossary: Record<string, string> = {
+  'product management': 'Owning a feature from the problem through to release: discovery, scope, priorities and rollout',
+  'user research': 'Talking to and watching real users to understand their needs before designing',
+  'ai-assisted design': 'Designing and building with AI tools like Claude Code, working in real code instead of static mock-ups',
+  'workflow design': 'Shaping the steps people take to get a job done, so it takes less time and fewer clicks',
+  'healthtech': 'Software for healthcare, here for fertility clinics and their patients',
+  'regulated software': 'Software that has to meet legal and regulatory rules, like reporting to health regulators',
   '2d': 'Flat, side-on or top-down graphics',
   '3d': 'Three-dimensional graphics and worlds',
   'accessibility': 'Making things usable by everyone, including people with disabilities',
