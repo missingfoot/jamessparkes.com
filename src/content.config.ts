@@ -21,7 +21,8 @@ const projects = defineCollection({
       // Work projects only: my job title there, shown above the highlights.
       role: z.string().optional(),
       // Work projects only: headline results shown at the top of the case study.
-      highlights: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
+      // Optional `category`: a one- or two-word topic shown above the point.
+      highlights: z.array(z.object({ category: z.string().optional(), value: z.string(), label: z.string() })).optional(),
       order: z.number(),
       visible: z.boolean().default(true),
       images: z.array(z.object({ src: image(), alt: z.string() })),

@@ -2235,4 +2235,12 @@ a.nav-identity {
     font-weight: 500;
     color: var(--text);
 }
+.highlight-category {
+    display: block;
+    margin-bottom: 0.2rem;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+}
 
