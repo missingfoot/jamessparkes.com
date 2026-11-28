@@ -190,28 +190,30 @@ The clinic side shipped and helped sign all three clinics. Standard templates co
 
 ## Patient health information
 
-One health survey for every clinic, filled in by patients, checked by clinicians.
+A replacement for every clinic's patient surveys, where answers flow straight into the patient record.
 
 ### Why
 
-- Every clinic had its own intake survey asking the same questions in different words.
-- Doctors spent appointment time asking questions and writing down answers.
-- Required regulator fields were often missing because nothing captured them up front.
+- Clinics wrote their own surveys, had the results emailed to them, then typed the answers into the platform by hand.
+- Every clinic asked largely the same questions in different words, so nothing could be reused or compared.
+- Doctors spent appointment time asking questions and writing down answers, and required regulator fields were often missing.
 
 ### What I did
 
-- Merged every clinic's questions into one master survey that each clinic tailors, with structured answers only so the data can be reused anywhere.
-- Moved collection to the patient: themed sections, one question at a time, gentler wording, and a mode that walks through only what's left.
-- Answers only enter the record after a clinician reviews them, and each entry shows whether it came from the patient or the clinician.
-- A builder for conditional questions, clinical labels and long lists like medications, and analytics on how long surveys take and where patients stall.
+- Gathered every survey any clinic had ever sent and built one bank of questions that covers all of them.
+- Mapped every question and answer to a field in the platform, so a patient's answers go straight into their record.
+- Clinics pick the questions they want as sets and customise them, instead of writing surveys from scratch.
+- Moved filling it in to the patient: themed sections, one question at a time, gentler wording, and a mode that walks through only what's left.
+- Answers enter the record after a clinician reviews them, with a label showing whether each came from the patient or the clinician.
+- A builder for conditional questions, clinical labels and long lists like medications, plus analytics on how long surveys take and where patients stall.
 
 ### Result
 
-Rolled out to all clinics in the app and on the web, together with the team building the platform's data collection. Clinicians review instead of transcribe, and the missing regulator fields are now captured during intake.
+Rolled out to all clinics in the app and on the web, working alongside the team building the platform's data collection. Clinics no longer copy survey results in by hand, clinicians review instead of transcribe, and missing regulator fields are captured during intake.
 
 ### Getting it built
 
-The design was ready well before there was capacity to build it: the survey lives in the patient app, and for a long time there was no React developer to take it on. I kept it moving by showing how many parts of the platform depended on structured health data. Once a React developer joined, it went from design to release quickly, because so much of the system was waiting on it.
+I started early because so much of the platform depended on this data, but for almost a year there was no developer to build it into the app or the web. I used that time to design the complete system and do the research behind the question bank, so when a React developer joined it moved from design to release quickly.
 
 <figure class="project-figure">
   <Image src={healthSurvey} alt="The patient health survey on phones: the list of sections Dr. James has requested, and a question about how often periods occur with one answer chosen" loading="lazy" />
