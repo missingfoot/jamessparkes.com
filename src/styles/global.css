@@ -2216,40 +2216,23 @@ a.nav-identity {
     font-size: 13px;
     color: var(--text-dim);
 }
+/* Each highlight reads as one sentence with a bold opening, e.g. "Pioneered designing in code…" */
 .highlights-grid {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    border-top: 1px solid var(--border);
 }
-/* Two or four results sit in pairs rather than leaving one on its own row */
-.highlights-grid[data-count="2"],
-.highlights-grid[data-count="4"] { grid-template-columns: repeat(2, 1fr); }
 .highlight {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    padding: 0.8rem 0.9rem 0.85rem;
-    border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--text) 3%, transparent);
+    display: block;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.6;
+    color: color-mix(in srgb, var(--text) 78%, var(--bg));
 }
 .highlight-value {
-    font-size: 20px;
     font-weight: 500;
-    line-height: 1.15;
     color: var(--text);
 }
-.highlight-label {
-    font-size: 12px;
-    line-height: 1.45;
-    color: var(--text-dim);
-}
-@media (max-width: 640px) {
-    .highlights-grid,
-    .highlights-grid[data-count] { grid-template-columns: 1fr 1fr; }
-    .highlight:last-child:nth-child(odd) { grid-column: span 2; }
-    .highlight-value { font-size: 17px; }
-}
+
