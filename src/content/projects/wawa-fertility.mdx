@@ -209,6 +209,10 @@ One health survey for every clinic, filled in by patients, checked by clinicians
 
 Rolled out to all clinics in the app and on the web, together with the team building the platform's data collection. Clinicians review instead of transcribe, and the missing regulator fields are now captured during intake.
 
+### What I'd do differently
+
+The first version of the staff page showing a patient's health information shipped rushed and missing most of what clinics needed, and nobody used it. I should have pushed to cut it to something useful or hold it back. I redesigned it over the following months, spoke to more clinics, and later rebuilt it myself with everything they'd asked for: it was one of the most requested features on the platform. The lesson: talk to clinics at the start, not after launch.
+
 <figure class="project-figure">
   <Image src={healthSurvey} alt="The patient health survey on phones: the list of sections Dr. James has requested, and a question about how often periods occur with one answer chosen" loading="lazy" />
   <figcaption>Patients fill in their own health history before their appointment, one question at a time.</figcaption>
@@ -257,22 +261,31 @@ All of these shipped. Extending a medication went from 7+ clicks to one, saving 
 
 ## Clinic onboarding
 
-Self-serve setup for new clinics.
+One place for wawa and a clinic to set the clinic up together.
 
 ### Why
 
-Setting up a clinic meant dozens of interdependent settings, losing your work when a dependency was missing, and days of in-person training that couldn't scale.
+- Onboarding was the implementation team's biggest bottleneck. Clinic details were collected across documents, shared spreadsheets and email threads, which was confusing and hard for new team members to learn.
+- Onboarding took weeks to months, up to a year for large clinics, and neither side could easily see how far along it was.
+- Progress stalled for weeks waiting on one person who held a piece of information.
 
 ### What I did
 
-- A guided checklist of setup sections, each filled in by the clinic and signed off by an approver.
-- Missing dependencies, like a tax rate, can be created inside the form that needs them.
-- Bulk import that matches columns, maps unknown values and catches duplicates before anyone is invited.
-- A two-sided internal tool where the wawa team and the clinic share the same steps, assign them to each other and see who's working on what.
+After working with the implementation team on their problems, I designed one tool that tackled all three:
+
+- **Structured setup:** a guided checklist of setup sections in place of scattered documents, with bulk import that matches columns, maps unknown values and catches duplicates.
+- **Shared visibility:** wawa and the clinic see the same progress, so the implementation team can manage it and a clinic's admins and board know exactly where things stand.
+- **Delegation:** anyone on either side can assign a section to the person who actually knows the answer by adding their email, and it takes them straight to that section.
+
+It scaled with the clinic: small clinics with clean data could largely onboard themselves, while large migrations kept full support.
 
 ### Result
 
-The guided setup was chosen at the company all-hands as the template for every future implementation, moving setup from days of training towards self-serve.
+The guided setup was chosen at the company all-hands as the template for future implementations. Then the implementation team changed almost entirely within a month, and the business moved to lean harder on self-service, so the project was handed to someone else to restart. When the restart stalled, I took it back and cut it down to a short, polished onboarding flow on the platform that clinics could get through on their own.
+
+### What I'd do differently
+
+I let a nearly finished project be restarted rather than arguing to adapt it. I had the research and most of the build; trimming it to the new direction would have saved months and kept far more of what clinics needed.
 
 <figure class="project-figure">
   <Image src={onboardingSetup} alt="The guided clinic setup: a checklist of sections down the side and the Organisation basics step, with name, country, currency and time zone, and a request-approval link" loading="lazy" />
