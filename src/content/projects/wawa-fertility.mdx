@@ -276,6 +276,31 @@ All of these shipped. Extending a medication went from 7+ clicks to one, saving 
   <figcaption>Thawing needs two witnesses to verify before it can be saved.</figcaption>
 </figure>
 
+## Scheduler v2
+
+A second-generation scheduler built around how clinics really book.
+
+### Why
+
+- The scheduler couldn't block out recurring time, like lunch breaks, or limit which appointments could be booked when. For one clinic this threatened their go-live.
+- Some appointments need two resources one after the other, like a scan followed straight away by bloods, and the old scheduler could only book one at a time.
+
+### What I did
+
+- Ran discovery with clinics to find their real booking constraints rather than assumed ones.
+- Designed schedule templates for recurring blocked time and booking windows for each appointment type.
+- Designed linked bookings, where one appointment type books several resources with a set offset as a single unit.
+- Designed about 80% of the feature, then worked closely with a developer to get the rest over the line while I moved on to other priorities.
+
+### Result
+
+Scheduler v2 was fully released and was very well received, with strong reviews from clinics.
+
+<figure class="project-figure">
+  <Image src={schedulerLinked} alt="The scheduler with a treatment scan booked as two linked appointments, a scan then bloods straight after, beside the new appointment panel with linked people and rooms" loading="lazy" />
+  <figcaption>One treatment scan books two linked slots: the scan on the sonographer's diary, then bloods straight after.</figcaption>
+</figure>
+
 ## Clinic onboarding
 
 One place for wawa and a clinic to set the clinic up together.
@@ -371,21 +396,15 @@ When developers joined, we set it up as I'd proposed: wawa UI components package
   <figcaption>The components page, groundwork for the platform design system.</figcaption>
 </figure>
 
-## Earlier-stage work
+## AI booking assistant (prototype)
 
-**AI booking assistant.** Staff book appointments and build schedules by typing, even with typos: it matches the patient, confirms who they mean, then walks through the details. It stayed a prototype; at the time there wasn't buy-in from engineering.
+Staff book appointments and build schedules by typing, even with typos: it matches the patient, confirms who they mean, then walks through the details. It stayed a prototype; at the time there wasn't buy-in from engineering.
 
 <figure class="project-figure">
   <Image src={aiBooking} alt="The wawa assistant: a misspelled request is matched to the right patient for confirmation, then the booked appointment is shown with type, host, location, date and time" loading="lazy" />
   <figcaption>Booking by typing, with a check that it found the right patient.</figcaption>
 </figure>
 
-**Scheduler v2.** Discovery with clinics that found two gaps: recurring unavailability, which threatened one clinic's go-live, and appointments that book two resources one after the other, like a scan followed by bloods. Still in discovery when I left.
-
-<figure class="project-figure">
-  <Image src={schedulerLinked} alt="The scheduler with a treatment scan booked as two linked appointments, a scan then bloods straight after, beside the new appointment panel with linked people and rooms" loading="lazy" />
-  <figcaption>One treatment scan books two linked slots: the scan, then bloods straight after.</figcaption>
-</figure>
 
 ## What I took away
 
