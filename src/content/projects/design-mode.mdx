@@ -1,0 +1,77 @@
+---
+title: "Design Mode"
+seoTitle: "visual Tailwind editor for designing in real code"
+description: "A Figma-style editor built into my React prototype of wawa: pick any live component, see its layers, then change its props and Tailwind styles visually, with the idea of handing the changes to an AI to apply to the real code at the press of a button."
+summary: "A Figma-style editor for real, running components: layers, props and every Tailwind style, editable visually. Built to test whether designers could change production code without writing it, before AI made that normal."
+tags: ["Design tools", "UX design", "Interaction design", "Design systems", "Tailwind CSS", "React", "AI-assisted design"]
+category: "personal"
+kind: "Tool"
+order: 3
+visible: true
+images:
+  - src: "../../assets/images/wawa-design-mode.jpg"
+    alt: "Design Mode in the prototype: a card outlined in purple with its Card.jsx label, and the component editor showing its layers, a live preview and editable props"
+  - src: "../../assets/images/wawa-design-mode-classes.jpg"
+    alt: "Design Mode's Classes tab: a searchable list of every Tailwind property to add, and a colour picker showing the full Tailwind palette"
+  - src: "../../assets/images/design-mode-nested.jpg"
+    alt: "Editing a StatRow nested inside a card, and previewing the card's hover state on a light canvas"
+  - src: "../../assets/images/design-mode-props.jpg"
+    alt: "A button's props as switches and dropdowns on a transparent grid canvas, and the Code tab showing the card's final class string with a copy button"
+cover: "../../assets/images/wawa-design-mode.jpg"
+---
+
+import { Image } from 'astro:assets';
+import nested from '../../assets/images/design-mode-nested.jpg';
+import propsImage from '../../assets/images/design-mode-props.jpg';
+import classes from '../../assets/images/wawa-design-mode-classes.jpg';
+
+At wawa I designed in a React recreation of the platform instead of Figma. That made my designs real, but it also meant changing a button's padding or a card's border meant editing code. Design Mode was my answer: a Figma-style editor that lives inside the running prototype, so you can click any component and restyle it visually.
+
+It came before the team moved to designing with AI. I wasn't yet sure it was realistic to put every designer in a code environment, so I wanted to find out whether designers could change real code without having to write it.
+
+## How it works
+
+Turn on Design Mode from the prototype's feature flags and every registered component gets a purple outline on hover, labelled with its source file, like `Card.jsx`. Click the label and the component opens in a dark editor, isolated from the page:
+
+- **Layers:** the component's real DOM as a tree, including nested components like the `StatRow.jsx` rows inside a card. It stays in sync with the live markup as you edit.
+- **Canvas:** a live preview on a dark, light, grey or transparent grid background, to check contrast and edges.
+- **Props:** the component's own options as switches, dropdowns, sliders and text fields, defined once in a component registry. Options can appear only when they apply, like an icon picker that shows up when the icon switch is on.
+- **Classes:** a visual editor for the component's Tailwind classes, grouped the way designers think: display, flexbox, sizing, spacing, colours, borders, typography and effects.
+- **Code:** the final class string, ready to copy.
+
+<figure class="project-figure">
+  <Image src={classes} alt="Design Mode's Classes tab: a searchable list of every Tailwind property to add, and a colour picker showing the full Tailwind palette" loading="lazy" />
+  <figcaption>Search any of the 52 Tailwind properties to add, or pick from the whole colour palette.</figcaption>
+</figure>
+
+## Designing like a designer, editing like a developer
+
+The hard part was making Tailwind feel like a design tool without hiding what it really is.
+
+- **Parsed, not typed:** the editor reads a component's class string and turns each class into a labelled control (Padding Top `pt-4`, Border Color `gray-200`). Changing a control rewrites the class, so the output is always valid Tailwind.
+- **States you can see:** hover, focus, active and disabled are one click away. Selecting one forces that state on in the preview, so you can design a hover style without trying to hold your mouse over a button.
+- **Nested edits that stay consistent:** select a layer inside a nested component and your change applies to every matching instance, so all three stat rows in a card update together.
+- **Undo and redo** with the usual keyboard shortcuts, and a reset back to the original.
+- **Saved as overrides:** changes are kept separately from the original, so the real component is never damaged, and each one can be reset.
+
+<figure class="project-figure">
+  <Image src={nested} alt="Editing a StatRow nested inside a card, and previewing the card's hover state on a light canvas" loading="lazy" />
+  <figcaption>Editing a row nested inside a card, then previewing the card's hover state on a light canvas.</figcaption>
+</figure>
+
+<figure class="project-figure">
+  <Image src={propsImage} alt="A button's props as switches and dropdowns on a transparent grid canvas, and the Code tab showing the card's final class string with a copy button" loading="lazy" />
+  <figcaption>A button's props on the transparent grid, and the Code tab with the finished class string.</figcaption>
+</figure>
+
+## The idea: changes an AI can apply
+
+Design Mode was never meant to be the place the change ends. My plan was for it to output what a designer changed as a short set of rules, which component, which element and which classes changed, that an AI could then apply to the real codebase at the press of a button.
+
+That would have let designers make precise visual changes to production code without writing it, with the code still reviewed by an engineer before it went live.
+
+## Where it ended up
+
+Design Mode stayed an experiment. Soon after, the team moved to designing directly in the production codebase with Claude Code, which made a separate editor less necessary.
+
+But it did its job: it showed that designers could work on real components, not pictures of them, and the components page I built alongside it became the groundwork for wawa's design system. [Read more in the wawa case study.](/work/wawa-fertility/)

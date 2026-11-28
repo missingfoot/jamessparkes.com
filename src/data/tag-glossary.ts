@@ -1,6 +1,8 @@
 // Short plain-English explanations shown as tooltips on project tags.
 // Keys are matched case-insensitively; tags without an entry get no tooltip.
 const glossary: Record<string, string> = {
+  'design tools': 'Software designers use to make and edit designs, like Figma',
+  'tailwind css': 'A CSS framework where styles are written as small utility classes in the markup',
   'product management': 'Owning a feature from the problem through to release: discovery, scope, priorities and rollout',
   'user research': 'Talking to and watching real users to understand their needs before designing',
   'ai-assisted design': 'Designing and building with AI tools like Claude Code, working in real code instead of static mock-ups',
