@@ -31,10 +31,11 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
       <div class="nav-name">James Sparkes</div>
       <div class="nav-role">Senior Product Designer</div>
     </a>
-    <button class="btn btn--solid nav-mobile-toggle" data-mobile-nav-toggle aria-expanded="false" aria-controls="nav-mobile-panel">
-      <span class="btn-label">Menu</span>
-      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-icon nav-mobile-toggle-icon" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-    </button>
+    {/* Phones: the CV download sits top right; the Menu button lives in the bottom dock (BaseLayout) */}
+    <a class="btn btn--solid nav-mobile-cv" href="/james-sparkes-cv.pdf" target="_blank" rel="noopener" aria-label="Download CV (PDF)">
+      <span class="btn-label">CV</span>
+      <svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+    </a>
   </div>
   <div class="nav-mobile-panel" id="nav-mobile-panel" data-mobile-nav-panel>
     <NavLinks currentPath={currentPath} />
@@ -53,9 +54,11 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 </div>
 
 <script is:inline>(function(){
+  // The Menu button is in the bottom dock, after this script in the page, so wait for the document
+  function init() {
     var root = document.querySelector('[data-mobile-nav]');
-    if (!root) return;
-    var toggle = root.querySelector('[data-mobile-nav-toggle]');
+    var toggle = document.querySelector('[data-mobile-nav-toggle]');
+    if (!root || !toggle) return;
     var panel = root.querySelector('[data-mobile-nav-panel]');
 
     function isOpen() {
@@ -76,4 +79,6 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     panel.addEventListener('click', function (e) {
         if (e.target === panel) setOpen(false);
     });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();</script>

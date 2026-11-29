@@ -73,10 +73,19 @@ const ogImageURL = new URL(ogImage?.src ?? '/images/og-image.jpg', Astro.site);
 
     <ContactDialog />
 
-    {/* A page can swap the floating phone button for its own (the blog uses it for search & filter) */}
-    {Astro.slots.has('floating')
-      ? <slot name="floating" />
-      : <a class="btn btn--solid mobile-download-cv" href="/james-sparkes-cv.pdf" target="_blank" rel="noopener"><span class="btn-label">Download CV</span><svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a>}
+    {/* Phones: bottom dock, in thumb reach: the Main menu button (Close while the menu is open).
+        Desktop has the sidebar instead. */}
+    <div class="mobile-dock">
+      <button type="button" class="btn btn--solid nav-mobile-toggle" data-mobile-nav-toggle aria-expanded="false" aria-controls="nav-mobile-panel">
+        <span class="btn-label"><span class="nav-toggle-closed">Main menu</span><span class="nav-toggle-open">Close</span></span>
+        <span class="btn-icon nav-toggle-icon" aria-hidden="true">
+          <svg class="nav-toggle-closed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16"/><path d="M4 16h16"/></svg>
+          <svg class="nav-toggle-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </span>
+      </button>
+    </div>
+    {/* A page's own floating button (the blog's Filter), placed by its own CSS */}
+    {Astro.slots.has('floating') && <slot name="floating" />}
 
     <script src="/js/theme.js" defer></script>
     <slot name="scripts" />
