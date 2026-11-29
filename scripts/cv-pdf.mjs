@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 // Playwright isn't a project dependency (it's large and brings its own browser). Install it once
 // with `npm i -g playwright && npx playwright install chromium` if it isn't already available.
 const { chromium } = createRequire(import.meta.url)('playwright');
+import { setPdfMeta } from './pdf-meta.mjs';
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url));
 const out = fileURLToPath(new URL('../public/james-sparkes-cv.pdf', import.meta.url));
@@ -42,6 +43,10 @@ try {
   // tagged: adds a document structure (headings, lists) that screen readers and CV parsers can use
   await page.pdf({ path: out, format: 'A4', printBackground: true, preferCSSPageSize: true, tagged: true, outline: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
   await browser.close();
+  await setPdfMeta(out, {
+    title: 'James Sparkes – Senior Product Designer CV',
+    subject: 'CV of James Sparkes, a senior product designer in London: healthtech and B2B SaaS, from user research to production code.',
+  });
   console.log(`Wrote ${out}`);
 } finally {
   server.close();

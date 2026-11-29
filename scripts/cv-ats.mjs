@@ -1,4 +1,4 @@
-// Makes cv/james-sparkes-cv-ats.pdf: a plain, single-column CV with every job, for uploading to
+// Makes cv/James-Sparkes-Senior-Product-Designer-CV.pdf: a plain, single-column CV with every job, for uploading to
 // applicant tracking systems (ATS). Built from src/data/cv.ts, the same source as the website CV,
 // but saved outside public/ so it's never published on the site. Run via `npm run cv:pdf`.
 import { build } from 'esbuild';
@@ -7,11 +7,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
+import { setPdfMeta } from './pdf-meta.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const tmp = fileURLToPath(new URL('../node_modules/.cache/cv-data.mjs', import.meta.url));
 const outDir = fileURLToPath(new URL('../cv/', import.meta.url));
-const out = `${outDir}james-sparkes-cv-ats.pdf`;
+// A file name recruiters can recognise in their ATS list
+const out = `${outDir}James-Sparkes-Senior-Product-Designer-CV.pdf`;
 
 // Load the TypeScript CV data by bundling it to a temporary ES module
 await build({ entryPoints: [`${root}src/data/cv.ts`], bundle: true, format: 'esm', platform: 'node', outfile: tmp, logLevel: 'silent' });
@@ -22,10 +24,10 @@ await rm(tmp, { force: true });
 const plain = (html) => html.replace(/<[^>]+>/g, '');
 
 const html = `<!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8">
-<title>${contact.name} CV</title>
+<title>${contact.name} – ${contact.role} CV</title>
 <style>
   @page { size: A4; margin: 16mm 18mm; }
   body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.4; color: #000; margin: 0; }
@@ -73,4 +75,8 @@ const page = await browser.newPage();
 await page.setContent(html, { waitUntil: 'load' });
 await page.pdf({ path: out, format: 'A4', preferCSSPageSize: true, tagged: true, outline: true });
 await browser.close();
+await setPdfMeta(out, {
+  title: `${contact.name} – ${contact.role} CV`,
+  subject: `Full CV of ${contact.name}, a senior product designer in London: healthtech and B2B SaaS, from user research to production code.`,
+});
 console.log(`Wrote ${out}`);
