@@ -1,25 +1,29 @@
 ---
 title: "QD Design"
-seoTitle: "ecommerce and warehouse system design"
-description: "UX design and front-end development to transition the business from trade-only to a B2B and B2C eCommerce model, significantly increasing sales and customer reach. Designed and built a bespoke inventory and warehouse management system, streamlining operations and improving efficiency across sales and logistics. Delivered rebranding across digital and print, including advertising, product photography, and 3D CAD design to support new product launches and market positioning resulting in 2.3x revenue growth"
-summary: "Designed and built the move from trade-only to B2B/B2C eCommerce and a bespoke warehouse system, plus rebrand and CAD, for 2.3x revenue."
-tags: ["Web design", "WordPress development", "UX design", "Ecommerce migration"]
+seoTitle: "ecommerce, business systems and furniture design"
+description: "My first job, and the one that shaped my career more than my degree. At QD Design I ran almost everything digital and visual: I replaced a brochure website with a full online shop, then redesigned it to look premium, turned a business run on spreadsheets into one system for stock, orders, invoices, contacts and the factory in China, designed furniture, and shot and designed the photography, brand and print. Revenue grew 2.3x."
+summary: "My first job and the one that shaped me most: an online shop that replaced a brochure site, one system that ran the whole business, furniture design, and the brand, photography and print. Revenue grew 2.3x."
+tags: ["Ecommerce", "Web development", "Database design", "Internal tools", "Furniture design", "Product photography", "Branding", "Print", "Email marketing"]
 order: 8
 years: "2009 – 2014"
 role: "Product & Visual Designer"
 highlights:
   - category: "Growth"
     icon: "trend"
-    value: "2.3x"
-    label: "revenue growth"
+    value: "2.3x revenue."
+    label: "The business grew 2.3x while I was there, as it moved from trade-only to selling directly online."
   - category: "Ecommerce"
     icon: "cart"
-    value: "Trade to retail:"
-    label: "moved the business from trade-only to B2B and B2C ecommerce"
+    value: "From a brochure to a shop."
+    label: "I replaced a website that could only take enquiries with an online shop that took payments."
   - category: "Operations"
     icon: "box"
-    value: "Bespoke"
-    label: "warehouse system, designed and built"
+    value: "One system to run the business."
+    label: "Stock, orders, invoices, contacts, factory orders and quality control, moved out of dozens of spreadsheets into one system I designed."
+  - category: "Breadth"
+    icon: "crown"
+    value: "Every part of the business."
+    label: "Website, systems, furniture, photography, brand, print and email, from my very first job."
 visible: true
 images:
   - src: "../../assets/images/qd-03.jpg"
@@ -36,12 +40,13 @@ images:
     alt: "QD Design CAD drawings: exploded and dimensioned views of a coffee table and a cabinet"
 ---
 
-import KV from '../../components/KV.astro';
-import KVGroup from '../../components/KVGroup.astro';
-import KVHeading from '../../components/KVHeading.astro';
 import InlineVideo from '../../components/InlineVideo.astro';
 import knockdownPoster from '../../assets/images/qd-knockdown-cabinet-poster.jpg';
 import { Image } from 'astro:assets';
+import inventory from '../../assets/images/qd-03.jpg';
+import site2012 from '../../assets/images/qd-site-2012.jpg';
+import site2014 from '../../assets/images/qd-site-2014.jpg';
+import siteModern from '../../assets/images/qd-site-modern.jpg';
 import planFourDoor from '../../assets/images/qd-plan-four-door.jpg';
 import planTrunkTop from '../../assets/images/qd-plan-trunk-top.jpg';
 import planDenimCabinet from '../../assets/images/qd-plan-denim-cabinet.jpg';
@@ -57,79 +62,80 @@ import planLadder from '../../assets/images/qd-plan-ladder.jpg';
 
 ## Overview
 
-QD Design manufactured and sold Chinese antique-inspired revival furniture and imported antique Chinese homeware, decorations, and furniture through a site built years earlier as a classic ASP (VBScript) catalogue with a custom-coded admin tool bolted on the side. It could display products and take enquiries, but it could not sell anything. There was no cart, checkout, or basket anywhere in the site. I wanted to design and build its replacement and went with a WordPress site with WooCommerce stack (popular and easy to work with at the time) capable of running the retail operation the old one couldn't.
+QD Design made Chinese antique-inspired furniture in its own factory in China, and imported antique homeware and decorations, selling to trade buyers and, later, directly to customers. It was my first job, from 2009 to 2014, and it shaped me more than my university degree did.
 
-### Tasks & responsibilities
+I was given an enormous amount of responsibility very young. Over five years I looked after almost everything digital and visual: the website and then a new online shop, the system the whole business ran on, furniture design, product photography, the brand, and the catalogues and adverts. Much of how the company operated day to day ran through work I'd built, and the business grew 2.3x while I was there.
 
-<KVGroup>
-  <KV term="Full-site rebuild" desc="Owned the project end to end: information architecture, theme design and build, plugin selection, product migration, and launch." />
-  <KV term="Ecommerce introduction" desc="Specified and built the first online purchasing flow the business had ever had, carrying over the trade pricing behaviour its wholesale customers relied on." />
-  <KV term="CMS handover" desc="Replaced the bespoke ASP admin panel with a WordPress and WooCommerce back end the client's own staff could use without touching code." />
-  <KV term="Theme development" desc="Designed and coded a custom WordPress theme, built on Twenty Twelve, with dedicated WooCommerce template overrides to match the brand." />
-</KVGroup>
+## From editing the website to replacing it
 
-## Project: migrating a bespoke catalogue into WooCommerce
+### Why
 
-### Problem
+QD's website was a classic ASP catalogue with a hand-built admin tool. It could show products and take enquiries, but it couldn't sell anything: no basket, no checkout, no payments. Every sale still happened by phone or through trade buyers, wholesalers and flash-sale sites, which capped the business's growth and its margins. Every product change also had to go through that single bespoke admin.
 
-The existing site was a working catalogue but a dead end for growth. It ran entirely in classic ASP, with every product edit going through pages like product_add.asp, product_edit.asp and product_delete.asp, a hand-built CMS with none of the plugin ecosystem, payment integrations, or security patching a modern platform gets for free. Customers could browse products, request a brochure, or apply for a trade account, but every purchase still happened off-site, by phone or through a trade relationship. That capped how much revenue the site itself could generate, and how easily the client could add or change products without calling a developer.
+### What I did
 
-### Goals
+I started by managing and editing the old site, teaching myself HTML, CSS and ASP as I went. Over time I reworked it into the best version it ever had.
 
-<KVGroup>
-  <KV term="Real ecommerce" desc="Give customers the ability to actually buy on the site (cart, checkout, and payment) for the first time." />
-  <KV term="Self-service content" desc="Move product and page management off a bespoke admin tool and onto a CMS the client's team could run themselves." />
-  <KV term="Preserve what worked" desc="Carry over the trade and wholesale pricing model that mattered to the business, without rebuilding it as another one-off system." />
-  <KV term="Don't over-build" desc="Solve the same business problems with a proven, extensible open-source stack rather than a second bespoke platform." />
-</KVGroup>
+<figure class="project-figure">
+  <Image src={site2012} alt="QD Design's original website, as it looked after I'd worked on it: a grey header with the QD Design logo, a 'Featured in Grand Designs' banner with a yellow cabinet, and the Yin Yang, Colour Blast and Funkiental collections" loading="lazy" />
+  <figcaption>The original ASP site, after I'd been working on it for a while. It looked much worse when I started.</figcaption>
+</figure>
 
-### Constraints & considerations
+Once I knew enough, I learned PHP and WordPress theming, and designed and built its replacement: a WordPress and WooCommerce shop with a custom theme, building on the look of the site customers already knew.
 
-<KVGroup>
-  <KV term="Legacy data" desc="Years of product, category, and page content existed only inside the old ASP/SQL structure and had to be carried across, not re-entered from scratch." />
-  <KV term="Small business budget" desc="No scope for another custom-built checkout or admin system; the solution had to lean on off-the-shelf tooling to stay affordable and maintainable long-term." />
-  <KV term="Non-technical maintenance" desc="Whatever replaced the ASP admin panel needed to be usable by the client directly, with no developer in the loop for day-to-day updates." />
-</KVGroup>
+- The first real checkout: a basket, checkout and payments, for the first time in the company's history.
+- Trade pricing kept: the wholesale pricing trade customers relied on carried over into the new shop, rather than being lost in the move.
+- No re-typing: I moved the catalogue across in bulk from the old system using import tools, instead of entering it by hand.
+- Its own look: a custom theme with its own product and collection pages, so the shop felt like QD, not a template.
+- Search that works: relevance-based search across the growing catalogue.
+- Run by the team: staff could manage products and pages themselves, without a developer.
 
-### Approach & decisions
+### Result
 
-<KVGroup>
-  <KV term="Platform choice" desc="Chose WordPress with WooCommerce over a custom build specifically because it came with a real ecosystem: page building, SEO, security, product import tooling, payment gateways, none of which existed in the original bespoke admin." />
-  <KV term="Bulk product migration" desc="Rather than re-entering the catalogue by hand, used CSV and XML import tooling to bring the existing product data across from the old system in bulk, keeping the migration accurate and fast." />
-  <KV term="Custom theme, not an off-the-shelf template" desc="Built a bespoke child theme on Twenty Twelve rather than a generic WooCommerce theme, with custom template overrides for product and archive pages, so the storefront kept its own identity instead of looking like every other small WooCommerce store." />
-  <KV term="Search & discovery" desc="Added relevance-based product search, something the original site's search page never really delivered against a growing catalogue." />
-  <KV term="Operational tooling over bespoke code" desc="Filled out the rest of the stack with focused, well-supported plugins rather than custom development: security hardening for a site now handling payments, automated backups, analytics, and dynamic pricing for the trade side of the business." />
-</KVGroup>
+Customers could buy directly for the first time. Direct sales grew dramatically, the company relied far less on wholesalers and resellers, and it made more on every item. It made enough to hire a dedicated marketing person, whose advertising grew regular customers tenfold.
 
-### The stack
+<figure class="project-figure">
+  <Image src={site2014} alt="QD Design's WordPress and WooCommerce shop: the same grey header and logo, a '20% off everything' banner over a painted cabinet, Our Collections with a GQ magazine feature, and links to delivery, stockists and trade registration" loading="lazy" />
+  <figcaption>The WordPress shop I designed and built, with a basket, checkout and payments for the first time.</figcaption>
+</figure>
 
-This is the plugin stack I settled on to cover the gaps left by the old bespoke admin panel, without building anything custom:
+### A more premium redesign
 
-- WooCommerce
-- WP All Import
-- Relevanssi
-- Dynamic Pricing
-- Better WP Security
-- BackupBuddy
+QD's customers were mostly well-off, and its furniture sold through stores like Liberty London and Selfridges. The last thing I did was redesign the website again, to make the company look as premium and chic as the shops that stocked it, and to win more of that market directly.
 
-### Outcome & impact
+<figure class="project-figure">
+  <Image src={siteModern} alt="QD Design's premium redesign on desktop and phones: a clean white layout with a Colour Revival hero, tiles for new ivory designs, a sale and classic coffee tables, and a product page for a yellow Tall Bridal Cabinet with colourways" loading="lazy" />
+  <figcaption>The premium redesign: a cleaner, more upmarket look for the customers QD sold to.</figcaption>
+</figure>
 
-<KVGroup>
-  <KV term="First real online sales channel" desc="The client went from a site that could only display products and take enquiries to one that could take a payment end to end: cart, checkout, and order management, all inside WooCommerce." />
-  <KV term="Independent content management" desc="Product and page updates moved from a bespoke admin panel only a developer could safely extend, to a dashboard the client's own staff could manage day to day." />
-  <KV term="Retained trade pricing model" desc="The wholesale pricing behaviour that mattered to the business carried through into the new platform, instead of being lost in the migration." />
-  <KV term="Reduced technical risk" desc="Moving off unsupported classic ASP and a single-purpose admin tool onto a platform with an active plugin ecosystem meant the client was no longer solely dependent on one developer to keep the site running or safe." />
-  <KV term="Direct-to-consumer growth" desc="The number of customers buying directly from the site went up dramatically, with revenue increasing more than 3x. The company no longer had to rely on wholesalers, stockists, and flash-sale reseller sites, and could make more profit per item sold." />
-  <KV term="Marketing investment" desc="The business made enough money to hire a dedicated marketing person, who kicked off B2C sales with advertising that grew regular customer numbers by 10x." />
-</KVGroup>
+## One system to run the business
 
-### Reflections & key takeaways
+### Why
 
-The hardest part wasn't moving the products across technically; it was deciding what from the old bespoke system was actually worth preserving, like trade pricing and category structure, versus what was only there because it had to be hand-built from scratch, like the entire admin panel.
+The business ran on spreadsheets: huge, complex ones, with a separate spreadsheet for every workflow. Stock, orders, invoices, orders to the factory and quality control were all tracked by hand across them, and contacts lived in Outlook. Nothing was connected, and it was hard to know what was true. An off-the-shelf shop platform couldn't handle it either: we tried Shopify first, but it was nowhere near flexible enough for the back-end side of the business.
 
-For a small retail client, the win wasn't building something more custom than the original ASP site; it was replacing bespoke, single-developer infrastructure with an open, well-supported platform that could do more, more safely, for less ongoing cost. Introducing a cart and checkout wasn't just a technical feature addition; it was the first time the client's website could generate revenue directly, rather than existing purely as a digital brochure. And by moving to WooCommerce, the client picked up a platform that could keep growing through plugins and themes, rather than needing another full rebuild the next time the business's needs changed.
+### What I did
 
-## Furniture design
+I taught myself relational databases and designed the business's first proper system in FileMaker, mapping how every part of the company actually worked and turning each spreadsheet workflow into connected data.
+
+When the business outgrew FileMaker, and I had less time because I'd started university, QD moved to a web-based system built on a database platform by a Chinese development company. It was based heavily on the database design I'd done in FileMaker, since that captured how the business really operated. They handed the whole system over to us on our own server, and left us to it. Their interface was poor, so I redesigned it, and because it was built with web technologies I already knew from WordPress, I could keep adapting and extending it myself.
+
+- Stock and inventory: every product and how many were in stock.
+- Orders and invoices: customer and trade orders, with invoices generated from them.
+- Orders to the factory: new stock and bespoke pieces ordered from the factory in China.
+- Quality control: tracking the factory's photos and checks before pieces were finished and shipped.
+- Contacts: every customer, trade buyer and supplier moved out of Outlook and into the same system.
+
+<figure class="project-figure">
+  <Image src={inventory} alt="QD Design inventory system: a product record for a red drum table with supplier, stock and pricing details" loading="lazy" />
+  <figcaption>A product record in the system: supplier, stock and pricing in one place.</figcaption>
+</figure>
+
+### Result
+
+For the first time, the whole business ran from one connected system instead of dozens of disconnected spreadsheets, from a customer's order to the factory in China and back.
+
+## Designing the furniture
 
 Alongside the website, I designed furniture for QD. Between 2012 and 2013 I drew plans for pieces in the company's own collections and for customers' bespoke orders, all made by QD's factory in China. I modelled each piece in SketchUp, rendered it in its finished colours, and laid out dimensioned plan sheets the factory could build from.
 
@@ -150,52 +156,66 @@ Alongside the website, I designed furniture for QD. Between 2012 and 2013 I drew
 
 ### What I designed
 
-<KVGroup>
-  <KV term="Funkiental collection" desc="QD's brightly coloured range, with hand-painted patterns on and inside the doors. I designed the pieces that grew it beyond cabinets: a coffee table, a side, lamp and bedside table, a ladder, and console tables in three widths with two, three or four drawers." />
-  <KV term="Yin Yang collection" desc="QD's reclaimed elm range. I drew TV cabinets in two lengths, glass-topped coffee tables in two sizes, and a ladder." />
-  <KV term="Bespoke orders" desc="Customers often wanted a piece in a size, layout or colour that wasn't in the range. I drew those one-offs: a four-door wardrobe with a choice of shelf and hanging-rail layouts, a 2.45 m trunk-top cabinet, a tall chest of drawers, and cabinets in custom colours." />
-  <KV term="Trade customers" desc="Plans for trade buyers' own pieces too, such as a sideboard, chests of drawers and a cube for Morton & Morton." />
-</KVGroup>
+- Funkiental collection: QD's brightly coloured range, with hand-painted patterns on and inside the doors. I designed the pieces that grew it beyond cabinets: a coffee table, a side, lamp and bedside table, a ladder, and console tables in three widths with two, three or four drawers.
+- Yin Yang collection: QD's reclaimed elm range. I drew TV cabinets in two lengths, glass-topped coffee tables in two sizes, and a ladder.
+- Bespoke orders: customers often wanted a piece in a size, layout or colour that wasn't in the range. I drew those one-offs: a four-door wardrobe with a choice of shelf and hanging-rail layouts, a 2.45 m trunk-top cabinet, a tall chest of drawers, and cabinets in custom colours.
+- Trade customers: plans for trade buyers' own pieces too, such as a sideboard, chests of drawers and a cube for Morton & Morton.
 
-### How I worked with the factory
+### Working with the factory
 
-<KVGroup>
-  <KV term="Built on the factory's own specs" desc="The original cabinets in the range were specced by the factory itself, and I used their detailed spec sheets as the reference for my designs, so new pieces matched the rest of the range in construction and proportion. My plans could be simpler than theirs: the factory already knew its own construction details, so each sheet gave the dimensions and layout it needed rather than every joint." />
-  <KV term="Designed around the patterns" desc="Many pieces carried painted patterns, so I designed the panels and proportions with the patterns in mind and placed them where they would sit best on each piece, inside and out." />
-  <KV term="Spec sheets that answer the questions" desc="Bespoke pieces went out with a spec sheet listing the size, colours and patterns, hardware and any extras, so the factory had everything it needed to price and build it without a round of questions." />
-  <KV term="A naming convention" desc="I named every design to a consistent convention covering its collection, type, size and finish, so any piece could be coded, looked up and referenced the same way by us and the factory." />
-  <KV term="Renders before anything was made" desc="Because each model was rendered in its real colours, patterns and hardware, a piece could be seen and signed off before the factory started building it." />
-  <KV term="Photo QA" desc="The main part of the job came later. When a piece was nearly finished, the factory sent photos, and I checked them against the design and flagged anything that needed putting right before it was completed." />
-</KVGroup>
+- Built on the factory's own specs: the original cabinets in the range were specced by the factory itself, and I used their detailed spec sheets as the reference for my designs, so new pieces matched the rest of the range in construction and proportion. My plans could be simpler than theirs: the factory already knew its own construction details, so each sheet gave the dimensions and layout it needed rather than every joint.
+- Designed around the patterns: many pieces carried painted patterns, so I designed the panels and proportions with the patterns in mind and placed them where they would sit best on each piece, inside and out.
+- Spec sheets that answer the questions: bespoke pieces went out with a spec sheet listing the size, colours and patterns, hardware and any extras, so the factory had everything it needed to price and build it without a round of questions.
+- A naming convention: I named every design to a consistent convention covering its collection, type, size and finish, so any piece could be coded, looked up and referenced the same way by us and the factory.
+- Renders before anything was made: because each model was rendered in its real colours, patterns and hardware, a piece could be seen and signed off before the factory started building it.
+- Photo QA: the main part of the job came later. When a piece was nearly finished, the factory sent photos, and I checked them against the design and flagged anything that needed putting right before it was completed.
 
-## Project: a cabinet that comes apart for tight stairs
+## A cabinet that comes apart for tight stairs
 
 <InlineVideo src="/videos/qd-knockdown-cabinet.mp4" poster={knockdownPoster} alt="A tall turquoise Chinese wedding cabinet separating into its top, doors, shelves, carcass and drawer base, then going back together into one solid piece" class="video-capped" />
 
-### Problem
+### Why
 
 QD's cabinets were built in the factory as solid, fully assembled pieces, which is a big part of why they feel like real furniture. That was a problem for customers whose homes couldn't take a tall assembled cabinet: flats up very small, awkward staircases where the piece physically wouldn't make the turns. Those customers were asking for a version that could be broken down for the trip up the stairs, but none of the designs allowed for it.
 
 ### Goals
 
-<KVGroup>
-  <KV term="Breaks down to fit" desc="Split the cabinet into sections small enough to carry up narrow, awkward stairs where the assembled piece couldn't go." />
-  <KV term="Solid once rebuilt" desc="Once reassembled it had to be as strong and rigid as the standard cabinet, not wobbly the way flat-pack furniture is." />
-  <KV term="Seamless finish" desc="Back together, it should look like one solid cabinet again, with no visible sign it had ever come apart." />
-  <KV term="Buildable by the factory" desc="The design had to fit the way the factory in China already built these pieces, not need a new production process." />
-</KVGroup>
+- Breaks down to fit: split the cabinet into sections small enough to carry up narrow, awkward stairs where the assembled piece couldn't go.
+- Solid once rebuilt: once reassembled it had to be as strong and rigid as the standard cabinet, not wobbly the way flat-pack furniture is.
+- Seamless finish: back together, it should look like one solid cabinet again, with no visible sign it had ever come apart.
+- Buildable by the factory: the design had to fit the way the factory in China already built these pieces, not need a new production process.
 
-### Approach & decisions
+### What I did
 
-<KVGroup>
-  <KV term="Designed in SketchUp" desc="Modelled the knockdown version in SketchUp, drawn to the factory's own standards so they could build straight from the drawings." />
-  <KV term="Sections, not flat-pack panels" desc="Rather than breaking it down into loose flat boards, the cabinet separates into a few rigid sections: the top, the doors, the shelves, the main carcass and the drawer base. Each one keeps its own strength, and there are far fewer joints to go wobbly." />
-  <KV term="Assembled by the company, not the customer" desc="The rebuild was done in the customer's flat by QD's own delivery team, so the joints could be made properly tight instead of designed around what a customer could manage with an Allen key." />
-</KVGroup>
+- Designed in SketchUp: modelled the knockdown version in SketchUp, drawn to the factory's own standards so they could build straight from the drawings.
+- Sections, not flat-pack panels: rather than breaking it down into loose flat boards, the cabinet separates into a few rigid sections: the top, the doors, the shelves, the main carcass and the drawer base. Each one keeps its own strength, and there are far fewer joints to go wobbly.
+- Assembled by the company, not the customer: the rebuild was done in the customer's flat by QD's own delivery team, so the joints could be made properly tight instead of designed around what a customer could manage with an Allen key.
 
-### Outcome & impact
+### Result
 
-<KVGroup>
-  <KV term="Adopted by the factory" desc="The factory used the design for a whole range of pieces whenever a customer asked for the breakable version." />
-  <KV term="Sales that would have been lost" desc="Customers who couldn't have got a standard cabinet into their home could now buy one, and end up with the same solid, seamless piece as everyone else." />
-</KVGroup>
+- Adopted by the factory: the factory used the design for a whole range of pieces whenever a customer asked for the breakable version.
+- Sales that would have been lost: customers who couldn't have got a standard cabinet into their home could now buy one, and end up with the same solid, seamless piece as everyone else.
+
+## Photography, brand, print and email
+
+### Why
+
+Furniture sells on how it looks, and a small company needed every product to look its best, everywhere it appeared: on the website, in catalogues, in adverts and in customers' inboxes.
+
+### What I did
+
+- Product photography: I photographed the furniture and homeware myself.
+- Editing and retouching: cut-outs, colour correction and retouching, so every product looked consistent online and in print.
+- A new brand: a rebrand covering the logo and visual identity, carried across digital and print.
+- Catalogues, brochures and adverts: trade catalogues, collection brochures like Colour Revival, and advertising.
+- Email campaigns: I designed and hand-coded every marketing email in proper email HTML, and set up and ran the campaigns.
+
+### Result
+
+QD looked like one consistent, professional brand everywhere it sold, from the website and emails to the trade catalogue, which supported the move into selling directly to customers.
+
+## What I took away
+
+QD taught me most of what I still rely on: understanding how a business really works before designing anything, connecting the customer-facing side to the operations behind it, and learning whatever a problem needs, from databases to code to furniture construction.
+
+The business grew every year I was there. About a year after I left, it closed and the website came down. I don't take that as credit, but it does show how much of the company's day-to-day running had come to depend on the systems and work I'd built.

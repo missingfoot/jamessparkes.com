@@ -64,9 +64,9 @@ export const jobs: Job[] = [
     "company": "AMBIO-N (CircularSource)",
     "location": "London &middot; Contract",
     "points": [
-      "Overhauled the UX of a B2B materials marketplace, improving usability and consistency while communicating each product&rsquo;s environmental impact.",
-      "Designed procurement flows, advanced search and filtering, wishlists, and a sustainability dashboard (carbon footprint, origin, circularity).",
-      "Redesigned the marketing website and built a modular pitch deck for client presentations."
+      "Redesigned search and filtering for a sustainable materials marketplace, <strong>helping buyers find relevant materials 3x faster</strong>.",
+      "Made traceable sustainability data (carbon footprint, origin, circularity) visible on every listing, and built one design system for the marketplace and marketing website.",
+      "Designed the investor deck that <strong>helped raise &pound;1.5M</strong>, and a modular system of 50+ slides for client pitches."
     ]
   },
   {
@@ -75,9 +75,9 @@ export const jobs: Job[] = [
     "company": "Kuula TV",
     "location": "London &middot; Contract",
     "points": [
-      "Defined the visual identity and design system for an online yoga teaching platform and its sub-brands.",
-      "Redesigned media management: mobile-first upload flows, sorting and filtering for large libraries, and basic post-upload video editing.",
-      "Designed the marketing website and partner microsites."
+      "Defined the visual identity and a white-label design system for an online teaching platform and its partner sites.",
+      "Redesigned teachers&rsquo; uploads mobile-first: <strong>5x more uploads, 80% from phones, and 40% more daily active use</strong> after the relaunch.",
+      "Designed partnership pitch decks that <strong>helped the platform grow 300%</strong>."
     ]
   },
   {
@@ -86,10 +86,10 @@ export const jobs: Job[] = [
     "company": "The Collective",
     "location": "London &middot; Full-time",
     "points": [
-      "Lead product designer during rapid growth, digitising staff workflows across the business.",
-      "Designed back-end data management platforms, a members&rsquo; co-living companion app, web apps and the marketing website.",
-      "Designed Acquire, a data-driven land acquisition platform with automated workflows, and improved Colab, a co-living property and finance system.",
-      "Built a shared design system and contributed to the innovation lab&rsquo;s smart home and machine learning work."
+      "Sole product designer through rapid growth, as the number of residents doubled each year.",
+      "Redesigned the internal operations platform (check-in, room allocation, occupancy and pricing), <strong>getting new staff up to speed 40% faster</strong>.",
+      "Designed the resident app, <strong>growing engagement 300%</strong>, plus a self-service member account and the marketing website.",
+      "Designed Acquire, a land acquisition tool, and occupancy dashboards with the innovation lab, on one shared design system."
     ]
   },
   {
@@ -116,8 +116,8 @@ export const jobs: Job[] = [
     "company": "Breezie",
     "location": "London &middot; Full-time",
     "points": [
-      "UX/UI design for an Android-based operating system for elderly and disabled users, backed by design research and user testing.",
-      "Designed a Samsung SmartThings dashboard."
+      "Co-led the redesign of an accessible Android tablet for older and disabled people, tested with 100+ participants: <strong>90% preferred it to a standard tablet</strong>, and reported ease of use rose 60%.",
+      "Designed the family control panel, a Samsung SmartThings dashboard for care homes, and packaging and guides that <strong>helped grow sales 4x</strong>."
     ]
   },
   {
@@ -136,8 +136,9 @@ export const jobs: Job[] = [
     "company": "QD Design",
     "location": "Maidstone &middot; Full-time",
     "points": [
-      "Designed and built an ecommerce platform, database and warehouse management software.",
-      "Led the rebrand across digital and print, plus advertising, product photography and 3D CAD product design."
+      "Replaced a brochure website with a WooCommerce shop and later a premium redesign, <strong>as revenue grew 2.3x</strong>.",
+      "Designed the system the whole business ran on (stock, orders, invoices, contacts, factory orders and quality control), replacing dozens of spreadsheets.",
+      "Designed furniture, shot and edited product photography, and led the rebrand, catalogues, adverts and email campaigns."
     ]
   }
 ];
