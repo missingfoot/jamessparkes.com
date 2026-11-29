@@ -1,5 +1,9 @@
 // js/lightbox.js
 document.addEventListener('DOMContentLoaded', function () {
+    // On phones a picture is already full width, so the viewer can't make it any bigger:
+    // there it only opens for galleries with several images, to swipe through them.
+    function isPhone() { return window.matchMedia('(max-width: 767px)').matches; }
+
     // Every .project-images strip (the one at the top, plus any further down a case study) drags to scroll.
     Array.prototype.forEach.call(document.querySelectorAll('.project-images'), function (gallery) {
         var isDown = false;
@@ -87,7 +91,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         Array.prototype.forEach.call(vids, function (v) {
-            v.addEventListener('click', function () { openVideo(v); });
+            v.addEventListener('click', function () { if (!isPhone()) openVideo(v); });
         });
 
         vOverlay.querySelector('[data-lb-close]').addEventListener('click', function (e) {
@@ -156,7 +160,10 @@ document.addEventListener('DOMContentLoaded', function () {
             return { src: img.currentSrc || img.src, alt: img.alt };
         });
         Array.prototype.forEach.call(thumbs, function (thumb, i) {
-            thumb.addEventListener('click', function () { open(set, i); });
+            thumb.addEventListener('click', function () {
+                if (set.length < 2 && isPhone()) return;
+                open(set, i);
+            });
         });
     });
 

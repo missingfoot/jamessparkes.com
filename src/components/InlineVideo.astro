@@ -15,21 +15,45 @@ const posterSrc = poster.src;
   <video data-autoplay loop muted playsinline preload="none" poster={posterSrc} aria-label={alt}>
     <source src={src} type="video/mp4" />
   </video>
+  {/* Shown only when the video can't autoplay (see script). Nucleo icon (licensed): Core media-play, fill 24 */}
+  <button type="button" class="video-play" aria-label="Play video" hidden>
+    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 21.7232L22.0156 12L5 2.27685L5 21.7232Z"></path></svg>
+  </button>
 </div>
 
 <script>
   // Play each video only while it's on (or about to come on) screen, so a page with
-  // several clips doesn't download all of them up front. With reduced motion on,
-  // nothing autoplays and the videos get controls instead.
+  // several clips doesn't download all of them up front. They're short, silent loops that
+  // show the work, so they autoplay for everyone; clicking one opens it full screen (lightbox.js).
+  // When a video can't autoplay, it shows a play button to start it instead: the browser blocked
+  // autoplay (e.g. iOS Low Power Mode), or data saver is on, so big files aren't downloaded unasked.
   const videos = [...document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]')];
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduceMotion || !('IntersectionObserver' in window)) {
-    videos.forEach((v) => { v.controls = true; v.preload = 'metadata'; });
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+  const started = new WeakSet<HTMLVideoElement>();   // started by a tap, so it can autoplay from now on
+
+  const playButton = (v: HTMLVideoElement) => v.parentElement?.querySelector<HTMLButtonElement>('.video-play');
+  const tryPlay = (v: HTMLVideoElement) => {
+    if (saveData && !started.has(v)) { playButton(v)!.hidden = false; return; }
+    v.play().then(() => { playButton(v)!.hidden = true; }).catch(() => { playButton(v)!.hidden = false; });
+  };
+
+  videos.forEach((v) => {
+    const button = playButton(v)!;
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();   // start it here, rather than opening the full-screen viewer
+      started.add(v);
+      button.hidden = true;
+      v.play().catch(() => { button.hidden = false; });
+    });
+  });
+
+  if (!('IntersectionObserver' in window)) {
+    videos.forEach((v) => { v.preload = 'auto'; tryPlay(v); });
   } else {
     const io = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
         const v = target as HTMLVideoElement;
-        if (isIntersecting) v.play().catch(() => {});
+        if (isIntersecting) tryPlay(v);
         else if (!v.paused) v.pause();
       }
     }, { rootMargin: '300px 0px' });
