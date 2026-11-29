@@ -11,8 +11,10 @@ const className = extraClass ? `project-inline-video ${extraClass}` : 'project-i
 const posterSrc = poster.src;
 ---
 <div class={className}>
-  {/* No autoplay attribute and preload="none": nothing downloads until the video nears the screen (script below) */}
-  <video data-autoplay loop muted playsinline preload="none" poster={posterSrc} aria-label={alt}>
+  {/* No autoplay attribute and preload="none": nothing downloads until the video nears the screen (script below).
+      Width, height and aspect-ratio come from the poster (the same size as the video), so the box is the right
+      shape before the video loads. Otherwise Safari sizes it from defaults and it jumps when it starts. */}
+  <video data-autoplay loop muted playsinline preload="none" poster={posterSrc} aria-label={alt} width={poster.width} height={poster.height} style={`aspect-ratio: ${poster.width} / ${poster.height}`}>
     <source src={src} type="video/mp4" />
   </video>
   {/* Shown only when the video can't autoplay (see script). Nucleo icon (licensed): Core media-play, fill 24 */}
