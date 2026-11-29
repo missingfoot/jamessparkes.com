@@ -8,7 +8,7 @@ import CloseButton from './CloseButton.astro';
 ---
 <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-title">
   <div class="sheet-head contact-head">
-    <h2 id="contact-title">Get in touch</h2>
+    <h2 id="contact-title" tabindex="-1" autofocus>Get in touch</h2>
     <CloseButton data-contact-close />
   </div>
   <form class="contact-form" name="contact" method="POST" action="/" data-netlify="true" netlify-honeypot="company">
@@ -51,8 +51,13 @@ import CloseButton from './CloseButton.astro';
       open();
     });
     dialog.querySelectorAll('[data-contact-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
-    // Clicking the dimmed backdrop closes it too
-    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    // Clicking the dimmed backdrop closes it too. Check the click really is outside the box: taps on
+    // the dialog's own padding also target the dialog, and on phones it fills the whole screen.
+    dialog.addEventListener('click', (e) => {
+      if (e.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+    });
 
     // Linkable: ?contact or #contact opens it. Tidy the URL when it closes, so a refresh doesn't reopen it.
     const url = new URL(location.href);

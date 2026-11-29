@@ -440,18 +440,32 @@ a.nav-identity {
 .contact-form[hidden], .contact-sent[hidden], .contact-error[hidden] { display: none; }
 
 @media (max-width: 767px) {
-    /* The same sheet as the blog's filters */
+    /* Full-screen takeover on phones: steadier than a sheet when the iOS keyboard comes and goes */
     .contact-dialog {
+        position: fixed;
+        inset: 0;
         width: 100%;
-        max-width: 100%;
-        max-height: 90dvh;
-        margin: auto 0 0;
-        padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom));
+        max-width: none;
+        height: 100%;
+        max-height: none;
+        margin: 0;
+        padding: 0 1rem calc(1.5rem + env(safe-area-inset-bottom));
         border: 0;
-        border-top: 1px solid var(--border);
-        border-radius: 16px 16px 0 0;
+        border-radius: 0;
         background: var(--bg-nav);
-        box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.35);
+        box-shadow: none;
+        overflow-y: auto;
+        overscroll-behavior: contain;   /* scrolling the form never scrolls the page behind */
+    }
+    .contact-dialog::backdrop { background: var(--bg-nav); }
+    /* The title and X stay at the top while the keyboard is up */
+    .contact-head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        margin: 0 -1rem 1rem;
+        padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0.75rem;
+        background: var(--bg-nav);
     }
     .contact-dialog .contact-field input,
     .contact-dialog .contact-field textarea { background: var(--bg); }
@@ -2337,3 +2351,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     height: 14px;
 }
 
+
+/* The contact dialog focuses its title on open (for screen readers), so no ring on the X */
+#contact-title:focus { outline: none; }
