@@ -126,7 +126,8 @@ export const jobs: Job[] = [
     "company": "Fabric Worldwide",
     "location": "London &middot; Full-time",
     "points": [
-      "UX/UI design for a marketing data analytics platform, and client websites and artwork for Heineken and KFC."
+      "Designed new features and a major redesign of FabricOS, a marketing analytics platform tracking big brands&rsquo; web traffic, SEO, ads and social, including interactive charts that worked on touch as well as mouse.",
+      "Helped design the UX of the new KFC UK website, and designed and built microsites and campaign sign-up pages for brands including Heineken."
     ]
   },
   {
