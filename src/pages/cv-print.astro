@@ -1,0 +1,176 @@
+---
+// The print layout for the CV, turned into public/james-sparkes-cv.pdf by `npm run cv:pdf`.
+// Same content as /cv/ (both read src/data/cv.ts); kept out of search results and the sitemap.
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/newsreader/opsz.css';
+import { contact, summary, jobs, recentJobs, skills, education } from '../data/cv';
+const recent = jobs.slice(0, recentJobs);
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{contact.name} — CV</title>
+  <style>
+    :root {
+      --ink: #1a1a1a;
+      --soft: #555;
+      --faint: #888;
+      --rule: #e2e2e2;
+      --accent: #1a4d4a;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-size: 15px; }
+    body {
+      font-family: 'Newsreader Variable', Georgia, serif;
+      color: var(--ink);
+      background: #f0f0ee;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding: 40px 20px;
+    }
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: #fff;
+      padding: 8mm 15mm;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.12);
+    }
+    a { color: inherit; text-decoration: none; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1.5px solid var(--ink);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-family: 'Fraunces Variable', serif;
+      font-weight: 600;
+      font-size: 2.1rem;
+      letter-spacing: -0.01em;
+      line-height: 1;
+    }
+    .role {
+      font-family: 'Fraunces Variable', serif;
+      font-size: 1.05rem;
+      color: var(--accent);
+      margin-top: 6px;
+    }
+    .contact { text-align: right; font-size: 0.8rem; color: var(--soft); line-height: 1.65; }
+    .contact .strong { color: var(--ink); }
+
+    .summary { font-size: 0.86rem; color: #2a2a2a; margin-bottom: 13px; line-height: 1.45; }
+
+    .columns { display: grid; grid-template-columns: 1fr 0.42fr; gap: 28px; }
+    .sec-head {
+      font-family: 'Fraunces Variable', serif;
+      font-weight: 600;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .job { margin-bottom: 11px; }
+    .job:last-child { margin-bottom: 0; }
+    .job-top { display: flex; justify-content: space-between; align-items: baseline; }
+    .job-title { font-family: 'Fraunces Variable', serif; font-weight: 600; font-size: 1.02rem; }
+    .job-dates { font-size: 0.76rem; color: var(--faint); white-space: nowrap; padding-left: 12px; }
+    .job-meta { font-size: 0.83rem; color: var(--accent); margin-bottom: 6px; }
+    .job-meta .loc { color: var(--faint); }
+
+    ul { list-style: none; }
+    li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: #333;
+      margin-bottom: 3px;
+      line-height: 1.38;
+    }
+    li::before { content: "\2014"; position: absolute; left: 0; color: var(--accent); }
+    li strong { font-weight: 600; color: var(--ink); }
+
+    .side-block { margin-bottom: 18px; }
+    .skill-group { margin-bottom: 10px; }
+    .label {
+      font-size: 0.74rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 2px;
+    }
+    .items { font-size: 0.82rem; color: var(--soft); line-height: 1.45; }
+    .deg { font-size: 0.86rem; font-weight: 500; }
+    .inst { font-size: 0.82rem; color: var(--soft); }
+    .yr { font-size: 0.78rem; color: var(--faint); }
+
+    @media print {
+      html, body { background: #fff; padding: 0; }
+      .page { width: 100%; min-height: 0; box-shadow: none; }
+      @page { size: A4; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div>
+        <h1>{contact.name}</h1>
+        <div class="role">{contact.role}</div>
+      </div>
+      <div class="contact">
+        <div class="strong"><a href={`mailto:${contact.email}`}>{contact.email}</a></div>
+        <div>{contact.phone}</div>
+        <div><a href={`https://www.${contact.website}`}>{contact.website}</a></div>
+        <div><a href={`https://www.${contact.linkedin}`}>{contact.linkedin}</a></div>
+      </div>
+    </header>
+
+    <p class="summary">{summary}</p>
+
+    <div class="columns">
+      <div>
+        <div class="sec-head">Experience</div>
+        {recent.map((job) => (
+          <div class="job">
+            <div class="job-top">
+              <span class="job-title" set:html={job.title} />
+              <span class="job-dates" set:html={job.dates} />
+            </div>
+            <div class="job-meta"><Fragment set:html={job.company} /> <span class="loc" set:html={`&middot; ${job.location}`} /></div>
+            <ul>{job.points.map((point) => <li set:html={point} />)}</ul>
+          </div>
+        ))}
+      </div>
+
+      <div>
+        <div class="side-block">
+          <div class="sec-head">Skills</div>
+          {skills.map((group) => (
+            <div class="skill-group">
+              <div class="label">{group.label}</div>
+              <div class="items" set:html={group.items} />
+            </div>
+          ))}
+        </div>
+        <div class="side-block">
+          <div class="sec-head">Education</div>
+          <div class="deg" set:html={education.degree} />
+          <div class="inst">{education.school}</div>
+          <div class="yr" set:html={education.years} />
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

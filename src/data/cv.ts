@@ -1,0 +1,176 @@
+// The single source for the CV. The web page (/cv/) and the PDF (/cv-print/, made into
+// public/james-sparkes-cv.pdf by `npm run cv:pdf`) are both built from this file, so they stay in sync.
+// Text can include simple HTML: <strong> for the bold lead-in, and entities like &ndash;.
+import { yearsExperience } from './career';
+
+export const contact = {
+  name: 'James Sparkes',
+  role: 'Senior Product Designer',
+  email: 'hello@jamessparkes.com',
+  phone: '+44 7580 271986',          // PDF only, not shown on the website
+  website: 'jamessparkes.com',
+  linkedin: 'linkedin.com/in/jamessparkesdesign',
+};
+
+export const summary = `Senior product designer who turns complex, regulated processes into software people can get through quickly. ${yearsExperience} years designing digital products, including B2B2C platforms in healthtech, ticketing, education and hospitality. I own features end to end like a product manager: discovery with customers, scoping the MVP, design, beta testing, then shipping them as real frontend code, cutting clicks, duplicate data entry and admin time.`;
+
+export type Job = { title: string; dates: string; company: string; location: string; points: string[] };
+
+// Jobs in order. The first `recentJobs` appear in full on the one-page PDF; the rest are behind
+// "Earlier experience" on the website.
+export const jobs: Job[] = [
+  {
+    "title": "Senior Product Designer",
+    "dates": "Aug 2025 &ndash; Aug 2026",
+    "company": "wawa fertility",
+    "location": "London / Hybrid",
+    "points": [
+      "<strong>Cut referral handling from 20&ndash;40 minutes per patient to a few minutes</strong>, saving hours of admin a day and letting clinics shrink referral teams (one went from four staff to one), via a referral system with AI-assisted auto-ingestion.",
+      "<strong>Removed manual checking and data re-entry from regulatory reporting</strong> across four regulators (PRISM, BORN, SART, ANZARD) with one model that adapts to any country and validates data upfront.",
+      "<strong>Greatly reduced admin and repeated data entry for every clinic</strong> with one questionnaire builder whose answers feed straight into the clinical system, rolled out to all clinics seamlessly.",
+      "<strong>Helped sign three large clinics that were waiting on it</strong> by designing wawa&rsquo;s first treatment planning system, which also simplified billing and stim sheets: standard templates cover 99% of cases and adapt easily for the tricky 1%.",
+      "<strong>Moved clinic setup from multi-day, in-person training towards self-serve</strong> with a guided setup flow, chosen at the company all-hands as the template for all future implementations.",
+      "<strong>Cut extending a medication from about five minutes to one drag</strong>, saving staff up to an hour or two on busy days; one of many fixes cutting time for doctors, nurses and admin across workflows.",
+      "<strong>Pioneered designing with AI at wawa</strong>, moving design from Figma into the production codebase to <strong>cut developer time on smaller features from 1&ndash;2 days to around an hour</strong>, and pushed for a code-first design system that became the single source of truth for designers and developers.",
+      "<strong>Owned my features end to end like a product manager</strong>: clinic visits and discovery, scoping the MVP, beta testing with clinics, then shipping my own pull requests and rolling out to every clinic."
+    ]
+  },
+  {
+    "title": "Senior UX/UI Designer",
+    "dates": "Feb 2022 &ndash; Aug 2025",
+    "company": "FIXR",
+    "location": "London / Hybrid &middot; incl. freelance 2025",
+    "points": [
+      "<strong>Cited by 30% of high-revenue prospects as a deciding factor in switching to FIXR</strong>: led end-to-end UX for Timed Entry, which became a major sales driver.",
+      "Designed solutions tailored to each prospect&rsquo;s needs that <strong>helped win enterprise organisers worth &pound;100k+ a year on average</strong> away from providers like Ticketmaster, opening up new verticals (museums, exhibitions, visitor attractions).",
+      "<strong>Made onboarding self-serve for all small and medium organisers</strong>, freeing the sales team to focus on large accounts.",
+      "<strong>Helped FIXR land larger clients and grow revenue</strong> by designing across the full product (event creation, checkout, scanning app, dashboards) and its design system."
+    ]
+  },
+  {
+    "title": "Product Designer",
+    "dates": "Jan 2025 &ndash; Apr 2025",
+    "company": "H4 Technologies",
+    "location": "Saudi Arabia / Remote &middot; Freelance",
+    "points": [
+      "Redesigned the core dashboard for an AI-powered ad platform that uses computer vision to track real-world campaign performance.",
+      "Ran UX audits and stakeholder interviews to find the key friction points, then reworked the dashboard&rsquo;s task structure and visual hierarchy.",
+      "Researched user behaviour in the local market and outdoor advertising space to shape a regionally targeted platform."
+    ]
+  },
+  {
+    "title": "Product Designer",
+    "dates": "Jul 2021 &ndash; Feb 2022",
+    "company": "AMBIO-N (CircularSource)",
+    "location": "London &middot; Contract",
+    "points": [
+      "Overhauled the UX of a B2B materials marketplace, improving usability and consistency while communicating each product&rsquo;s environmental impact.",
+      "Designed procurement flows, advanced search and filtering, wishlists, and a sustainability dashboard (carbon footprint, origin, circularity).",
+      "Redesigned the marketing website and built a modular pitch deck for client presentations."
+    ]
+  },
+  {
+    "title": "Product Designer",
+    "dates": "Jan 2021 &ndash; Jul 2021",
+    "company": "Kuula TV",
+    "location": "London &middot; Contract",
+    "points": [
+      "Defined the visual identity and design system for an online yoga teaching platform and its sub-brands.",
+      "Redesigned media management: mobile-first upload flows, sorting and filtering for large libraries, and basic post-upload video editing.",
+      "Designed the marketing website and partner microsites."
+    ]
+  },
+  {
+    "title": "Product Designer",
+    "dates": "Jul 2017 &ndash; Jun 2020",
+    "company": "The Collective",
+    "location": "London &middot; Full-time",
+    "points": [
+      "Lead product designer during rapid growth, digitising staff workflows across the business.",
+      "Designed back-end data management platforms, a members&rsquo; co-living companion app, web apps and the marketing website.",
+      "Designed Acquire, a data-driven land acquisition platform with automated workflows, and improved Colab, a co-living property and finance system.",
+      "Built a shared design system and contributed to the innovation lab&rsquo;s smart home and machine learning work."
+    ]
+  },
+  {
+    "title": "Product Designer",
+    "dates": "May 2016 &ndash; Jun 2016",
+    "company": "Maxus",
+    "location": "London &middot; Contract",
+    "points": [
+      "UX/UI design and QA of data analytics platforms for L&rsquo;Or&eacute;al brands and BT."
+    ]
+  },
+  {
+    "title": "Graphic Designer",
+    "dates": "Feb 2016 &ndash; May 2016",
+    "company": "TMW Unlimited",
+    "location": "London &middot; Contract",
+    "points": [
+      "UX/UI website design and artworking for Sony Mobile, plus print and campaign work for Canon, HSBC and Infinit."
+    ]
+  },
+  {
+    "title": "Product Designer",
+    "dates": "Mar 2015 &ndash; Feb 2016",
+    "company": "Breezie",
+    "location": "London &middot; Full-time",
+    "points": [
+      "UX/UI design for an Android-based operating system for elderly and disabled users, backed by design research and user testing.",
+      "Designed a Samsung SmartThings dashboard."
+    ]
+  },
+  {
+    "title": "UI Designer",
+    "dates": "Mar 2014 &ndash; Mar 2015",
+    "company": "Fabric Worldwide",
+    "location": "London &middot; Full-time",
+    "points": [
+      "UX/UI design for a marketing data analytics platform, and client websites and artwork for Heineken and KFC."
+    ]
+  },
+  {
+    "title": "Product &amp; Visual Designer",
+    "dates": "Mar 2009 &ndash; Feb 2014",
+    "company": "QD Design",
+    "location": "Maidstone &middot; Full-time",
+    "points": [
+      "Designed and built an ecommerce platform, database and warehouse management software.",
+      "Led the rebrand across digital and print, plus advertising, product photography and 3D CAD product design."
+    ]
+  }
+];
+export const recentJobs = 2;
+
+export const skills: { label: string; items: string }[] = [
+  {
+    "label": "Design",
+    "items": "Product &amp; UX/UI design, design systems, prototyping, user research &amp; discovery, interaction design, workflow design, AI-assisted features"
+  },
+  {
+    "label": "Product",
+    "items": "End-to-end feature ownership, scoping &amp; MVP definition, customer discovery &amp; site visits, beta testing, release &amp; rollout"
+  },
+  {
+    "label": "Engineering",
+    "items": "React, Next.js, TypeScript, HTML/CSS, Tailwind, Ruby on Rails (Phlex), WordPress, InstantDB"
+  },
+  {
+    "label": "Data",
+    "items": "Data cleaning &amp; wrangling, regex, spreadsheet modelling, analysis &amp; charting"
+  },
+  {
+    "label": "Tools",
+    "items": "Figma, Linear, GitHub, Git, Claude Code"
+  },
+  {
+    "label": "Domains",
+    "items": "B2B &amp; B2B2C SaaS, healthtech, regulated &amp; clinical software, multi-jurisdiction compliance, ticketing"
+  }
+];
+
+export const education = {
+  "degree": "BA (Hons) Graphic Design &mdash; First Class",
+  "school": "Canterbury Christ Church University",
+  "years": "2010&ndash;2013"
+};

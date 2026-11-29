@@ -7,6 +7,8 @@ const projects = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      // Search results and link previews: what the project is, after its name.
+      seoTitle: z.string().optional(),
       description: z.string(),
       // About page cards: one line on what I did (work) or the gist (personal).
       summary: z.string().optional(),
@@ -16,6 +18,11 @@ const projects = defineCollection({
       kind: z.enum(['Game', 'Mod', 'Tool']).optional(),
       // Work projects only: shown above the title on the homepage, e.g. "2022 – 2025".
       years: z.string().optional(),
+      // Work projects only: my job title there, shown above the highlights.
+      role: z.string().optional(),
+      // Work projects only: headline results shown at the top of the case study.
+      // Optional `category`: a one- or two-word topic shown above the point.
+      highlights: z.array(z.object({ category: z.string().optional(), icon: z.string().optional(), value: z.string(), label: z.string() })).optional(),
       order: z.number(),
       visible: z.boolean().default(true),
       images: z.array(z.object({ src: image(), alt: z.string() })),

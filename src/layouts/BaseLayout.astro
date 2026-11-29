@@ -8,11 +8,20 @@ export interface Props {
   title: string;
   description: string;
   path: string;
+  ogImage?: { src: string; width: number; height: number; alt: string };
+  ogType?: 'website' | 'article' | 'profile';
+  jsonLd?: object;
+  // Keep a page out of search results (the uni blog) while links to it still work
+  noindex?: boolean;
 }
-const { title, description, path } = Astro.props;
+const { title, description, path, ogImage, ogType = 'website', jsonLd, noindex = false } = Astro.props;
+// Netlify sets CONTEXT during its builds. Anything that isn't the live site (the dev branch,
+// deploy previews) is kept out of search results. Local builds have no CONTEXT and are left alone.
+const isLiveSite = !process.env.CONTEXT || process.env.CONTEXT === 'production';
+const hideFromSearch = noindex || !isLiveSite;
 // Netlify serves pages at www with a trailing slash; match that so the canonical isn't a redirect
 const canonicalURL = new URL(path.endsWith('/') ? path : `${path}/`, Astro.site);
-const ogImageURL = new URL('/images/og-image.jpg', Astro.site);
+const ogImageURL = new URL(ogImage?.src ?? '/images/og-image.jpg', Astro.site);
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -21,7 +30,7 @@ const ogImageURL = new URL('/images/og-image.jpg', Astro.site);
     <link rel="preload" href="/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/JetBrainsMono-Medium.woff2" as="font" type="font/woff2" crossorigin>
     <script is:inline>(function(){var t=localStorage.getItem("theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);})();</script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -29,19 +38,26 @@ const ogImageURL = new URL('/images/og-image.jpg', Astro.site);
     <title>{title}</title>
     <meta name="description" content={description}>
     <meta name="author" content="James Sparkes">
+    {hideFromSearch && <meta name="robots" content="noindex, follow">}
 
     <link rel="canonical" href={canonicalURL} />
-    <meta property="og:type" content="website">
+    <meta property="og:type" content={ogType}>
+    <meta property="og:site_name" content="James Sparkes">
     <meta property="og:url" content={canonicalURL}>
     <meta property="og:title" content={title}>
     <meta property="og:description" content={description}>
     <meta property="og:image" content={ogImageURL}>
+    {ogImage && <meta property="og:image:width" content={String(ogImage.width)}>}
+    {ogImage && <meta property="og:image:height" content={String(ogImage.height)}>}
+    {ogImage && <meta property="og:image:alt" content={ogImage.alt}>}
 
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content={canonicalURL}>
     <meta property="twitter:title" content={title}>
     <meta property="twitter:description" content={description}>
     <meta property="twitter:image" content={ogImageURL}>
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
     <link rel="icon" type="image/png" href="/images/favicon.png">
     <link rel="apple-touch-icon" href="/images/webclip.png">
@@ -57,7 +73,7 @@ const ogImageURL = new URL('/images/og-image.jpg', Astro.site);
     {/* A page can swap the floating phone button for its own (the blog uses it for search & filter) */}
     {Astro.slots.has('floating')
       ? <slot name="floating" />
-      : <a class="mobile-download-cv" href="/james-sparkes-cv.pdf" target="_blank" rel="noopener">Download CV <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a>}
+      : <a class="btn btn--solid mobile-download-cv" href="/james-sparkes-cv.pdf" target="_blank" rel="noopener"><span class="btn-label">Download CV</span><svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a>}
 
     <script src="/js/theme.js" defer></script>
     <slot name="scripts" />
