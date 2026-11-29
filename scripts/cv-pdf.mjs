@@ -39,7 +39,8 @@ try {
   const height = await page.evaluate(() => document.querySelector('.page').scrollHeight);
   if (height > 1123) console.warn(`Warning: the CV is ${height}px tall and will run onto a second page (A4 fits 1123px).`);
 
-  await page.pdf({ path: out, format: 'A4', printBackground: true, preferCSSPageSize: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+  // tagged: adds a document structure (headings, lists) that screen readers and CV parsers can use
+  await page.pdf({ path: out, format: 'A4', printBackground: true, preferCSSPageSize: true, tagged: true, outline: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
   await browser.close();
   console.log(`Wrote ${out}`);
 } finally {

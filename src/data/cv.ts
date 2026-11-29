@@ -22,7 +22,7 @@ export const jobs: Job[] = [
   {
     "title": "Senior Product Designer",
     "dates": "Aug 2025 &ndash; Aug 2026",
-    "company": "wawa fertility",
+    "company": "wawa Fertility",
     "location": "London / Hybrid",
     "points": [
       "<strong>Cut referral handling from 20&ndash;40 minutes per patient to a few minutes</strong>, saving hours of admin a day and letting clinics shrink referral teams (one went from four staff to one), via a referral system with AI-assisted auto-ingestion.",
