@@ -88,6 +88,15 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
   </div>
 
   {showContents && (
+    <nav class="contents-rail" data-contents-rail aria-label="On this page" hidden>
+      <p class="contents-rail-title">On this page</p>
+      <ol class="contents-rail-list">
+        {sections.map((h) => <li><a href={`#${h.slug}`} data-slug={h.slug} title={h.text}>{h.text}</a></li>)}
+      </ol>
+    </nav>
+  )}
+
+  {showContents && (
     <div class="contents-picker" data-contents-picker hidden>
       <button type="button" class="contents-picker-button" aria-expanded="false" aria-controls="contents-picker-menu">
         <svg class="contents-picker-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>
@@ -178,7 +187,8 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
 </script>
 
 <script>
-  // Phones: a floating pill shows the section you're reading; tap it to jump to another one
+  // Long case studies: a floating menu shows the section you're reading. On wide screens it's a list in the
+  // empty space left of the content; otherwise a pill at the top that opens the list.
   const picker = document.querySelector<HTMLElement>('[data-contents-picker]');
   if (picker) {
     const button = picker.querySelector<HTMLButtonElement>('.contents-picker-button')!;
@@ -188,7 +198,8 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     const headings = links.map((a) => document.getElementById(a.dataset.slug!)).filter(Boolean) as HTMLElement[];
     // Appears once you've scrolled past What I achieved (the inline list is hidden on phones)
     const start = document.querySelector<HTMLElement>('.project-highlights') || document.querySelector<HTMLElement>('.project-description') || headings[0];
-    const phone = window.matchMedia('(max-width: 767px)');
+    const rail = document.querySelector<HTMLElement>('[data-contents-rail]');
+    const railLinks = rail ? [...rail.querySelectorAll<HTMLAnchorElement>('a')] : [];
 
     const setOpen = (open: boolean) => {
       menu.hidden = !open;
@@ -200,15 +211,17 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     let ticking = false;
     const update = () => {
       ticking = false;
-      const show = phone.matches && start.getBoundingClientRect().bottom < 0;
+      // CSS decides which one shows: the side menu where there's room, otherwise the pill
+      const show = start.getBoundingClientRect().bottom < 0;
       picker.hidden = !show;
+      if (rail) rail.hidden = !show;
       if (!show) { setOpen(false); return; }
       // The current section is the last heading that has reached the top third of the screen
       let current = -1;
       const line = Math.max(150, window.innerHeight * 0.35);
       headings.forEach((h, i) => { if (h.getBoundingClientRect().top < line) current = i; });
       label.textContent = current >= 0 ? headings[current].textContent : 'On this page';
-      links.forEach((a, i) => (i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      [links, railLinks].forEach((list) => list.forEach((a, i) => (i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))));
     };
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
     window.addEventListener('scroll', onScroll, { passive: true });

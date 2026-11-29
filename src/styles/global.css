@@ -2432,22 +2432,26 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-/* Phones: the contents list becomes a floating section picker (ProjectLayout.astro) */
-.contents-picker { display: none; }
-@media (max-width: 767px) {
-    .project-contents { display: none; }
+/* Long case studies: a floating contents menu (ProjectLayout.astro)
+   - wide screens (room left of the back button): a side list, .contents-rail
+   - everywhere else: a pill at the top that opens the list, .contents-picker
+   The content and layout don't move either way. */
+.contents-rail, .contents-picker { display: none; }
+
+@media (max-width: 1449px) {
     .contents-picker:not([hidden]) {
         display: block;
         position: fixed;
-        top: calc(5rem + 0.25rem);
-        left: 1rem;
-        right: 1rem;
+        top: 1rem;
+        /* centred over the content column, right of the 240px sidebar */
+        left: calc(240px + (100% - 240px) / 2);
+        width: min(420px, calc(100% - 240px - 2rem));
+        transform: translateX(-50%);
         z-index: 9;
         animation: contents-in 0.2s ease-out;
     }
-    @keyframes contents-in { from { opacity: 0; transform: translateY(-6px); } }
+    @keyframes contents-in { from { opacity: 0; } }
     .contents-picker-button {
-        --btn-icon: 18px;
         display: flex;
         align-items: center;
         gap: 10px;
@@ -2493,3 +2497,50 @@ html { scroll-behavior: smooth; }
     .contents-picker-menu a::before { content: counter(picker, decimal-leading-zero); color: var(--text-dim); }
     .contents-picker-menu a[aria-current] { background: color-mix(in srgb, var(--text) 8%, transparent); font-weight: 500; }
 }
+@media (max-width: 767px) {
+    .project-contents { display: none; }
+    /* below the fixed phone top bar, full width */
+    .contents-picker:not([hidden]) { top: calc(5rem + 0.25rem); left: 1rem; width: auto; right: 1rem; transform: none; }
+}
+
+/* Wide screens: the list floats in the empty space left of the back button */
+@media (min-width: 1450px) {
+    .contents-rail:not([hidden]) {
+        display: block;
+        position: fixed;
+        top: 1.5rem;
+        /* back button's left edge (content centre - 350px + 3rem - 2rem - 32px), minus a gap and the menu's width */
+        left: calc(240px + (100% - 240px) / 2 - 350px + 3rem - 2rem - 32px - 1.5rem - 190px);
+        width: 190px;
+        max-height: calc(100vh - 3rem);
+        overflow-y: auto;
+        z-index: 4;
+        font-size: 12px;
+        line-height: 1.4;
+        animation: contents-in 0.2s ease-out;
+    }
+    @keyframes contents-in { from { opacity: 0; } }
+    .contents-rail-title {
+        margin-bottom: 0.5rem;
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-dim);
+    }
+    .contents-rail-list { list-style: none; border-left: 1px solid var(--border); }
+    .contents-rail-list a {
+        display: block;
+        margin-left: -1px;
+        padding: 0.3rem 0 0.3rem 0.75rem;
+        border-left: 1px solid transparent;
+        color: var(--text-dim);
+        text-decoration: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .contents-rail-list a:hover { color: var(--text); }
+    .contents-rail-list a[aria-current] { color: var(--text); border-left-color: var(--text); }
+}
+/* Medium screens use the pill at the top, so leave room for it above a heading when jumping */
+@media (min-width: 768px) and (max-width: 1449px) { .project-case-study h2 { scroll-margin-top: 4.5rem; } }
