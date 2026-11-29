@@ -1336,6 +1336,12 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     cursor: zoom-in;
 }
 
+/* Phones: videos and single images don't open the viewer (lightbox.js), so no zoom cursor */
+@media (max-width: 767px) {
+    .project-inline-video video,
+    .project-case-study .ui-window video { cursor: auto; }
+}
+
 [data-theme="dark"] .ui-window {
     outline-color: rgba(255, 255, 255, 0.35);
     box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
