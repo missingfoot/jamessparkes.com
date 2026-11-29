@@ -31,7 +31,7 @@ export const jobs: Job[] = [
       "<strong>Helped sign three large clinics that were waiting on it</strong> by designing wawa&rsquo;s first treatment planning system, which also simplified billing and stim sheets: standard templates cover 99% of cases and adapt easily for the tricky 1%.",
       "<strong>Moved clinic setup from multi-day, in-person training towards self-serve</strong> with a guided setup flow, chosen at the company all-hands as the template for all future implementations.",
       "<strong>Cut extending a medication from about five minutes to one drag</strong>, saving staff up to an hour or two on busy days; one of many fixes cutting time for doctors, nurses and admin across workflows.",
-      "<strong>Pioneered designing with AI at wawa</strong>, moving design from Figma into the production codebase to <strong>cut developer time on smaller features from 1&ndash;2 days to around an hour</strong>, and pushed for a code-first design system that became the single source of truth for designers and developers.",
+      "<strong>Brought designing with AI to wawa early</strong>, moving design from Figma into the production codebase to <strong>cut developer time on smaller features from 1&ndash;2 days to around an hour</strong>, got both Figma-only designers coding with AI, and pushed for a code-first design system shared by designers and developers.",
       "<strong>Owned my features end to end like a product manager</strong>: clinic visits and discovery, scoping the MVP, beta testing with clinics, then shipping my own pull requests and rolling out to every clinic."
     ]
   },
