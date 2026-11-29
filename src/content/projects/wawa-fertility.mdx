@@ -410,7 +410,7 @@ A design system built in the real codebase, not in Figma.
 
 Everyone wanted a design system, and the obvious way to get one quickly was to build it in Figma. The pressure to do that was constant, and I took a lot of flak for pushing back on it, because from the outside it looked like I was holding the design system up.
 
-I turned it down because a Figma design system would have been a second copy of the UI. Designers would maintain it, developers would rebuild it in code, and the two would drift apart, adding a handover at exactly the point where quality was already slipping. I'd seen code-first design systems work well at other companies, and I could see others struggling to keep their Figma versions in step with what actually shipped.
+I turned it down because I'd lived the alternative. In earlier roles I'd maintained a Figma design system alongside a separate component library in the production code, and however hard everyone worked at it, the two never stayed aligned. There is always the version the designer makes and the version the developer builds, and sooner or later they differ. A Figma design system always has to be ported into the developer's environment, so it can never be the single source of truth. At wawa it would also have added a handover at exactly the point where quality was already slipping. I'd seen code-first design systems work well at other companies, and others still struggling to keep their Figma versions in step with what actually shipped.
 
 The cost was real: months without the design system everyone was asking for, while I made the case for the developer time to build it properly in code.
 
