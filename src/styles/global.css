@@ -907,7 +907,7 @@ a.nav-identity {
 }
 
 .project-tags {
-    margin-bottom: 1.75rem;
+    margin-bottom: 1rem;
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -972,7 +972,7 @@ a.nav-identity {
 
 /* Role and years, right under the case study title */
 .project-role {
-    margin: -0.2rem 0 1.5rem;
+    margin: -0.35rem 0 1rem;
     font-size: 14px;
     color: var(--text-dim);
 }
@@ -981,7 +981,7 @@ a.nav-identity {
     font-size: 14px;
     line-height: 1.6;
     color: var(--text);
-    margin-bottom: 3rem;
+    margin-bottom: 1.5rem;
 }
 
 .project-images {
@@ -2222,11 +2222,11 @@ a.nav-identity {
 
 /* Work case studies: headline results at the top */
 .project-highlights {
-    margin: 0 0 3.5rem;
+    margin: 0 0 2rem;
 }
 /* Same look as the case study's own section headings (plain h2) */
 .highlights-title {
-    margin: 0 0 1.5rem;
+    margin: 0 0 0.75rem;
 }
 
 /* Each highlight reads as one sentence with a bold opening, e.g. "Pioneered designing in code…" */
@@ -2237,7 +2237,7 @@ a.nav-identity {
 }
 .highlight {
     display: block;
-    padding: 1.25rem 0;
+    padding: 0.75rem 0;
     font-size: 14px;
     line-height: 1.6;
     color: color-mix(in srgb, var(--text) 78%, var(--bg));
@@ -2255,7 +2255,7 @@ a.nav-identity {
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.2rem;
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.1em;
