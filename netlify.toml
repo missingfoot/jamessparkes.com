@@ -33,3 +33,9 @@
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"
     X-Robots-Tag = "noindex"
+
+# The CV PDF opens in the browser as before, but saves as a name recruiters recognise
+[[headers]]
+  for = "/james-sparkes-cv.pdf"
+  [headers.values]
+    Content-Disposition = 'inline; filename="James-Sparkes-Senior-Product-Designer-CV.pdf"'
