@@ -2568,3 +2568,20 @@ html:has(.nav-mobile.open) .contents-picker {
     html:has(.nav-mobile.open) .nav-mobile-toggle .nav-toggle-open { display: inline; }
     html:has(.nav-mobile.open) .nav-mobile-toggle .nav-toggle-closed { display: none; }
 }
+
+/* Phones: the blog's Filter button sits bottom left, where case studies have the back button */
+@media (max-width: 767px) {
+    .blog-filter-toggle:not([hidden]) {
+        /* a round icon button, the same 50px as the back button on case studies */
+        --btn-icon: 20px;
+        --btn-py: 15px;
+        position: fixed;
+        left: 1rem;
+        bottom: 1.25rem;
+        z-index: 15;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    .blog-filter-toggle .btn-label { display: none; }
+    .blog-filter-toggle:not([hidden]) { width: var(--btn-h); justify-content: center; }
+    .blog-filter-toggle .btn-icon { margin: 0; }
+}

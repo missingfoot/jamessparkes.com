@@ -73,8 +73,8 @@ const ogImageURL = new URL(ogImage?.src ?? '/images/og-image.jpg', Astro.site);
 
     <ContactDialog />
 
-    {/* Phones: bottom dock, in thumb reach. The Menu button (Close while the menu is open), plus a page's own
-        button if it has one (the blog's Filter). Desktop has the sidebar instead. */}
+    {/* Phones: bottom dock, in thumb reach: the Main menu button (Close while the menu is open).
+        Desktop has the sidebar instead. */}
     <div class="mobile-dock">
       <button type="button" class="btn btn--solid nav-mobile-toggle" data-mobile-nav-toggle aria-expanded="false" aria-controls="nav-mobile-panel">
         <span class="btn-label"><span class="nav-toggle-closed">Main menu</span><span class="nav-toggle-open">Close</span></span>
@@ -83,8 +83,9 @@ const ogImageURL = new URL(ogImage?.src ?? '/images/og-image.jpg', Astro.site);
           <svg class="nav-toggle-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </span>
       </button>
-      {Astro.slots.has('floating') && <slot name="floating" />}
     </div>
+    {/* A page's own floating button (the blog's Filter), placed by its own CSS */}
+    {Astro.slots.has('floating') && <slot name="floating" />}
 
     <script src="/js/theme.js" defer></script>
     <slot name="scripts" />
