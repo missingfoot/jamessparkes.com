@@ -1030,47 +1030,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     white-space: nowrap;
 }
 
-/* Tooltip explaining a tag (project pages), on hover, keyboard focus or tap */
-.tag-chip.has-tip {
-    position: relative;
-    cursor: help;
-}
-
-.tag-chip.has-tip::after {
-    content: attr(data-tip);
-    position: absolute;
-    left: 0;
-    top: calc(100% + 6px);
-    z-index: 20;
-    width: max-content;
-    max-width: 240px;
-    padding: 6px 9px;
-    border-radius: 6px;
-    background: var(--text);
-    color: var(--bg);
-    font-size: 12px;
-    line-height: 1.45;
-    white-space: normal;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-    opacity: 0;
-    transform: translateY(-3px);
-    pointer-events: none;
-    transition: opacity 0.12s, transform 0.12s;
-}
-
-.tag-chip.has-tip:hover::after,
-.tag-chip.has-tip:focus-visible::after,
-.tag-chip.has-tip:focus::after {
-    opacity: 1;
-    transform: none;
-}
-
-.tag-chip.has-tip:focus { outline: none; }
-
-.tag-chip.has-tip.tip-left::after {
-    left: auto;
-    right: 0;
-}
 
 /* Role and years, right under the case study title */
 .project-role {
