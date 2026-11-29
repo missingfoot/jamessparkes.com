@@ -49,6 +49,11 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
       </button>
       <a class="btn btn--md btn--solid btn--block nav-download" href="/james-sparkes-cv.pdf" target="_blank" rel="noopener"><span class="btn-label">Download CV</span><svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></a>
     </div>
+    {/* Phones: a dedicated close button, bottom centre where the floating Download CV pill sits */}
+    <button type="button" class="btn btn--solid nav-mobile-close" data-mobile-nav-close>
+      <span class="btn-label">Close</span>
+      <svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
   </div>
 </div>
 
@@ -71,6 +76,9 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     toggle.addEventListener('click', function () {
         setOpen(!isOpen());
     });
+
+    var closer = root.querySelector('[data-mobile-nav-close]');
+    if (closer) closer.addEventListener('click', function () { setOpen(false); toggle.focus(); });
 
     // Tap outside the panel's content (on the panel's own background) closes it.
     panel.addEventListener('click', function (e) {

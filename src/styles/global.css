@@ -2555,3 +2555,17 @@ html:has(.nav-mobile.open) .contents-picker {
     visibility: hidden;
     pointer-events: none;
 }
+
+/* Phones: close button for the main menu, bottom centre (Nav.astro) */
+.nav-mobile-close { display: none; }
+@media (max-width: 767px) {
+    .nav-mobile.open .nav-mobile-close {
+        display: flex;
+        position: fixed;
+        bottom: 1.25rem;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 15;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+}
