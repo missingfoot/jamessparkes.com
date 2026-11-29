@@ -448,10 +448,12 @@ a.nav-identity {
     line-height: 1.6;
     color: var(--text-dim);
 }
+.contact-sent-icon { width: 48px; height: 48px; margin-bottom: 1rem; color: var(--text); }
 .contact-sent-title { font-size: 18px; font-weight: 500; color: var(--text); }
 .contact-sent .btn { margin-top: 1.25rem; }
 .contact-countdown { margin-top: 0.5rem; font-size: 12px; font-variant-numeric: tabular-nums; }
 .contact-form[hidden], .contact-sent[hidden], .contact-error[hidden] { display: none; }
+.contact-dialog:has(.contact-sent:not([hidden])) .contact-intro { display: none; }
 
 @media (max-width: 767px) {
     /* Full-screen takeover on phones: steadier than a sheet when the iOS keyboard comes and goes */
@@ -486,7 +488,6 @@ a.nav-identity {
     .contact-actions .btn { display: flex; width: 100%; justify-content: center; }
     /* Full screen: the thanks message sits in the middle of the screen */
     .contact-dialog[open]:has(.contact-sent:not([hidden])) { display: flex; flex-direction: column; }
-    .contact-dialog:has(.contact-sent:not([hidden])) .contact-intro { display: none; }
     .contact-sent { flex: 1; padding-bottom: 4rem; }
 }
 html:has(.contact-dialog[open]) { overflow: hidden; }
