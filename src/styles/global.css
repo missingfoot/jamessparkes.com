@@ -2252,7 +2252,8 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     color: var(--bubble-text);
     background: var(--bubble);
     border-radius: 0 10px 10px 10px;
-    filter: drop-shadow(0 1px 0.5px rgba(11, 20, 26, 0.13));
+    /* the crisp 1px edge, plus a very soft wide shadow for a little definition (drop-shadow follows the tail too) */
+    filter: drop-shadow(0 1px 0.5px rgba(11, 20, 26, 0.13)) drop-shadow(0 2px 6px rgba(11, 20, 26, 0.06));
 }
 [data-theme="dark"] .about-bubble {
     --bubble: #005c4b;
