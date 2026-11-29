@@ -791,6 +791,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 .cv-job-title {
     font-size: 16px;
     font-weight: 500;
+    line-height: 1.35;
     color: var(--text);
 }
 
@@ -825,8 +826,9 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 .cv-points li:last-child { margin-bottom: 0; }
 
 .cv-points li strong { font-weight: inherit; color: var(--text); }
-/* Emphasis by contrast, not weight: the rest of a highlighted point is lighter */
+/* Each point: a headline on its own line, then the lighter detail underneath, so you can skim the headlines */
 .cv-points li:has(strong) { color: color-mix(in srgb, var(--text) 62%, var(--bg)); }
+.cv-points li strong { display: block; margin-bottom: 0.15rem; }
 
 .cv-points li::before {
     content: "—";

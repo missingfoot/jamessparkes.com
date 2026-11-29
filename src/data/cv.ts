@@ -25,14 +25,14 @@ export const jobs: Job[] = [
     "company": "wawa Fertility",
     "location": "London / Hybrid",
     "points": [
-      "<strong>Cut referral handling from 20&ndash;40 minutes per patient to a minute or two of checking</strong>, saving hours of admin a day and letting clinics shrink referral teams (one went from four staff to one), via a referral system with AI-assisted auto-ingestion.",
-      "<strong>Removed manual checking and data re-entry from regulatory reporting</strong> across four regulators (PRISM, BORN, SART, ANZARD) with one model that adapts to any country and validates data upfront.",
-      "<strong>Greatly reduced admin and repeated data entry for every clinic</strong> with one questionnaire builder whose answers feed straight into the clinical system, rolled out to all clinics seamlessly.",
-      "<strong>Helped sign three large clinics that were waiting on it</strong> by designing wawa&rsquo;s first treatment planning system, which also simplified billing and stim sheets: standard templates cover 99% of cases and adapt easily for the tricky 1%.",
-      "<strong>Moved clinic setup from multi-day, in-person training towards self-serve</strong> with a guided setup flow, chosen at the company all-hands as the template for all future implementations.",
-      "<strong>Cut extending a medication from about five minutes to one drag</strong>, saving staff up to an hour or two on busy days; one of many fixes cutting time for doctors, nurses and admin across workflows.",
-      "<strong>Brought designing with AI to wawa early</strong>, moving design from Figma into the production codebase to <strong>cut developer time on smaller features from 1&ndash;2 days to around an hour</strong>, got both Figma-only designers coding with AI, and pushed for a code-first design system shared by designers and developers.",
-      "<strong>Owned my features end to end like a product manager</strong>: clinic visits and discovery, scoping the MVP, beta testing with clinics, then shipping my own pull requests and rolling out to every clinic."
+      "<strong>Cut referral handling from 20&ndash;40 minutes to a minute or two of checking.</strong> Designed a referral system where AI reads incoming letters, saving hours of admin a day; one clinic went from four referral staff to one.",
+      "<strong>Removed manual checking and re-entry from regulatory reporting.</strong> One data model for four regulators (PRISM, BORN, SART, ANZARD) that adapts to any country and validates data upfront.",
+      "<strong>Ended repeated data entry for every clinic.</strong> A patient question bank whose answers feed straight into the clinical record, rolled out to all clinics.",
+      "<strong>Helped sign three large clinics waiting on treatment planning.</strong> Designed wawa&rsquo;s first treatment planning system: standard templates cover 99% of cases, and it simplified billing and stim sheets.",
+      "<strong>Moved clinic setup towards self-serve.</strong> A guided setup flow, chosen at the company all-hands as the template for future implementations.",
+      "<strong>Cut extending a medication from about five minutes to one drag.</strong> One of many fixes saving doctors, nurses and admin time, up to an hour or two on busy days.",
+      "<strong>Brought designing with AI to wawa early.</strong> Moved design from Figma into the production codebase, cutting developer time on smaller features from 1&ndash;2 days to about an hour; got both Figma-only designers coding with AI and pushed for a code-first design system.",
+      "<strong>Owned my features end to end like a product manager.</strong> Clinic visits and discovery, scoping the MVP, beta testing with clinics, then shipping my own pull requests and rolling out to every clinic."
     ]
   },
   {
@@ -41,10 +41,10 @@ export const jobs: Job[] = [
     "company": "FIXR",
     "location": "London / Hybrid &middot; incl. freelance 2025",
     "points": [
-      "<strong>Cited by 30% of high-revenue prospects as a deciding factor in switching to FIXR</strong>: led end-to-end UX for Timed Entry, which became a major sales driver.",
-      "Designed solutions tailored to each prospect&rsquo;s needs that <strong>helped win enterprise organisers worth &pound;100k+ a year on average</strong> away from providers like Ticketmaster, opening up new verticals (museums, exhibitions, visitor attractions).",
-      "<strong>Made onboarding self-serve for all small and medium organisers</strong>, freeing the sales team to focus on large accounts.",
-      "<strong>Helped FIXR land larger clients and grow revenue</strong> by designing across the full product (event creation, checkout, scanning app, dashboards) and its design system."
+      "<strong>Designed Timed Entry, a deciding factor for 30% of high-revenue prospects switching to FIXR.</strong> Led end-to-end UX; it became a major sales driver and opened up museums, exhibitions and attractions.",
+      "<strong>Helped win enterprise organisers worth &pound;100k+ a year on average.</strong> Designed solutions tailored to each prospect&rsquo;s needs, winning clients from providers like Ticketmaster.",
+      "<strong>Made onboarding self-serve for all small and medium organisers.</strong> Freed the sales team to focus on large accounts.",
+      "<strong>Helped FIXR land larger clients and grow revenue.</strong> Designed across the full product (event creation, checkout, scanning app, dashboards) and its design system."
     ]
   },
   {
@@ -53,9 +53,9 @@ export const jobs: Job[] = [
     "company": "H4 Technologies",
     "location": "Saudi Arabia / Remote &middot; Freelance",
     "points": [
-      "Redesigned the core dashboard for an AI-powered ad platform that uses computer vision to track real-world campaign performance.",
-      "Ran UX audits and stakeholder interviews to find the key friction points, then reworked the dashboard&rsquo;s task structure and visual hierarchy.",
-      "Researched user behaviour in the local market and outdoor advertising space to shape a regionally targeted platform."
+      "<strong>Redesigned the core dashboard for an AI-powered ad platform.</strong> It uses computer vision to track real-world campaign performance.",
+      "<strong>Found and fixed the key friction points.</strong> Ran UX audits and stakeholder interviews, then reworked the dashboard&rsquo;s task structure and visual hierarchy.",
+      "<strong>Shaped a regionally targeted platform.</strong> Researched user behaviour in the local market and outdoor advertising space."
     ]
   },
   {
@@ -64,9 +64,9 @@ export const jobs: Job[] = [
     "company": "AMBIO-N (CircularSource)",
     "location": "London &middot; Contract",
     "points": [
-      "Redesigned search and filtering for a sustainable materials marketplace, <strong>helping buyers find relevant materials 3x faster</strong>.",
-      "Made traceable sustainability data (carbon footprint, origin, circularity) visible on every listing, and built one design system for the marketplace and marketing website.",
-      "Designed the investor deck that <strong>helped raise &pound;1.5M</strong>, and a modular system of 50+ slides for client pitches."
+      "<strong>Helped buyers find relevant materials 3x faster.</strong> Redesigned search and filtering for a sustainable materials marketplace.",
+      "<strong>Made every listing&rsquo;s environmental impact traceable.</strong> Carbon footprint, origin and circularity on every material, and one design system for the marketplace and marketing website.",
+      "<strong>Designed the investor deck that helped raise &pound;1.5M.</strong> Plus a modular system of 50+ slides for client pitches."
     ]
   },
   {
@@ -75,9 +75,9 @@ export const jobs: Job[] = [
     "company": "Kuula TV",
     "location": "London &middot; Contract",
     "points": [
-      "Defined the visual identity and a white-label design system for an online teaching platform and its partner sites.",
-      "Redesigned teachers&rsquo; uploads mobile-first: <strong>5x more uploads, 80% from phones, and 40% more daily active use</strong> after the relaunch.",
-      "Designed partnership pitch decks that <strong>helped the platform grow 300%</strong>."
+      "<strong>Defined the brand and a white-label design system.</strong> For an online teaching platform and its partner sites.",
+      "<strong>5x more uploads, 80% from phones, and 40% more daily active use.</strong> Redesigned teachers&rsquo; uploads mobile-first for the relaunch.",
+      "<strong>Helped the platform grow 300%.</strong> Designed the partnership pitch decks."
     ]
   },
   {
@@ -86,10 +86,10 @@ export const jobs: Job[] = [
     "company": "The Collective",
     "location": "London &middot; Full-time",
     "points": [
-      "Sole product designer through rapid growth, as the number of residents doubled each year.",
-      "Redesigned the internal operations platform (check-in, room allocation, occupancy and pricing), <strong>getting new staff up to speed 40% faster</strong>.",
-      "Designed the resident app that <strong>moved the whole community of around 700 residents off Facebook</strong>, plus a self-service member account and the marketing website.",
-      "Designed Acquire, a land acquisition tool, and occupancy dashboards with the innovation lab, on one shared design system."
+      "<strong>Sole product designer through rapid growth.</strong> The number of residents doubled each year.",
+      "<strong>Got new staff up to speed 40% faster.</strong> Redesigned the internal operations platform: check-in, room allocation, occupancy and pricing.",
+      "<strong>Moved the whole community of around 700 residents off Facebook.</strong> Designed the resident app, plus a self-service member account and the marketing website.",
+      "<strong>Designed Acquire, a land acquisition tool.</strong> Plus occupancy dashboards with the innovation lab, all on one shared design system."
     ]
   },
   {
@@ -98,7 +98,7 @@ export const jobs: Job[] = [
     "company": "Maxus",
     "location": "London &middot; Contract",
     "points": [
-      "UX/UI design and QA of data analytics platforms for L&rsquo;Or&eacute;al brands and BT."
+      "<strong>UX/UI design and QA of data analytics platforms.</strong> For L&rsquo;Or&eacute;al brands and BT."
     ]
   },
   {
@@ -107,7 +107,7 @@ export const jobs: Job[] = [
     "company": "TMW Unlimited",
     "location": "London &middot; Contract",
     "points": [
-      "UX/UI website design and artworking for Sony Mobile, plus print and campaign work for Canon, HSBC and Infinit."
+      "<strong>Website design and artworking for Sony Mobile.</strong> Plus print and campaign work for Canon, HSBC and Infinit."
     ]
   },
   {
@@ -116,8 +116,8 @@ export const jobs: Job[] = [
     "company": "Breezie",
     "location": "London &middot; Full-time",
     "points": [
-      "Co-led the redesign of an accessible Android tablet for older and disabled people, tested with 100+ participants: <strong>90% preferred it to a standard tablet</strong>, and reported ease of use rose 60%.",
-      "Designed the family control panel, a Samsung SmartThings dashboard for care homes, and packaging and guides that <strong>helped grow sales 4x</strong>."
+      "<strong>90% of testers preferred it to a standard tablet.</strong> Co-led the redesign of an accessible Android tablet for older and disabled people, tested with 100+ participants; reported ease of use rose 60%.",
+      "<strong>Helped grow sales 4x.</strong> Designed the family control panel, a Samsung SmartThings dashboard for care homes, and the packaging and guides."
     ]
   },
   {
@@ -126,8 +126,8 @@ export const jobs: Job[] = [
     "company": "Fabric Worldwide",
     "location": "London &middot; Full-time",
     "points": [
-      "Designed new features and a major redesign of FabricOS, a marketing analytics platform tracking big brands&rsquo; web traffic, SEO, ads and social, including interactive charts that worked on touch as well as mouse.",
-      "Helped design the UX of the new KFC UK website, and designed and built microsites and campaign sign-up pages for brands including Heineken."
+      "<strong>Designed new features and a major redesign of FabricOS.</strong> A marketing analytics platform tracking big brands&rsquo; web traffic, SEO, ads and social, with interactive charts that work on touch as well as mouse.",
+      "<strong>Helped design the UX of the new KFC UK website.</strong> And designed and built microsites and campaign sign-up pages for brands including Heineken."
     ]
   },
   {
@@ -136,9 +136,9 @@ export const jobs: Job[] = [
     "company": "QD Design",
     "location": "Maidstone &middot; Full-time",
     "points": [
-      "Replaced a brochure website with a WooCommerce shop and later a premium redesign, <strong>as revenue grew 2.3x</strong>.",
-      "Designed the system the whole business ran on (stock, orders, invoices, contacts, factory orders and quality control), replacing dozens of spreadsheets.",
-      "Designed furniture, shot and edited product photography, and led the rebrand, catalogues, adverts and email campaigns."
+      "<strong>Revenue grew 2.3x.</strong> Replaced a brochure website with a WooCommerce shop and later a premium redesign.",
+      "<strong>Designed the system the whole business ran on.</strong> Stock, orders, invoices, contacts, factory orders and quality control, replacing dozens of spreadsheets.",
+      "<strong>Designed furniture and the brand.</strong> Shot and edited product photography, and led the rebrand, catalogues, adverts and email campaigns."
     ]
   }
 ];
