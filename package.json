@@ -8,7 +8,7 @@
   ],
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/dossier.mjs --public && astro build",
     "preview": "astro preview",
     "test": "node --test",
     "blog:check-links": "node scripts/uniblog/check-links.mjs",
