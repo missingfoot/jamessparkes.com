@@ -2508,11 +2508,12 @@ html { scroll-behavior: smooth; }
     .contents-rail:not([hidden]) {
         display: block;
         position: fixed;
-        top: 1.5rem;
+        /* starts below the back button (1.5rem + 32px), so the arrow doesn't point at the menu */
+        top: 6rem;
         /* back button's left edge (content centre - 350px + 3rem - 2rem - 32px), minus a gap and the menu's width */
         left: calc(240px + (100% - 240px) / 2 - 350px + 3rem - 2rem - 32px - 1.5rem - 190px);
         width: 190px;
-        max-height: calc(100vh - 3rem);
+        max-height: calc(100vh - 7.5rem);
         overflow-y: auto;
         z-index: 4;
         font-size: 12px;
