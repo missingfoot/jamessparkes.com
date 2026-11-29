@@ -415,6 +415,7 @@ a.nav-identity {
     box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
 }
 .contact-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+.contact-intro { margin: -0.5rem 0 1.25rem; font-size: 13px; line-height: 1.6; color: var(--text-dim); }
 .contact-form { display: grid; gap: 1rem; }
 .contact-field { display: grid; gap: 0.35rem; font-size: 13px; color: var(--text-dim); }
 .contact-field input,
@@ -485,6 +486,7 @@ a.nav-identity {
     .contact-actions .btn { display: flex; width: 100%; justify-content: center; }
     /* Full screen: the thanks message sits in the middle of the screen */
     .contact-dialog[open]:has(.contact-sent:not([hidden])) { display: flex; flex-direction: column; }
+    .contact-dialog:has(.contact-sent:not([hidden])) .contact-intro { display: none; }
     .contact-sent { flex: 1; padding-bottom: 4rem; }
 }
 html:has(.contact-dialog[open]) { overflow: hidden; }

@@ -6,11 +6,12 @@
 // A centred dialog on desktop, a sheet from the bottom on phones.
 import CloseButton from './CloseButton.astro';
 ---
-<dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-title">
+<dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-title" aria-describedby="contact-intro">
   <div class="sheet-head contact-head">
-    <h2 id="contact-title" tabindex="-1" autofocus>Get in touch</h2>
+    <h2 id="contact-title" tabindex="-1" autofocus>Let's work together</h2>
     <CloseButton data-contact-close />
   </div>
+  <p class="contact-intro" id="contact-intro">Hiring for a senior product design role, need a designer for a project or contract, or want to collaborate on something? Tell me a bit about it and I'll get back to you.</p>
   <form class="contact-form" name="contact" method="POST" action="/" data-netlify="true" netlify-honeypot="company">
     <input type="hidden" name="form-name" value="contact" />
     <p class="contact-trap" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off" /></label></p>
