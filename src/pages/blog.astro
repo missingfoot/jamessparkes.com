@@ -1,4 +1,5 @@
 ---
+import CloseButton from '../components/CloseButton.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
 import { slugify, byNewest } from '../lib/blog-filter';
@@ -48,9 +49,9 @@ const rendered = await Promise.all(posts.map(async (post) => ({ post, Content: (
       </header>
 
       <div class="blog-controls" id="blog-controls" hidden>
-        <div class="blog-sheet-head">
-          <span>Filter</span>
-          <button type="button" class="blog-sheet-done">Done</button>
+        <div class="sheet-head blog-sheet-head">
+          <h2>Filter</h2>
+          <CloseButton class="blog-sheet-done" label="Close filters" />
         </div>
         <label class="visually-hidden" for="blog-search">Search posts</label>
         <input id="blog-search" class="blog-search" type="search" placeholder="Search posts…" autocomplete="off" />

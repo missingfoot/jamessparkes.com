@@ -1,4 +1,5 @@
 ---
+import ContactDialog from '../components/ContactDialog.astro';
 // src/layouts/BaseLayout.astro
 import '../styles/tokens.css';
 import '../styles/global.css';
@@ -69,6 +70,8 @@ const ogImageURL = new URL(ogImage?.src ?? '/images/og-image.jpg', Astro.site);
             <slot />
         </main>
     </div>
+
+    <ContactDialog />
 
     {/* A page can swap the floating phone button for its own (the blog uses it for search & filter) */}
     {Astro.slots.has('floating')
