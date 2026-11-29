@@ -2401,3 +2401,33 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 
 /* The contact dialog focuses its title on open (for screen readers), so no ring on the X */
 #contact-title:focus { outline: none; }
+
+/* Contents list on long case studies (ProjectLayout.astro) */
+.project-contents { margin-top: 2.5rem; }
+.project-contents-list {
+    list-style: none;
+    counter-reset: contents;
+    columns: 2;
+    column-gap: 2rem;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.project-contents-list li {
+    counter-increment: contents;
+    display: grid;
+    grid-template-columns: 2.2em 1fr;
+    break-inside: avoid;
+    padding: 0.3rem 0;
+}
+.project-contents-list li::before {
+    content: counter(contents, decimal-leading-zero);
+    color: var(--text-dim);
+}
+.project-contents-list a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--border); justify-self: start; }
+.project-contents-list a:hover { border-bottom-color: var(--text); }
+@media (max-width: 640px) { .project-contents-list { columns: 1; } }
+/* Leave room above a section when jumping to it (the phone nav bar is fixed) */
+.project-case-study h2 { scroll-margin-top: 1.5rem; }
+@media (max-width: 767px) { .project-case-study h2 { scroll-margin-top: 5rem; } }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

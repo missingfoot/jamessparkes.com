@@ -18,8 +18,13 @@ export interface Props {
   role?: string;
   years?: string;
   highlights?: { category?: string; icon?: string; value: string; label: string }[];
+  // Section headings from the MDX, for the contents list on long case studies
+  headings?: { depth: number; slug: string; text: string }[];
 }
-const { title, seoTitle, cover, coverAlt, description, tags, images, path, role, years, highlights = [] } = Astro.props;
+const { title, seoTitle, cover, coverAlt, description, tags, images, path, role, years, highlights = [], headings = [] } = Astro.props;
+// Long case studies get a contents list so skimmers can jump to the part they care about
+const sections = headings.filter((h) => h.depth === 2);
+const showContents = sections.length >= 7;
 const pageTitle = seoTitle ? `${title}: ${seoTitle} — James Sparkes` : `${title} — James Sparkes`;
 // Link previews (LinkedIn, Slack, iMessage) show the project's own cover, cropped to 1200×630
 const ogImage = cover
@@ -70,6 +75,15 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
           ))}
         </ul>
       </section>
+    )}
+
+    {showContents && (
+      <nav class="project-contents" aria-labelledby="contents-heading">
+        <h2 id="contents-heading" class="highlights-title">On this page</h2>
+        <ol class="project-contents-list">
+          {sections.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+        </ol>
+      </nav>
     )}
   </div>
 
