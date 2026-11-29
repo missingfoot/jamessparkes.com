@@ -103,7 +103,7 @@ const timelineGroups = [
     <div class="timeline-tabs" role="tablist" aria-label="Projects" hidden>
       {timelineGroups.map((group, i) => (
         <button type="button" class="timeline-tab" role="tab" id={`tab-${group.category}`} aria-controls={`panel-${group.category}`} aria-selected={i === 0 ? 'true' : 'false'} data-tab={group.category}>
-          {group.label} <span class="timeline-tab-count">{group.projects.length}</span>
+          {group.label}
         </button>
       ))}
     </div>
