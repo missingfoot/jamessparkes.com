@@ -205,8 +205,6 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
       menu.hidden = !open;
       button.setAttribute('aria-expanded', String(open));
       picker.classList.toggle('is-open', open);
-      // Hide the page's floating buttons while the menu covers the page
-      document.documentElement.classList.toggle('contents-menu-open', open);
       if (open) menu.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView({ block: 'center' });
     };
 
