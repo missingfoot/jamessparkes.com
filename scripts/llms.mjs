@@ -1,0 +1,159 @@
+// AI-readable copies of the website, built from the same sources as the site (src/data/cv.ts and
+// src/content/projects/*.mdx) before every build, so they always match what's live:
+//   public/llms-full.txt  everything (About, CV, every case study and personal project) in one file
+//   public/llms.txt       a short index, following the llms.txt convention
+// No email or phone: the contact line points to the contact form.
+import { build } from 'esbuild';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import yaml from 'js-yaml';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const tmp = fileURLToPath(new URL('../node_modules/.cache/llms-data.mjs', import.meta.url));
+const site = 'https://www.jamessparkes.com';
+
+// CV data and years of experience, via a temporary bundle of the TypeScript sources
+await build({ stdin: { contents: "export * from './src/data/cv.ts'; export * from './src/data/career.ts';", resolveDir: root, loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', outfile: tmp, logLevel: 'silent' });
+const { contact, summary, jobs, skills, education, yearsExperience } = await import(`${pathToFileURL(tmp).href}?t=${Date.now()}`);
+await rm(tmp, { force: true });
+
+// HTML in the CV data: keep the text, turn entities into characters
+const plain = (s = '') => s.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&ndash;/g, '–').replace(/&mdash;/g, '—').replace(/&middot;/g, '·').replace(/&rsquo;/g, '’').replace(/&lsquo;/g, '‘').replace(/&pound;/g, '£').replace(/&amp;/g, '&').replace(/&eacute;/g, 'é');
+
+// The About page intro and bio, from the page source
+const about = await readFile(`${root}src/pages/index.astro`, 'utf8');
+const aboutParas = [...about.matchAll(/<p(?: class="about-intro")?>([\s\S]*?)<\/p>/g)]
+  .map((m) => plain(m[1].replace(/\{yearsExperience\}/g, yearsExperience)).replace(/\s+/g, ' ').trim())
+  .filter((t) => t.length > 80);
+const availability = plain((about.match(/<p class="about-bubble">([\s\S]*?)<\/p>/) || [])[1] || '');
+
+// MDX case study body → readable Markdown: drop imports, images, videos and layout wrappers, keep the words
+const mdxToMarkdown = (body) => body
+  .split('\n')
+  .filter((l) => !/^import\s/.test(l))
+  .join('\n')
+  .replace(/<figure[\s\S]*?<\/figure>/g, '')
+  .replace(/<InlineVideo[^>]*\/>/g, '')
+  .replace(/<Image[^>]*\/>/g, '')
+  .replace(/<video[\s\S]*?<\/video>/g, '')
+  .replace(/<KVHeading>([\s\S]*?)<\/KVHeading>/g, '**$1**')
+  .replace(/<KV term="([^"]*)" desc="([^"]*)"\s*\/>/g, '- **$1:** $2')
+  .replace(/<\/?KVGroup>/g, '')
+  .replace(/<div class="project-images[\s\S]*?\n<\/div>/g, '')
+  .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
+  .replace(/<svg[\s\S]*?<\/svg>/g, '')
+  .replace(/<\/?(div|p|span)[^>]*>/g, '')
+  .replace(/\]\((\/[^)]*)\)/g, `](${site}$1)`)
+  // Case study headings sit under the project's own heading in this file, so move them down two levels
+  .replace(/^(#{2,4}) /gm, (m, h) => '#'.repeat(h.length + 2) + ' ')
+  .replace(/\n{3,}/g, '\n\n')
+  .trim();
+
+const dir = `${root}src/content/projects/`;
+const projects = [];
+for (const file of await readdir(dir)) {
+  if (!file.endsWith('.mdx')) continue;
+  const raw = await readFile(dir + file, 'utf8');
+  const [, fm, body] = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const data = yaml.load(fm);
+  if (data.visible === false) continue;
+  projects.push({ slug: file.replace(/\.mdx$/, ''), data, body: mdxToMarkdown(body) });
+}
+const byOrder = (a, b) => a.data.order - b.data.order;
+const work = projects.filter((p) => (p.data.category || 'work') === 'work').sort(byOrder);
+const personal = projects.filter((p) => p.data.category === 'personal').sort(byOrder);
+
+const projectSection = (p) => {
+  const d = p.data;
+  const url = `${site}/${d.category || 'work'}/${p.slug}/`;
+  const lines = [`### ${d.title}`, ''];
+  const meta = [d.role, d.years, d.kind].filter(Boolean).join(' · ');
+  if (meta) lines.push(`**${meta}**  `);
+  lines.push(`Case study: ${url}`, '');
+  lines.push(d.description, '');
+  if (d.tags?.length) lines.push(`**Skills and topics:** ${d.tags.join(', ')}`, '');
+  if (d.highlights?.length) {
+    lines.push('**What I achieved:**');
+    for (const h of d.highlights) lines.push(`- ${h.category ? `${h.category}: ` : ''}${h.value} ${h.label}`);
+    lines.push('');
+  }
+  lines.push(p.body, '');
+  return lines.join('\n');
+};
+
+const out = `# James Sparkes
+
+Everything on ${site} in one file: the About page, the full CV and every case study. Generated from the website's own content, so it always matches the site.
+
+## How to use this (for an AI writing a cover letter or application)
+
+- Write as James, in British English, in a warm, direct, plain voice. No buzzwords or filler ("passionate", "leverage", "synergy").
+- Only use facts from this file. Never invent numbers, clients, titles or results.
+- Results at wawa Fertility come from clinic feedback, beta testing and post-release reviews, not product analytics (wawa had none). Describe them that way, and don't present them as measured metrics.
+- Match the role: lead with wawa Fertility for healthtech, regulated or clinical software; FIXR for marketplaces, ticketing, payments, checkout or B2B SaaS; Breezie for accessibility; QD Design for ecommerce, operations or breadth; Design Mode for design tools, design systems or design engineering.
+- Link to the most relevant case study rather than summarising everything.
+- Keep a cover letter under about 250 words unless asked otherwise.
+
+## Contact and availability
+
+- Name: ${contact.name}
+- Title: ${contact.role}
+- Location: London, UK
+- Availability: ${availability}
+- Website: ${site}
+- LinkedIn: https://www.${contact.linkedin}
+- Contact: ${site}/?contact (contact form)
+- Experience: ${yearsExperience} years
+
+## About
+
+${aboutParas.join('\n\n')}
+
+## CV summary
+
+${plain(summary)}
+
+## Experience
+
+${jobs.map((j) => `### ${plain(j.title)}, ${plain(j.company)}\n${plain(j.dates)} · ${plain(j.location)}\n\n${j.points.map((pt) => `- ${plain(pt)}`).join('\n')}`).join('\n\n')}
+
+## Skills
+
+${skills.map((g) => `- **${g.label}:** ${plain(g.items)}`).join('\n')}
+
+## Education
+
+${plain(education.degree)}, ${education.school}, ${plain(education.years)}
+
+## Work case studies
+
+${work.map(projectSection).join('\n---\n\n')}
+
+## Personal projects
+
+${personal.map(projectSection).join('\n---\n\n')}
+`;
+
+await writeFile(`${root}public/llms-full.txt`, out);
+// The short index (llms.txt convention): who this is and where everything lives
+const index = `# James Sparkes
+
+> ${contact.role} in London with ${yearsExperience} years of experience, designing complex software for healthtech and B2B SaaS, from user research to production code. ${availability}.
+
+Everything on this website in one file, kept up to date on every build: ${site}/llms-full.txt
+
+## Work case studies
+
+${work.map((p) => `- [${p.data.title}](${site}/work/${p.slug}/): ${p.data.summary || p.data.description}`).join('\n')}
+
+## Personal projects
+
+${personal.map((p) => `- [${p.data.title}](${site}/personal/${p.slug}/): ${p.data.summary || p.data.description}`).join('\n')}
+
+## More
+
+- [CV](${site}/cv/)
+- [Contact](${site}/?contact)
+`;
+await writeFile(`${root}public/llms.txt`, index);
+console.log(`Wrote public/llms-full.txt (${out.split(/\s+/).length} words) and public/llms.txt`);

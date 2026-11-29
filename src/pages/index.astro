@@ -6,13 +6,6 @@ import portraitDark from '../assets/images/james-sparkes-dark.jpg';
 import portraitLight from '../assets/images/james-sparkes-light.jpg';
 import { yearsExperience } from '../data/career';
 
-// Cards show three tags, skipping ones every project shares; the full list is on each case study
-const GENERIC_TAGS = new Set(['ux design', 'ui design', 'product design', 'ui/ux design']);
-const cardTags = (tags: string[]) => {
-  const specific = tags.filter((t) => !GENERIC_TAGS.has(t.toLowerCase()));
-  return (specific.length >= 3 ? specific : [...specific, ...tags.filter((t) => GENERIC_TAGS.has(t.toLowerCase()))]).slice(0, 3);
-};
-
 const portraitDarkImg = await getImage({ src: portraitDark, width: 320, height: 320 });
 const portraitLightImg = await getImage({ src: portraitLight, width: 320, height: 320 });
 
@@ -133,7 +126,7 @@ const timelineGroups = [
                   <div class="timeline-thumb">
                     {cover && <Image src={cover} alt="" width={1200} widths={[600, 900, 1200, 1600]} sizes="(max-width: 640px) 100vw, 700px" loading="lazy" />}
                   </div>
-                  <div class="timeline-tags">{cardTags(project.data.tags).map((t) => <span class="tag-chip">{t}</span>)}</div>
+                  <div class="timeline-tags">{project.data.tags.map((t) => <span class="tag-chip">{t}</span>)}</div>
                 </a>
               </li>
             );
