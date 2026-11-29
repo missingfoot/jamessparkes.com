@@ -36,7 +36,7 @@ export const jobs: Job[] = [
     ]
   },
   {
-    "title": "Senior UX/UI Designer",
+    "title": "Senior Product Designer",
     "dates": "Feb 2022 &ndash; Aug 2025",
     "company": "FIXR",
     "location": "London / Hybrid &middot; incl. freelance 2025",

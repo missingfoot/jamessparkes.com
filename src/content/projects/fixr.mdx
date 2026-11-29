@@ -1,29 +1,37 @@
 ---
 title: "FIXR"
-seoTitle: "event ticketing platform UX case study"
-description: "At FIXR I redesigned and optimised key experiences for an events ticketing platform. Improved organiser onboarding, increased ticket sales, and stronger client retention. Delivered mobile-first, user-centric solutions across analytics, CRM tools, and ticket buyer journeys. Developed scalable design systems and branded integrations to support growth, streamline operations, and win clients ranging between £20k-120k per year revenue each including a £1m client."
-summary: "Redesigned organiser onboarding, analytics, CRM and ticket-buying journeys, built the design systems, and delivered custom designs and features for large clients, helping win accounts worth up to £1m a year."
-tags: ["UI design", "UX design", "Design system", "Rapid prototyping"]
+seoTitle: "event ticketing and timed entry UX case study"
+description: "At FIXR I designed features that won bigger clients for a mobile-first ticketing platform: Timed Entry, which opened up museums and attractions, add-ons and a checkout builder that raised order values, a digital Freshers Pass, Insights, the Message Centre and self-serve onboarding."
+summary: "Designed Timed Entry, add-ons and a checkout builder, a digital Freshers Pass, Insights and the Message Centre, helping win enterprise organisers worth £100k+ a year and the largest worth £1m."
+tags: ["Product design", "UX design", "UI design", "Mobile-first design", "Checkout design", "Data visualisation", "Design systems", "Rapid prototyping", "B2B SaaS"]
 order: 1
 years: "2022 – 2025"
-role: "Senior UX/UI Designer"
+role: "Senior Product Designer"
 highlights:
   - category: "Sales"
     icon: "ticket"
-    value: "30%"
-    label: "of high-revenue prospects named Timed Entry as a reason to switch"
+    value: "A feature big clients switched for."
+    label: "Timed Entry was a deciding factor for 30% of high-revenue prospects, and opened FIXR up to museums, exhibitions and attractions."
   - category: "Revenue"
     icon: "coins"
-    value: "£100k+"
-    label: "average yearly value of enterprise organisers won"
-  - category: "Revenue"
-    icon: "coins"
-    value: "£1m"
-    label: "a year from the largest client won"
+    value: "Bigger clients, bigger contracts."
+    label: "Designs tailored to each prospect helped win enterprise organisers worth £100k+ a year on average, the largest worth £1m."
+  - category: "Checkout"
+    icon: "cart"
+    value: "More from every order."
+    label: "Add-ons and a checkout builder raised average order value by 15% for the organisers using them."
+  - category: "Growth"
+    icon: "trend"
+    value: "A declining product, turned around."
+    label: "A digital Freshers Pass took one students' union from 10 to 42 events and reversed five years of falling sales."
+  - category: "Websites"
+    icon: "layers"
+    value: "One system, dozens of brands."
+    label: "A modular website and app system I used to design dozens of bespoke websites for event organisers."
   - category: "Onboarding"
     icon: "rocket"
-    value: "Self-serve"
-    label: "onboarding for all small and medium organisers"
+    value: "Organisers who set themselves up."
+    label: "Self-serve sign-up, first event and payouts for every small and medium organiser, so sales could focus on big accounts."
 visible: true
 images:
   - src: "../../assets/images/fixr-01.jpg"
@@ -38,210 +46,243 @@ images:
     alt: "FIXR timed entry checkout on desktop and mobile: picking a date and time slot, then choosing admission tickets"
 ---
 
-import KV from '../../components/KV.astro';
-import KVGroup from '../../components/KVGroup.astro';
-import KVHeading from '../../components/KVHeading.astro';
+import { Image } from 'astro:assets';
+import timedSetup from '../../assets/images/fixr-timed-entry-setup.jpg';
+import timedCheckout from '../../assets/images/fixr-timed-entry-checkout.jpg';
+import timedDesktop from '../../assets/images/fixr-timed-entry-desktop.jpg';
+import addOnsBuilder from '../../assets/images/fixr-add-ons-builder.jpg';
+import addOnsCheckout from '../../assets/images/fixr-add-ons-checkout.jpg';
+import freshersPass from '../../assets/images/fixr-freshers-pass.jpg';
+import insightsDashboard from '../../assets/images/fixr-insights-dashboard.jpg';
+import insightsBenchmarks from '../../assets/images/fixr-insights-benchmarks.jpg';
+import messageCompose from '../../assets/images/fixr-message-compose.jpg';
+import messageAttendee from '../../assets/images/fixr-message-attendee.jpg';
+import mapMaker from '../../assets/images/fixr-map-maker.jpg';
 
 ## Overview
 
-FIXR is a mobile-first ticketing and event management platform empowering event organisers worldwide to sell tickets, manage attendees, and streamline event operations. As a UX designer at FIXR, I worked on various projects ranging from small feature enhancements to larger, headline functionality. Our customer base includes both small, self-serve organisers and larger-scale clients, whose feedback often guided iterative improvements to the product.
+FIXR is a mobile-first ticketing platform. Organisers, from student unions and club nights to festivals, showgrounds and venues, use it to sell tickets, run their events and get people through the door. FIXR earns a share of every ticket sold, so winning bigger organisers and helping them sell more was the whole game.
 
-One of my most significant projects involved designing a new customer messaging platform to help organisers send notifications, marketing messages, and critical service updates.
+I was one of a few product designers, and I owned some of the platform's biggest features from first idea to release: Timed Entry, add-ons and the checkout builder, the digital Freshers Pass, Insights and the Message Centre. My work spanned the ticket buyer's app and website, the organiser dashboard, the Entry Manager scanning app and the design system, and I worked closely with product managers, engineers, and the sales and account teams who were talking to clients every day.
 
-### Tasks & responsibilities
+## How I worked
 
-<KVGroup>
-  <KV term="Cross-functional collaboration" desc="Collaborated with cross-functional teams (product, development, sales, and customer relations) to identify user needs and translate them into design requirements." />
-  <KV term="Research & testing" desc="Conducted user research, competitive analysis, and iterative testing sessions to inform design decisions." />
-  <KV term="End-to-end ownership" desc="Led the end-to-end design process for the customer messaging platform, from initial research to developer handoff." />
-  <KV term="Balancing constraints" desc="Balanced user needs, business requirements, and technical constraints to deliver an impactful solution." />
-</KVGroup>
+### Mobile first, for organisers too
 
-## Project: Data-driven ticketing insights
+Ticket buyers were almost all on their phones, but so were organisers: checking sales on the way to a venue, changing an event at the door. Many competitors' dashboards barely worked on a phone. I designed every organiser tool to work fully on mobile first, then scaled it up to desktop.
 
-### Problem
+### Close to sales
 
-Event organizers needed to view and compare multiple datasets (e.g., revenue, ticket sales, demographics) in a way that was intuitive and not overwhelming. The system we designed would need to be able to handle large amounts of data and be reusable for future metrics and chart types.
+Sales and account managers knew exactly why deals were won and lost, so I worked with them directly. That meant client-specific prototypes for pitches, features shaped around what high-value prospects kept asking for, and quick turnarounds when a big opportunity came in.
 
-### Contributions
+### Working with what exists
 
-<KVGroup>
-  <KV term="Insights feature" desc="Led the design of Insights, a feature aimed at securing new clients by offering superior data insights and benchmarks compared to competitors." />
-  <KV term="Metric definition" desc="Worked with a data analyst to identify key metrics based on client and stakeholder feedback." />
-  <KV term="Event comparison" desc="Designed a system to compare any event with multiple others, as long as they had sufficient sales data." />
-  <KV term="Scalable charts" desc="Researched and designed scalable, reusable charts to handle multiple datasets and future metrics." />
-  <KV term="Mobile-first design" desc="Ensured mobile-first design, making all charts and controls fully functional and intuitive on mobile devices." />
-  <KV term="Data clarity" desc="Added clear signposting and explanations to help users interpret complex data accurately, especially for metrics where trends (e.g., &quot;up&quot; or &quot;down&quot;) could have varying implications." />
-</KVGroup>
+FIXR's platform had grown over years, and rebuilding the backend for every new feature wasn't an option. A lot of my best work came from finding a way to deliver a big new capability on top of the systems we already had, then designing it so organisers never had to think about what was underneath.
 
-### Challenges and solutions
+### One design system
 
-<KVHeading>Charting</KVHeading>
+Every feature I designed extended FIXR's design system, so new components like time slot pickers, capacity indicators and checkout builder blocks worked consistently across the buyer app, the organiser dashboard and Entry Manager.
 
-<KVGroup>
-  <KV term="Scalable and reusable charts" desc="Designing charts that could handle multiple datasets and adapt to future needs." />
-  <KV term="Solution" desc="Created a flexible, reusable charting system inspired by research into best practices across various platforms." />
-</KVGroup>
+## Timed Entry
 
-<KVHeading>Mobile experience</KVHeading>
+### Why
 
-<KVGroup>
-  <KV term="Mobile-first design" desc="Many competitors' dashboards were either non-functional or buggy on mobile." />
-  <KV term="Solution" desc="Prioritised mobile-first design, ensuring seamless functionality and usability on smaller screens." />
-</KVGroup>
+FIXR couldn't sell tickets in time slots. That ruled out whole categories of organisers: museums, exhibitions, visitor attractions and anything else where people book a time to arrive. Competitors offered time slots, even if their versions were clunky, and the sales team kept losing high-value leads because of it.
 
-<KVHeading>Data clarity</KVHeading>
+Fixing it wasn't just a feature request. It was a way into markets FIXR couldn't reach at all.
 
-<KVGroup>
-  <KV term="Clear data interpretation" desc="Some metrics (e.g., ticket sales trends) could be ambiguous—what looked positive might not always be good." />
-  <KV term="Solution" desc="Added contextual explanations and clear signposting to ensure users could interpret data accurately." />
-</KVGroup>
+### What I did
 
-### Reflections & key takeaways
+I led the design of Timed Entry across the whole platform, from creating an event to scanning tickets at the door.
 
-<KVGroup>
-  <KV term="Powerful tool" desc="Delivered a powerful tool for event organisers, helping them make data-driven decisions." />
-  <KV term="Positive feedback" desc="Received overwhelmingly positive feedback from users." />
-  <KV term="Future potential" desc="Laid the groundwork for Insights to become a paid subscription in the future." />
-  <KV term="Career highlight" desc="One of the most challenging and rewarding projects of my career." />
-  <KV term="Problem solving" desc="Loved solving complex problems like mobile responsiveness and clear data interpretation." />
-  <KV term="Competitive edge" desc="Proud to have created a feature that set FIXR apart from competitors and helped event organisers grow their businesses." />
-</KVGroup>
+- Built on what we had: the backend could only treat each time slot as its own event. Rather than wait for a rebuild, I redesigned event duplication into a step-by-step flow for creating a series of linked time slots, with clearer copy and slots visually grouped together, so organisers saw one timed event, not dozens of copies.
+- A new event type: organisers choose a timed-entry event up front, then set each slot by duration or by start and end time, with its own capacity and the ticket types it applies to.
+- A calendar buyers can read at a glance: dates show at a glance whether they have limited tickets or are sold out with add-ons still available, and times show how long each slot lasts.
+- Never lose track of your time: the chosen date and time stay pinned at the top of every step of checkout, including add-ons, with a quick way to change them.
+- Capacity without clutter: real-time availability indicators that fit FIXR's existing visual language, rather than walls of numbers.
+- The right people at the right time: a link into Entry Manager meant door staff only let ticket holders in during their slot.
+- Reporting by slot: sales and attendance broken down by time slot in the organiser's dashboards.
 
-## Project: Customer messaging platform
+<figure class="project-figure">
+  <Image src={timedSetup} alt="FIXR organiser app on phones: setting a time slot's start time, duration and capacity and linking ticket types, and the list of time slots for an event" loading="lazy" />
+  <figcaption>Organisers set each slot's time, capacity and ticket types, all from their phone.</figcaption>
+</figure>
 
-### Project context
+<figure class="project-figure">
+  <Image src={timedCheckout} alt="FIXR timed entry checkout on phones: a calendar showing dates with limited tickets or only add-ons left, a choice of times, then add-ons with the chosen time pinned at the top" loading="lazy" />
+  <figcaption>Buyers pick a date and time, and their choice stays visible through the rest of checkout.</figcaption>
+</figure>
 
-To remain competitive and to outperform existing event management competitors, I was tasked with creating a robust messaging platform for FIXR's event organisers. The new platform needed to address three major workflows:
+### Result
 
-- Sending event notifications
-- Dispatching marketing messages
-- Delivering critical service updates
+Timed Entry became one of FIXR's biggest selling points. 30% of incoming high-revenue prospects named it as a deciding factor, and it helped win enterprise organisers worth over £100k a year on average, many of them leaving long contracts with legacy platforms. It opened up museums, exhibitions and visitor attractions as new markets, and the pinned selection and clear availability cut down on confused buyers and complaints.
 
-### Problem
+### What I'd do differently
 
-Prior to this project, organisers could only send basic, single-event notifications—one at a time, with no scheduling options and minimal customisation. This limited their ability to communicate effectively with attendees, especially when promoting multiple events or sending segmented marketing campaigns.
+Building on event duplication got Timed Entry to market fast, but organisers running months of daily slots still had a lot of setup to do. I'd push earlier for the proper calendar-based slot builder that this release laid the groundwork for.
 
-### Goals
+## Add-ons and the checkout builder
 
-<KVGroup>
-  <KV term="Scheduling" desc="Enable organisers to schedule messages in advance for better workflow management." />
-  <KV term="Multi-event promotion" desc="Allow organisers to promote multiple events simultaneously." />
-  <KV term="Customisation & branding" desc="Let organisers use their own copy, tone of voice, and visual branding in messages." />
-  <KV term="Service emails & critical updates" desc="Provide a clear path for sending important service messages (e.g., event changes, cancellations)." />
-</KVGroup>
+### Why
 
-### Constraints & considerations
+Organisers couldn't sell anything but tickets in FIXR's checkout: no parking, merchandise, VIP upgrades, food packages or camping. That left money on the table for them and for FIXR. Competitors offered extras, but their checkouts were often cluttered and confusing, and every organiser's needs were different, from a single parking pass to a festival's full range of accommodation.
 
-<KVGroup>
-  <KV term="Risk of misuse" desc="Granting organisers the power to send potentially thousands of emails or messages at once posed a reputational and compliance risk. We needed to implement checks and safeguards to prevent nefarious or spam-like behaviour." />
-  <KV term="Technical feasibility" desc="Creating a scalable messaging system required buy-in from engineering to ensure performance and reliability especially with new added complex systems like timed entry." />
-  <KV term="Timeline & scope" desc="We had to deliver a manageable first release that could be iterated on, based on customer feedback." />
-</KVGroup>
+The challenge was to make checkout far more powerful without losing the simplicity that made FIXR's checkout convert well.
 
-### Research
+### What I did
 
-<KVGroup>
-  <KV term="Competitor analysis" desc="I examined popular CRM tools and direct competitors in the event ticketing space. This helped me understand how others approached messaging workflows, audience segmentation, and brand customisation, as well as how they mitigated misuse (e.g., permissions, throttling, and content guidelines)." />
-</KVGroup>
+- A checkout builder: organisers build their own checkout from pages and sections, adding tickets and add-ons, reordering them and grouping them into categories like Extras or Accommodation.
+- Rich, branded upsells: sections can have their own images, videos, headings and descriptions, so organisers sell extras the way they'd sell them on their own website.
+- Live preview: organisers see exactly what buyers will see as they build, which made even complex checkouts approachable.
+- Optional, never in the way: add-on steps are clearly optional, with signposting and progress indicators, so buyers who only want a ticket aren't slowed down.
+- Works with everything: add-ons fit into Timed Entry, including add-ons tied to a time slot.
+- Fully mobile: organisers can build, preview and manage their checkout on a phone.
 
-### Stakeholder questioning
+I researched leading ecommerce and ticketing checkouts first, and refined the builder with a major organiser during rollout, which gave us real-world feedback before every organiser had it.
 
-<KVGroup>
-  <KV term="Accounts team & customer relations" desc="Provided insights into common client requests and pain points." />
-  <KV term="Terminology familiarity" desc="Using language and structures familiar to CRM users would reduce the learning curve." />
-  <KV term="Audience segmentation" desc="Offering a way to segment attendee groups (e.g., VIPs, repeat customers) was highly desired." />
-  <KV term="Robust safeguards" desc="Mechanisms to prevent spam and abuse (e.g., admin approvals, daily send limits for new accounts)." />
-</KVGroup>
+<figure class="project-figure">
+  <Image src={addOnsBuilder} alt="FIXR checkout builder on phones: an Extras section with an image and description, a list of accommodation add-ons, moving a ticket between pages, and page settings" loading="lazy" />
+  <figcaption>The checkout builder: pages, sections and add-ons that organisers arrange themselves.</figcaption>
+</figure>
 
-### Ideation & collaboration
+<figure class="project-figure">
+  <Image src={addOnsCheckout} alt="FIXR checkout on phones with add-ons: an accommodation step showing campervans with photos and prices, premium tickets, and the order summary with tickets and a live-in vehicle" loading="lazy" />
+  <figcaption>What buyers see: extras sold with photos and descriptions, alongside their tickets.</figcaption>
+</figure>
 
-Workshops with stakeholders from various departments revealed what features to potentially include in the MVP:
+### Result
 
-<KVGroup>
-  <KV term="Accounts team" desc="Prioritised must-have features based on demand such as multi-event promotions, scheduling." />
-  <KV term="Customer relations" desc="Provided insights into common client requests and pain points and prioritised service updates." />
-  <KV term="Engineering" desc="Balanced feasibility and timeline constraints by prioritising features that were most likely to be successful in short term and made designs with additional feature sets for future iterations." />
-  <KV term="Product" desc="Prioritised technical requirements like working with other systems such as timed entry." />
-</KVGroup>
+Organisers using add-ons saw average order value rise by 15%, and 22% more revenue before the event from advance sales of merchandise and upgrades. It quickly became a must-have for larger organisers, and the combination of flexibility, branding and mobile editing was something competitors didn't offer.
 
-From these workshops product management created a feature roadmap with clear priorities for the final product where I prioritised and created a prototype from which to get further feedback from the team and stakeholders for an MVP that could be delivered on time by engineering.
+## Freshers Pass
 
-<KVGroup>
-  <KV term="Low-fidelity wireframes" desc="Started by mapping out user flows for scheduling messages, creating segmented lists, and customising templates." />
-  <KV term="Interactive prototypes" desc="Using Figma, built mid- to high-fidelity prototypes to simulate key interactions (e.g., segment selection, scheduling calendar)." />
-  <KV term="Feedback rounds" desc="After each iteration, gathered input from internal stakeholders." />
-  <KV term="Onboarding" desc="Ensured the interface was straightforward, with step-by-step flows for new users." />
-  <KV term="Templates" desc="Added pre-built templates for recurring communications." />
-  <KV term="Send safeguards" desc="Implemented sign-posting before sending campaigns, including confirmations and potential send limits for new accounts." />
-  <KV term="Scope trimming" desc="Cut certain advanced features (like complex audience segmentation rules) to keep the first release focused and deliverable." />
-</KVGroup>
+### Why
 
-### Outcome & impact
+Nottingham Trent Students' Union (NTSU) ran Freshers Week on physical wristbands, and sales had been falling for years: from 3,500 in 2015 to 2,000 in 2019. Students' tastes had changed. They wanted more choice and more varied events, not a fixed bundle, and FIXR had nothing that could replace the wristbands.
 
-<KVGroup>
-  <KV term="Improved workflow efficiency" desc="Organisers could schedule and send multiple notifications in one go, saving significant time." />
-  <KV term="Brand consistency" desc="Users now had the freedom to include custom branding and maintain their own tone of voice." />
-  <KV term="Risk management" desc="Built-in checks reduced the chance of spam or misuse, preserving FIXR's reputation." />
-  <KV term="Positive feedback" desc="Beta testers praised the intuitive interface and welcomed the ability to reach their attendees in a more personalised, scalable way." />
-</KVGroup>
+### What I did
 
-Although there was no official KPI measurement at the time of initial launch, anecdotal feedback from organisers indicated they experienced higher open rates and better engagement when promoting events through the new messaging system.
+I worked directly with NTSU to understand how students and staff used the old system, then designed a digital multi-event pass that fitted into FIXR's existing checkout.
 
-### Reflections & key takeaways
+- Choose your own week: students buy one pass, then pick the events they want from a range across Freshers Week.
+- Change your mind: picks can be changed right up to the day, so the pass works with how students actually decide.
+- Clear from the start: in-product guidance and emails explain how the pass works, for students used to years of wristbands.
+- Fewer no-shows: reminders, redemption limits and attendance tracking helped NTSU plan for demand.
+- No queues: purchase and check-in moved fully online.
 
-<KVGroup>
-  <KV term="Further segmentation" desc="Future iterations could include more sophisticated audience targeting (e.g., dynamic filters event attendance and audience segmentation)" />
-  <KV term="Analytics dashboard" desc="Designs for real-time stats on open rates, click-through rates, and unsubscribes would offer deeper insights for organisers that was identified as a must-have feature by the accounts team." />
-  <KV term="Continuous user feedback" desc="Ongoing beta tester reviews and usage analytics would help refine the platform and prioritise additional features that I would add." />
-  <KV term="Holistic UX approach" desc="Balancing user needs (scheduling, personalisation) with company concerns (risk mitigation, technical constraints) is vital in complex projects." />
-  <KV term="Cross-functional collaboration" desc="Involving stakeholders from sales, product, and customer support ensured alignment on features that matter most." />
-  <KV term="Iterative development" desc="Phasing out non-critical features helped us ship a functional MVP quickly, with room to grow in future releases." />
-</KVGroup>
+<figure class="project-figure">
+  <Image src={freshersPass} alt="NTSU Freshers Priority Pass on FIXR: the pass with its price and how it works, and an event page where pass holders choose an entry time using their passes" loading="lazy" />
+  <figcaption>One pass, then students choose which events to use it on.</figcaption>
+</figure>
 
-## Revenue growth contributions
+### Result
 
-As a key contributor at FIXR, where client acquisition and retention directly drove revenue, I spearheaded strategic initiatives to elevate the company's competitive edge, secure high-value clients, and streamline operational efficiency. My work focused on three core areas:
+NTSU went from 10 to 42 events in three years, and the pass reversed a five-year decline, with sales growing year on year since 2022. Attendance data now helps NTSU predict demand and plan events, and the pass became a format other organisers could use too.
 
-### Client acquisition
+## Insights
 
-FIXR would offer a custom app and website option for clients to integrate into the FIXR platform without existing infrastructure.
+### Why
 
-<KVGroup>
-  <KV term="My contribution" desc="Advocated for a robust self-serve CMS system and designed robust app/website templates that became critical selling points in sales pitches. I ensured these templates integrated seamlessly with clients' branding and addressed common client needs. Sales teams attributed these features helping to win contracts with clients generating £20k for smaller clients £50k for medium clients and £100k for large clients annually, including large-scale organisers like Middle East Film and Comic Con, and The Bath & West Showground." />
-</KVGroup>
+Organisers needed to understand how their events were really doing: revenue, ticket sales and who was buying. They also wanted to know how they compared with others. Competitors' analytics were often hard to read and barely worked on mobile, and FIXR wanted data that would help win clients.
 
-<KVGroup>
-  <KV term="Strategic feature development" desc="Identified gaps in the market and proposed cost-effective solutions, such as the self-serve interactive map feature for venue navigation. By leveraging existing client assets (e.g., venue images) and simplifying integration, this feature became a key differentiator for event organisers with complex venues, directly contributing to closing high-value contracts." />
-</KVGroup>
+### What I did
 
-<KVGroup>
-  <KV term="Pitch deck innovation" desc="Created client-specific mockups of apps, websites, branded checkout flows and prototypes to demonstrate value during sales pitches. For urgent opportunities, I streamlined asset production from down from 1 day to 1–2 hours, ensuring rapid response to high-priority RFPs and reducing internal costs." />
-</KVGroup>
+I led the design of Insights, working with a data analyst to choose the metrics that mattered most to clients and stakeholders.
 
-<KVGroup>
-  <KV term="Result" desc="Reduced reliance on custom development for smaller clients meaning faster turnaround on these. Retained carefully considered custom solutions for larger clients through research into their specific systems and workflows and sales structures which contributed to being chosen over competitors for larger clients." />
-</KVGroup>
+- Compare any events: put any event next to several others with enough sales data, and see them on the same charts.
+- Benchmarks: see where you sit against the lower, median and upper figures for similar events, for numbers like average order value, popular entry times and customer churn.
+- One flexible chart system: reusable charts that could handle several datasets and grow with new metrics, rather than one-off designs.
+- Built for phones: every chart and control works fully on mobile, including scrubbing through dates by touch.
+- Explained in place: some numbers are ambiguous, where "up" isn't always good, so each metric carries a short explanation of what it means.
 
-### Client retention
+Making interactive charts work properly on touch screens is something I've cared about since my first London role, and Insights was where it mattered most.
 
-<KVGroup>
-  <KV term="Client retention" desc="Designed and maintained streamlined easy to implement checkout flow with upsell capabilities through insurance and pay in 3 capabiltiees, tax and fee calculations considerations which contributed higher ticket sales for both the clients and FIXR. By making the platform indispensable to operations, clients were likely to stay with us longer for muultiple contract rounds securing longer-term revenue streams." />
-</KVGroup>
+<figure class="project-figure">
+  <Image src={insightsDashboard} alt="FIXR Insights on desktop and mobile: revenue and ticket sales charts comparing several events over time, with a date range slider on mobile" loading="lazy" />
+  <figcaption>Comparing events on desktop and mobile.</figcaption>
+</figure>
 
-<KVGroup>
-  <KV term="Checkout flow redesign" desc="Designed a frictionless and easy to use self-serve checkout flow builder to balance user experience and profit optimisation. Larger clients were able to upsell add-ons and various ticket types and options which contributed to higher ticket sales by creating their own optimised checkout flows suited to their business." />
-</KVGroup>
+<figure class="project-figure">
+  <Image src={insightsBenchmarks} alt="FIXR Insights benchmarks: entry time, churn and revenue per customer shown against lower, median and upper industry ranges, and an average order value chart with percentiles" loading="lazy" />
+  <figcaption>Benchmarks show organisers where they sit against similar events.</figcaption>
+</figure>
 
-### Cost efficiency
+### Result
 
-<KVGroup>
-  <KV term="Operational streamlining" desc="Reduced internal costs by migrating small/medium clients to a scalable WordPress template (based on my original designs) and outsourcing development. This freed internal teams to focus on high-value custom projects." />
-  <KV term="Asset library creation" desc="Built a reusable bank of templated visuals (e.g., event-type images, currency-specific widgets) that cut pitch deck preparation time by 80%, empowering sales to act swiftly on opportunities." />
-</KVGroup>
+Organisers' feedback was overwhelmingly positive, and Insights gave the sales team a clear advantage in pitches. It also laid the groundwork for Insights to become a paid subscription.
 
-### Summary
+## Message Centre
 
-My contributions directly supported the acquisition and retention of clients across all tiers, which were central to the company's revenue model—a percentage of tickets sold. By enhancing the platform's appeal, reducing design costs, and demonstrating long-term value for client operations and user benefits, I played a key role in driving sustainable growth for the business.
+### Why
 
-These efforts helped secure recurring annual revenue streams for FIXR. My key strengths included strategically aligning product design with revenue goals, bridging client needs with technical execution, and maintaining a proven track record of reducing costs while scaling operations effectively.
+Organisers could only send basic notifications, one event at a time, with no scheduling and almost no control over the content. That made it hard to promote several events, run campaigns, or tell attendees about important changes.
+
+### What I did
+
+I led the design from research to developer handoff. I studied CRM tools and competitors, ran workshops with the accounts, customer relations, engineering and product teams to agree what the first release needed, then prototyped and refined it with their feedback.
+
+- Three kinds of message: announce an event, promote campaigns, and service messages for essential updates like changes and cancellations.
+- Write once, check it, schedule it: organisers write in their own words with a live preview, then send now or schedule for later.
+- Reach the right people: messages can go to buyers of specific tickets or specific time slots, which mattered once Timed Entry existed.
+- Safeguards against spam: sending to thousands of people at once carries real risk, so the design includes limits like announcing each event only once, confirmation before sending, and send limits for new accounts.
+- Attendees in control: on the buyer's side, a messages inbox, notification preferences by channel, and the organisers they follow.
+
+<figure class="project-figure">
+  <Image src={messageCompose} alt="FIXR Message Centre on phones: writing an announcement with subject and content, previewing it, scheduling it for a date and time, and choosing which time slots to send to" loading="lazy" />
+  <figcaption>Write, preview, schedule and choose who receives it.</figcaption>
+</figure>
+
+<figure class="project-figure">
+  <Image src={messageAttendee} alt="FIXR app on phones from the attendee's side: a messages inbox, notification preferences with email and push switches, a message about an event, and the same message as an email" loading="lazy" />
+  <figcaption>The attendee's side: messages in the app and by email, with control over what they receive.</figcaption>
+</figure>
+
+### Result
+
+Organisers could schedule and send messages to several events at once, in their own voice, with safeguards that protected FIXR's reputation. Beta testers praised how easy it was, and organisers reported better engagement when promoting events through it.
+
+### What I'd do differently
+
+We cut open and click-through statistics from the first release to ship on time, but the accounts team saw them as essential. I'd fight harder to include at least basic reporting from day one, so organisers could see the difference the messages made.
+
+## Self-serve onboarding
+
+### Why
+
+Every new organiser, however small, needed time from the sales team to get set up. That didn't scale, and it pulled sales away from the large accounts that mattered most.
+
+### What I did
+
+I designed onboarding so small and medium organisers could do everything themselves: sign up and set up their account, create and publish their first event, and connect their payouts through Stripe, without speaking to anyone.
+
+### Result
+
+Onboarding became fully self-serve for all small and medium organisers, freeing the sales team to focus on large accounts.
+
+## Winning bigger clients
+
+### Why
+
+Large organisers expected more than a ticket page: their own branded app and website, checkouts that matched their brand, and features built around their venue. The sales team needed to show that quickly and convincingly.
+
+### What I did
+
+- A modular website and app system: I designed a system of modular components, with a self-serve CMS, for building organisers' own branded websites and apps on top of FIXR. I used it to design dozens of bespoke websites for event organisers, each looking like their own brand while sharing the same parts. It became a key part of sales pitches, and helped win clients worth £20k to £100k a year each, including Middle East Film and Comic Con and the Bath & West Showground.
+- Map Maker: I proposed and designed a self-serve tool for building interactive venue maps from an organiser's own map artwork, with searchable places, parking and arenas. It became a differentiator for organisers with large or complicated sites.
+- Pitch prototypes, fast: I designed client-specific mockups and prototypes of apps, websites and branded checkouts for pitches. With a reusable library of templates and assets, urgent pitches went from a day of work to an hour or two, and pitch preparation time dropped by 80%.
+- Lower costs for smaller clients: smaller clients moved to a WordPress template based on my designs, built by an outside agency, which freed FIXR's own developers for high-value custom work.
+
+<figure class="project-figure">
+  <Image src={mapMaker} alt="FIXR Map Maker: the editor with the Bath &amp; West Showground map and a list of places, and the map in the Bath &amp; West app on phones with search for parking areas and arenas" loading="lazy" />
+  <figcaption>Map Maker: organisers turn their own venue map into an interactive, searchable map in their app.</figcaption>
+</figure>
+
+### Result
+
+These designs helped FIXR win enterprise organisers worth over £100k a year on average away from providers like Ticketmaster, including its largest client, worth £1m a year.
+
+## What I took away
+
+FIXR taught me how directly design can drive a business. Timed Entry showed me that a client will switch platforms for a single feature, and that the fastest route to it is often a clever use of what already exists. Add-ons and Insights showed that powerful tools don't have to feel complicated, and the Freshers Pass that solving for real choice can turn a declining product around.
+
+Most of all, working side by side with sales taught me to design with the deal in mind: understanding why a client would choose us, then making that obvious in the product and in the pitch.
