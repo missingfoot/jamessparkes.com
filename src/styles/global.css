@@ -2545,3 +2545,11 @@ html { scroll-behavior: smooth; }
 }
 /* Medium screens use the pill at the top, so leave room for it above a heading when jumping */
 @media (min-width: 768px) and (max-width: 1449px) { .project-case-study h2 { scroll-margin-top: 4.5rem; } }
+
+/* While the contents menu is open, hide the page's floating buttons (back, back to top, Download CV) */
+html.contents-menu-open .round-button,
+html.contents-menu-open .mobile-download-cv {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
