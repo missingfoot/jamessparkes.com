@@ -1681,21 +1681,14 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
         margin-bottom: 0;
     }
 
-    /* Menu pill: .btn .btn--solid at 38px */
-    .nav-mobile-toggle {
+    /* CV pill in the top bar: .btn .btn--solid at 38px */
+    .nav-mobile-cv {
         --btn-icon: 22px;
         --btn-py: 8px;
         --btn-gap: 6px;
         font-size: 14px;
     }
 
-    .nav-mobile-toggle-icon {
-        transition: transform 0.2s ease;
-    }
-
-    .nav-mobile.open .nav-mobile-toggle-icon {
-        transform: rotate(45deg);
-    }
 
     .nav-mobile-panel {
         display: none;
@@ -2547,25 +2540,31 @@ html { scroll-behavior: smooth; }
 @media (min-width: 768px) and (max-width: 1449px) { .project-case-study h2 { scroll-margin-top: 4.5rem; } }
 
 /* While the main navigation menu is open on phones, hide the page's floating UI
-   (back, back to top, Download CV and the contents pill): it belongs to the page underneath */
+   (back, back to top, the blog's Filter and the contents pill): it belongs to the page underneath */
 html:has(.nav-mobile.open) .round-button,
-html:has(.nav-mobile.open) .mobile-download-cv,
+html:has(.nav-mobile.open) .blog-filter-toggle,
 html:has(.nav-mobile.open) .contents-picker {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
 }
 
-/* Phones: close button for the main menu, bottom centre (Nav.astro) */
-.nav-mobile-close { display: none; }
+/* Phones: the bottom dock, with the Menu button (BaseLayout.astro) */
+.mobile-dock { display: none; }
 @media (max-width: 767px) {
-    .nav-mobile.open .nav-mobile-close {
+    .mobile-dock {
         display: flex;
+        gap: 8px;
         position: fixed;
         bottom: 1.25rem;
         left: 50%;
         transform: translateX(-50%);
         z-index: 15;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
     }
+    .mobile-dock > .btn { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35); }
+    .nav-toggle-icon { position: relative; }
+    .nav-toggle-icon svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .nav-mobile-toggle .nav-toggle-open { display: none; }
+    html:has(.nav-mobile.open) .nav-mobile-toggle .nav-toggle-open { display: inline; }
+    html:has(.nav-mobile.open) .nav-mobile-toggle .nav-toggle-closed { display: none; }
 }
