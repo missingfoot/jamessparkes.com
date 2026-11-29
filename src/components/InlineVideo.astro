@@ -19,12 +19,11 @@ const posterSrc = poster.src;
 
 <script>
   // Play each video only while it's on (or about to come on) screen, so a page with
-  // several clips doesn't download all of them up front. With reduced motion on,
-  // nothing autoplays and the videos get controls instead.
+  // several clips doesn't download all of them up front. They're short, silent loops that
+  // show the work, so they autoplay for everyone; clicking one opens it full screen (lightbox.js).
   const videos = [...document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]')];
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduceMotion || !('IntersectionObserver' in window)) {
-    videos.forEach((v) => { v.controls = true; v.preload = 'metadata'; });
+  if (!('IntersectionObserver' in window)) {
+    videos.forEach((v) => { v.preload = 'auto'; v.play().catch(() => {}); });
   } else {
     const io = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
