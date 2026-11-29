@@ -1279,6 +1279,28 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     background: var(--border);
 }
 
+/* Play button over a video that couldn't autoplay (InlineVideo.astro) */
+.project-inline-video { position: relative; }
+.video-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    transform: translate(-50%, -50%);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    transition: background 0.15s, transform 0.15s;
+}
+.video-play:hover, .video-play:focus-visible { background: rgba(0, 0, 0, 0.75); transform: translate(-50%, -50%) scale(1.05); }
+.video-play svg { width: 24px; height: 24px; margin-left: 3px; }   /* nudged right: a triangle looks off-centre otherwise */
+.video-play[hidden] { display: none; }
+
 .project-inline-video video {
     display: block;
     width: 100%;
