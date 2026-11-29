@@ -1141,6 +1141,14 @@ a.nav-identity {
     margin-top: 4rem;
     margin-bottom: 0.5rem;
 }
+/* On pages split into sections (h2), subheadings inside a section (Why / What I did / Result)
+   sit closer together, and one straight after the section heading sits right under it */
+.project-case-study h2 ~ h3 {
+    margin-top: 2.25rem;
+}
+.project-case-study h2 + h3 {
+    margin-top: 1rem;
+}
 
 .project-case-study p {
     margin-bottom: 1rem;
