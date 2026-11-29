@@ -100,6 +100,31 @@ const timelineGroups = [
       <a href="mailto:hello@jamessparkes.com" id="contact-link"><svg class="about-link-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="m12,11.882l11-5.5v-.382c0-1.654-1.346-3-3-3H4c-1.654,0-3,1.346-3,3v.382l11,5.5Z"></path><path d="m12,14.118L1,8.618v9.382c0,1.654,1.346,3,3,3h16c1.654,0,3-1.346,3-3v-9.382l-11,5.5Z"></path></svg><span>Contact</span></a>
     </div>
 
+    {/* Contact form. Netlify finds data-netlify forms in the built HTML and emails each message to me.
+        Without JavaScript the Contact link above stays a plain mailto link. */}
+    <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-title">
+      <div class="contact-head">
+        <h2 id="contact-title">Get in touch</h2>
+        <button type="button" class="contact-close" data-contact-close aria-label="Close"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <form class="contact-form" name="contact" method="POST" action="/" data-netlify="true" netlify-honeypot="company">
+        <input type="hidden" name="form-name" value="contact" />
+        <p class="contact-trap" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+        <label class="contact-field"><span>Name</span><input name="name" type="text" autocomplete="name" required /></label>
+        <label class="contact-field"><span>Email</span><input name="email" type="email" autocomplete="email" required /></label>
+        <label class="contact-field"><span>Message</span><textarea name="message" rows="5" required></textarea></label>
+        <p class="contact-error" role="alert" hidden>Sorry, that didn't send. Please try again, or email me at <a href="mailto:hello@jamessparkes.com">hello@jamessparkes.com</a>.</p>
+        <div class="contact-actions">
+          <span class="contact-alt">or email <a href="mailto:hello@jamessparkes.com">hello@jamessparkes.com</a></span>
+          <button type="submit" class="btn btn--md btn--solid"><span class="btn-label">Send</span><svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+        </div>
+      </form>
+      <div class="contact-sent" role="status" hidden>
+        <p>Thanks, your message is on its way. I'll get back to you soon.</p>
+        <button type="button" class="btn btn--md btn--ghost" data-contact-close><span class="btn-label">Close</span></button>
+      </div>
+    </dialog>
+
     <div class="timeline-tabs" role="tablist" aria-label="Projects" hidden>
       {timelineGroups.map((group, i) => (
         <button type="button" class="timeline-tab" role="tab" id={`tab-${group.category}`} aria-controls={`panel-${group.category}`} aria-selected={i === 0 ? 'true' : 'false'} data-tab={group.category}>
@@ -140,6 +165,40 @@ const timelineGroups = [
 </BaseLayout>
 
 <script>
+  // Contact: the link opens the form in a dialog, which sends to Netlify Forms in the background
+  const contactLink = document.querySelector<HTMLAnchorElement>('#contact-link');
+  const dialog = document.querySelector<HTMLDialogElement>('#contact-dialog');
+  if (contactLink && dialog && typeof dialog.showModal === 'function') {
+    const form = dialog.querySelector<HTMLFormElement>('form')!;
+    const sent = dialog.querySelector<HTMLElement>('.contact-sent')!;
+    const error = dialog.querySelector<HTMLElement>('.contact-error')!;
+    const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    contactLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!sent.hidden) { form.reset(); form.hidden = false; sent.hidden = true; }
+      dialog.showModal();
+    });
+    dialog.querySelectorAll('[data-contact-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+    // Clicking the dimmed backdrop closes it too
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.hidden = true;
+      submit.disabled = true;
+      try {
+        const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString();
+        const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+        if (!res.ok) throw new Error(String(res.status));
+        form.hidden = true;
+        sent.hidden = false;
+      } catch {
+        error.hidden = false;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+
   // Work / Personal tabs. Without JS both lists simply show one after the other.
   const tabs = document.querySelector<HTMLElement>('.timeline-tabs');
   if (tabs) {

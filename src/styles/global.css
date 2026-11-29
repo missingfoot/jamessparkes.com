@@ -383,6 +383,67 @@ a.nav-identity {
     border-bottom-color: var(--text);
 }
 
+/* Contact form dialog (About page) */
+.contact-dialog {
+    width: min(440px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+}
+.contact-dialog::backdrop { background: rgba(15, 15, 14, 0.45); }
+.contact-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+}
+.contact-close {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-right: -6px;
+    border-radius: 50%;
+    color: var(--text-dim);
+}
+.contact-close:hover, .contact-close:focus-visible { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
+.contact-form { display: grid; gap: 1rem; }
+.contact-field { display: grid; gap: 0.35rem; font-size: 13px; color: var(--text-dim); }
+.contact-field input,
+.contact-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-nav);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    resize: vertical;
+}
+.contact-field input:focus,
+.contact-field textarea:focus { outline: 2px solid var(--text); outline-offset: -1px; border-color: transparent; }
+.contact-trap { position: absolute; left: -9999px; }
+.contact-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-top: 0.25rem;
+}
+.contact-alt, .contact-error { font-size: 12px; color: var(--text-dim); }
+.contact-error { color: var(--accent); }
+.contact-alt a, .contact-error a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.contact-actions .btn[disabled] { opacity: 0.6; cursor: wait; }
+.contact-sent { display: grid; gap: 1.25rem; justify-items: start; font-size: 14px; line-height: 1.6; }
+.contact-form[hidden], .contact-sent[hidden], .contact-error[hidden] { display: none; }
+
 .about-link-icon {
     flex: none;
     width: 1em;
