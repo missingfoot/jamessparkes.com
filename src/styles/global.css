@@ -17,7 +17,7 @@
     font-display: swap;
 }
 
-/* Inter (SIL Open Font License): the About page speech bubble, and long-form body text in case studies and blog posts */
+/* Inter (SIL Open Font License), only used in the About page speech bubble */
 @font-face {
     font-family: 'Inter';
     src: url('/fonts/Inter-Regular.woff2') format('woff2');
@@ -2536,16 +2536,4 @@ html:has(.nav-mobile.open) .contents-picker {
     .blog-filter-toggle .btn-label { display: none; }
     .blog-filter-toggle:not([hidden]) { width: var(--btn-h); justify-content: center; }
     .blog-filter-toggle .btn-icon { margin: 0; }
-}
-
-/* Long-form reading: paragraphs and lists in case studies and blog posts use Inter, which is easier to read at
-   length than monospace. Headings, labels, captions, highlights and navigation stay in JetBrains Mono. */
-.project-case-study p,
-.project-case-study li,
-.blog-body p,
-.blog-body li,
-.blog-body blockquote {
-    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    font-size: 16px;
-    line-height: 1.65;
 }
