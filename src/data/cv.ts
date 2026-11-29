@@ -25,7 +25,7 @@ export const jobs: Job[] = [
     "company": "wawa Fertility",
     "location": "London / Hybrid",
     "points": [
-      "<strong>Cut referral handling from 20&ndash;40 minutes per patient to a few minutes</strong>, saving hours of admin a day and letting clinics shrink referral teams (one went from four staff to one), via a referral system with AI-assisted auto-ingestion.",
+      "<strong>Cut referral handling from 20&ndash;40 minutes per patient to a minute or two of checking</strong>, saving hours of admin a day and letting clinics shrink referral teams (one went from four staff to one), via a referral system with AI-assisted auto-ingestion.",
       "<strong>Removed manual checking and data re-entry from regulatory reporting</strong> across four regulators (PRISM, BORN, SART, ANZARD) with one model that adapts to any country and validates data upfront.",
       "<strong>Greatly reduced admin and repeated data entry for every clinic</strong> with one questionnaire builder whose answers feed straight into the clinical system, rolled out to all clinics seamlessly.",
       "<strong>Helped sign three large clinics that were waiting on it</strong> by designing wawa&rsquo;s first treatment planning system, which also simplified billing and stim sheets: standard templates cover 99% of cases and adapt easily for the tricky 1%.",
@@ -88,7 +88,7 @@ export const jobs: Job[] = [
     "points": [
       "Sole product designer through rapid growth, as the number of residents doubled each year.",
       "Redesigned the internal operations platform (check-in, room allocation, occupancy and pricing), <strong>getting new staff up to speed 40% faster</strong>.",
-      "Designed the resident app, <strong>growing engagement 300%</strong>, plus a self-service member account and the marketing website.",
+      "Designed the resident app that <strong>moved the whole community of around 700 residents off Facebook</strong>, plus a self-service member account and the marketing website.",
       "Designed Acquire, a land acquisition tool, and occupancy dashboards with the innovation lab, on one shared design system."
     ]
   },

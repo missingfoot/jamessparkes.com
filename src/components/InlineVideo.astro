@@ -5,11 +5,15 @@ export interface Props {
   poster: ImageMetadata;
   alt: string;
   class?: string;
+  // Optional caption under the video, styled like image captions
+  caption?: string;
 }
-const { src, poster, alt, class: extraClass } = Astro.props;
+const { src, poster, alt, class: extraClass, caption } = Astro.props;
+const Wrapper = caption ? 'figure' : 'div';
 const className = extraClass ? `project-inline-video ${extraClass}` : 'project-inline-video';
 const posterSrc = poster.src;
 ---
+<Wrapper class={caption ? 'project-figure project-figure-video' : undefined}>
 <div class={className}>
   {/* No autoplay attribute and preload="none": nothing downloads until the video nears the screen (script below).
       Width, height and aspect-ratio come from the poster (the same size as the video), so the box is the right
@@ -22,6 +26,8 @@ const posterSrc = poster.src;
     <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 21.7232L22.0156 12L5 2.27685L5 21.7232Z"></path></svg>
   </button>
 </div>
+{caption && <figcaption>{caption}</figcaption>}
+</Wrapper>
 
 <script>
   // Play each video only while it's on (or about to come on) screen, so a page with

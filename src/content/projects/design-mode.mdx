@@ -21,6 +21,8 @@ cover: "../../assets/images/wawa-design-mode.jpg"
 ---
 
 import { Image } from 'astro:assets';
+import InlineVideo from '../../components/InlineVideo.astro';
+import restylePoster from '../../assets/images/design-mode-restyle-poster.jpg';
 import nested from '../../assets/images/design-mode-nested.jpg';
 import propsImage from '../../assets/images/design-mode-props.jpg';
 import classes from '../../assets/images/wawa-design-mode-classes.jpg';
@@ -28,6 +30,8 @@ import classes from '../../assets/images/wawa-design-mode-classes.jpg';
 At wawa I designed in a React recreation of the platform instead of Figma. That made my designs real, but it also meant changing a button's padding or a card's border meant editing code. Design Mode was my answer: a Figma-style editor that lives inside the running prototype, so you can click any component and restyle it visually.
 
 It came before the team moved to designing with AI. I wasn't yet sure it was realistic to put every designer in a code environment, so I wanted to find out whether designers could change real code without having to write it.
+
+<InlineVideo src="/videos/design-mode-restyle.mp4" poster={restylePoster} alt="Design Mode in action: hovering a card on a live page shows its Card.jsx outline, clicking it opens the editor, the border radius is changed to 3xl and the shadow to xl, and the card updates live before being previewed on a light canvas" class="ui-window" caption="Picking a live component, then rounding its corners and deepening its shadow, with the real component updating as I go." />
 
 ## How it works
 
