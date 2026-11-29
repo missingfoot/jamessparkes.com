@@ -1,0 +1,85 @@
+---
+// Contact form, on every page (BaseLayout). Netlify finds data-netlify forms in the built HTML
+// and emails each message to me.
+// Opens from any link with a data-contact attribute, or from ?contact (or #contact) in the URL,
+// e.g. jamessparkes.com/?contact. My email address is deliberately not shown anywhere on the page.
+// A centred dialog on desktop, a sheet from the bottom on phones.
+import CloseButton from './CloseButton.astro';
+---
+<dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-title">
+  <div class="sheet-head contact-head">
+    <h2 id="contact-title">Get in touch</h2>
+    <CloseButton data-contact-close />
+  </div>
+  <form class="contact-form" name="contact" method="POST" action="/" data-netlify="true" netlify-honeypot="company">
+    <input type="hidden" name="form-name" value="contact" />
+    <p class="contact-trap" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+    <label class="contact-field"><span>Name</span><input name="name" type="text" autocomplete="name" required /></label>
+    <label class="contact-field"><span>Email</span><input name="email" type="email" autocomplete="email" required /></label>
+    <label class="contact-field"><span>Message</span><textarea name="message" rows="5" required></textarea></label>
+    <p class="contact-error" role="alert" hidden>Sorry, that didn't send. Please try again in a moment, or message me on <a href="https://uk.linkedin.com/in/jamessparkesdesign" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
+    <div class="contact-actions">
+      <button type="submit" class="btn btn--md btn--solid"><span class="btn-label">Send</span><svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+    </div>
+  </form>
+  <div class="contact-sent" role="status" hidden>
+    <p>Thanks, your message is on its way. I'll get back to you soon.</p>
+    <button type="button" class="btn btn--md btn--ghost" data-contact-close><span class="btn-label">Close</span></button>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#contact-dialog');
+  if (dialog && typeof dialog.showModal === 'function') {
+    const form = dialog.querySelector<HTMLFormElement>('form')!;
+    const sent = dialog.querySelector<HTMLElement>('.contact-sent')!;
+    const error = dialog.querySelector<HTMLElement>('.contact-error')!;
+    const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+
+    const open = () => {
+      if (!sent.hidden) { form.reset(); form.hidden = false; sent.hidden = true; }
+      error.hidden = true;
+      if (!dialog.open) dialog.showModal();
+      // With a mouse, start in the Name field; on phones don't pop the keyboard up straight away
+      if (matchMedia('(pointer: fine)').matches) form.querySelector<HTMLInputElement>('input[name="name"]')!.focus();
+    };
+
+    document.addEventListener('click', (e) => {
+      const link = (e.target as Element).closest?.('[data-contact]');
+      if (!link) return;
+      e.preventDefault();
+      open();
+    });
+    dialog.querySelectorAll('[data-contact-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+    // Clicking the dimmed backdrop closes it too
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+
+    // Linkable: ?contact or #contact opens it. Tidy the URL when it closes, so a refresh doesn't reopen it.
+    const url = new URL(location.href);
+    if (url.searchParams.has('contact') || url.hash === '#contact') {
+      open();
+      dialog.addEventListener('close', () => {
+        url.searchParams.delete('contact');
+        if (url.hash === '#contact') url.hash = '';
+        history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+      }, { once: true });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.hidden = true;
+      submit.disabled = true;
+      try {
+        const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString();
+        const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+        if (!res.ok) throw new Error(String(res.status));
+        form.hidden = true;
+        sent.hidden = false;
+      } catch {
+        error.hidden = false;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+</script>

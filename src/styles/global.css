@@ -383,35 +383,38 @@ a.nav-identity {
     border-bottom-color: var(--text);
 }
 
-/* Contact form dialog (About page) */
+/* Round X that closes a sheet or dialog (CloseButton.astro): a 32px tinted circle */
+.btn--tint {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    color: var(--text);
+}
+.btn--tint:hover,
+.btn--tint:focus-visible { background: color-mix(in srgb, var(--text) 14%, transparent); }
+.close-button { --btn-icon: 18px; --btn-py: 7px; flex: none; }
+
+/* Sheet and dialog headers: title on the left, round X on the right */
+.sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+.sheet-head h2 { font-size: 18px; }
+
+/* Contact form (ContactDialog.astro): a centred dialog, a sheet from the bottom on phones */
 .contact-dialog {
     width: min(440px, calc(100vw - 32px));
     max-height: calc(100dvh - 32px);
     margin: auto;
-    padding: 24px;
+    padding: 20px 24px 24px;
     border: 1px solid var(--border);
     border-radius: 12px;
     background: var(--bg);
     color: var(--text);
     box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
 }
-.contact-dialog::backdrop { background: rgba(15, 15, 14, 0.45); }
-.contact-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 1.25rem;
-}
-.contact-close {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    margin-right: -6px;
-    border-radius: 50%;
-    color: var(--text-dim);
-}
-.contact-close:hover, .contact-close:focus-visible { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
+.contact-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .contact-form { display: grid; gap: 1rem; }
 .contact-field { display: grid; gap: 0.35rem; font-size: 13px; color: var(--text-dim); }
 .contact-field input,
@@ -429,20 +432,33 @@ a.nav-identity {
 .contact-field input:focus,
 .contact-field textarea:focus { outline: 2px solid var(--text); outline-offset: -1px; border-color: transparent; }
 .contact-trap { position: absolute; left: -9999px; }
-.contact-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.75rem 1rem;
-    margin-top: 0.25rem;
-}
-.contact-alt, .contact-error { font-size: 12px; color: var(--text-dim); }
-.contact-error { color: var(--accent); }
-.contact-alt a, .contact-error a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.contact-actions { display: flex; justify-content: flex-end; margin-top: 0.25rem; }
+.contact-error { font-size: 12px; color: var(--accent); }
+.contact-error a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .contact-actions .btn[disabled] { opacity: 0.6; cursor: wait; }
 .contact-sent { display: grid; gap: 1.25rem; justify-items: start; font-size: 14px; line-height: 1.6; }
 .contact-form[hidden], .contact-sent[hidden], .contact-error[hidden] { display: none; }
+
+@media (max-width: 767px) {
+    /* The same sheet as the blog's filters */
+    .contact-dialog {
+        width: 100%;
+        max-width: 100%;
+        max-height: 90dvh;
+        margin: auto 0 0;
+        padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom));
+        border: 0;
+        border-top: 1px solid var(--border);
+        border-radius: 16px 16px 0 0;
+        background: var(--bg-nav);
+        box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.35);
+    }
+    .contact-dialog .contact-field input,
+    .contact-dialog .contact-field textarea { background: var(--bg); }
+    .contact-actions .btn { display: flex; width: 100%; justify-content: center; }
+    .contact-sent .btn { display: flex; width: 100%; justify-content: center; }
+}
+html:has(.contact-dialog[open]) { overflow: hidden; }
 
 .about-link-icon {
     flex: none;
@@ -2058,22 +2074,7 @@ a.nav-identity {
         box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.35);
     }
 
-    .blog-view.filters-open .blog-sheet-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 1rem;
-        font-size: 13px;
-        font-weight: 500;
-    }
-
-    .blog-sheet-done {
-        font-size: 13px;
-        color: var(--text-dim);
-        padding: 4px 0 4px 12px;
-    }
-
-    .blog-sheet-done:hover { color: var(--text); }
+    .blog-view.filters-open .blog-sheet-head { display: flex; }
 
     html:has(.blog-view.filters-open) { overflow: hidden; }
     html:has(.blog-view.filters-open) .blog-filter-toggle,
