@@ -70,6 +70,15 @@ Design Mode was never meant to be the place the change ends. My plan was for it 
 
 That would have let designers make precise visual changes to production code without writing it, with the code still reviewed by an engineer before it went live.
 
+## If I took it further
+
+Looking back, AI is best kept for the cases that really need it. I'd route each change by how far it reaches:
+
+- **System changes edit the system:** changing "card shadow" or "secondary button" should update a design token or component variant that the code reads, not one component's classes. One change, applied consistently everywhere, and it maps cleanly onto the Ruby gems wawa's design system ships as.
+- **Simple edits go straight to the file:** tag every element with its source file and line at build time, and Design Mode can rewrite that exact class itself: instant, predictable and free.
+- **AI handles the complex cases:** conditional classes and unusual markup are where an AI applying a rule set really earns its place.
+- **Everything arrives as a pull request:** each change opens a pull request with before-and-after screenshots, so engineers review visual changes the way they already review code.
+
 ## Where it ended up
 
 Design Mode stayed an experiment. Soon after, the team moved to designing directly in the production codebase with Claude Code, which made a separate editor less necessary.
