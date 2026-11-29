@@ -31,7 +31,7 @@ highlights:
   - category: "Design system"
     icon: "layers"
     value: "One design system, one source of truth."
-    label: "Built in the real codebase and shared by designers and developers."
+    label: "I held out for months against a Figma version and built it in the real codebase instead. Everyone adopted it."
 visible: true
 images:
   - src: "../../assets/images/wawa-reporting-01.jpg"
@@ -406,9 +406,17 @@ A design system built in the real codebase, not in Figma.
 - A Figma design system would have been a second copy that drifted from what engineers actually built. I wanted one source of truth that designers and developers both worked on.
 - Quality was slipping: small features shipped without design, with inconsistent UI and developers sometimes rebuilding components that already existed.
 
+### The judgement call
+
+Everyone wanted a design system, and the obvious way to get one quickly was to build it in Figma. The pressure to do that was constant, and I took a lot of flak for pushing back on it, because from the outside it looked like I was holding the design system up.
+
+I turned it down because I'd lived the alternative. In earlier roles I'd maintained a Figma design system alongside a separate component library in the production code, and however hard everyone worked at it, the two never stayed aligned. There is always the version the designer makes and the version the developer builds, and sooner or later they differ. A Figma design system always has to be ported into the developer's environment, so it can never be the single source of truth. At wawa it would also have added a handover at exactly the point where quality was already slipping. I'd seen code-first design systems work well at other companies, and others still struggling to keep their Figma versions in step with what actually shipped.
+
+The cost was real: months without the design system everyone was asking for, while I made the case for the developer time to build it properly in code.
+
 ### What I did
 
-- Argued for building the design system directly in the production frontend, and turned down Figma-based design systems for months while I made the case for developer time to set it up properly.
+- Argued for building the design system directly in the production frontend, and kept making that case until there was developer time to set it up properly.
 - Got engineers using Rails Blocks, a ready-made Rails component library (similar to shadcn/ui), before we had our own system, so new work started from consistent components.
 - Set up a quick design check before developer-built features went live: confirming the right components were used, catching duplicates and UX problems, and suggesting improvements before release.
 - Built a components page in my React prototype documenting every part of the UI kit, with live controls for each component's options, as the groundwork.
@@ -416,7 +424,7 @@ A design system built in the real codebase, not in Figma.
 
 ### Result
 
-It worked, and it happened because I kept pushing for designers to work directly on the platform rather than through a Figma-to-code handover. My early Rails Blocks groundwork became the foundation of much of the final system, and when developers joined we set it up as I'd proposed: wawa UI components packaged as Ruby gems that ship straight to the platform, with Claude Code built into the workflow. Developers take components from it, and designers improve and extend them in the same place, so it became the single source of truth. Design Mode stayed an experiment, but it tested the idea that designers could change real code without writing it, which is where the team ended up once everyone moved to AI. [See the Design Mode case study.](/personal/design-mode/)
+It worked, and it happened because I kept pushing for designers to work directly on the platform rather than through a Figma-to-code handover. Once it existed, the same people who'd pushed for Figma adopted it straight away and loved it. My early Rails Blocks groundwork became the foundation of much of the final system, and when developers joined we set it up as I'd proposed: wawa UI components packaged as Ruby gems that ship straight to the platform, with Claude Code built into the workflow. Developers take components from it, and designers improve and extend them in the same place, so it became the single source of truth. Design Mode stayed an experiment, but it tested the idea that designers could change real code without writing it, which is where the team ended up once everyone moved to AI. [See the Design Mode case study.](/personal/design-mode/)
 
 <figure class="project-figure">
   <Image src={components} alt="The component documentation page, with a live playground for a button and a toggle" loading="lazy" />
