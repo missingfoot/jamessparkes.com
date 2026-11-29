@@ -87,6 +87,19 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     )}
   </div>
 
+  {showContents && (
+    <div class="contents-picker" data-contents-picker hidden>
+      <button type="button" class="contents-picker-button" aria-expanded="false" aria-controls="contents-picker-menu">
+        <svg class="contents-picker-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>
+        <span class="contents-picker-label" data-contents-current>On this page</span>
+        <svg class="contents-picker-chevron" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <ol class="contents-picker-menu" id="contents-picker-menu" hidden>
+        {sections.map((h) => <li><a href={`#${h.slug}`} data-slug={h.slug}>{h.text}</a></li>)}
+      </ol>
+    </div>
+  )}
+
   {images.length > 0 && (
     <div class="project-images">
       {images.map((img, i) => (
@@ -162,4 +175,49 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     chip.addEventListener('mouseenter', () => place(chip));
     chip.addEventListener('focus', () => place(chip));
   });
+</script>
+
+<script>
+  // Phones: a floating pill shows the section you're reading; tap it to jump to another one
+  const picker = document.querySelector<HTMLElement>('[data-contents-picker]');
+  if (picker) {
+    const button = picker.querySelector<HTMLButtonElement>('.contents-picker-button')!;
+    const menu = picker.querySelector<HTMLElement>('.contents-picker-menu')!;
+    const label = picker.querySelector<HTMLElement>('[data-contents-current]')!;
+    const links = [...menu.querySelectorAll<HTMLAnchorElement>('a')];
+    const headings = links.map((a) => document.getElementById(a.dataset.slug!)).filter(Boolean) as HTMLElement[];
+    // Appears once you've scrolled past What I achieved (the inline list is hidden on phones)
+    const start = document.querySelector<HTMLElement>('.project-highlights') || document.querySelector<HTMLElement>('.project-description') || headings[0];
+    const phone = window.matchMedia('(max-width: 767px)');
+
+    const setOpen = (open: boolean) => {
+      menu.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      picker.classList.toggle('is-open', open);
+      if (open) menu.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView({ block: 'center' });
+    };
+
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const show = phone.matches && start.getBoundingClientRect().bottom < 0;
+      picker.hidden = !show;
+      if (!show) { setOpen(false); return; }
+      // The current section is the last heading that has reached the top third of the screen
+      let current = -1;
+      const line = Math.max(150, window.innerHeight * 0.35);
+      headings.forEach((h, i) => { if (h.getBoundingClientRect().top < line) current = i; });
+      label.textContent = current >= 0 ? headings[current].textContent : 'On this page';
+      links.forEach((a, i) => (i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+
+    button.addEventListener('click', () => setOpen(menu.hidden));
+    links.forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('click', (e) => { if (!picker.contains(e.target as Node)) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  }
 </script>
