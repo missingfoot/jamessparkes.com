@@ -436,7 +436,20 @@ a.nav-identity {
 .contact-error { font-size: 12px; color: var(--accent); }
 .contact-error a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .contact-actions .btn[disabled] { opacity: 0.6; cursor: wait; }
-.contact-sent { display: grid; gap: 1.25rem; justify-items: start; font-size: 14px; line-height: 1.6; }
+.contact-sent {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.4rem;
+    min-height: 220px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-dim);
+}
+.contact-sent-title { font-size: 18px; font-weight: 500; color: var(--text); }
+.contact-sent .btn { margin-top: 1.25rem; }
+.contact-countdown { margin-top: 0.5rem; font-size: 12px; font-variant-numeric: tabular-nums; }
 .contact-form[hidden], .contact-sent[hidden], .contact-error[hidden] { display: none; }
 
 @media (max-width: 767px) {
@@ -470,7 +483,9 @@ a.nav-identity {
     .contact-dialog .contact-field input,
     .contact-dialog .contact-field textarea { background: var(--bg); }
     .contact-actions .btn { display: flex; width: 100%; justify-content: center; }
-    .contact-sent .btn { display: flex; width: 100%; justify-content: center; }
+    /* Full screen: the thanks message sits in the middle of the screen */
+    .contact-dialog[open]:has(.contact-sent:not([hidden])) { display: flex; flex-direction: column; }
+    .contact-sent { flex: 1; padding-bottom: 4rem; }
 }
 html:has(.contact-dialog[open]) { overflow: hidden; }
 

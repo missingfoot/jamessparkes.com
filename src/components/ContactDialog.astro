@@ -22,9 +22,11 @@ import CloseButton from './CloseButton.astro';
       <button type="submit" class="btn btn--md btn--solid"><span class="btn-label">Send</span><svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
     </div>
   </form>
-  <div class="contact-sent" role="status" hidden>
-    <p>Thanks, your message is on its way. I'll get back to you soon.</p>
+  <div class="contact-sent" hidden>
+    <p class="contact-sent-title" role="status">Thanks, your message is on its way.</p>
+    <p>I'll get back to you soon.</p>
     <button type="button" class="btn btn--md btn--ghost" data-contact-close><span class="btn-label">Close</span></button>
+    <p class="contact-countdown" aria-hidden="true">Closing in <span data-countdown>10</span> seconds</p>
   </div>
 </dialog>
 
@@ -35,6 +37,22 @@ import CloseButton from './CloseButton.astro';
     const sent = dialog.querySelector<HTMLElement>('.contact-sent')!;
     const error = dialog.querySelector<HTMLElement>('.contact-error')!;
     const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+
+    // After sending, the thanks screen closes itself after 10 seconds
+    const countdown = sent.querySelector<HTMLElement>('[data-countdown]')!;
+    let timer: number | undefined;
+    const stopCountdown = () => { clearInterval(timer); timer = undefined; };
+    const startCountdown = () => {
+      let left = 10;
+      countdown.textContent = String(left);
+      stopCountdown();
+      timer = window.setInterval(() => {
+        left -= 1;
+        countdown.textContent = String(left);
+        if (left <= 0) { stopCountdown(); dialog.close(); }
+      }, 1000);
+    };
+    dialog.addEventListener('close', stopCountdown);
 
     const open = () => {
       if (!sent.hidden) { form.reset(); form.hidden = false; sent.hidden = true; }
@@ -80,6 +98,7 @@ import CloseButton from './CloseButton.astro';
         if (!res.ok) throw new Error(String(res.status));
         form.hidden = true;
         sent.hidden = false;
+        startCountdown();
       } catch {
         error.hidden = false;
       } finally {
