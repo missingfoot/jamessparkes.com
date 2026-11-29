@@ -1281,6 +1281,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 
 /* Play button over a video that couldn't autoplay (InlineVideo.astro) */
 .project-inline-video { position: relative; }
+.project-figure-video > .project-inline-video { margin: 0; }
 .video-play {
     position: absolute;
     top: 50%;
