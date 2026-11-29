@@ -1023,8 +1023,8 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     font-size: 12px;
     line-height: 1.3;
     /* A faint, quiet pill: no border, gradient or strong colour */
-    color: var(--text-dim);
-    background: color-mix(in srgb, var(--text) 6%, transparent);
+    color: color-mix(in srgb, var(--text) 80%, transparent);
+    background: color-mix(in srgb, var(--text) 7%, transparent);
     border-radius: 999px;
     padding: 3px 9px;
     white-space: nowrap;
