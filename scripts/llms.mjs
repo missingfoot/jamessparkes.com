@@ -1,17 +1,16 @@
-// Everything on the website (About, CV and every case study) in one Markdown file, built from the same sources as
-// the site (src/data/cv.ts and src/content/projects/*.mdx), so it always matches.
-//   node scripts/dossier.mjs           → cv/career-dossier.md, private (git-ignored), with email and phone
-//   node scripts/dossier.mjs --public  → public/llms-full.txt and public/llms.txt for AI tools, without email or
-//                                         phone (runs before every build, so the live site is always current)
+// AI-readable copies of the website, built from the same sources as the site (src/data/cv.ts and
+// src/content/projects/*.mdx) before every build, so they always match what's live:
+//   public/llms-full.txt  everything (About, CV, every case study and personal project) in one file
+//   public/llms.txt       a short index, following the llms.txt convention
+// No email or phone: the contact line points to the contact form.
 import { build } from 'esbuild';
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import yaml from 'js-yaml';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const tmp = fileURLToPath(new URL('../node_modules/.cache/dossier-data.mjs', import.meta.url));
+const tmp = fileURLToPath(new URL('../node_modules/.cache/llms-data.mjs', import.meta.url));
 const site = 'https://www.jamessparkes.com';
-const isPublic = process.argv.includes('--public');
 
 // CV data and years of experience, via a temporary bundle of the TypeScript sources
 await build({ stdin: { contents: "export * from './src/data/cv.ts'; export * from './src/data/career.ts';", resolveDir: root, loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', outfile: tmp, logLevel: 'silent' });
@@ -82,7 +81,7 @@ const projectSection = (p) => {
   return lines.join('\n');
 };
 
-const out = `# James Sparkes: career dossier
+const out = `# James Sparkes
 
 Everything on ${site} in one file: the About page, the full CV and every case study. Generated from the website's own content, so it always matches the site.
 
@@ -103,7 +102,8 @@ Everything on ${site} in one file: the About page, the full CV and every case st
 - Availability: ${availability}
 - Website: ${site}
 - LinkedIn: https://www.${contact.linkedin}
-${isPublic ? `- Contact: ${site}/?contact (contact form)\n` : `- Email: ${contact.email}\n- Phone: ${contact.phone}\n`}- Experience: ${yearsExperience} years
+- Contact: ${site}/?contact (contact form)
+- Experience: ${yearsExperience} years
 
 ## About
 
@@ -134,10 +134,9 @@ ${work.map(projectSection).join('\n---\n\n')}
 ${personal.map(projectSection).join('\n---\n\n')}
 `;
 
-if (isPublic) {
-  await writeFile(`${root}public/llms-full.txt`, out);
-  // The short index (llms.txt convention): who this is and where everything lives
-  const index = `# James Sparkes
+await writeFile(`${root}public/llms-full.txt`, out);
+// The short index (llms.txt convention): who this is and where everything lives
+const index = `# James Sparkes
 
 > ${contact.role} in London with ${yearsExperience} years of experience, designing complex software for healthtech and B2B SaaS, from user research to production code. ${availability}.
 
@@ -156,10 +155,5 @@ ${personal.map((p) => `- [${p.data.title}](${site}/personal/${p.slug}/): ${p.dat
 - [CV](${site}/cv/)
 - [Contact](${site}/?contact)
 `;
-  await writeFile(`${root}public/llms.txt`, index);
-  console.log(`Wrote public/llms-full.txt (${out.split(/\s+/).length} words) and public/llms.txt`);
-} else {
-  await mkdir(`${root}cv`, { recursive: true });
-  await writeFile(`${root}cv/career-dossier.md`, out);
-  console.log(`Wrote ${root}cv/career-dossier.md (${out.split(/\s+/).length} words)`);
-}
+await writeFile(`${root}public/llms.txt`, index);
+console.log(`Wrote public/llms-full.txt (${out.split(/\s+/).length} words) and public/llms.txt`);

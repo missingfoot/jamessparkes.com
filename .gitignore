@@ -48,7 +48,6 @@ docs/
 # Astro
 /.astro
 # Private documents: generated or written for James only. The repository is public, so never commit these.
-cv/career-dossier.md
 cv/interview-notes.md
 
 # Generated on every build from the site content

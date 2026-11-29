@@ -8,11 +8,11 @@
   ],
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/dossier.mjs --public && astro build",
+    "build": "node scripts/llms.mjs && astro build",
     "preview": "astro preview",
     "test": "node --test",
     "blog:check-links": "node scripts/uniblog/check-links.mjs",
-    "cv:pdf": "astro build && node scripts/cv-pdf.mjs && node scripts/cv-ats.mjs && node scripts/dossier.mjs"
+    "cv:pdf": "astro build && node scripts/cv-pdf.mjs && node scripts/cv-ats.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.5",
