@@ -907,7 +907,7 @@ a.nav-identity {
 }
 
 .project-tags {
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -972,7 +972,7 @@ a.nav-identity {
 
 /* Role and years, right under the case study title */
 .project-role {
-    margin: -0.35rem 0 1rem;
+    margin: -0.25rem 0 1.25rem;
     font-size: 14px;
     color: var(--text-dim);
 }
@@ -981,7 +981,7 @@ a.nav-identity {
     font-size: 14px;
     line-height: 1.6;
     color: var(--text);
-    margin-bottom: 1.5rem;
+    margin-bottom: 2.5rem;
 }
 
 .project-images {
