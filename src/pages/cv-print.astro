@@ -1,8 +1,13 @@
 ---
 // The print layout for the CV, turned into public/james-sparkes-cv.pdf by `npm run cv:pdf`.
 // Same content as /cv/ (both read src/data/cv.ts); kept out of search results and the sitemap.
-import '@fontsource-variable/fraunces/opsz.css';
-import '@fontsource-variable/newsreader/opsz.css';
+// Static (not variable) font files, so Chromium embeds them as normal TrueType fonts
+// rather than Type 3, which some CV parsers (ATS) can't read text from
+import '@fontsource/fraunces/400.css';
+import '@fontsource/fraunces/600.css';
+import '@fontsource/newsreader/400.css';
+import '@fontsource/newsreader/500.css';
+import '@fontsource/newsreader/600.css';
 import { contact, summary, jobs, recentJobs, skills, education } from '../data/cv';
 const recent = jobs.slice(0, recentJobs);
 ---
@@ -24,7 +29,7 @@ const recent = jobs.slice(0, recentJobs);
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html { font-size: 15px; }
     body {
-      font-family: 'Newsreader Variable', Georgia, serif;
+      font-family: 'Newsreader', Georgia, serif;
       color: var(--ink);
       background: #f0f0ee;
       line-height: 1.5;
@@ -50,14 +55,14 @@ const recent = jobs.slice(0, recentJobs);
       margin-bottom: 12px;
     }
     h1 {
-      font-family: 'Fraunces Variable', serif;
+      font-family: 'Fraunces', serif;
       font-weight: 600;
       font-size: 2.1rem;
       letter-spacing: -0.01em;
       line-height: 1;
     }
     .role {
-      font-family: 'Fraunces Variable', serif;
+      font-family: 'Fraunces', serif;
       font-size: 1.05rem;
       color: var(--accent);
       margin-top: 6px;
@@ -69,10 +74,10 @@ const recent = jobs.slice(0, recentJobs);
 
     .columns { display: grid; grid-template-columns: 1fr 0.42fr; gap: 28px; }
     .sec-head {
-      font-family: 'Fraunces Variable', serif;
+      font-family: 'Fraunces', serif;
       font-weight: 600;
       font-size: 0.72rem;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--accent);
       margin-bottom: 10px;
@@ -83,21 +88,22 @@ const recent = jobs.slice(0, recentJobs);
     .job { margin-bottom: 11px; }
     .job:last-child { margin-bottom: 0; }
     .job-top { display: flex; justify-content: space-between; align-items: baseline; }
-    .job-title { font-family: 'Fraunces Variable', serif; font-weight: 600; font-size: 1.02rem; }
+    .job-title { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.02rem; }
     .job-dates { font-size: 0.76rem; color: var(--faint); white-space: nowrap; padding-left: 12px; }
     .job-meta { font-size: 0.83rem; color: var(--accent); margin-bottom: 6px; }
     .job-meta .loc { color: var(--faint); }
 
     ul { list-style: none; }
+    /* Grid, not position: relative, so each bullet stays in reading order after its job */
     li {
-      position: relative;
-      padding-left: 18px;
+      display: grid;
+      grid-template-columns: 18px 1fr;
       font-size: 0.86rem;
       color: #333;
       margin-bottom: 3px;
       line-height: 1.38;
     }
-    li::before { content: "\2014"; position: absolute; left: 0; color: var(--accent); }
+    li::before { content: "\2014"; color: var(--accent); }
     li strong { font-weight: 600; color: var(--ink); }
 
     .side-block { margin-bottom: 18px; }
@@ -148,7 +154,7 @@ const recent = jobs.slice(0, recentJobs);
               <span class="job-dates" set:html={job.dates} />
             </div>
             <div class="job-meta"><Fragment set:html={job.company} /> <span class="loc" set:html={`&middot; ${job.location}`} /></div>
-            <ul>{job.points.map((point) => <li set:html={point} />)}</ul>
+            <ul>{job.points.map((point) => <li><span set:html={point} /></li>)}</ul>
           </div>
         ))}
       </div>
