@@ -448,7 +448,7 @@ a.nav-identity {
     line-height: 1.6;
     color: var(--text-dim);
 }
-.contact-sent-icon { width: 48px; height: 48px; margin-bottom: 1rem; color: var(--text); }
+.contact-sent-icon { width: 32px; height: 32px; margin-bottom: 0.75rem; color: var(--text); }
 .contact-sent-title { font-size: 18px; font-weight: 500; color: var(--text); }
 .contact-sent .btn { margin-top: 1.25rem; }
 .contact-countdown { margin-top: 0.5rem; font-size: 12px; font-variant-numeric: tabular-nums; }
