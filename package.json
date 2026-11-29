@@ -12,7 +12,7 @@
     "preview": "astro preview",
     "test": "node --test",
     "blog:check-links": "node scripts/uniblog/check-links.mjs",
-    "cv:pdf": "astro build && node scripts/cv-pdf.mjs"
+    "cv:pdf": "astro build && node scripts/cv-pdf.mjs && node scripts/cv-ats.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.5",
