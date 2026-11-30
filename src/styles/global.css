@@ -1663,8 +1663,11 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
         align-items: stretch;
     }
 
+    /* Phones: the viewer's images match the rest of the site (12px corners), inset from the screen edge
+       like the text so the corners show */
     .lightbox-img {
-        border-radius: 0;
+        max-width: calc(100vw - 2rem);
+        border-radius: var(--media-radius, 12px);
     }
 
     .content {
