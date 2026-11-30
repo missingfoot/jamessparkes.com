@@ -12,6 +12,8 @@
     object-fit: cover;
     display: block;
     margin-bottom: 1.5rem;
+    /* A faint ring so the photo's edge holds against the page, in both themes */
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
 }
 
 [data-theme="dark"] .about-avatar {
