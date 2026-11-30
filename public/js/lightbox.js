@@ -135,7 +135,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function openVideo(el) {
             var source = el.querySelector('source');
-            
             lbVideo.style.width = '';
             lbVideo.src = source ? source.src : (el.currentSrc || el.src);
             vOverlay.classList.add('open');
