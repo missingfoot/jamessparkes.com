@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BackButton from '../components/BackButton.astro';
 import { getCollection } from 'astro:content';
 import { getImage, Image } from 'astro:assets';
 import portraitDark from '../assets/images/james-sparkes-dark.jpg';
@@ -45,6 +46,7 @@ const timelineGroups = [
   description={`Senior product designer in London with ${yearsExperience} years of experience, designing complex software for healthtech and B2B SaaS, from user research to production code.`}
   path="/"
 >
+  <BackButton />
   <div class="about-view">
     <div class="about-hero">
     <div class="about-avatar-wrap">
