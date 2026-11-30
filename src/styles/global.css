@@ -271,6 +271,7 @@ a.nav-identity {
     text-decoration: none;
     cursor: pointer;
 }
+.btn { -webkit-tap-highlight-color: transparent; }   /* the buttons have their own feedback; no grey or blue tap flash */
 .btn > * { flex: none; }
 .btn-icon {
     --btn-edge: var(--btn-py);

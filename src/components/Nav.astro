@@ -65,10 +65,23 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
         return root.classList.contains('open');
     }
 
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
     function setOpen(open) {
+        // Animate Main menu <-> Close: slide the width between the two sizes and fade the new label and icon in
+        var from = toggle.getBoundingClientRect().width;
         root.classList.toggle('open', open);
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         document.body.style.overflow = open ? 'hidden' : '';
+        if (reduceMotion.matches || !toggle.animate) return;
+        var to = toggle.getBoundingClientRect().width;
+        var ease = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+        if (from && to && Math.abs(from - to) > 1) {
+            toggle.animate([{ width: from + 'px' }, { width: to + 'px' }], { duration: 260, easing: ease });
+        }
+        toggle.querySelectorAll('.btn-label, .nav-toggle-icon').forEach(function (el) {
+            el.animate([{ opacity: 0, transform: 'scale(0.85)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: ease });
+        });
     }
 
     toggle.addEventListener('click', function () {

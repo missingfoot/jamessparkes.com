@@ -192,6 +192,18 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
       if (open) menu.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView({ block: 'center' });
     };
 
+    // Changing sections: slide the pill's width to fit the new title, and fade the title in
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const setLabel = (text: string) => {
+      const from = button.getBoundingClientRect().width;
+      label.textContent = text;
+      if (reduce.matches || picker.hidden || !from) return;
+      const to = button.getBoundingClientRect().width;
+      const ease = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+      if (Math.abs(from - to) > 1) button.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 280, easing: ease });
+      label.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: ease });
+    };
+
     let ticking = false;
     const update = () => {
       ticking = false;
@@ -204,7 +216,8 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
       let current = -1;
       const line = Math.max(150, window.innerHeight * 0.35);
       headings.forEach((h, i) => { if (h.getBoundingClientRect().top < line) current = i; });
-      label.textContent = current >= 0 ? headings[current].textContent : 'On this page';
+      const text = current >= 0 ? headings[current].textContent! : 'On this page';
+      if (label.textContent !== text) setLabel(text);
       [links, railLinks].forEach((list) => list.forEach((a, i) => (i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))));
     };
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
