@@ -1130,8 +1130,9 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     background: var(--border);
     cursor: zoom-in;
 }
-/* The image carries the corners too: iPhone Safari doesn't clip it to the rounded box inside a scrolling strip */
-.project-thumb img {
+/* The image carries the corners too: iPhone Safari doesn't clip it to the rounded box inside a scrolling strip.
+   Two classes deep so it beats the case-study rule that makes every image full width. */
+.project-images .project-thumb img {
     display: block;
     width: auto;
     height: 100%;
@@ -1173,7 +1174,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
         scroll-snap-align: start;
         cursor: auto;
     }
-    .project-thumb img { width: 100%; height: auto; }
+    .project-images .project-thumb img { width: 100%; height: auto; }
     .project-thumb:hover img { opacity: 1; }
 
     .gallery-dots {
