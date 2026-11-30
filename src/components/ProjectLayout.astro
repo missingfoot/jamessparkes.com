@@ -244,12 +244,28 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
       label.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: ease });
     };
 
+    // Showing replays the CSS drop-in; hiding lifts it away and fades it out first
+    let leaving: Animation | null = null;
+    const showPicker = (show: boolean) => {
+      if (show) {
+        if (leaving) { leaving.onfinish = null; leaving.cancel(); leaving = null; }
+        picker.hidden = false;
+        return;
+      }
+      if (picker.hidden || leaving) return;
+      if (reduce.matches || !picker.animate) { picker.hidden = true; return; }
+      setOpen(false);
+      leaving = picker.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -10px' }],
+        { duration: 220, easing: 'cubic-bezier(0.4, 0, 0.6, 1)', fill: 'forwards' });
+      leaving.onfinish = () => { picker.hidden = true; leaving?.cancel(); leaving = null; };
+    };
+
     let ticking = false;
     const update = () => {
       ticking = false;
       // CSS decides which one shows: the side menu where there's room, otherwise the pill
       const show = start.getBoundingClientRect().bottom < 0;
-      picker.hidden = !show;
+      showPicker(show);
       if (rail) rail.hidden = !show;
       if (!show) { setOpen(false); return; }
       // The current section is the last heading that has reached the top third of the screen

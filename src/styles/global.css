@@ -2415,9 +2415,11 @@ html { scroll-behavior: smooth; }
         width: min(420px, calc(100% - 240px - 2rem));
         transform: translateX(-50%);
         z-index: 9;
-        animation: contents-in 0.2s ease-out;
+        animation: contents-in 0.32s cubic-bezier(0.25, 0.1, 0.25, 1);
     }
-    @keyframes contents-in { from { opacity: 0; } }
+    /* Drops in from just above as it fades in (ProjectLayout.astro reverses it for the pill on the way out).
+       `translate`, not `transform`, so it doesn't fight a centring transform */
+    @keyframes contents-in { from { opacity: 0; translate: 0 -10px; } }
     .contents-picker-button {
         display: flex;
         align-items: center;
@@ -2485,9 +2487,11 @@ html { scroll-behavior: smooth; }
         z-index: 4;
         font-size: 12px;
         line-height: 1.4;
-        animation: contents-in 0.2s ease-out;
+        animation: contents-in 0.32s cubic-bezier(0.25, 0.1, 0.25, 1);
     }
-    @keyframes contents-in { from { opacity: 0; } }
+    /* Drops in from just above as it fades in (ProjectLayout.astro reverses it for the pill on the way out).
+       `translate`, not `transform`, so it doesn't fight a centring transform */
+    @keyframes contents-in { from { opacity: 0; translate: 0 -10px; } }
     .contents-rail-title {
         margin-bottom: 0.5rem;
         font-size: 11px;
