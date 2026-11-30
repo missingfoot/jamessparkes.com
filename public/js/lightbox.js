@@ -1,7 +1,6 @@
 // js/lightbox.js
 document.addEventListener('DOMContentLoaded', function () {
-    // On phones a picture is already full width, so the viewer can't make it any bigger:
-    // there it only opens for galleries with several images, to swipe through them.
+    // On phones a picture is already full width, so the viewer adds nothing: it only opens on tablets and desktop.
     function isPhone() { return window.matchMedia('(max-width: 767px)').matches; }
 
     // Every .project-images strip (the one at the top, plus any further down a case study) drags to scroll.
@@ -225,7 +224,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         Array.prototype.forEach.call(thumbs, function (thumb, i) {
             thumb.addEventListener('click', function () {
-                if (set.length < 2 && isPhone()) return;
+                if (isPhone()) return;   // phones swipe the strip itself; the viewer is for tablets and desktop
                 open(set, i);
             });
         });

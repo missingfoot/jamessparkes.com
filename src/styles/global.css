@@ -965,7 +965,10 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     left: calc(50% - 350px + 3rem - 2rem - 32px);
     width: 32px;
     z-index: 5;
+    pointer-events: none;   /* the column spans the page; only the button takes clicks, so galleries under it stay clickable */
 }
+
+.back-rail > * { pointer-events: auto; }
 
 /* Round icon buttons (back, back to top): .btn .btn--sm .btn--float, a 32px circle */
 .round-button {
@@ -1098,46 +1101,97 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     margin-bottom: 2.5rem;
 }
 
+/* ─── Galleries ──────────────────────────────────────────────
+   One style everywhere: a sideways strip of images with 12px corners and 8px gaps.
+   Desktop and tablet: fixed-height images; drag (or swipe on iPad) to scroll, click to open the viewer.
+   Phones: one image per view, the width of the text column and lined up with it, snapping, with dots
+   underneath; the viewer doesn't open (lightbox.js), you just swipe the strip.
+   .project-images-inline is a strip inside a case study, breaking out of the text column.
+   .plan-drawings are line drawings blended into the page, so they have no corners or background. */
 .project-images {
     display: flex;
-    gap: 0;
+    align-items: flex-start;
+    gap: 8px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     margin-bottom: 2rem;
     cursor: grab;
     scroll-behavior: smooth;
     scrollbar-width: none;
-    -ms-overflow-style: none;
 }
-
-.project-images::-webkit-scrollbar {
-    display: none;
-}
-
-.project-images.dragging {
-    cursor: grabbing;
-    scroll-behavior: auto;
-}
+.project-images::-webkit-scrollbar { display: none; }
+.project-images.dragging { cursor: grabbing; scroll-behavior: auto; }
 
 .project-thumb {
     flex: 0 0 auto;
     height: 520px;
     overflow: hidden;
-    cursor: zoom-in;
+    border-radius: var(--media-radius);
     background: var(--border);
+    cursor: zoom-in;
 }
-
+/* The image carries the corners too: iPhone Safari doesn't clip it to the rounded box inside a scrolling strip */
 .project-thumb img {
-    height: 100%;
-    width: auto;
     display: block;
+    width: auto;
+    height: 100%;
+    margin: 0;
+    border-radius: var(--media-radius);
     transition: opacity 0.1s;
     -webkit-user-drag: none;
     user-select: none;
 }
+.project-thumb:hover img { opacity: 0.8; }
 
-.project-thumb:hover img {
-    opacity: 0.8;
+.content:has(.project-images-inline) { container-type: inline-size; }
+.project-case-study .project-images-inline {
+    width: 100cqw;
+    margin: 2rem 0 2rem calc(50% - 50cqw);
+}
+.project-images-inline .project-thumb { height: 440px; }
+
+/* Plan drawings on white: light mode multiplies (the white disappears), dark mode inverts and screens */
+.plan-drawings .project-thumb,
+.plan-drawings .project-thumb img { background: none; border-radius: 0; }
+.plan-drawings img { mix-blend-mode: multiply; }
+[data-theme="dark"] .plan-drawings img { filter: invert(1); mix-blend-mode: screen; }
+
+.gallery-dots { display: none; }
+
+@media (max-width: 767px) {
+    .project-images,
+    .project-case-study .project-images-inline {
+        padding-inline: 1rem;
+        scroll-padding-inline: 1rem;
+        scroll-snap-type: x mandatory;
+        margin-bottom: 0.75rem;
+    }
+    .project-thumb,
+    .project-images-inline .project-thumb {
+        width: calc(100vw - 2rem);
+        height: auto;
+        scroll-snap-align: start;
+        cursor: auto;
+    }
+    .project-thumb img { width: 100%; height: auto; }
+    .project-thumb:hover img { opacity: 1; }
+
+    .gallery-dots {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 2rem;
+    }
+    .gallery-dots button {
+        width: 6px;
+        height: 6px;
+        padding: 0;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--text) 22%, transparent);
+        transition: width 0.25s, background 0.25s;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .gallery-dots button[aria-current="true"] { width: 18px; background: var(--text); }
 }
 
 /* ─── Lightbox ───────────────────────────────────────────── */
@@ -1453,50 +1507,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     }
 }
 
-/* A second sliding gallery inside a case study: breaks out of the text column
-   to the full width of the content area, like the gallery at the top of the page. */
-.content:has(.project-images-inline) {
-    container-type: inline-size;
-}
-
-.project-case-study .project-images-inline {
-    width: 100cqw;
-    margin: 2rem 0 2rem calc(50% - 50cqw);
-}
-
-.project-case-study .project-images-inline .project-thumb {
-    height: 440px;
-}
-
-.project-case-study .project-images-inline img {
-    width: auto;
-    height: 100%;
-    margin: 0;
-    border-radius: 0;
-}
-
-/* Plan drawings on white: blend them into the page so the white takes on the background.
-   Light mode multiplies (white disappears, lines stay dark); dark mode inverts the drawing
-   and screens it, so the lines turn light and the black ground disappears. */
-.project-images-inline.plan-drawings .project-thumb {
-    background: none;
-}
-
-.project-images-inline.plan-drawings img {
-    mix-blend-mode: multiply;
-}
-
-[data-theme="dark"] .project-images-inline.plan-drawings img {
-    filter: invert(1);
-    mix-blend-mode: screen;
-}
-
-@media (max-width: 640px) {
-    .project-case-study .project-images-inline .project-thumb {
-        height: 240px;
-    }
-}
-
 .project-case-study p + ul,
 .project-case-study p + .kv-group {
     margin-top: 1rem;
@@ -1748,12 +1758,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 
     .project-title {
         font-size: 26px;
-    }
-
-    /* Gallery on phones: tall enough that a square image fills most of the width,
-       with the next one peeking in so it's clear it scrolls */
-    .project-thumb {
-        height: min(85vw, 460px);
     }
 
     .cv-columns {
@@ -2580,74 +2584,30 @@ html:has(.nav-mobile.open) .contents-picker {
 }
 /* While the menu is open, the hidden back / back-to-top areas mustn't catch taps meant for the menu's buttons */
 html:has(.nav-mobile.open) .back-rail,
-html:has(.nav-mobile.open) .top-rail { pointer-events: none; }
+html:has(.nav-mobile.open) .back-rail *,
+html:has(.nav-mobile.open) .top-rail,
+html:has(.nav-mobile.open) .top-rail * { pointer-events: none; }
 
-/* Phones: galleries get a small gap, rounded images, snapping, and dots showing there's more to swipe */
-.gallery-dots { display: none; }
-@media (max-width: 767px) {
-    .project-images {
-        gap: 8px;
-        padding-inline: 1rem;
-        scroll-padding-inline: 1rem;
-        scroll-snap-type: x mandatory;
-        margin-bottom: 0.75rem;
-    }
-    /* One image per view, exactly the width of the text column and lined up with its left edge */
-    .project-images { align-items: flex-start; }
-    .project-thumb,
-    .project-case-study .project-images-inline .project-thumb {
-        width: calc(100vw - 2rem);
-        height: auto;
-        border-radius: 12px;
-        scroll-snap-align: start;
-    }
-    .project-thumb img,
-    .project-case-study .project-images-inline img {
-        width: 100%;
-        height: auto;
-    }
-    .project-case-study .project-images-inline { margin-bottom: 0.75rem; }
-    .gallery-dots {
-        display: flex;
-        justify-content: center;
-        gap: 6px;
-        margin-bottom: 2rem;
-    }
-    .gallery-dots button {
-        width: 6px;
-        height: 6px;
-        padding: 0;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--text) 22%, transparent);
-        transition: width 0.25s, background 0.25s;
-        -webkit-tap-highlight-color: transparent;
-    }
-    .gallery-dots button[aria-current="true"] { width: 18px; background: var(--text); }
-}
 
 /* ─── One style for every image and video in case studies and galleries ─────────────
    12px corners, the same on desktop and phones. No outlines or shadows.
-   (Plan drawings stay frameless: they're line drawings blended into the page.) */
+   Galleries follow the same rule in their own section (Galleries, below the project header styles). */
 :root { --media-radius: 12px; }
 
 .project-case-study img,
 .project-inline-video,
 .project-sound-video video,
-.ui-window,
-.project-thumb {
+.ui-window {
     border-radius: var(--media-radius);
 }
 .project-inline-video,
-.ui-window,
-.project-thumb { overflow: hidden; }
+.ui-window { overflow: hidden; }
 
 /* Media inside a framed container: the container carries the corners and edge */
 .project-inline-video video,
 .project-inline-video.video-capped video,
 .project-case-study .ui-window img,
-.project-case-study .ui-window video,
-.project-thumb img,
-.project-case-study .project-thumb img {
+.project-case-study .ui-window video {
     border-radius: 0;
     outline: none;
 }
@@ -2660,11 +2620,3 @@ html:has(.nav-mobile.open) .top-rail { pointer-events: none; }
 .project-inline-video.video-capped { overflow: visible; outline: none; border-radius: 0; }
 .project-inline-video.video-capped video { border-radius: var(--media-radius); }
 
-/* Plan drawings: frameless */
-.project-images-inline.plan-drawings .project-thumb { outline: none; border-radius: 0; }
-
-/* iPhone Safari doesn't clip images to their rounded container inside a sideways-scrolling strip,
-   so gallery images carry the same rounding themselves (plan drawings stay square) */
-.project-thumb img,
-.project-case-study .project-thumb img { border-radius: var(--media-radius); }
-.project-images-inline.plan-drawings .project-thumb img { border-radius: 0; }
