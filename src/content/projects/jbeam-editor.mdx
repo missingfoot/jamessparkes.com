@@ -24,7 +24,7 @@ import jbeamRods from '../../assets/images/jbeam-editor-rods.jpg';
 import jbeamDroop from '../../assets/images/jbeam-editor-droop.jpg';
 import jbeamSag from '../../assets/images/jbeam-editor-sag.jpg';
 
-<InlineVideo src="/videos/jbeam-editor.mp4" poster={jbeamPoster} alt="Importing a speeder bike model, auto-aligning it, and shrink-wrapping it into an orange node-and-beam structure in the JBeam Editor" class="ui-window" />
+<InlineVideo src="/videos/jbeam-editor.mp4" poster={jbeamPoster} alt="Importing a speeder bike model, auto-aligning it, and shrink-wrapping it into an orange node-and-beam structure in the JBeam Editor" class="stage" />
 
 Everything that moves in BeamNG.drive is a JBeam: a cage of points joined by springs, simulated so it can bend, crumple and tear. The model you see is just a skin on top.
 
@@ -45,7 +45,7 @@ Before building anything, I wrote down what would make it a failure even if it t
 
 And above all, an auto-generator that just drops a point on every corner of the model. Game models are made of thousands of messy triangles, while a good JBeam uses a few hundred points, so the tool had to find the skeleton, not trace the surface.
 
-<Image src={jbeamUi} alt="The JBeam Editor: a toolbar along the top, a wrapped speeder bike in the 3D viewport with a FRONT arrow, and a panel on the right with mesh alignment, shrink-wrap settings, properties and a problems list" loading="lazy" class="ui-window" />
+<div class="stage"><Image src={jbeamUi} alt="The JBeam Editor: a toolbar along the top, a wrapped speeder bike in the 3D viewport with a FRONT arrow, and a panel on the right with mesh alignment, shrink-wrap settings, properties and a problems list" loading="lazy" /></div>
 
 My first question was where it should live. A Blender plugin was tempting, since that's where I model, but JBeam would have to be squeezed into tools built for meshes, and a live physics preview would be hard. So I chose a standalone app that could be designed entirely around how JBeam works.
 

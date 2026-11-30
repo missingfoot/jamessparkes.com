@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Fullscreen viewer for inline hero videos — reuses the .lightbox overlay,
     // works even on pages that have no image gallery.
     (function () {
-        var vids = document.querySelectorAll('.project-case-study .project-inline-video video, .project-case-study .ui-window video');
+        var vids = document.querySelectorAll('.project-case-study .project-inline-video video, .project-case-study .stage video');
         if (!vids.length) return;
 
         var iconX = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function openVideo(el) {
             var source = el.querySelector('source');
-            lbVideo.classList.toggle('lb-ui-window', !!el.closest('.ui-window'));
+            
             lbVideo.style.width = '';
             lbVideo.src = source ? source.src : (el.currentSrc || el.src);
             vOverlay.classList.add('open');

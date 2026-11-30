@@ -1401,30 +1401,38 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     background: var(--border);
 }
 
-.ui-window {
+/* Screenshots and screen recordings sit on a panel of the project's colour, like the device shots in
+   the galleries. --stage-bg comes from the project's `stage` frontmatter (ProjectLayout), else a soft blue-grey. */
+.stage,
+.project-inline-video.stage {
     margin: 2rem 0;
-    background: var(--border);
+    padding: clamp(1rem, 5%, 2.5rem);
+    background: var(--stage-bg, #d7e0e5);
     border-radius: var(--media-radius);
-    overflow: hidden;
+    overflow: visible;
 }
 
-.project-case-study .ui-window video,
-.project-case-study .ui-window img {
+.project-case-study .stage video,
+.project-case-study .stage img {
     display: block;
     width: 100%;
     height: auto;
     margin: 0;
-    border-radius: 0;
+    border-radius: var(--media-radius);
+    box-shadow: 0 2px 6px rgba(20, 30, 45, 0.08), 0 12px 32px rgba(20, 30, 45, 0.16);
 }
 
-.project-case-study .ui-window video {
+/* A tall screenshot capped in height: centred on its panel */
+.project-case-study .stage img.h-capped { width: auto; margin: 0 auto; }
+
+.project-case-study .stage video {
     cursor: zoom-in;
 }
 
 /* Phones: videos and single images don't open the viewer (lightbox.js), so no zoom cursor */
 @media (max-width: 767px) {
     .project-inline-video video,
-    .project-case-study .ui-window video { cursor: auto; }
+    .project-case-study .stage video { cursor: auto; }
 }
 
 .project-issue-grid {

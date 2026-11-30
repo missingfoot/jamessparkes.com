@@ -19,8 +19,9 @@ export interface Props {
   highlights?: { category?: string; icon?: string; value: string; label: string }[];
   // Section headings from the MDX, for the contents list on long case studies
   headings?: { depth: number; slug: string; text: string }[];
+  stage?: string;
 }
-const { title, seoTitle, cover, coverAlt, description, tags, images, path, role, years, highlights = [], headings = [] } = Astro.props;
+const { title, seoTitle, cover, coverAlt, description, tags, images, path, role, years, highlights = [], headings = [], stage } = Astro.props;
 // Long case studies get a contents list so skimmers can jump to the part they care about
 const sections = headings.filter((h) => h.depth === 2);
 const showContents = sections.length >= 7;
@@ -114,7 +115,7 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
   )}
 
   <div class="project-view">
-    <div class="project-case-study">
+    <div class="project-case-study" style={stage ? `--stage-bg: ${stage}` : undefined}>
       <slot />
     </div>
 

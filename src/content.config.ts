@@ -28,6 +28,8 @@ const projects = defineCollection({
       images: z.array(z.object({ src: image(), alt: z.string() })),
       // Homepage timeline thumbnail; falls back to the first gallery image.
       cover: image().optional(),
+      // Background colour behind screenshots and recordings (class="stage"), matching the project's gallery images.
+      stage: z.string().optional(),
     }),
 });
 
