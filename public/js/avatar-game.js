@@ -720,6 +720,8 @@
 
         function begin() {
             startTimer = null;
+            // while playing, a long press mustn't select the page's text behind the game (styles: .breaker-playing)
+            document.documentElement.classList.add('breaker-playing');
             canvas = document.createElement('canvas');
             canvas.className = 'breaker-canvas';
             canvas.style.cssText = 'position:fixed;inset:0;z-index:99999;touch-action:none;cursor:none;';
@@ -800,6 +802,7 @@
             canvas = null;
             removeQuitButton();
             removeMuteButton();
+            document.documentElement.classList.remove('breaker-playing');
             syncCvLink(false);
             document.querySelectorAll('.breaker-fade').forEach(function (el) { el.classList.remove('breaker-fade'); });
             if (savedTheme != null && savedTheme !== 'dark') {
@@ -882,6 +885,9 @@
                 pointerX = paddle.x; pointerY = paddle.y;
                 return;
             }
+            // a touch on one of the game's real buttons or the CV link: leave it alone. Cancelling its
+            // movement would make iPhone Safari drop the tap (a finger always moves a little).
+            if (e.target && e.target.closest && e.target.closest('a, button')) return;
             var p = e.touches && e.touches[0] ? e.touches[0] : e;
             if (p.clientX == null) return;
             if (e.cancelable && e.type.indexOf('touch') === 0) e.preventDefault();

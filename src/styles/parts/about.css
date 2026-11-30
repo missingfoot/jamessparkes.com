@@ -21,6 +21,13 @@
 }
 
 /* About avatar easter egg (see /js/avatar-game.js) */
+/* While the game runs: no text selection or long-press callout on the page behind it */
+html.breaker-playing,
+html.breaker-playing * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
 /* The game's sound button: the round icon button the phone menu uses for the theme (.nav-mobile-theme),
    in the bottom-right corner, above the game */
 .breaker-mute {
