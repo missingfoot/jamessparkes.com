@@ -20,7 +20,7 @@ import KVGroup from '../../components/KVGroup.astro';
 import KVHeading from '../../components/KVHeading.astro';
 import clipcutCover from '../../assets/images/clipcut-cover.png';
 
-<div class="stage"><Image src={clipcutCover} alt="ClipCut's cut screen, with a video loaded and two cuts marked on the timeline" loading="lazy" /></div>
+<div class="stage"><Image src={clipcutCover} alt="ClipCut's cut screen, with a video loaded and two cuts marked on the timeline" loading="eager" fetchpriority="high" /></div>
 
 Most of the clips I need to make are small: trim the dead air off a screen recording, crop a downloaded video down to the bit that matters, pull just the audio out of something.
 

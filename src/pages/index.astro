@@ -143,7 +143,46 @@ const timelineGroups = [
     ))}
   </div>
 
-  <script slot="scripts" src="/js/avatar-game.js" defer></script>
+  {/* The avatar game (/js/avatar-game.js, about 110 KB) is an easter egg, so it never competes with the page:
+      it loads once everything else has, when the browser is idle. Hovering, focusing or touching the avatar
+      fetches it straight away, and a click that beats it there starts the game as soon as it arrives. */}
+  <script slot="scripts" is:inline>
+    (function () {
+      var avatar = document.querySelector('.about-avatar');
+      if (!avatar) return;
+      var state = 'waiting'; // 'waiting' | 'loading' | 'ready'
+      var startWhenReady = false;
+      function load() {
+        if (state !== 'waiting') return;
+        state = 'loading';
+        var s = document.createElement('script');
+        s.src = '/js/avatar-game.js';
+        s.onload = function () {
+          state = 'ready';
+          avatar.removeEventListener('click', early);
+          if (startWhenReady) avatar.click();
+        };
+        document.body.appendChild(s);
+      }
+      // Clicked before the game arrived: remember it, and make sure it's on its way
+      function early(e) {
+        if (state === 'ready') return;
+        e.preventDefault();
+        startWhenReady = true;
+        load();
+      }
+      avatar.addEventListener('click', early);
+      ['pointerenter', 'touchstart', 'focus'].forEach(function (type) {
+        avatar.addEventListener(type, load, { once: true, passive: true });
+      });
+      function whenIdle() {
+        if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 3000 });
+        else setTimeout(load, 1500);
+      }
+      if (document.readyState === 'complete') whenIdle();
+      else window.addEventListener('load', whenIdle, { once: true });
+    })();
+  </script>
 </BaseLayout>
 
 <script>
