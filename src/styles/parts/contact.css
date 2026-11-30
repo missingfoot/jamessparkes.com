@@ -4,7 +4,8 @@
     max-width: 700px;
     margin: 0 auto;
 }
-.contact-title { margin-bottom: 2rem; }
+.contact-title { margin-bottom: 0.5rem; }
+.contact-intro { max-width: 520px; margin-bottom: 1.5rem; font-size: 13px; line-height: 1.6; color: var(--text-dim); }
 .contact-form { display: grid; gap: 1rem; max-width: 520px; }
 .contact-field { display: grid; gap: 0.35rem; font-size: 13px; color: var(--text-dim); }
 .contact-field input,
@@ -49,5 +50,8 @@
 @media (max-width: 767px) {
     /* Same phone size as case-study titles: fits on one line, keeping Send above the fold */
     .contact-title { font-size: 26px; }
+    /* A little tighter, so Send stays above the fold on common phones */
+    .contact-intro { margin-bottom: 1.25rem; }
+    .contact-form { gap: 0.75rem; }
     .contact-actions .btn { display: flex; width: 100%; justify-content: center; }
 }
