@@ -679,7 +679,8 @@
                 var ang = -Math.PI / 2 + off * (Math.PI / 3) + (off === 0 ? (Math.random() * 0.4 - 0.2) : 0);
                 var sp = speed;
                 if (hard) {
-                    sp = Math.min(speed * 1.4, baseSpeed * 3.4);
+                    // released from the magnet: fire it off quickly (the same top-speed cap as a punch)
+                    sp = Math.min(speed * 1.9, baseSpeed * 3.4);
                     ang += off * -0.12;
                     for (var pk = 0; pk < 10; pk++) {
                         var pa = -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
