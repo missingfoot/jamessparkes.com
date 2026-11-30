@@ -6,8 +6,8 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
-// Playwright isn't a project dependency (it's large and brings its own browser). Install it once
-// with `npm i -g playwright && npx playwright install chromium` if it isn't already available.
+// Playwright isn't a project dependency (it's large and brings its own browser). Install it once with
+// `npm i --no-save playwright && npx playwright install chromium` (a global install isn't found from here).
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { setPdfMeta } from './pdf-meta.mjs';
 

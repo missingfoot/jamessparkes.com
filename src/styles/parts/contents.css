@@ -1,0 +1,147 @@
+/* styles/parts/contents.css: Contents on long case studies: the inline list, the side menu and the pill (ProjectLayout.astro) */
+
+/* Contents list on long case studies (ProjectLayout.astro) */
+.project-contents { margin-top: 2.5rem; }
+.project-contents-list {
+    list-style: none;
+    counter-reset: contents;
+    columns: 2;
+    column-gap: 2rem;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.project-contents-list li {
+    counter-increment: contents;
+    display: grid;
+    grid-template-columns: 2.2em 1fr;
+    break-inside: avoid;
+    padding: 0.3rem 0;
+}
+.project-contents-list li::before {
+    content: counter(contents, decimal-leading-zero);
+    color: var(--text-dim);
+}
+.project-contents-list a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--border); justify-self: start; }
+.project-contents-list a:hover { border-bottom-color: var(--text); }
+@media (max-width: 640px) { .project-contents-list { columns: 1; } }
+/* Leave room above a section when jumping to it (the phone nav bar is fixed) */
+.project-case-study h2 { scroll-margin-top: 1.5rem; }
+@media (max-width: 767px) { .project-case-study h2 { scroll-margin-top: 8.5rem; } }
+
+/* Long case studies: a floating contents menu (ProjectLayout.astro)
+   - wide screens (room left of the back button): a side list, .contents-rail
+   - everywhere else: a pill at the top that opens the list, .contents-picker
+   The content and layout don't move either way. */
+.contents-rail, .contents-picker { display: none; }
+
+@media (max-width: 1449px) {
+    .contents-picker:not([hidden]) {
+        display: block;
+        position: fixed;
+        top: 1rem;
+        /* centred over the content column, right of the 240px sidebar */
+        left: calc(240px + (100% - 240px) / 2);
+        width: min(420px, calc(100% - 240px - 2rem));
+        transform: translateX(-50%);
+        z-index: 9;
+        animation: contents-in 0.32s var(--ease-gentle);
+    }
+    /* Drops in from just above as it fades in (ProjectLayout.astro reverses it for the pill on the way out).
+       `translate`, not `transform`, so it doesn't fight a centring transform */
+    @keyframes contents-in { from { opacity: 0; translate: 0 -10px; } }
+    .contents-picker-button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: 100%;
+        height: 44px;
+        margin: 0 auto;
+        padding: 0 16px;
+        border-radius: 22px;
+        background: var(--active-bg);
+        color: var(--active-text);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        font-size: 13px;
+        font-weight: 500;
+    }
+    .contents-picker-icon, .contents-picker-chevron { flex: none; width: 18px; height: 18px; }
+    .contents-picker-chevron { transition: transform 0.2s; opacity: 0.7; }
+    .contents-picker.is-open .contents-picker-chevron { transform: rotate(180deg); }
+    .contents-picker-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .contents-picker-menu {
+        list-style: none;
+        counter-reset: picker;
+        margin-top: 8px;
+        max-height: min(60vh, 440px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 6px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--bg);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    }
+    .contents-picker-menu[hidden] { display: none; }
+    .contents-picker-menu li { counter-increment: picker; }
+    .contents-picker-menu a {
+        display: grid;
+        grid-template-columns: 2.2em 1fr;
+        padding: 10px 10px;
+        border-radius: 10px;
+        font-size: 14px;
+        color: var(--text);
+        text-decoration: none;
+    }
+    .contents-picker-menu a::before { content: counter(picker, decimal-leading-zero); color: var(--text-dim); }
+    .contents-picker-menu a[aria-current] { background: color-mix(in srgb, var(--text) 8%, transparent); font-weight: 500; }
+}
+@media (max-width: 767px) {
+    .project-contents { display: none; }
+    /* below the fixed phone top bar, full width */
+    .contents-picker:not([hidden]) { top: calc(5rem + 0.25rem); left: 1rem; width: auto; right: 1rem; transform: none; }
+}
+
+/* Wide screens: the list floats in the empty space left of the back button */
+@media (min-width: 1450px) {
+    .contents-rail:not([hidden]) {
+        display: block;
+        position: fixed;
+        /* starts below the back button (1.5rem + 32px), so the arrow doesn't point at the menu */
+        top: 6rem;
+        /* back button's left edge (content centre - 350px + 3rem - 2rem - 32px), minus a gap and the menu's width */
+        left: calc(240px + (100% - 240px) / 2 - 350px + 3rem - 2rem - 32px - 1.5rem - 190px);
+        width: 190px;
+        max-height: calc(100vh - 7.5rem);
+        overflow-y: auto;
+        z-index: 4;
+        font-size: 12px;
+        line-height: 1.4;
+        animation: contents-in 0.32s var(--ease-gentle);
+    }
+    /* Drops in from just above as it fades in (ProjectLayout.astro reverses it for the pill on the way out).
+       `translate`, not `transform`, so it doesn't fight a centring transform */
+    @keyframes contents-in { from { opacity: 0; translate: 0 -10px; } }
+    .contents-rail-title {
+        margin-bottom: 0.5rem;
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-dim);
+    }
+    .contents-rail-list { list-style: none; border-left: 1px solid var(--border); }
+    .contents-rail-list a {
+        display: block;
+        margin-left: -1px;
+        padding: 0.3rem 0 0.3rem 0.75rem;
+        border-left: 1px solid transparent;
+        color: var(--text-dim);
+        text-decoration: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .contents-rail-list a:hover { color: var(--text); }
+    .contents-rail-list a[aria-current] { color: var(--text); border-left-color: var(--text); }
+}
+/* Medium screens use the pill at the top, so leave room for it above a heading when jumping */
+@media (min-width: 768px) and (max-width: 1449px) { .project-case-study h2 { scroll-margin-top: 4.5rem; } }

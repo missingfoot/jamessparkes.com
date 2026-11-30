@@ -1,0 +1,94 @@
+/* styles/parts/contact.css: Contact dialog (ContactDialog.astro) */
+
+/* Contact form (ContactDialog.astro): a centred dialog, a sheet from the bottom on phones */
+.contact-dialog {
+    width: min(440px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 20px 24px 24px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+}
+.contact-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+.contact-intro { margin: -0.5rem 0 1.25rem; font-size: 13px; line-height: 1.6; color: var(--text-dim); }
+.contact-form { display: grid; gap: 1rem; }
+.contact-field { display: grid; gap: 0.35rem; font-size: 13px; color: var(--text-dim); }
+.contact-field input,
+.contact-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-nav);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    resize: vertical;
+}
+.contact-field input:focus,
+.contact-field textarea:focus { outline: 2px solid var(--text); outline-offset: -1px; border-color: transparent; }
+.contact-trap { position: absolute; left: -9999px; }
+.contact-actions { display: flex; justify-content: flex-end; margin-top: 0.25rem; }
+.contact-error { font-size: 12px; color: var(--accent); }
+.contact-error a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.contact-actions .btn[disabled] { opacity: 0.6; cursor: wait; }
+.contact-sent {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.4rem;
+    min-height: 220px;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-dim);
+}
+.contact-sent-icon { width: 32px; height: 32px; margin-bottom: 0.75rem; color: var(--text); }
+.contact-sent-title { font-size: 18px; font-weight: 500; color: var(--text); }
+.contact-sent .btn { margin-top: 1.25rem; }
+.contact-countdown { margin-top: 0.5rem; font-size: 12px; font-variant-numeric: tabular-nums; }
+.contact-form[hidden], .contact-sent[hidden], .contact-error[hidden] { display: none; }
+.contact-dialog:has(.contact-sent:not([hidden])) .contact-intro { display: none; }
+
+@media (max-width: 767px) {
+    /* Full-screen takeover on phones: steadier than a sheet when the iOS keyboard comes and goes */
+    .contact-dialog {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        max-height: none;
+        margin: 0;
+        padding: 0 1rem calc(1.5rem + env(safe-area-inset-bottom));
+        border: 0;
+        border-radius: 0;
+        background: var(--bg-nav);
+        box-shadow: none;
+        overflow-y: auto;
+        overscroll-behavior: contain;   /* scrolling the form never scrolls the page behind */
+    }
+    .contact-dialog::backdrop { background: var(--bg-nav); }
+    /* The title and X stay at the top while the keyboard is up */
+    .contact-head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        margin: 0 -1rem 1rem;
+        padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0.75rem;
+        background: var(--bg-nav);
+    }
+    .contact-dialog .contact-field input,
+    .contact-dialog .contact-field textarea { background: var(--bg); }
+    .contact-actions .btn { display: flex; width: 100%; justify-content: center; }
+    /* Full screen: the thanks message sits in the middle of the screen */
+    .contact-dialog[open]:has(.contact-sent:not([hidden])) { display: flex; flex-direction: column; }
+    .contact-sent { flex: 1; padding-bottom: 4rem; }
+}
+html:has(.contact-dialog[open]) { overflow: hidden; }
+
+/* The contact dialog focuses its title on open (for screen readers), so no ring on the X */
+#contact-title:focus { outline: none; }

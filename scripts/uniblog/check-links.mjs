@@ -46,7 +46,12 @@ async function check(url) {
   const oembed = oembedFor(url);
   try {
     const res = await fetchPolitely(oembed ?? url);
-    if (oembed) return res.ok ? { ok: true } : { dead: `Video unavailable (${res.status})` };
+    if (oembed) {
+      if (res.ok) return { ok: true };
+      // Rate limited or a server error: can't tell, so don't mark a working video dead
+      if (isInconclusive({ status: res.status })) return { unknown: true };
+      return { dead: `Video unavailable (${res.status})` };
+    }
     if (isInconclusive({ status: res.status })) return { unknown: true };
     // The page title shows whether a domain is now parked or for sale
     const html = /html/.test(res.headers.get('content-type') ?? '') ? await res.text() : '';

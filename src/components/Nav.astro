@@ -52,92 +52,87 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
   </button>
 </div>
 
-<script is:inline>(function(){
-  // The Menu button is in the bottom dock, after this script in the page, so wait for the document
-  function init() {
-    var root = document.querySelector('[data-mobile-nav]');
-    var toggle = document.querySelector('[data-mobile-nav-toggle]');
-    if (!root || !toggle) return;
-    var panel = root.querySelector('[data-mobile-nav-panel]');
+<script>
+  // Phone main menu: Main menu <-> Close in the bottom dock (BaseLayout.astro) opens this panel.
+  // Bundled module scripts run once the page is parsed, so the dock's button exists by now.
+  import { ease, onChange, reducedMotion } from '../scripts/ui';
 
+  const root = document.querySelector<HTMLElement>('[data-mobile-nav]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-mobile-nav-toggle]');
+  const panel = root?.querySelector<HTMLElement>('[data-mobile-nav-panel]');
+
+  if (root && toggle && panel) {
     // The button's state, not the class: while the menu fades out it's still on screen but already closed
-    function isOpen() {
-        return toggle.getAttribute('aria-expanded') === 'true';
-    }
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    let fading: Animation[] | null = null; // the panel's fade, so a quick second tap can cut it short
+    const stopFade = () => {
+      fading?.forEach((a) => { a.onfinish = null; a.cancel(); });
+      fading = null;
+    };
 
-    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    var ease = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
-    var fading = null;   // the panel's fade, so a quick second tap can cut it short
-
-    function swap(open) {
-        // Animate Main menu <-> Close: slide the width between the two sizes and fade the new label and icon in
-        var from = toggle.getBoundingClientRect().width;
-        root.classList.toggle('open', open);
-        if (reduceMotion.matches || !toggle.animate) return;
-        var to = toggle.getBoundingClientRect().width;
-        if (from && to && Math.abs(from - to) > 1) {
-            toggle.animate([{ width: from + 'px' }, { width: to + 'px' }], { duration: 260, easing: ease });
-        }
-        toggle.querySelectorAll('.btn-label, .nav-toggle-icon').forEach(function (el) {
-            el.animate([{ opacity: 0, transform: 'scale(0.85)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: ease });
-        });
-    }
+    // Animate Main menu <-> Close: slide the width between the two sizes and fade the new label and icon in
+    const swap = (open: boolean) => {
+      const from = toggle.getBoundingClientRect().width;
+      root.classList.toggle('open', open);
+      if (reducedMotion() || !toggle.animate) return;
+      const to = toggle.getBoundingClientRect().width;
+      if (from && to && Math.abs(from - to) > 1) {
+        toggle.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 260, easing: ease('snappy') });
+      }
+      toggle.querySelectorAll('.btn-label, .nav-toggle-icon').forEach((el) =>
+        el.animate([{ opacity: 0, transform: 'scale(0.85)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: ease('snappy') }),
+      );
+    };
 
     // The menu and its round theme button fade in, and fade out before the menu goes
-    function fade(open, done) {
-        var els = [panel, root.querySelector('.nav-mobile-theme')].filter(Boolean);
-        // A gentle curve: the snappy one used for the buttons finishes a fade almost at once, so it looks instant
-        var frames = open ? [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }]
-                          : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px)' }];
-        var anims = els.map(function (el) {
-            return el.animate(frames, { duration: open ? 320 : 240, easing: open ? 'cubic-bezier(0.25, 0.1, 0.25, 1)' : 'cubic-bezier(0.4, 0, 0.6, 1)', fill: 'both' });
-        });
-        fading = anims;
-        anims[0].onfinish = function () {
-            anims.forEach(function (a) { a.cancel(); });
-            if (fading === anims) fading = null;
-            if (done) done();
-        };
-    }
+    const fade = (open: boolean, done?: () => void) => {
+      const els = [panel, root.querySelector<HTMLElement>('.nav-mobile-theme')].filter((el): el is HTMLElement => !!el);
+      const frames = open
+        ? [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }]
+        : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px)' }];
+      const anims = els.map((el) =>
+        el.animate(frames, { duration: open ? 320 : 240, easing: ease(open ? 'gentle' : 'exit'), fill: 'both' }),
+      );
+      fading = anims;
+      anims[0].onfinish = () => {
+        anims.forEach((a) => a.cancel());
+        if (fading === anims) fading = null;
+        done?.();
+      };
+    };
 
-    function setOpen(open) {
-        if (fading) { fading.forEach(function (a) { a.onfinish = null; a.cancel(); }); fading = null; }
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        document.body.style.overflow = open ? 'hidden' : '';
-        var animate = !reduceMotion.matches && !!panel.animate;
-        if (open) {
-            swap(true);
-            if (animate) fade(true);
-        } else if (animate && root.classList.contains('open')) {
-            fade(false, function () { swap(false); });
-        } else {
-            swap(false);
-        }
-    }
+    const setOpen = (open: boolean) => {
+      stopFade();
+      toggle.setAttribute('aria-expanded', String(open));
+      document.body.style.overflow = open ? 'hidden' : '';
+      const animate = !reducedMotion() && !!panel.animate;
+      if (open) {
+        swap(true);
+        if (animate) fade(true);
+      } else if (animate && root.classList.contains('open')) {
+        fade(false, () => swap(false));
+      } else {
+        swap(false);
+      }
+    };
 
-    toggle.addEventListener('click', function () {
-        setOpen(!isOpen());
-    });
-
-    // Tap outside the panel's content (on the panel's own background) closes it.
-    panel.addEventListener('click', function (e) {
-        if (e.target === panel) setOpen(false);
-    });
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+    // Tap outside the panel's content (on the panel's own background) closes it
+    panel.addEventListener('click', (e) => { if (e.target === panel) setOpen(false); });
 
     // Close the menu as you leave through one of its links, so going back to this page doesn't land
     // you on the open menu (browsers restore the page exactly as it was). Also close it on any restore.
-    function closeQuietly() {
-        if (fading) { fading.forEach(function (a) { a.onfinish = null; a.cancel(); }); fading = null; }
-        root.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-    }
-    panel.querySelectorAll('a[href]').forEach(function (a) {
-        a.addEventListener('click', closeQuietly);
-    });
-    window.addEventListener('pageshow', function (e) { if (e.persisted) closeQuietly(); });
+    const closeQuietly = () => {
+      stopFade();
+      root.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    };
+    panel.querySelectorAll('a[href]').forEach((a) => a.addEventListener('click', closeQuietly));
+    window.addEventListener('pageshow', (e) => { if (e.persisted) closeQuietly(); });
     window.addEventListener('pagehide', closeQuietly);
+    // Widening to desktop (or rotating a tablet) hides the phone menu: drop its scroll lock too
+    const desktop = window.matchMedia('(min-width: 768px)');
+    onChange(desktop, () => { if (desktop.matches && isOpen()) closeQuietly(); });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-})();</script>
+</script>

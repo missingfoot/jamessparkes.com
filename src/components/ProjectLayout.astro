@@ -23,7 +23,7 @@ export interface Props {
   screenRadius?: number;
 }
 const { title, seoTitle, cover, coverAlt, description, tags, images, path, role, years, highlights = [], headings = [], stage, screenRadius } = Astro.props;
-// Per-project colours and corners for screenshots on a stage (global.css: .stage)
+// Per-project colours and corners for screenshots on a stage (styles/parts/media.css: .stage)
 const stageStyle = [stage && `--stage-bg: ${stage}`, screenRadius !== undefined && `--screen-radius: ${screenRadius}px`].filter(Boolean).join('; ') || undefined;
 // Long case studies get a contents list so skimmers can jump to the part they care about
 const sections = headings.filter((h) => h.depth === 2);
@@ -146,10 +146,16 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     </button>
   </div>
 
-  <script slot="scripts" src="/js/lightbox.js" defer></script>
 </BaseLayout>
 
 <script>
+  // Gallery strips and the full-screen viewer (bundled by Astro)
+  import '../scripts/galleries';
+  import '../scripts/viewer';
+</script>
+
+<script>
+  import { scrollBehavior } from '../scripts/ui';
   // Back: return to wherever you came from on this site (keeps the About page's scroll and tab),
   // otherwise fall through to the link, which opens the right tab.
   document.querySelector<HTMLAnchorElement>('[data-back]')?.addEventListener('click', (e) => {
@@ -164,13 +170,12 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
   // Contents links (list, side menu, pill menu) jump to a section without adding #section to the address bar.
   // So the back button returns to the previous page instead of stepping back through sections, and refreshing
   // doesn't jump back down to the last section you picked.
-  const smoothScroll = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll<HTMLAnchorElement>('.project-contents-list a, .contents-rail-list a, .contents-picker-menu a').forEach((a) => {
     a.addEventListener('click', (e) => {
       const target = document.getElementById(decodeURIComponent(a.hash.slice(1)));
       if (!target) return;
       e.preventDefault();
-      target.scrollIntoView({ behavior: smoothScroll() ? 'smooth' : 'auto', block: 'start' });
+      target.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     });
   });
   // An older link with #section in it: tidy the address once we've jumped there
@@ -183,12 +188,13 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     sync();
     window.addEventListener('scroll', sync, { passive: true });
     toTop.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: smoothScroll() ? 'smooth' : 'auto' });
+      window.scrollTo({ top: 0, behavior: scrollBehavior() });
     });
   }
 </script>
 
 <script>
+  import { ease, reducedMotion } from '../scripts/ui';
   // Long case studies: a floating menu shows the section you're reading. On wide screens it's a list in the
   // empty space left of the content; otherwise a pill at the top that opens the list.
   const picker = document.querySelector<HTMLElement>('[data-contents-picker]');
@@ -204,7 +210,6 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     const railLinks = rail ? [...rail.querySelectorAll<HTMLAnchorElement>('a')] : [];
 
     // Opening unrolls the list downwards from under the pill and fades it in; closing rolls it back up
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     let growing: Animation | null = null;
     const pillClip = () => `inset(0px 0px ${menu.getBoundingClientRect().height}px 0px round 16px)`;
     const setOpen = (open: boolean) => {
@@ -213,19 +218,19 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
       growing?.cancel(); growing = null;
       button.setAttribute('aria-expanded', String(open));
       picker.classList.toggle('is-open', open);
-      const animate = !reduce.matches && !picker.hidden && !!menu.animate;
+      const animate = !reducedMotion() && !picker.hidden && !!menu.animate;
       if (open) {
         menu.hidden = false;
         menu.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView({ block: 'center' });
         if (animate) {
           growing = menu.animate(
             [{ clipPath: pillClip(), opacity: 0 }, { clipPath: 'inset(0px 0px 0px 0px round 16px)', opacity: 1 }],
-            { duration: 320, easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)' });
+            { duration: 320, easing: ease('gentle') });
         }
       } else if (animate && !menu.hidden) {
         const anim = menu.animate(
           [{ clipPath: 'inset(0px 0px 0px 0px round 16px)', opacity: 1 }, { clipPath: pillClip(), opacity: 0 }],
-          { duration: 240, easing: 'cubic-bezier(0.4, 0, 0.6, 1)', fill: 'forwards' });
+          { duration: 240, easing: ease('exit'), fill: 'forwards' });
         growing = anim;
         anim.onfinish = () => { menu.hidden = true; anim.cancel(); if (growing === anim) growing = null; };
       } else {
@@ -237,11 +242,10 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     const setLabel = (text: string) => {
       const from = button.getBoundingClientRect().width;
       label.textContent = text;
-      if (reduce.matches || picker.hidden || !from) return;
+      if (reducedMotion() || picker.hidden || !from) return;
       const to = button.getBoundingClientRect().width;
-      const ease = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
-      if (Math.abs(from - to) > 1) button.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 280, easing: ease });
-      label.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: ease });
+      if (Math.abs(from - to) > 1) button.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 280, easing: ease('snappy') });
+      label.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: ease('snappy') });
     };
 
     // Showing replays the CSS drop-in; hiding lifts it away and fades it out first
@@ -253,10 +257,10 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
         return;
       }
       if (picker.hidden || leaving) return;
-      if (reduce.matches || !picker.animate) { picker.hidden = true; return; }
+      if (reducedMotion() || !picker.animate) { picker.hidden = true; return; }
       setOpen(false);
       leaving = picker.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -10px' }],
-        { duration: 220, easing: 'cubic-bezier(0.4, 0, 0.6, 1)', fill: 'forwards' });
+        { duration: 220, easing: ease('exit'), fill: 'forwards' });
       leaving.onfinish = () => { picker.hidden = true; leaving?.cancel(); leaving = null; };
     };
 

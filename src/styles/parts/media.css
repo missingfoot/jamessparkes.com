@@ -1,0 +1,200 @@
+/* styles/parts/media.css: Images and videos in case studies: galleries, inline videos and screenshot stages */
+
+/* ─── Galleries ──────────────────────────────────────────────
+   One style everywhere: a sideways strip of images with rounded corners (--media-radius) and 8px gaps.
+   Desktop and tablet: fixed-height images; drag (or swipe on iPad) to scroll, click to open the viewer.
+   Phones: one image per view, the width of the text column and lined up with it, snapping, with dots
+   underneath; the viewer doesn't open (scripts/viewer.ts), you just swipe the strip.
+   .project-images-inline is a strip inside a case study, breaking out of the text column.
+   .plan-drawings are line drawings blended into the page, so they have no corners or background. */
+.project-images {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    margin-bottom: 2rem;
+    cursor: grab;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+.project-images::-webkit-scrollbar { display: none; }
+.project-images.dragging { cursor: grabbing; scroll-behavior: auto; }
+
+.project-thumb {
+    flex: 0 0 auto;
+    height: 520px;
+    overflow: hidden;
+    border-radius: var(--media-radius);
+    background: var(--border);
+    cursor: zoom-in;
+}
+/* The image carries the corners too: iPhone Safari doesn't clip it to the rounded box inside a scrolling strip.
+   Two classes deep so it beats the case-study rule that makes every image full width. */
+.project-images .project-thumb img {
+    display: block;
+    width: auto;
+    height: 100%;
+    margin: 0;
+    border-radius: var(--media-radius);
+    transition: opacity 0.1s;
+    -webkit-user-drag: none;
+    user-select: none;
+}
+.project-thumb:hover img { opacity: 0.8; }
+
+.content:has(.project-images-inline) { container-type: inline-size; }
+.project-case-study .project-images-inline {
+    width: 100cqw;
+    margin: 2rem 0 2rem calc(50% - 50cqw);
+}
+.project-images-inline .project-thumb { height: 440px; }
+
+/* Plan drawings on white: light mode multiplies (the white disappears), dark mode inverts and screens */
+.plan-drawings .project-thumb,
+.plan-drawings .project-thumb img { background: none; border-radius: 0; }
+.plan-drawings img { mix-blend-mode: multiply; }
+[data-theme="dark"] .plan-drawings img { filter: invert(1); mix-blend-mode: screen; }
+
+.gallery-dots { display: none; }
+
+@media (max-width: 767px) {
+    .project-images,
+    .project-case-study .project-images-inline {
+        padding-inline: 1rem;
+        scroll-padding-inline: 1rem;
+        scroll-snap-type: x mandatory;
+        margin-bottom: 0.75rem;
+    }
+    .project-thumb,
+    .project-images-inline .project-thumb {
+        width: calc(100vw - 2rem);
+        height: auto;
+        scroll-snap-align: start;
+        cursor: auto;
+    }
+    .project-images .project-thumb img { width: 100%; height: auto; }
+    /* Plan drawings come in every shape: square slides, each drawing as large as fits without cropping,
+       so the strip has no gap under the wide ones */
+    .plan-drawings .project-thumb { aspect-ratio: 1; }
+    .project-images.plan-drawings .project-thumb img { height: 100%; object-fit: contain; }
+    .project-thumb:hover img { opacity: 1; }
+
+    .gallery-dots {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 2rem;
+    }
+    .gallery-dots button {
+        width: 6px;
+        height: 6px;
+        padding: 0;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--text) 22%, transparent);
+        transition: width 0.25s, background 0.25s;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .gallery-dots button[aria-current="true"] { width: 18px; background: var(--text); }
+}
+
+.project-inline-video {
+    margin: 2rem 0;
+    background: var(--border);
+    border-radius: var(--media-radius);
+    overflow: hidden;
+}
+
+/* Play button over a video that couldn't autoplay (InlineVideo.astro) */
+.project-inline-video { position: relative; }
+.project-figure-video > .project-inline-video { margin: 0; }
+.video-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    transform: translate(-50%, -50%);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    transition: background 0.15s, transform 0.15s;
+}
+.video-play:hover, .video-play:focus-visible { background: rgba(0, 0, 0, 0.75); transform: translate(-50%, -50%) scale(1.05); }
+.video-play svg { width: 24px; height: 24px; margin-left: 3px; }   /* nudged right: a triangle looks off-centre otherwise */
+.video-play[hidden] { display: none; }
+
+.project-inline-video video {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: zoom-in;
+}
+
+/* Capped to the screen's height (a tall phone video): the video itself carries the corners, not the full-width row */
+.project-inline-video.video-capped {
+    display: flex;
+    justify-content: center;
+    background: none;
+    border-radius: 0;
+    overflow: visible;
+}
+
+.project-inline-video.video-capped video {
+    width: auto;
+    max-width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+    border-radius: var(--media-radius);
+}
+
+/* A video meant to be heard: native controls, no autoplay (browsers block autoplay with sound) */
+.project-sound-video {
+    margin: 2rem 0;
+}
+
+.project-sound-video video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--media-radius);
+    background: var(--border);
+}
+
+/* Screenshots and screen recordings sit on a panel of the project's colour, like the device shots in
+   the galleries. --stage-bg comes from the project's `stage` frontmatter (ProjectLayout), else the default in tokens.css. */
+.stage,
+.project-inline-video.stage {
+    margin: 2rem 0;
+    padding: clamp(1rem, 5%, 2.5rem);
+    background: var(--stage-bg);
+    border-radius: var(--media-radius);
+    overflow: visible;
+}
+
+.project-case-study .stage video,
+.project-case-study .stage img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    border-radius: var(--screen-radius, var(--media-radius));   /* --screen-radius: the project's screenRadius */
+    box-shadow: var(--shadow-media);
+}
+
+/* A tall screenshot capped in height: centred on its panel */
+.project-case-study .stage img.h-capped { width: auto; margin: 0 auto; }
+
+.project-case-study .stage video {
+    cursor: zoom-in;
+}
+
+/* Phones: videos and single images don't open the viewer (scripts/viewer.ts), so no zoom cursor */
+@media (max-width: 767px) {
+    .project-inline-video video,
+    .project-case-study .stage video { cursor: auto; }
+}

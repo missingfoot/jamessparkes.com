@@ -8,7 +8,7 @@
   ],
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/llms.mjs && astro build",
+    "build": "node scripts/llms.mjs && astro build && node scripts/drop-cv-print.mjs",
     "preview": "astro preview",
     "test": "node --test",
     "blog:check-links": "node scripts/uniblog/check-links.mjs",
@@ -23,6 +23,8 @@
     "@fontsource/fraunces": "^5.3.0",
     "@fontsource/newsreader": "^5.3.0",
     "cheerio": "^1.2.0",
+    "esbuild": "^0.28.2",
+    "js-yaml": "^4.3.2",
     "pdf-lib": "^1.17.1",
     "turndown": "^7.2.5"
   }

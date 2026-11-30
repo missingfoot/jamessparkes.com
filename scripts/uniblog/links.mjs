@@ -31,7 +31,8 @@ export function extractLinks(md) {
   return [...new Set(found)];
 }
 
-const SOFT_ERRORS = ['UND_ERR_HEADERS_OVERFLOW', 'UND_ERR_SOCKET', 'ECONNRESET'];
+// Timeouts count as soft too: a slow site on one run isn't a dead link
+const SOFT_ERRORS = ['UND_ERR_HEADERS_OVERFLOW', 'UND_ERR_SOCKET', 'ECONNRESET', 'TimeoutError', 'AbortError', 'UND_ERR_CONNECT_TIMEOUT'];
 
 /** True when a check says nothing either way (bot blocks, server errors, dropped connections). */
 export function isInconclusive({ status, error }) {
