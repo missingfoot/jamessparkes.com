@@ -203,6 +203,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function open(set, index) {
         images = set;
+        touch = null;
+        resetDrag(false);
+        overlay.style.backgroundColor = '';
         preload(set);
         show(index);
         overlay.classList.add('open');
@@ -243,17 +246,54 @@ document.addEventListener('DOMContentLoaded', function () {
         close();
     });
 
-    // Touch: swipe left or right to change image, swipe down to close. The image follows your finger.
+    // Touch: swipe left or right to change image (the neighbouring images slide in with your finger, like a
+    // carousel), or swipe down to close.
     var touch = null, dragged = false;
-    var easeOut = 'transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s';
-    function setDrag(x, y, fade) {
-        img.style.transform = 'translate(' + x + 'px, ' + y + 'px)' + (y > 0 ? ' scale(' + Math.max(0.85, 1 - y / 1200) + ')' : '');
-        overlay.style.backgroundColor = fade == null ? '' : 'color-mix(in srgb, var(--bg) ' + Math.round(75 * fade) + '%, transparent)';
+    var EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+    var easeOut = 'transform 0.28s ' + EASE + ', opacity 0.28s';
+    var GAP = 24;
+    // The images either side, parked off screen and shown only while swiping
+    function makeSide() {
+        var el = document.createElement('img');
+        el.className = 'lightbox-img lightbox-side';
+        el.alt = '';
+        el.setAttribute('aria-hidden', 'true');
+        overlay.appendChild(el);
+        return el;
+    }
+    var sidePrev = makeSide(), sideNext = makeSide();
+    var centre = { x: 0, y: 0 };
+    function wrap(i) { return ((i % images.length) + images.length) % images.length; }
+    function placeSides() {
+        var r = img.getBoundingClientRect();
+        centre = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        [sidePrev, sideNext].forEach(function (el, k) {
+            el.src = images[wrap(current + (k === 0 ? -1 : 1))].src;
+            el.style.left = centre.x + 'px';
+            el.style.top = centre.y + 'px';
+            el.style.visibility = 'visible';
+        });
+    }
+    function hideSides() { sidePrev.style.visibility = sideNext.style.visibility = 'hidden'; }
+    function setX(x, animate) {
+        var t = animate ? easeOut : '';
+        var w = window.innerWidth;
+        img.style.transition = sidePrev.style.transition = sideNext.style.transition = t;
+        img.style.transform = 'translateX(' + x + 'px)';
+        sidePrev.style.transform = 'translate(-50%, -50%) translateX(' + (x - w - GAP) + 'px)';
+        sideNext.style.transform = 'translate(-50%, -50%) translateX(' + (x + w + GAP) + 'px)';
+    }
+    function setDown(y) {
+        img.style.transform = 'translateY(' + y + 'px) scale(' + Math.max(0.85, 1 - y / 1200) + ')';
+        overlay.style.backgroundColor = 'color-mix(in srgb, var(--bg) ' + Math.round(75 * Math.max(0, 1 - y / 400)) + '%, transparent)';
     }
     function resetDrag(animate) {
         img.style.transition = animate ? easeOut : '';
-        setDrag(0, 0, null);
+        img.style.transform = '';
         img.style.opacity = '';
+        overlay.style.backgroundColor = '';
+        if (!animate) hideSides();
+        else if (sidePrev.style.visibility === 'visible') { setX(0, true); setTimeout(hideSides, 300); }
     }
     overlay.addEventListener('touchstart', function (e) {
         if (e.touches.length !== 1 || e.target.closest('.lightbox-btn')) return;
@@ -269,36 +309,40 @@ document.addEventListener('DOMContentLoaded', function () {
         touch.dy = t.clientY - touch.y;
         if (!touch.axis && Math.abs(touch.dx) + Math.abs(touch.dy) > 10) {
             touch.axis = Math.abs(touch.dx) > Math.abs(touch.dy) ? 'x' : 'y';
+            if (touch.axis === 'x' && images.length > 1) placeSides();
         }
         if (!touch.axis) return;
         dragged = true;
         e.preventDefault();
-        if (touch.axis === 'x' && images.length > 1) setDrag(touch.dx, 0, null);
-        else if (touch.axis === 'y' && touch.dy > 0) setDrag(0, touch.dy, Math.max(0, 1 - touch.dy / 400));
+        if (touch.axis === 'x' && images.length > 1) setX(touch.dx, false);
+        else if (touch.axis === 'y' && touch.dy > 0) setDown(touch.dy);
     }, { passive: false });
+    // iOS sometimes cancels a touch midway (it takes over the gesture): put everything back rather than leave it stuck
+    overlay.addEventListener('touchcancel', function () {
+        touch = null;
+        resetDrag(true);
+    });
     overlay.addEventListener('touchend', function () {
         if (!touch) return;
         var t = touch; touch = null;
         var fast = Date.now() - t.time < 250;
         if (t.axis === 'x' && images.length > 1 && (Math.abs(t.dx) > 60 || (fast && Math.abs(t.dx) > 25))) {
-            // Slide the current image off, then bring the next one in from the other side
+            // Carry on the slide: the current image goes off, the neighbour finishes sliding into the middle
             var dir = t.dx < 0 ? 1 : -1;
-            img.style.transition = easeOut;
-            img.style.transform = 'translateX(' + (-dir * window.innerWidth) + 'px)';
-            img.style.opacity = '0';
-            var nextIndex = ((current + dir) % images.length + images.length) % images.length;
-            var waitOut = new Promise(function (r) { setTimeout(r, 200); });
-            Promise.all([waitOut, ready(images[nextIndex].src)]).then(function () {
-                img.style.transition = '';
-                show(nextIndex);
-                img.style.transform = 'translateX(' + (dir * window.innerWidth * 0.3) + 'px)';
-                requestAnimationFrame(function () { requestAnimationFrame(function () { resetDrag(true); }); });
-            });
+            var w = window.innerWidth;
+            setX(-dir * (w + GAP), true);
+            setTimeout(function () {
+                // Swap the real image to the one now in the middle, then put everything back without animating
+                show(current + dir);
+                img.style.transition = sidePrev.style.transition = sideNext.style.transition = '';
+                img.style.transform = '';
+                hideSides();
+            }, 290);
         } else if (t.axis === 'y' && (t.dy > 110 || (fast && t.dy > 40))) {
             img.style.transition = easeOut;
             img.style.transform = 'translateY(' + window.innerHeight * 0.6 + 'px) scale(0.85)';
             img.style.opacity = '0';
-            setTimeout(function () { close(); resetDrag(false); overlay.style.backgroundColor = ''; }, 220);
+            setTimeout(function () { close(); resetDrag(false); }, 220);
         } else {
             resetDrag(true);
         }
