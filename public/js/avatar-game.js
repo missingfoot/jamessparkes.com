@@ -2006,51 +2006,70 @@
 
                 center(fg, 'THE PRIZE:', b.y - 22, 12);
 
+                // Polished gold: contrast does the work. Bright pale gold top and bottom with a darker
+                // bronze "horizon" through the middle, a crisp edge, and a narrow glint that sweeps
+                // across now and then (rather than a wide white haze, which reads as cloudy yellow).
                 ctx.save();
-                // base + glow
-                ctx.shadowColor = 'rgba(245,184,0,' + (hover ? 0.85 : 0.5) + ')';
-                ctx.shadowBlur = hover ? 34 : 20;
+                ctx.shadowColor = 'rgba(255,186,64,' + (hover ? 0.55 : 0.32) + ')';
+                ctx.shadowBlur = hover ? 26 : 14;
                 var base = ctx.createLinearGradient(0, b.y, 0, b.y + b.h);
-                base.addColorStop(0, '#ffd54a');
-                base.addColorStop(0.5, '#f5b300');
-                base.addColorStop(1, '#d98e00');
+                base.addColorStop(0, '#fff3c4');
+                base.addColorStop(0.14, '#f5d57a');
+                base.addColorStop(0.4, '#d9a441');
+                base.addColorStop(0.5, '#a96c19');
+                base.addColorStop(0.56, '#8c5810');
+                base.addColorStop(0.66, '#b98327');
+                base.addColorStop(0.86, '#e7bc56');
+                base.addColorStop(1, '#f8de8c');
                 ctx.fillStyle = base;
                 rrect(b.x, b.y, b.w, b.h, 12); ctx.fill();
                 ctx.shadowBlur = 0;
 
-                // shimmer clipped to the button
                 rrect(b.x, b.y, b.w, b.h, 12); ctx.clip();
-                var st = (performance.now() % 1900) / 1900;
-                var sx = b.x - b.w * 0.6 + st * (b.w * 2.2);
-                var sg = ctx.createLinearGradient(sx - b.w * 0.35, 0, sx + b.w * 0.35, 0);
-                sg.addColorStop(0, 'rgba(255,255,255,0)');
-                sg.addColorStop(0.5, 'rgba(255,255,255,0.6)');
-                sg.addColorStop(1, 'rgba(255,255,255,0)');
-                ctx.fillStyle = sg;
+                // faint brushed-metal banding across the width
+                var brush = ctx.createLinearGradient(b.x, 0, b.x + b.w, 0);
+                for (var bi = 0; bi <= 8; bi++) brush.addColorStop(bi / 8, bi % 2 ? 'rgba(255,255,255,0.07)' : 'rgba(80,45,0,0.06)');
+                ctx.fillStyle = brush;
                 ctx.fillRect(b.x, b.y, b.w, b.h);
+                // the glint: a narrow, slanted bright streak; it crosses, then rests off-button for a beat
+                var gt = (performance.now() % 3200) / 3200 * 1.6;   // 0..1 crossing, 1..1.6 resting
+                if (gt < 1) {
+                    var gx = b.x - b.w * 0.2 + gt * b.w * 1.4, slant = b.h * 0.6;
+                    ctx.beginPath();
+                    ctx.moveTo(gx, b.y); ctx.lineTo(gx + 18, b.y);
+                    ctx.lineTo(gx + 18 - slant, b.y + b.h); ctx.lineTo(gx - slant, b.y + b.h);
+                    ctx.closePath();
+                    var gg2 = ctx.createLinearGradient(gx - slant, 0, gx + 18, 0);
+                    gg2.addColorStop(0, 'rgba(255,255,255,0)');
+                    gg2.addColorStop(0.5, 'rgba(255,252,235,0.75)');
+                    gg2.addColorStop(1, 'rgba(255,255,255,0)');
+                    ctx.fillStyle = gg2; ctx.fill();
+                }
                 if (hover) {
-                    var mg = ctx.createRadialGradient(pointerX, pointerY, 0, pointerX, pointerY, 110);
-                    mg.addColorStop(0, 'rgba(255,255,255,0.55)');
-                    mg.addColorStop(1, 'rgba(255,255,255,0)');
+                    var mg = ctx.createRadialGradient(pointerX, pointerY, 0, pointerX, pointerY, 70);
+                    mg.addColorStop(0, 'rgba(255,248,220,0.3)');
+                    mg.addColorStop(1, 'rgba(255,248,220,0)');
                     ctx.fillStyle = mg;
                     ctx.fillRect(b.x, b.y, b.w, b.h);
                 }
-                // inner highlight / lower shade
-                var gl = ctx.createLinearGradient(0, b.y, 0, b.y + b.h);
-                gl.addColorStop(0, 'rgba(255,255,255,0.5)');
-                gl.addColorStop(0.5, 'rgba(255,255,255,0)');
-                gl.addColorStop(1, 'rgba(0,0,0,0.22)');
-                ctx.fillStyle = gl;
-                ctx.fillRect(b.x, b.y, b.w, b.h);
                 ctx.restore();
 
+                // crisp edge: dark bronze rim, and a thin bright line just inside the top
                 ctx.lineWidth = 1.5;
-                ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+                ctx.strokeStyle = 'rgba(96,58,6,0.9)';
                 rrect(b.x + 0.75, b.y + 0.75, b.w - 1.5, b.h - 1.5, 11); ctx.stroke();
+                ctx.save();
+                rrect(b.x, b.y, b.w, b.h, 12); ctx.clip();
+                ctx.strokeStyle = 'rgba(255,250,225,0.9)'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(b.x + 10, b.y + 2.5); ctx.lineTo(b.x + b.w - 10, b.y + 2.5); ctx.stroke();
+                ctx.restore();
 
-                ctx.fillStyle = '#3a2200';
+                // engraved label: a light line under dark brown text
                 ctx.font = '700 16px "JetBrains Mono", ui-monospace, monospace';
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillStyle = 'rgba(255,240,190,0.55)';
+                ctx.fillText('DOWNLOAD MY CV (PDF)', b.x + b.w / 2, b.y + b.h / 2 + 2);
+                ctx.fillStyle = '#2e1c02';
                 ctx.fillText('DOWNLOAD MY CV (PDF)', b.x + b.w / 2, b.y + b.h / 2 + 1);
 
                 var cont = drawEndButton(continueButton(), 'CONTINUE', fg, bg, true);
