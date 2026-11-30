@@ -526,13 +526,19 @@
         function loadBest() { try { return parseInt(sessionStorage.getItem(bestKey()) || '0', 10) || 0; } catch (e) { return 0; } }
         function saveBest(v) { try { sessionStorage.setItem(bestKey(), String(v)); } catch (e) {} }
 
+        // Touch screens: the paddle sits higher, with a round handle below it for your thumb, so your
+        // finger never covers the paddle. The handle stays above the mute button in the corner.
+        var HANDLE_R = 22;
+        function paddleY() { return touch ? H - 160 : H - 54; }
+        function handleY() { return H - 84; }
+
         function resize() {
             dpr = Math.min(window.devicePixelRatio || 1, 2);
             W = window.innerWidth; H = window.innerHeight;
             canvas.width = W * dpr; canvas.height = H * dpr;
             canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            if (paddle) paddle.y = H - 54;
+            if (paddle) paddle.y = paddleY();
         }
 
         // Each layout returns a per-cell code for an r x c grid:
@@ -767,7 +773,7 @@
             resize();
 
             var pw = W < 560 ? 96 : 112; // a little narrower on phones, where the board is too
-            paddle = { x: W / 2, y: H - 54, w: pw, baseW: pw, h: 12, yOff: 0, punchUntil: 0 };
+            paddle = { x: W / 2, y: paddleY(), w: pw, baseW: pw, h: 12, yOff: 0, punchUntil: 0 };
             level = 1;
             baseSpeed = levelSpeed();
             best = loadBest();
@@ -1543,6 +1549,9 @@
             var x0 = (W - blockW) / 2;
             var y0 = Math.max(H * 0.32, 250);
             var panelH = (rows - 1) * rowH + chip + padTop + padBot;
+            // touch: the paddle sits higher, so lift the key to end just above the serve prompt
+            // (prompt box: 2 lines, about 56px, 26px above the paddle), keeping clear of the score line
+            if (touch) y0 = Math.max(60 + padTop, Math.min(y0, paddle.y - 26 - 56 - 12 + padTop - panelH));
 
             ctx.globalAlpha = 0.9;
             ctx.fillStyle = bg;
@@ -1799,6 +1808,22 @@
                     ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 1;
                     ctx.strokeRect(gx - gw / 2 + 0.5, py - gh + 0.5, gw - 1, gh + 5);
                 });
+            }
+
+            // touch: the thumb handle below the paddle, joined by a thin stem, drawn under the paddle
+            if (touch) {
+                var hx = paddle.x, hy = handleY();
+                ctx.globalAlpha = 0.35;
+                ctx.strokeStyle = fg; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(hx, py + ph); ctx.lineTo(hx, hy - HANDLE_R); ctx.stroke();
+                ctx.globalAlpha = 0.16;
+                ctx.fillStyle = fg;
+                ctx.beginPath(); ctx.arc(hx, hy, HANDLE_R, 0, Math.PI * 2); ctx.fill();
+                ctx.globalAlpha = 0.6;
+                ctx.lineWidth = 1.5; ctx.strokeStyle = fg;
+                ctx.beginPath(); ctx.arc(hx, hy, HANDLE_R - 0.75, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath(); ctx.arc(hx, hy, 5, 0, Math.PI * 2); ctx.fillStyle = fg; ctx.fill();
+                ctx.globalAlpha = 1;
             }
 
             // paddle body: flat colour + gloss/shadow gradient + border
