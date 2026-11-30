@@ -272,5 +272,23 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     // pointerdown, not click: iPhone Safari sends no click for a tap on plain text or images
     document.addEventListener('pointerdown', (e) => { if (!picker.contains(e.target as Node)) setOpen(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+
+    // While the list is open, a swipe on it scrolls the list, never the page behind. iPhone Safari passes
+    // the swipe through to the page when the list is short enough not to scroll, or once it reaches its
+    // top or bottom (it doesn't reliably honour overscroll-behavior), so stop those moves by hand.
+    // Moves under a few pixels are left alone: blocking a tap's jitter would cancel the tap.
+    let startY = 0;
+    let lastY = 0;
+    menu.addEventListener('touchstart', (e) => { startY = lastY = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (menu.hidden || !menu.contains(e.target as Node)) return;
+      const y = e.touches[0].clientY;
+      if (Math.abs(y - startY) < 4) return;
+      const dy = y - lastY; // this move's direction, so turning back mid-swipe scrolls the list again
+      lastY = y;
+      const atTop = menu.scrollTop <= 0;
+      const atBottom = menu.scrollTop + menu.clientHeight >= menu.scrollHeight - 1;
+      if ((dy > 0 && atTop) || (dy < 0 && atBottom)) e.preventDefault();
+    }, { passive: false });
   }
 </script>
