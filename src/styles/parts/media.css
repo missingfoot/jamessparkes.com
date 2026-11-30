@@ -100,7 +100,8 @@
 .project-inline-video {
     margin: 2rem 0;
     background: var(--border);
-    border-radius: var(--media-radius);
+    /* A screen recording on a page with its own screenRadius (e.g. JBeam Editor) keeps the app's own corners */
+    border-radius: var(--screen-radius, var(--media-radius));
     overflow: hidden;
 }
 
