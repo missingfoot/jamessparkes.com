@@ -1179,6 +1179,10 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
         cursor: auto;
     }
     .project-images .project-thumb img { width: 100%; height: auto; }
+    /* Plan drawings come in every shape: square slides, each drawing as large as fits without cropping,
+       so the strip has no gap under the wide ones */
+    .plan-drawings .project-thumb { aspect-ratio: 1; }
+    .project-images.plan-drawings .project-thumb img { height: 100%; object-fit: contain; }
     .project-thumb:hover img { opacity: 1; }
 
     .gallery-dots {
