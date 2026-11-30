@@ -745,6 +745,7 @@
             on(window, 'keydown', onKey);
             on(window, 'keyup', onKeyUp);
             on(window, 'resize', resize);
+            if (touch) { addQuitButton(); on(window, 'resize', placeQuitButton); }
             on(document, 'pointerlockchange', onLock);
 
             loop();
@@ -794,6 +795,7 @@
             locked = false;
             if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
             canvas = null;
+            removeQuitButton();
             document.querySelectorAll('.breaker-fade').forEach(function (el) { el.classList.remove('breaker-fade'); });
             if (savedTheme != null && savedTheme !== 'dark') {
                 document.documentElement.setAttribute('data-theme', savedTheme);
@@ -916,42 +918,35 @@
             try { window.open(CV_URL, '_blank', 'noopener'); } catch (e) {}
         }
         // the "quit" hint text top-right doubles as a tap target (touch has no Esc)
-        // Touch screens: a Quit pill drawn right over the phone bar's CV button (same place and size),
-        // in the site's solid button style. Desktop uses Esc / Q.
-        function quitPill() {
-            var cv = document.querySelector('.nav-mobile-cv');
-            var r = cv && cv.getBoundingClientRect();
-            if (r && r.width) return { x: r.left, y: r.top, w: r.width, h: r.height };
-            return { x: W - 16 - 96, y: 12, w: 96, h: 40 };
-        }
         function hitClose(e) {
             var p = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e;
-            if (touch) {
-                var q = quitPill(), slop = 8; // a little extra all round for a thumb
-                return p.clientX >= q.x - slop && p.clientX <= q.x + q.w + slop && p.clientY >= q.y - slop && p.clientY <= q.y + q.h + slop;
-            }
+            if (touch) return false; // touch screens have the real Quit button (quitButtonEl) instead
             return p.clientX > W - 160 && p.clientY < 32;
         }
-        function drawQuitPill(fg, bg) {
-            var q = quitPill();
-            ctx.fillStyle = fg;
-            rrect(q.x, q.y, q.w, q.h, q.h / 2); ctx.fill();
-            // matches the CV button it covers: 500 14px label, a 22px icon box 6px after it,
-            // and the X drawn like a Lucide icon (lines 6 to 18 of 24, stroke 2 of 24)
-            ctx.font = '500 14px "JetBrains Mono", ui-monospace, monospace';
-            ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-            var label = 'Quit', box = 22, gap = 6;
-            var tw = ctx.measureText(label).width, total = tw + gap + box;
-            var x0 = q.x + (q.w - total) / 2, cy = q.y + q.h / 2;
-            ctx.fillStyle = bg;
-            ctx.fillText(label, x0, cy + 1);
-            var k = box / 24, bx = x0 + tw + gap, by = cy - box / 2;
-            ctx.strokeStyle = bg; ctx.lineWidth = 2 * k; ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(bx + 6 * k, by + 6 * k); ctx.lineTo(bx + 18 * k, by + 18 * k);
-            ctx.moveTo(bx + 18 * k, by + 6 * k); ctx.lineTo(bx + 6 * k, by + 18 * k);
-            ctx.stroke();
-            ctx.lineCap = 'butt';
+        // Touch screens: a real Quit button, made from the site's own button classes (the same ones as the
+        // phone bar's CV button), floated above the game exactly where the CV button sits. Being a real
+        // button, its type, padding and icon match the site exactly, and screen readers can reach it.
+        var quitButtonEl = null;
+        function placeQuitButton() {
+            var cv = document.querySelector('.nav-mobile-cv');
+            var r = cv && cv.getBoundingClientRect();
+            quitButtonEl.style.top = (r && r.height ? r.top : 12) + 'px';
+            quitButtonEl.style.right = (r && r.width ? window.innerWidth - r.right : 16) + 'px';
+        }
+        function addQuitButton() {
+            quitButtonEl = document.createElement('button');
+            quitButtonEl.type = 'button';
+            quitButtonEl.className = 'btn btn--solid nav-mobile-cv breaker-quit';
+            quitButtonEl.innerHTML = '<span class="btn-label">Quit</span>' +
+                '<svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+            quitButtonEl.style.cssText = 'position:fixed;z-index:100000;';
+            quitButtonEl.addEventListener('click', function (e) { e.stopPropagation(); exit(); });
+            document.body.appendChild(quitButtonEl);
+            placeQuitButton();
+        }
+        function removeQuitButton() {
+            if (quitButtonEl && quitButtonEl.parentNode) quitButtonEl.parentNode.removeChild(quitButtonEl);
+            quitButtonEl = null;
         }
         function muteButton() { return { x: W - 46, y: H - 46, w: 30, h: 30 }; }
         function hitMute(e) {
@@ -1924,11 +1919,7 @@
             // controls hint, top-right
             ctx.textAlign = 'right';
             ctx.font = '600 11px "JetBrains Mono", ui-monospace, monospace';
-            if (touch) {
-                drawQuitPill(fg, bg);
-                ctx.textAlign = 'right';
-                ctx.fillStyle = fg;
-            } else {
+            if (!touch) {
                 ctx.globalAlpha = 0.7;
                 ctx.fillText('ESC TO PAUSE  ·  Q TO QUIT', W - 16, 17);
                 ctx.globalAlpha = 1;
