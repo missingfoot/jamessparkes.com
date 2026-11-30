@@ -1,5 +1,9 @@
 /* styles/global.css */
 
+/* Corners on every image and video: case studies, galleries, the viewer, blog posts and cover images.
+   Change it here and everything follows. */
+:root { --media-radius: 8px; }
+
 /* ─── Fonts ─────────────────────────────────────────────── */
 @font-face {
     font-family: 'JetBrains Mono';
@@ -271,6 +275,7 @@ a.nav-identity {
     text-decoration: none;
     cursor: pointer;
 }
+.btn { -webkit-tap-highlight-color: transparent; }   /* the buttons have their own feedback; no grey or blue tap flash */
 .btn > * { flex: none; }
 .btn-icon {
     --btn-edge: var(--btn-py);
@@ -718,7 +723,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 .timeline-thumb {
     width: 100%;
     overflow: hidden;
-    border-radius: 6px;
+    border-radius: var(--media-radius);
     background: var(--bg-nav);
 }
 
@@ -964,7 +969,10 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     left: calc(50% - 350px + 3rem - 2rem - 32px);
     width: 32px;
     z-index: 5;
+    pointer-events: none;   /* the column spans the page; only the button takes clicks, so galleries under it stay clickable */
 }
+
+.back-rail > * { pointer-events: auto; }
 
 /* Round icon buttons (back, back to top): .btn .btn--sm .btn--float, a 32px circle */
 .round-button {
@@ -1097,46 +1105,102 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     margin-bottom: 2.5rem;
 }
 
+/* ─── Galleries ──────────────────────────────────────────────
+   One style everywhere: a sideways strip of images with rounded corners (--media-radius) and 8px gaps.
+   Desktop and tablet: fixed-height images; drag (or swipe on iPad) to scroll, click to open the viewer.
+   Phones: one image per view, the width of the text column and lined up with it, snapping, with dots
+   underneath; the viewer doesn't open (lightbox.js), you just swipe the strip.
+   .project-images-inline is a strip inside a case study, breaking out of the text column.
+   .plan-drawings are line drawings blended into the page, so they have no corners or background. */
 .project-images {
     display: flex;
-    gap: 0;
+    align-items: flex-start;
+    gap: 8px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     margin-bottom: 2rem;
     cursor: grab;
     scroll-behavior: smooth;
     scrollbar-width: none;
-    -ms-overflow-style: none;
 }
-
-.project-images::-webkit-scrollbar {
-    display: none;
-}
-
-.project-images.dragging {
-    cursor: grabbing;
-    scroll-behavior: auto;
-}
+.project-images::-webkit-scrollbar { display: none; }
+.project-images.dragging { cursor: grabbing; scroll-behavior: auto; }
 
 .project-thumb {
     flex: 0 0 auto;
     height: 520px;
     overflow: hidden;
-    cursor: zoom-in;
+    border-radius: var(--media-radius);
     background: var(--border);
+    cursor: zoom-in;
 }
-
-.project-thumb img {
-    height: 100%;
-    width: auto;
+/* The image carries the corners too: iPhone Safari doesn't clip it to the rounded box inside a scrolling strip.
+   Two classes deep so it beats the case-study rule that makes every image full width. */
+.project-images .project-thumb img {
     display: block;
+    width: auto;
+    height: 100%;
+    margin: 0;
+    border-radius: var(--media-radius);
     transition: opacity 0.1s;
     -webkit-user-drag: none;
     user-select: none;
 }
+.project-thumb:hover img { opacity: 0.8; }
 
-.project-thumb:hover img {
-    opacity: 0.8;
+.content:has(.project-images-inline) { container-type: inline-size; }
+.project-case-study .project-images-inline {
+    width: 100cqw;
+    margin: 2rem 0 2rem calc(50% - 50cqw);
+}
+.project-images-inline .project-thumb { height: 440px; }
+
+/* Plan drawings on white: light mode multiplies (the white disappears), dark mode inverts and screens */
+.plan-drawings .project-thumb,
+.plan-drawings .project-thumb img { background: none; border-radius: 0; }
+.plan-drawings img { mix-blend-mode: multiply; }
+[data-theme="dark"] .plan-drawings img { filter: invert(1); mix-blend-mode: screen; }
+
+.gallery-dots { display: none; }
+
+@media (max-width: 767px) {
+    .project-images,
+    .project-case-study .project-images-inline {
+        padding-inline: 1rem;
+        scroll-padding-inline: 1rem;
+        scroll-snap-type: x mandatory;
+        margin-bottom: 0.75rem;
+    }
+    .project-thumb,
+    .project-images-inline .project-thumb {
+        width: calc(100vw - 2rem);
+        height: auto;
+        scroll-snap-align: start;
+        cursor: auto;
+    }
+    .project-images .project-thumb img { width: 100%; height: auto; }
+    /* Plan drawings come in every shape: square slides, each drawing as large as fits without cropping,
+       so the strip has no gap under the wide ones */
+    .plan-drawings .project-thumb { aspect-ratio: 1; }
+    .project-images.plan-drawings .project-thumb img { height: 100%; object-fit: contain; }
+    .project-thumb:hover img { opacity: 1; }
+
+    .gallery-dots {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 2rem;
+    }
+    .gallery-dots button {
+        width: 6px;
+        height: 6px;
+        padding: 0;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--text) 22%, transparent);
+        transition: width 0.25s, background 0.25s;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .gallery-dots button[aria-current="true"] { width: 18px; background: var(--text); }
 }
 
 /* ─── Lightbox ───────────────────────────────────────────── */
@@ -1158,34 +1222,30 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 .lightbox.open {
     display: flex;
 }
+/* The neighbouring images in the viewer, which slide in alongside the current one while swiping */
+.lightbox-side {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+}
+/* The viewer handles touch itself (swipe to change image or close), so the page underneath doesn't scroll or zoom */
+.lightbox { touch-action: none; }
 
 .lightbox-img {
     max-width: 100vw;
     max-height: 85vh;
     object-fit: contain;
     display: block;
-    border-radius: 20px;
+    border-radius: var(--media-radius);
 }
 
 .lightbox video.lightbox-img {
     /* JS sets width from the video's fitted width; height auto keeps the box the
        same aspect ratio as the video, so it wraps the picture with no padding.
-       Rounding is inherited from .lightbox-img (20px), matching lightbox images. */
+       Rounding is inherited from .lightbox-img, matching lightbox images. */
     height: auto;
     object-fit: contain;
     overflow: hidden;
-}
-
-/* Carry the .ui-window chrome into the lightbox when the source video had it */
-.lightbox video.lb-ui-window {
-    border-radius: 6px;
-    outline: 0.5px solid rgba(0, 0, 0, 0.65);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
-}
-
-[data-theme="dark"] .lightbox video.lb-ui-window {
-    outline-color: rgba(255, 255, 255, 0.35);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
 }
 
 .lightbox-controls {
@@ -1281,6 +1341,8 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 .project-inline-video {
     margin: 2rem 0;
     background: var(--border);
+    border-radius: var(--media-radius);
+    overflow: hidden;
 }
 
 /* Play button over a video that couldn't autoplay (InlineVideo.astro) */
@@ -1310,14 +1372,16 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 6px;
     cursor: zoom-in;
 }
 
+/* Capped to the screen's height (a tall phone video): the video itself carries the corners, not the full-width row */
 .project-inline-video.video-capped {
     display: flex;
     justify-content: center;
     background: none;
+    border-radius: 0;
+    overflow: visible;
 }
 
 .project-inline-video.video-capped video {
@@ -1325,7 +1389,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     max-width: 100%;
     max-height: 80vh;
     object-fit: contain;
-    border-radius: 6px;
+    border-radius: var(--media-radius);
 }
 
 /* A video meant to be heard: native controls, no autoplay (browsers block autoplay with sound) */
@@ -1337,41 +1401,42 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 6px;
+    border-radius: var(--media-radius);
     background: var(--border);
 }
 
-.ui-window {
+/* Screenshots and screen recordings sit on a panel of the project's colour, like the device shots in
+   the galleries. --stage-bg comes from the project's `stage` frontmatter (ProjectLayout), else a soft blue-grey. */
+.stage,
+.project-inline-video.stage {
     margin: 2rem 0;
-    background: var(--border);
-    border-radius: 6px;
-    overflow: hidden;
-    outline: 0.5px solid rgba(0, 0, 0, 0.65);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
+    padding: clamp(1rem, 5%, 2.5rem);
+    background: var(--stage-bg, #d7e0e5);
+    border-radius: var(--media-radius);
+    overflow: visible;
 }
 
-.project-case-study .ui-window video,
-.project-case-study .ui-window img {
+.project-case-study .stage video,
+.project-case-study .stage img {
     display: block;
     width: 100%;
     height: auto;
     margin: 0;
-    border-radius: 0;
+    border-radius: var(--screen-radius, var(--media-radius));   /* --screen-radius: the project's screenRadius */
+    box-shadow: 0 2px 6px rgba(20, 30, 45, 0.08), 0 12px 32px rgba(20, 30, 45, 0.16);
 }
 
-.project-case-study .ui-window video {
+/* A tall screenshot capped in height: centred on its panel */
+.project-case-study .stage img.h-capped { width: auto; margin: 0 auto; }
+
+.project-case-study .stage video {
     cursor: zoom-in;
 }
 
 /* Phones: videos and single images don't open the viewer (lightbox.js), so no zoom cursor */
 @media (max-width: 767px) {
     .project-inline-video video,
-    .project-case-study .ui-window video { cursor: auto; }
-}
-
-[data-theme="dark"] .ui-window {
-    outline-color: rgba(255, 255, 255, 0.35);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+    .project-case-study .stage video { cursor: auto; }
 }
 
 .project-issue-grid {
@@ -1444,50 +1509,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     }
 }
 
-/* A second sliding gallery inside a case study: breaks out of the text column
-   to the full width of the content area, like the gallery at the top of the page. */
-.content:has(.project-images-inline) {
-    container-type: inline-size;
-}
-
-.project-case-study .project-images-inline {
-    width: 100cqw;
-    margin: 2rem 0 2rem calc(50% - 50cqw);
-}
-
-.project-case-study .project-images-inline .project-thumb {
-    height: 440px;
-}
-
-.project-case-study .project-images-inline img {
-    width: auto;
-    height: 100%;
-    margin: 0;
-    border-radius: 0;
-}
-
-/* Plan drawings on white: blend them into the page so the white takes on the background.
-   Light mode multiplies (white disappears, lines stay dark); dark mode inverts the drawing
-   and screens it, so the lines turn light and the black ground disappears. */
-.project-images-inline.plan-drawings .project-thumb {
-    background: none;
-}
-
-.project-images-inline.plan-drawings img {
-    mix-blend-mode: multiply;
-}
-
-[data-theme="dark"] .project-images-inline.plan-drawings img {
-    filter: invert(1);
-    mix-blend-mode: screen;
-}
-
-@media (max-width: 640px) {
-    .project-case-study .project-images-inline .project-thumb {
-        height: 240px;
-    }
-}
-
 .project-case-study p + ul,
 .project-case-study p + .kv-group {
     margin-top: 1rem;
@@ -1555,7 +1576,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     width: 100%;
     height: auto;
     display: block;
-    border-radius: 2px;
+    border-radius: var(--media-radius);
     margin: 1rem 0;
 }
 
@@ -1654,10 +1675,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
         align-items: stretch;
     }
 
-    .lightbox-img {
-        border-radius: 0;
-    }
-
     .content {
         width: 100%;
     }
@@ -1712,9 +1729,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
         margin-top: 1rem;
     }
 
-    .nav-mobile-panel .nav-theme-toggle {
-        margin-top: 1rem;
-    }
 
     .nav-item {
         padding: 12px 6px;
@@ -1739,12 +1753,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 
     .project-title {
         font-size: 26px;
-    }
-
-    /* Gallery on phones: tall enough that a square image fills most of the width,
-       with the next one peeking in so it's clear it scrolls */
-    .project-thumb {
-        height: min(85vw, 460px);
     }
 
     .cv-columns {
@@ -2195,7 +2203,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     max-width: 100%;
     height: auto;
     margin: 1rem 0;
-    border-radius: 4px;
+    border-radius: var(--media-radius);
 }
 
 .blog-body p:has(> img:only-child),
@@ -2222,7 +2230,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     color: var(--text-dim);
     background: var(--bg-nav) center / cover no-repeat;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--media-radius);
 }
 
 .blog-body a.video-embed[data-label]::after {
@@ -2253,7 +2261,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     aspect-ratio: 16 / 9;
     margin: 1rem 0;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--media-radius);
 }
 
 /* About: avatar with an availability message beside it, styled like a chat bubble */
@@ -2407,9 +2415,11 @@ html { scroll-behavior: smooth; }
         width: min(420px, calc(100% - 240px - 2rem));
         transform: translateX(-50%);
         z-index: 9;
-        animation: contents-in 0.2s ease-out;
+        animation: contents-in 0.32s cubic-bezier(0.25, 0.1, 0.25, 1);
     }
-    @keyframes contents-in { from { opacity: 0; } }
+    /* Drops in from just above as it fades in (ProjectLayout.astro reverses it for the pill on the way out).
+       `translate`, not `transform`, so it doesn't fight a centring transform */
+    @keyframes contents-in { from { opacity: 0; translate: 0 -10px; } }
     .contents-picker-button {
         display: flex;
         align-items: center;
@@ -2477,9 +2487,11 @@ html { scroll-behavior: smooth; }
         z-index: 4;
         font-size: 12px;
         line-height: 1.4;
-        animation: contents-in 0.2s ease-out;
+        animation: contents-in 0.32s cubic-bezier(0.25, 0.1, 0.25, 1);
     }
-    @keyframes contents-in { from { opacity: 0; } }
+    /* Drops in from just above as it fades in (ProjectLayout.astro reverses it for the pill on the way out).
+       `translate`, not `transform`, so it doesn't fight a centring transform */
+    @keyframes contents-in { from { opacity: 0; translate: 0 -10px; } }
     .contents-rail-title {
         margin-bottom: 0.5rem;
         font-size: 11px;
@@ -2550,4 +2562,38 @@ html:has(.nav-mobile.open) .contents-picker {
     .blog-filter-toggle .btn-label { display: none; }
     .blog-filter-toggle:not([hidden]) { width: var(--btn-h); justify-content: center; }
     .blog-filter-toggle .btn-icon { margin: 0; }
+}
+
+/* Phones: round theme button, bottom left while the main menu is open (where the back button sits on case studies) */
+.nav-mobile-theme { display: none; }
+@media (max-width: 767px) {
+    .nav-mobile.open .nav-mobile-theme {
+        display: flex;
+        --btn-icon: 20px;
+        --btn-py: 15px;
+        width: var(--btn-h);
+        justify-content: center;
+        position: fixed;
+        left: 1rem;
+        bottom: 1.25rem;
+        z-index: 15;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    .nav-mobile-theme .btn-icon { margin: 0; }
+}
+/* While the menu is open, the hidden back / back-to-top areas mustn't catch taps meant for the menu's buttons */
+html:has(.nav-mobile.open) .back-rail,
+html:has(.nav-mobile.open) .back-rail *,
+html:has(.nav-mobile.open) .top-rail,
+html:has(.nav-mobile.open) .top-rail * { pointer-events: none; }
+
+
+/* ─── Reduce Motion ──────────────────────────────────────────
+   Last in the file so it beats the rules above. Things appear and change in place
+   (the scripted animations in Nav.astro, ProjectLayout.astro and lightbox.js check this too). */
+@media (prefers-reduced-motion: reduce) {
+    .contents-picker:not([hidden]),
+    .contents-rail:not([hidden]) { animation: none; }
+    .contents-picker-chevron,
+    .gallery-dots button { transition: none; }
 }

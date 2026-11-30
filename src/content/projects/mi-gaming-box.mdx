@@ -6,6 +6,8 @@ summary: "An open-source Linux replacement for a Windows-only laptop control app
 tags: ["UX design", "UI design", "Reverse engineering", "Python", "PySide6", "Linux", "KDE", "Open source"]
 category: "personal"
 kind: "Tool"
+screenRadius: 4
+stage: '#3a424c'
 order: 11
 visible: true
 images: []
@@ -35,7 +37,7 @@ The code is on [GitHub](https://github.com/missingfoot/mi-gaming-box) under the 
 
 GamingBox is a typical vendor app: one dark, stylised window. I went the other way and copied the structure of KDE's own System Settings. There's a sidebar with a page for each part of the laptop, and standard Breeze controls throughout. Anyone who has changed a setting in KDE already knows how to use it.
 
-<Image src={dashboard} alt="The Dashboard page: CPU and GPU temperatures, both fan speeds, a Turbo mode button, and processor, graphics, memory and battery panels" loading="lazy" class="ui-window" />
+<div class="stage"><Image src={dashboard} alt="The Dashboard page: CPU and GPU temperatures, both fan speeds, a Turbo mode button, and processor, graphics, memory and battery panels" loading="lazy" /></div>
 
 The Dashboard puts the thing you actually came for, the Turbo button, next to the two numbers that tell you whether you need it: fan speeds and the CPU/GPU temperatures. Everything else (processor, both GPUs, memory, battery health, storage) sits underneath for reference.
 
@@ -43,9 +45,9 @@ One detail I cared about: the dashboard only reads the NVIDIA GPU if it's alread
 
 The lighting and macro pages use a **Defaults / Reset / Apply** bar along the bottom, like System Settings, so nothing reaches the hardware until you say so. That matters more than usual here, because every change is a write to the laptop's embedded controller, and as I found out, a wrong write can black out the keyboard until the next power cycle.
 
-<Image src={keyboardLighting} alt="Keyboard lighting page: an effect drop-down, four area colours, brightness and speed sliders" loading="lazy" class="ui-window" />
+<div class="stage"><Image src={keyboardLighting} alt="Keyboard lighting page: an effect drop-down, four area colours, brightness and speed sliders" loading="lazy" /></div>
 
-<Image src={ambientLights} alt="Ambient lights page: mode, a list of colours to cycle through, brightness and speed, with the right light set to match the left" loading="lazy" class="ui-window" />
+<div class="stage"><Image src={ambientLights} alt="Ambient lights page: mode, a list of colours to cycle through, brightness and speed, with the right light set to match the left" loading="lazy" /></div>
 
 A few smaller choices came from using it day to day. Colour pickers became drop-downs of named colours (with custom colours still available), because four colour-picker dialogs in a row is tedious.
 
@@ -53,7 +55,7 @@ The ambient light page has "Right light same as left" ticked by default, since t
 
 ### Macro keys that do something useful
 
-<Image src={macroKeys} alt="Macro keys page: the five keys in a list, with an Action drop-down for the selected key" loading="lazy" class="ui-window" />
+<div class="stage"><Image src={macroKeys} alt="Macro keys page: the five keys in a list, with an Action drop-down for the selected key" loading="lazy" /></div>
 
 The five macro keys don't send normal key codes, so Linux ignores them. Each key can now do one of four things:
 

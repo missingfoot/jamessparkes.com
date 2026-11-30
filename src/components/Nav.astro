@@ -42,18 +42,14 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
   </div>
   <div class="nav-mobile-panel" id="nav-mobile-panel" data-mobile-nav-panel>
     <NavLinks currentPath={currentPath} />
-    <div class="nav-actions">
-      <button type="button" class="nav-theme-toggle" data-theme-toggle>
-        {/* Lucide moon / sun; CSS shows the one for the theme you'd switch to */}
-        <span class="btn-icon theme-icon" aria-hidden="true">
-          <svg class="theme-to-dark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          <svg class="theme-to-light" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-        </span>
-        <span class="btn-label"><span class="theme-to-dark">Dark mode</span><span class="theme-to-light">Light mode</span></span>
-      </button>
-      <a class="btn btn--md btn--solid btn--block nav-download" href="/james-sparkes-cv.pdf" target="_blank" rel="noopener"><span class="btn-label">Download CV</span></a>
-    </div>
   </div>
+  {/* Phones: shown bottom left while the menu is open. Lucide moon / sun for the theme you'd switch to */}
+  <button type="button" class="btn btn--solid nav-mobile-theme" data-theme-toggle aria-label="Switch between light and dark mode">
+    <span class="btn-icon theme-icon" aria-hidden="true">
+      <svg class="theme-to-dark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <svg class="theme-to-light" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    </span>
+  </button>
 </div>
 
 <script is:inline>(function(){
@@ -64,14 +60,60 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     if (!root || !toggle) return;
     var panel = root.querySelector('[data-mobile-nav-panel]');
 
+    // The button's state, not the class: while the menu fades out it's still on screen but already closed
     function isOpen() {
-        return root.classList.contains('open');
+        return toggle.getAttribute('aria-expanded') === 'true';
+    }
+
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    var ease = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+    var fading = null;   // the panel's fade, so a quick second tap can cut it short
+
+    function swap(open) {
+        // Animate Main menu <-> Close: slide the width between the two sizes and fade the new label and icon in
+        var from = toggle.getBoundingClientRect().width;
+        root.classList.toggle('open', open);
+        if (reduceMotion.matches || !toggle.animate) return;
+        var to = toggle.getBoundingClientRect().width;
+        if (from && to && Math.abs(from - to) > 1) {
+            toggle.animate([{ width: from + 'px' }, { width: to + 'px' }], { duration: 260, easing: ease });
+        }
+        toggle.querySelectorAll('.btn-label, .nav-toggle-icon').forEach(function (el) {
+            el.animate([{ opacity: 0, transform: 'scale(0.85)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: ease });
+        });
+    }
+
+    // The menu and its round theme button fade in, and fade out before the menu goes
+    function fade(open, done) {
+        var els = [panel, root.querySelector('.nav-mobile-theme')].filter(Boolean);
+        // A gentle curve: the snappy one used for the buttons finishes a fade almost at once, so it looks instant
+        var frames = open ? [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }]
+                          : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px)' }];
+        var anims = els.map(function (el) {
+            return el.animate(frames, { duration: open ? 320 : 240, easing: open ? 'cubic-bezier(0.25, 0.1, 0.25, 1)' : 'cubic-bezier(0.4, 0, 0.6, 1)', fill: 'both' });
+        });
+        fading = anims;
+        anims[0].onfinish = function () {
+            anims.forEach(function (a) { a.cancel(); });
+            if (fading === anims) fading = null;
+            if (done) done();
+        };
     }
 
     function setOpen(open) {
-        root.classList.toggle('open', open);
+        if (fading) { fading.forEach(function (a) { a.onfinish = null; a.cancel(); }); fading = null; }
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         document.body.style.overflow = open ? 'hidden' : '';
+        var animate = !reduceMotion.matches && !!panel.animate;
+        if (open) {
+            swap(true);
+            if (animate) fade(true);
+        } else if (animate && root.classList.contains('open')) {
+            fade(false, function () { swap(false); });
+        } else {
+            swap(false);
+        }
     }
 
     toggle.addEventListener('click', function () {
@@ -82,6 +124,20 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     panel.addEventListener('click', function (e) {
         if (e.target === panel) setOpen(false);
     });
+
+    // Close the menu as you leave through one of its links, so going back to this page doesn't land
+    // you on the open menu (browsers restore the page exactly as it was). Also close it on any restore.
+    function closeQuietly() {
+        if (fading) { fading.forEach(function (a) { a.onfinish = null; a.cancel(); }); fading = null; }
+        root.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+    }
+    panel.querySelectorAll('a[href]').forEach(function (a) {
+        a.addEventListener('click', closeQuietly);
+    });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) closeQuietly(); });
+    window.addEventListener('pagehide', closeQuietly);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();</script>

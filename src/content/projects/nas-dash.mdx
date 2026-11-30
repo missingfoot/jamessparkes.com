@@ -6,6 +6,7 @@ summary: "A live dashboard that answers \"is my NAS busy, full or unhealthy?\" i
 tags: ["Dashboard design", "UI design", "Information design", "Python", "JavaScript", "Tailwind", "Self-hosting", "Linux"]
 category: "personal"
 kind: "Tool"
+stage: '#3a424c'
 order: 9
 visible: true
 images: []
@@ -22,7 +23,7 @@ import nasDashServices from '../../assets/images/nas-dash-02.png';
 import nasDashAlerts from '../../assets/images/nas-dash-03.png';
 import nasDashVitals from '../../assets/images/nas-dash-04.png';
 
-<InlineVideo src="/videos/nas-dash.mp4" poster={nasDashPoster} alt="Clicking through the NAS dashboard's Jobs, Services, Vitals and Space tabs while a backup and a download run" class="ui-window" />
+<InlineVideo src="/videos/nas-dash.mp4" poster={nasDashPoster} alt="Clicking through the NAS dashboard's Jobs, Services, Vitals and Space tabs while a backup and a download run" class="stage" />
 
 I run a four-bay NAS at home: RAID 6 under btrfs, nightly backups pulled from my PC, a media library, and a handful of my own scripts for fans, temperatures and maintenance.
 
@@ -42,7 +43,7 @@ Keeping it that narrow took a deliberate cut. The first plan also tracked every 
 
 ### Measuring without making the noise
 
-<Image src={nasDashSpace} alt="The Space tab: one stacked bar for the whole pool, then a bar per section with its size and share" loading="lazy" class="ui-window" />
+<div class="stage"><Image src={nasDashSpace} alt="The Space tab: one stacked bar for the whole pool, then a bar per section with its size and share" loading="lazy" /></div>
 
 The Space tab is one stacked bar for the whole pool, iOS-storage style, then a row per section with its own bar in the same colour.
 
@@ -64,7 +65,7 @@ Jobs started out as a card per job with a row of status dots, and ended up as a 
 
 ### Buttons, carefully
 
-<Image src={nasDashServices} alt="The Services tab, with a failed Jellyfin and a tooltip explaining why Tailscale has no restart button" loading="lazy" class="ui-window" />
+<div class="stage"><Image src={nasDashServices} alt="The Services tab, with a failed Jellyfin and a tooltip explaining why Tailscale has no restart button" loading="lazy" /></div>
 
 Version one was strictly read-only, on purpose: a bug in a dashboard shouldn't be able to touch the data. Once I was using it, though, the obvious next step after "Jellyfin has failed" was "restart Jellyfin", so the Services tab got Restart and Run buttons, with a red dot on the tab if anything has failed.
 
@@ -72,9 +73,9 @@ They're deliberately limited. A press goes through a whitelist in the web server
 
 Tailscale, SSH, the firewall and the dashboard's own web server have no buttons at all, because restarting them from the page would cut off the page you pressed it from. Rather than leaving that as an unexplained gap, every row has an info tooltip that says what the service does and, where relevant, why there's no button.
 
-<Image src={nasDashAlerts} alt="The Alerts tab showing an undelivered health alert in red" loading="lazy" class="ui-window" />
+<div class="stage"><Image src={nasDashAlerts} alt="The Alerts tab showing an undelivered health alert in red" loading="lazy" /></div>
 
-<Image src={nasDashVitals} alt="The Vitals tab: temperature tiles with 24-hour sparklines and a bar per drive" loading="lazy" class="ui-window" />
+<div class="stage"><Image src={nasDashVitals} alt="The Vitals tab: temperature tiles with 24-hour sparklines and a bar per drive" loading="lazy" /></div>
 
 The Alerts tab exists because phone notifications fail silently: if the NAS can't reach the notification service, I'd never know I'd missed something. It lists every alert it tried to send, flags the ones that didn't get through, and has a Send test button.
 

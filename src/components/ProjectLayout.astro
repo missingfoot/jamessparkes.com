@@ -19,8 +19,12 @@ export interface Props {
   highlights?: { category?: string; icon?: string; value: string; label: string }[];
   // Section headings from the MDX, for the contents list on long case studies
   headings?: { depth: number; slug: string; text: string }[];
+  stage?: string;
+  screenRadius?: number;
 }
-const { title, seoTitle, cover, coverAlt, description, tags, images, path, role, years, highlights = [], headings = [] } = Astro.props;
+const { title, seoTitle, cover, coverAlt, description, tags, images, path, role, years, highlights = [], headings = [], stage, screenRadius } = Astro.props;
+// Per-project colours and corners for screenshots on a stage (global.css: .stage)
+const stageStyle = [stage && `--stage-bg: ${stage}`, screenRadius !== undefined && `--screen-radius: ${screenRadius}px`].filter(Boolean).join('; ') || undefined;
 // Long case studies get a contents list so skimmers can jump to the part they care about
 const sections = headings.filter((h) => h.depth === 2);
 const showContents = sections.length >= 7;
@@ -114,7 +118,7 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
   )}
 
   <div class="project-view">
-    <div class="project-case-study">
+    <div class="project-case-study" style={stageStyle}>
       <slot />
     </div>
 
@@ -157,6 +161,21 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     } catch {}
   });
 
+  // Contents links (list, side menu, pill menu) jump to a section without adding #section to the address bar.
+  // So the back button returns to the previous page instead of stepping back through sections, and refreshing
+  // doesn't jump back down to the last section you picked.
+  const smoothScroll = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLAnchorElement>('.project-contents-list a, .contents-rail-list a, .contents-picker-menu a').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const target = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: smoothScroll() ? 'smooth' : 'auto', block: 'start' });
+    });
+  });
+  // An older link with #section in it: tidy the address once we've jumped there
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+
   // Back to top: shows once you've scrolled a screen's worth.
   const toTop = document.querySelector<HTMLButtonElement>('[data-to-top]');
   if (toTop) {
@@ -164,8 +183,7 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     sync();
     window.addEventListener('scroll', sync, { passive: true });
     toTop.addEventListener('click', () => {
-      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+      window.scrollTo({ top: 0, behavior: smoothScroll() ? 'smooth' : 'auto' });
     });
   }
 </script>
@@ -185,11 +203,61 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     const rail = document.querySelector<HTMLElement>('[data-contents-rail]');
     const railLinks = rail ? [...rail.querySelectorAll<HTMLAnchorElement>('a')] : [];
 
+    // Opening unrolls the list downwards from under the pill and fades it in; closing rolls it back up
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let growing: Animation | null = null;
+    const pillClip = () => `inset(0px 0px ${menu.getBoundingClientRect().height}px 0px round 16px)`;
     const setOpen = (open: boolean) => {
-      menu.hidden = !open;
+      const isOpen = button.getAttribute('aria-expanded') === 'true';
+      if (open === isOpen) return;
+      growing?.cancel(); growing = null;
       button.setAttribute('aria-expanded', String(open));
       picker.classList.toggle('is-open', open);
-      if (open) menu.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView({ block: 'center' });
+      const animate = !reduce.matches && !picker.hidden && !!menu.animate;
+      if (open) {
+        menu.hidden = false;
+        menu.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView({ block: 'center' });
+        if (animate) {
+          growing = menu.animate(
+            [{ clipPath: pillClip(), opacity: 0 }, { clipPath: 'inset(0px 0px 0px 0px round 16px)', opacity: 1 }],
+            { duration: 320, easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)' });
+        }
+      } else if (animate && !menu.hidden) {
+        const anim = menu.animate(
+          [{ clipPath: 'inset(0px 0px 0px 0px round 16px)', opacity: 1 }, { clipPath: pillClip(), opacity: 0 }],
+          { duration: 240, easing: 'cubic-bezier(0.4, 0, 0.6, 1)', fill: 'forwards' });
+        growing = anim;
+        anim.onfinish = () => { menu.hidden = true; anim.cancel(); if (growing === anim) growing = null; };
+      } else {
+        menu.hidden = true;
+      }
+    };
+
+    // Changing sections: slide the pill's width to fit the new title, and fade the title in
+    const setLabel = (text: string) => {
+      const from = button.getBoundingClientRect().width;
+      label.textContent = text;
+      if (reduce.matches || picker.hidden || !from) return;
+      const to = button.getBoundingClientRect().width;
+      const ease = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+      if (Math.abs(from - to) > 1) button.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 280, easing: ease });
+      label.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: ease });
+    };
+
+    // Showing replays the CSS drop-in; hiding lifts it away and fades it out first
+    let leaving: Animation | null = null;
+    const showPicker = (show: boolean) => {
+      if (show) {
+        if (leaving) { leaving.onfinish = null; leaving.cancel(); leaving = null; }
+        picker.hidden = false;
+        return;
+      }
+      if (picker.hidden || leaving) return;
+      if (reduce.matches || !picker.animate) { picker.hidden = true; return; }
+      setOpen(false);
+      leaving = picker.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -10px' }],
+        { duration: 220, easing: 'cubic-bezier(0.4, 0, 0.6, 1)', fill: 'forwards' });
+      leaving.onfinish = () => { picker.hidden = true; leaving?.cancel(); leaving = null; };
     };
 
     let ticking = false;
@@ -197,14 +265,15 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
       ticking = false;
       // CSS decides which one shows: the side menu where there's room, otherwise the pill
       const show = start.getBoundingClientRect().bottom < 0;
-      picker.hidden = !show;
+      showPicker(show);
       if (rail) rail.hidden = !show;
       if (!show) { setOpen(false); return; }
       // The current section is the last heading that has reached the top third of the screen
       let current = -1;
       const line = Math.max(150, window.innerHeight * 0.35);
       headings.forEach((h, i) => { if (h.getBoundingClientRect().top < line) current = i; });
-      label.textContent = current >= 0 ? headings[current].textContent : 'On this page';
+      const text = current >= 0 ? headings[current].textContent! : 'On this page';
+      if (label.textContent !== text) setLabel(text);
       [links, railLinks].forEach((list) => list.forEach((a, i) => (i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))));
     };
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
@@ -212,9 +281,10 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     window.addEventListener('resize', onScroll);
     update();
 
-    button.addEventListener('click', () => setOpen(menu.hidden));
+    button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
     links.forEach((a) => a.addEventListener('click', () => setOpen(false)));
-    document.addEventListener('click', (e) => { if (!picker.contains(e.target as Node)) setOpen(false); });
+    // pointerdown, not click: iPhone Safari sends no click for a tap on plain text or images
+    document.addEventListener('pointerdown', (e) => { if (!picker.contains(e.target as Node)) setOpen(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
   }
 </script>

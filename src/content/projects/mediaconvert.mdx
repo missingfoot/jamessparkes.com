@@ -6,6 +6,8 @@ summary: "Drop in a mixed folder of images, video and audio and convert it all w
 tags: ["Python", "PySide6", "Qt", "Desktop apps", "Linux", "FFmpeg", "ImageMagick", "UI design", "Tooling"]
 category: "personal"
 kind: "Tool"
+screenRadius: 4
+stage: '#3a424c'
 order: 12
 visible: true
 images: []
@@ -19,7 +21,7 @@ import KVGroup from '../../components/KVGroup.astro';
 import KVHeading from '../../components/KVHeading.astro';
 import mediaConvertPoster from '../../assets/images/media-convert-poster.jpg';
 
-<InlineVideo src="/videos/media-convert.mp4" poster={mediaConvertPoster} alt="Dropping a mixed batch of files into MediaConvert and converting them" class="ui-window" />
+<InlineVideo src="/videos/media-convert.mp4" poster={mediaConvertPoster} alt="Dropping a mixed batch of files into MediaConvert and converting them" class="stage" />
 
 I kept reaching for the same handful of FFmpeg and ImageMagick commands to convert a batch of photos or clips into a different format, and got tired of retyping them. MediaConvert wraps that in a simple desktop window: drop files (or a whole folder) on it, pick a target format, hit convert.
 

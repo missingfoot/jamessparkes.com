@@ -28,6 +28,10 @@ const projects = defineCollection({
       images: z.array(z.object({ src: image(), alt: z.string() })),
       // Homepage timeline thumbnail; falls back to the first gallery image.
       cover: image().optional(),
+      // Background colour behind screenshots and recordings (class="stage"), matching the project's gallery images.
+      stage: z.string().optional(),
+      // Corner radius in px for those screenshots, to match the app's own windows (KDE's are small). Default: --media-radius.
+      screenRadius: z.number().optional(),
     }),
 });
 

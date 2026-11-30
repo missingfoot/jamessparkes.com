@@ -1,7 +1,6 @@
 // js/lightbox.js
 document.addEventListener('DOMContentLoaded', function () {
-    // On phones a picture is already full width, so the viewer can't make it any bigger:
-    // there it only opens for galleries with several images, to swipe through them.
+    // On phones a picture is already full width, so the viewer adds nothing: it only opens on tablets and desktop.
     function isPhone() { return window.matchMedia('(max-width: 767px)').matches; }
 
     // Every .project-images strip (the one at the top, plus any further down a case study) drags to scroll.
@@ -40,10 +39,72 @@ document.addEventListener('DOMContentLoaded', function () {
         }, true);
     });
 
+    // Lazy images in a sideways strip only load when scrolled into view, which flashes blank while swiping.
+    // Once a gallery is near the screen, load all of its images.
+    if ('IntersectionObserver' in window) {
+        var eager = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                entry.target.querySelectorAll('img[loading="lazy"]').forEach(function (im) { im.loading = 'eager'; });
+                eager.unobserve(entry.target);
+            });
+        }, { rootMargin: '400px 0px' });
+        Array.prototype.forEach.call(document.querySelectorAll('.project-images'), function (g) { eager.observe(g); });
+    }
+
+    // Phones: dots under each multi-image gallery, showing which image you're on and that it scrolls
+    Array.prototype.forEach.call(document.querySelectorAll('.project-images'), function (gallery) {
+        var thumbs = gallery.querySelectorAll('.project-thumb');
+        if (thumbs.length < 2) return;
+        var dots = document.createElement('div');
+        dots.className = 'gallery-dots';
+        dots.setAttribute('aria-label', 'Gallery position');
+        Array.prototype.forEach.call(thumbs, function (thumb, i) {
+            var dot = document.createElement('button');
+            dot.type = 'button';
+            dot.setAttribute('aria-label', 'Image ' + (i + 1) + ' of ' + thumbs.length);
+            dot.addEventListener('click', function () {
+                gallery.scrollTo({ left: thumb.offsetLeft - gallery.offsetLeft - parseFloat(getComputedStyle(gallery).paddingLeft || 0), behavior: 'smooth' });
+            });
+            dots.appendChild(dot);
+        });
+        gallery.insertAdjacentElement('afterend', dots);
+        var buttons = dots.querySelectorAll('button');
+        function sync() {
+            // The current image is the last one whose left edge has reached the start of the strip
+            var start = gallery.getBoundingClientRect().left + 24, current = 0;
+            Array.prototype.forEach.call(thumbs, function (t, i) { if (t.getBoundingClientRect().left <= start) current = i; });
+            if (gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 4) current = thumbs.length - 1;
+            Array.prototype.forEach.call(buttons, function (b, i) { b.setAttribute('aria-current', i === current ? 'true' : 'false'); });
+        }
+        gallery.addEventListener('scroll', sync, { passive: true });
+        window.addEventListener('resize', sync);
+        sync();
+
+        // Swiping on past the last image glides back to the first
+        var swipe = null;
+        function atEnd() { return gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 4; }
+        gallery.addEventListener('touchstart', function (e) {
+            swipe = atEnd() ? { x: e.touches[0].clientX, y: e.touches[0].clientY, loop: false } : null;
+        }, { passive: true });
+        gallery.addEventListener('touchmove', function (e) {
+            if (!swipe) return;
+            var dx = e.touches[0].clientX - swipe.x, dy = e.touches[0].clientY - swipe.y;
+            swipe.loop = dx < -50 && Math.abs(dx) > Math.abs(dy);
+        }, { passive: true });
+        gallery.addEventListener('touchend', function () {
+            if (!swipe || !swipe.loop) { swipe = null; return; }
+            swipe = null;
+            // Wait for the edge bounce to settle, then glide back
+            setTimeout(function () { gallery.scrollTo({ left: 0, behavior: 'smooth' }); }, 120);
+        }, { passive: true });
+        gallery.addEventListener('touchcancel', function () { swipe = null; }, { passive: true });
+    });
+
     // Fullscreen viewer for inline hero videos — reuses the .lightbox overlay,
     // works even on pages that have no image gallery.
     (function () {
-        var vids = document.querySelectorAll('.project-case-study .project-inline-video video, .project-case-study .ui-window video');
+        var vids = document.querySelectorAll('.project-case-study .project-inline-video video, .project-case-study .stage video');
         if (!vids.length) return;
 
         var iconX = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
@@ -74,7 +135,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function openVideo(el) {
             var source = el.querySelector('source');
-            lbVideo.classList.toggle('lb-ui-window', !!el.closest('.ui-window'));
             lbVideo.style.width = '';
             lbVideo.src = source ? source.src : (el.currentSrc || el.src);
             vOverlay.classList.add('open');
@@ -141,8 +201,29 @@ document.addEventListener('DOMContentLoaded', function () {
         counter.textContent = (current + 1) + ' / ' + images.length;
     }
 
+    // Preload every image in a set as soon as its viewer opens, so swiping never shows a blank
+    var preloaded = {};
+    function preload(set) {
+        set.forEach(function (item) {
+            if (preloaded[item.src]) return;
+            var im = new Image();
+            im.decoding = 'async';
+            im.src = item.src;
+            preloaded[item.src] = im;
+        });
+    }
+    function ready(src) {
+        var im = preloaded[src];
+        if (!im || (im.complete && im.naturalWidth)) return Promise.resolve();
+        return (im.decode ? im.decode() : new Promise(function (r) { im.onload = r; })).catch(function () {});
+    }
+
     function open(set, index) {
         images = set;
+        touch = null;
+        resetDrag(false);
+        overlay.style.backgroundColor = '';
+        preload(set);
         show(index);
         overlay.classList.add('open');
         document.body.style.overflow = 'hidden';
@@ -161,7 +242,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         Array.prototype.forEach.call(thumbs, function (thumb, i) {
             thumb.addEventListener('click', function () {
-                if (set.length < 2 && isPhone()) return;
+                if (isPhone()) return;   // phones swipe the strip itself; the viewer is for tablets and desktop
                 open(set, i);
             });
         });
@@ -182,7 +263,110 @@ document.addEventListener('DOMContentLoaded', function () {
         close();
     });
 
+    // Touch: swipe left or right to change image (the neighbouring images slide in with your finger, like a
+    // carousel), or swipe down to close.
+    var touch = null, dragged = false;
+    var EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+    var easeOut = 'transform 0.28s ' + EASE + ', opacity 0.28s';
+    var GAP = 24;
+    // The images either side, parked off screen and shown only while swiping
+    function makeSide() {
+        var el = document.createElement('img');
+        el.className = 'lightbox-img lightbox-side';
+        el.alt = '';
+        el.setAttribute('aria-hidden', 'true');
+        overlay.appendChild(el);
+        return el;
+    }
+    var sidePrev = makeSide(), sideNext = makeSide();
+    var centre = { x: 0, y: 0 };
+    function wrap(i) { return ((i % images.length) + images.length) % images.length; }
+    function placeSides() {
+        var r = img.getBoundingClientRect();
+        centre = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        [sidePrev, sideNext].forEach(function (el, k) {
+            el.src = images[wrap(current + (k === 0 ? -1 : 1))].src;
+            el.style.left = centre.x + 'px';
+            el.style.top = centre.y + 'px';
+            el.style.visibility = 'visible';
+        });
+    }
+    function hideSides() { sidePrev.style.visibility = sideNext.style.visibility = 'hidden'; }
+    function setX(x, animate) {
+        var t = animate ? easeOut : '';
+        var w = window.innerWidth;
+        img.style.transition = sidePrev.style.transition = sideNext.style.transition = t;
+        img.style.transform = 'translateX(' + x + 'px)';
+        sidePrev.style.transform = 'translate(-50%, -50%) translateX(' + (x - w - GAP) + 'px)';
+        sideNext.style.transform = 'translate(-50%, -50%) translateX(' + (x + w + GAP) + 'px)';
+    }
+    function setDown(y) {
+        img.style.transform = 'translateY(' + y + 'px) scale(' + Math.max(0.85, 1 - y / 1200) + ')';
+        overlay.style.backgroundColor = 'color-mix(in srgb, var(--bg) ' + Math.round(75 * Math.max(0, 1 - y / 400)) + '%, transparent)';
+    }
+    function resetDrag(animate) {
+        img.style.transition = animate ? easeOut : '';
+        img.style.transform = '';
+        img.style.opacity = '';
+        overlay.style.backgroundColor = '';
+        if (!animate) hideSides();
+        else if (sidePrev.style.visibility === 'visible') { setX(0, true); setTimeout(hideSides, 300); }
+    }
+    overlay.addEventListener('touchstart', function (e) {
+        if (e.touches.length !== 1 || e.target.closest('.lightbox-btn')) return;
+        var t = e.touches[0];
+        touch = { x: t.clientX, y: t.clientY, time: Date.now(), axis: null, dx: 0, dy: 0 };
+        dragged = false;
+        img.style.transition = '';
+    }, { passive: true });
+    overlay.addEventListener('touchmove', function (e) {
+        if (!touch) return;
+        var t = e.touches[0];
+        touch.dx = t.clientX - touch.x;
+        touch.dy = t.clientY - touch.y;
+        if (!touch.axis && Math.abs(touch.dx) + Math.abs(touch.dy) > 10) {
+            touch.axis = Math.abs(touch.dx) > Math.abs(touch.dy) ? 'x' : 'y';
+            if (touch.axis === 'x' && images.length > 1) placeSides();
+        }
+        if (!touch.axis) return;
+        dragged = true;
+        e.preventDefault();
+        if (touch.axis === 'x' && images.length > 1) setX(touch.dx, false);
+        else if (touch.axis === 'y' && touch.dy > 0) setDown(touch.dy);
+    }, { passive: false });
+    // iOS sometimes cancels a touch midway (it takes over the gesture): put everything back rather than leave it stuck
+    overlay.addEventListener('touchcancel', function () {
+        touch = null;
+        resetDrag(true);
+    });
+    overlay.addEventListener('touchend', function () {
+        if (!touch) return;
+        var t = touch; touch = null;
+        var fast = Date.now() - t.time < 250;
+        if (t.axis === 'x' && images.length > 1 && (Math.abs(t.dx) > 60 || (fast && Math.abs(t.dx) > 25))) {
+            // Carry on the slide: the current image goes off, the neighbour finishes sliding into the middle
+            var dir = t.dx < 0 ? 1 : -1;
+            var w = window.innerWidth;
+            setX(-dir * (w + GAP), true);
+            setTimeout(function () {
+                // Swap the real image to the one now in the middle, then put everything back without animating
+                show(current + dir);
+                img.style.transition = sidePrev.style.transition = sideNext.style.transition = '';
+                img.style.transform = '';
+                hideSides();
+            }, 290);
+        } else if (t.axis === 'y' && (t.dy > 110 || (fast && t.dy > 40))) {
+            img.style.transition = easeOut;
+            img.style.transform = 'translateY(' + window.innerHeight * 0.6 + 'px) scale(0.85)';
+            img.style.opacity = '0';
+            setTimeout(function () { close(); resetDrag(false); }, 220);
+        } else {
+            resetDrag(true);
+        }
+    });
+
     overlay.addEventListener('click', function (e) {
+        if (dragged) { dragged = false; return; }   // a swipe isn't a tap
         if (e.target === overlay || e.target === img) close();
     });
 
