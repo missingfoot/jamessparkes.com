@@ -103,6 +103,20 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 
     // While the menu is open the page underneath is inert: keyboard and screen-reader users stay in the menu
     const main = document.getElementById('main');
+    // Remember how far down the menu you'd scrolled, so reopening it (here or on the next page you
+    // open from it) puts you back where you were rather than at the top. Kept for this browser tab only.
+    const scrollKey = 'menu-scroll';
+    const saveScroll = () => {
+      if (!isOpen()) return; // a hidden panel reads 0; don't let that overwrite the real position
+      try { sessionStorage.setItem(scrollKey, String(Math.round(panel.scrollTop))); } catch {}
+    };
+    const restoreScroll = () => {
+      let y = 0;
+      try { y = Number(sessionStorage.getItem(scrollKey)) || 0; } catch {}
+      panel.scrollTop = y;
+    };
+    panel.addEventListener('scroll', saveScroll, { passive: true });
+
     const setOpen = (open: boolean) => {
       stopFade();
       toggle.setAttribute('aria-expanded', String(open));
@@ -111,8 +125,9 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
       const animate = !reducedMotion() && !!panel.animate;
       if (open) {
         swap(true);
+        restoreScroll();
         if (animate) fade(true);
-        // Now the panel is showing, move focus into it (to its first link)
+        // Now the panel is showing, move focus into it (to its first link) without scrolling it back up
         panel.querySelector<HTMLElement>('a[href]')?.focus({ preventScroll: true });
       } else if (animate && root.classList.contains('open')) {
         fade(false, () => swap(false));
