@@ -916,9 +916,41 @@
             try { window.open(CV_URL, '_blank', 'noopener'); } catch (e) {}
         }
         // the "quit" hint text top-right doubles as a tap target (touch has no Esc)
+        // Touch screens: a Quit pill drawn right over the phone bar's CV button (same place and size),
+        // in the site's solid button style. Desktop uses Esc / Q.
+        function quitPill() {
+            var cv = document.querySelector('.nav-mobile-cv');
+            var r = cv && cv.getBoundingClientRect();
+            if (r && r.width) return { x: r.left, y: r.top, w: r.width, h: r.height };
+            return { x: W - 16 - 96, y: 12, w: 96, h: 40 };
+        }
         function hitClose(e) {
             var p = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e;
+            if (touch) {
+                var q = quitPill(), slop = 8; // a little extra all round for a thumb
+                return p.clientX >= q.x - slop && p.clientX <= q.x + q.w + slop && p.clientY >= q.y - slop && p.clientY <= q.y + q.h + slop;
+            }
             return p.clientX > W - 160 && p.clientY < 32;
+        }
+        function drawQuitPill(fg, bg) {
+            var q = quitPill();
+            ctx.fillStyle = fg;
+            rrect(q.x, q.y, q.w, q.h, q.h / 2); ctx.fill();
+            // label then an X, centred together like the site's buttons (label + icon on the right)
+            ctx.font = '600 14px "JetBrains Mono", ui-monospace, monospace';
+            ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+            var label = 'Quit', icon = 14, gap = 8;
+            var tw = ctx.measureText(label).width, total = tw + gap + icon;
+            var x0 = q.x + (q.w - total) / 2, cy = q.y + q.h / 2;
+            ctx.fillStyle = bg;
+            ctx.fillText(label, x0, cy + 1);
+            var ix = x0 + tw + gap, s2 = icon / 2;
+            ctx.strokeStyle = bg; ctx.lineWidth = 2; ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(ix, cy - s2); ctx.lineTo(ix + icon, cy + s2);
+            ctx.moveTo(ix + icon, cy - s2); ctx.lineTo(ix, cy + s2);
+            ctx.stroke();
+            ctx.lineCap = 'butt';
         }
         function muteButton() { return { x: W - 46, y: H - 46, w: 30, h: 30 }; }
         function hitMute(e) {
@@ -1892,10 +1924,8 @@
             ctx.textAlign = 'right';
             ctx.font = '600 11px "JetBrains Mono", ui-monospace, monospace';
             if (touch) {
-                // touch: a plain, bright QUIT (the whole top-right corner is the tap target, see hitClose)
-                ctx.fillStyle = '#fff';
-                ctx.font = '700 13px "JetBrains Mono", ui-monospace, monospace';
-                ctx.fillText('QUIT', W - 16, 17);
+                drawQuitPill(fg, bg);
+                ctx.textAlign = 'right';
                 ctx.fillStyle = fg;
             } else {
                 ctx.globalAlpha = 0.7;
