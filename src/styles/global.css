@@ -2581,9 +2581,19 @@ html:has(.nav-mobile.open) .top-rail { pointer-events: none; }
         scroll-snap-type: x mandatory;
         margin-bottom: 0.75rem;
     }
-    .project-thumb {
+    /* One image per view, exactly the width of the text column and lined up with its left edge */
+    .project-images { align-items: flex-start; }
+    .project-thumb,
+    .project-case-study .project-images-inline .project-thumb {
+        width: calc(100vw - 2rem);
+        height: auto;
         border-radius: 12px;
         scroll-snap-align: start;
+    }
+    .project-thumb img,
+    .project-case-study .project-images-inline img {
+        width: 100%;
+        height: auto;
     }
     .project-case-study .project-images-inline { margin-bottom: 0.75rem; }
     .gallery-dots {
