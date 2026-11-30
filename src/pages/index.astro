@@ -78,17 +78,44 @@ const timelineGroups = [
     <h1 class="visually-hidden">James Sparkes, Senior Product Designer in London</h1>
 
     <div class="about-bio">
-      <p class="about-intro">I'm a senior product designer with {yearsExperience} years of experience, designing complex software people rely on at work, mostly in healthtech and B2B SaaS. I own the whole journey, from sitting with users to shipping production code, and turn messy, complex workflows into software that saves people time.</p>
+      <p class="about-intro">For {yearsExperience} years I've designed software people rely on at work, from fertility clinics to ticketing. I design in code, the material software is made of: nothing lost in translation, the same language as the engineers building it.</p>
 
       <details class="about-more">
-        <summary><span class="about-more-open">Read more</span><span class="about-more-close">Read less</span></summary>
-        <p>Most of my work is software people use all day to get a job done: clinic staff running fertility treatment, event organisers selling out a festival, operations teams running buildings. Most recently, at wawa Fertility, that meant regulatory reporting for four national regulators, AI that reads referral letters, and working prototypes that helped win contracts worth up to £1m a year. I start by sitting with them and getting into their real workflows, because the details that get overlooked are what separate a mediocre product from a great one. What matters most to me is getting people from A to B in the best way possible, so the software fades into their day.</p>
-
-        <p>I design in whatever shows an idea best, and lately that's code. I was designing in code with AI before most teams had started, as soon as Claude Code was good enough for real work, building working prototypes that clients could use and sales could pitch with, and shipping my own pull requests to production. It means I understand both sides of the handoff between design and engineering, rather than handing off and stepping away.</p>
-
-        <p>I care about adoption and business outcomes as much as a beautiful interface, and I've spent years designing for people with very different comfort levels with technology, from older people at Breezie to patients at wawa. Interaction design is the part of the craft I care about most: it's what people read as good design even when they can't say why.</p>
-
-        <p>Outside of client work, I'm into open source and building CLI and GUI programs for Linux, and I enjoy the games industry, learning how games get made, and even building some small games myself as a way to understand systems from first principles, from a game loop to physics to rendering built up from scratch. That same instinct, wanting to see and control every part of a system rather than trust a black box, is what I bring to product design too. I adapt quickly to new tools and make use of AI, but critical thinking, empathy, and real problem-solving stay at the core of the work.</p>
+        <summary><span class="about-more-open">Read more</span><span class="about-more-close">Say less</span></summary>
+        <dl class="about-strengths">
+          <div>
+            <dt>Designing in code, with AI</dt>
+            <dd>I work with AI the way a design lead works with a very capable engineer: I bring the vision and the judgement, and it makes far more of it real. I build up in small, deliberate steps from a blank canvas, never one big prompt, all the way to my own pull requests in production.</dd>
+          </div>
+          <div>
+            <dt>A designer who thinks like an engineer</dt>
+            <dd>Design is what I love most, but I keep learning the engineering side too: new technologies, coding techniques, performance, Docker, databases. The more I know about what's possible, the more ideas I can actually make real.</dd>
+          </div>
+          <div>
+            <dt>Prototypes as sketches</dt>
+            <dd>I don't spend weeks with nothing to show. A rough working prototype is my sketch on paper: it may change completely before it's finished, but once people can see and try something, they bring up things they'd never have thought to mention. At wawa they were used to pitch contracts worth up to £1m a year.</dd>
+          </div>
+          <div>
+            <dt>A perfectionist, at the right scale</dt>
+            <dd>I don't let go of a problem until it's solved, and I want things as good as they can be. But I know when to cut scope, throw something away and start again leaner, and when smooth, fast behaviour underneath matters more to someone short on time than visual polish.</dd>
+          </div>
+          <div>
+            <dt>Starting in the real workflow</dt>
+            <dd>B2B and B2B2C SaaS people use all day, for clinic staff, event organisers and teams running buildings. I watch people do their jobs and keep asking why it's done that way, which turns up inefficiencies nobody has questioned in years. An outsider's eye, and always: there must be a better way.</dd>
+          </div>
+          <div>
+            <dt>How it feels to use</dt>
+            <dd>Interaction design is the part of the craft I love most: how something responds the moment you touch it, and how it tells you what just happened. It's what people read as good design even when they can't say why.</dd>
+          </div>
+          <div>
+            <dt>Learning from games</dt>
+            <dd>Games turn real-world actions into input and feedback more directly than anything, and I love diegetic interfaces, where the UI lives inside the world itself. I build small games from scratch to learn that, and bring it to every interface I design.</dd>
+          </div>
+          <div>
+            <dt>The bigger picture</dt>
+            <dd>I look past one team's task to how it feeds the whole organisation. At fertility clinics, doctors, the lab, admin and finance all touch the same patient, so a change in one place ripples everywhere. Running product as well as design at wawa taught me to weigh that, and the business goals, as much as the interface.</dd>
+          </div>
+        </dl>
       </details>
     </div>
 
@@ -186,6 +213,21 @@ const timelineGroups = [
 </BaseLayout>
 
 <script>
+  // Say less: closing the points shrinks the page above you, which left you looking at the middle of the
+  // project list. Keep the button where it was under your finger instead, back under the intro.
+  const more = document.querySelector<HTMLDetailsElement>('.about-more');
+  const moreButton = more?.querySelector('summary');
+  if (more && moreButton) {
+    let before: number | null = null;
+    moreButton.addEventListener('click', () => { before = more.open ? moreButton.getBoundingClientRect().top : null; });
+    more.addEventListener('toggle', () => {
+      if (more.open || before === null) return;
+      const after = moreButton.getBoundingClientRect().top;
+      window.scrollBy({ top: after - before, behavior: 'instant' });
+      before = null;
+    });
+  }
+
   // Work / Personal tabs. Without JS both lists simply show one after the other.
   const tabs = document.querySelector<HTMLElement>('.timeline-tabs');
   if (tabs) {
