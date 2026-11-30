@@ -9,7 +9,7 @@
   <p class="contact-trap" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off" /></label></p>
   <label class="contact-field"><span>Name</span><input name="name" type="text" autocomplete="name" required /></label>
   <label class="contact-field"><span>Email</span><input name="email" type="email" autocomplete="email" required /></label>
-  <label class="contact-field"><span>Message</span><textarea name="message" rows="6" required></textarea></label>
+  <label class="contact-field"><span>Message</span><textarea name="message" rows="4" required></textarea></label>
   <p class="contact-error" role="alert" hidden>Sorry, that didn't send. Please try again in a moment, or message me on <a href="https://uk.linkedin.com/in/jamessparkesdesign" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
   <div class="contact-actions">
     <button type="submit" class="btn btn--md btn--solid"><span class="btn-label">Send</span><svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
@@ -21,7 +21,6 @@
   // request, the browser's normal submit (to /contact/thanks/) still works.
   const form = document.querySelector<HTMLFormElement>('.contact-form');
   const sent = document.querySelector<HTMLElement>('.contact-sent');
-  const intro = document.querySelector<HTMLElement>('.contact-intro');
   if (form && sent) {
     const error = form.querySelector<HTMLElement>('.contact-error')!;
     const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
@@ -34,7 +33,6 @@
         const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
         if (!res.ok) throw new Error(String(res.status));
         form.hidden = true;
-        if (intro) intro.hidden = true;
         sent.hidden = false;
         sent.querySelector<HTMLElement>('.contact-sent-title')?.focus();
       } catch {
