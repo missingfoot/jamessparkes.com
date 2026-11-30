@@ -95,8 +95,8 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     <div class="contents-picker" data-contents-picker hidden>
       <button type="button" class="contents-picker-button" aria-expanded="false" aria-controls="contents-picker-menu">
         <svg class="contents-picker-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>
-        <span class="contents-picker-label" data-contents-current>On this page</span>
-        <svg class="contents-picker-chevron" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        <svg class="contents-picker-close" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        <span class="visually-hidden">On this page, now reading: </span><span class="visually-hidden" data-contents-current>On this page</span>
       </button>
       <ol class="contents-picker-menu" id="contents-picker-menu" hidden>
         {sections.map((h) => <li><a href={`#${h.slug}`} data-slug={h.slug}>{h.text}</a></li>)}
@@ -197,7 +197,10 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
 
     // Opening unrolls the list downwards from under the pill and fades it in; closing rolls it back up
     let growing: Animation | null = null;
-    const pillClip = () => `inset(0px 0px ${menu.getBoundingClientRect().height}px 0px round 16px)`;
+    // The clip reaches 60px past the list's sides and bottom so its shadow unrolls with it (clipping
+    // tight to the box hid the shadow until the end, when it popped in)
+    const pillClip = () => `inset(-60px -60px ${menu.getBoundingClientRect().height}px -60px)`;
+    const openClip = 'inset(-60px -60px -60px -60px)';
     const setOpen = (open: boolean) => {
       const isOpen = button.getAttribute('aria-expanded') === 'true';
       if (open === isOpen) return;
@@ -210,12 +213,12 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
         menu.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView({ block: 'center' });
         if (animate) {
           growing = menu.animate(
-            [{ clipPath: pillClip(), opacity: 0 }, { clipPath: 'inset(0px 0px 0px 0px round 16px)', opacity: 1 }],
+            [{ clipPath: pillClip(), opacity: 0 }, { clipPath: openClip, opacity: 1 }],
             { duration: 320, easing: ease('gentle') });
         }
       } else if (animate && !menu.hidden) {
         const anim = menu.animate(
-          [{ clipPath: 'inset(0px 0px 0px 0px round 16px)', opacity: 1 }, { clipPath: pillClip(), opacity: 0 }],
+          [{ clipPath: openClip, opacity: 1 }, { clipPath: pillClip(), opacity: 0 }],
           { duration: 240, easing: ease('exit'), fill: 'forwards' });
         growing = anim;
         anim.onfinish = () => { menu.hidden = true; anim.cancel(); if (growing === anim) growing = null; };
@@ -224,15 +227,8 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
       }
     };
 
-    // Changing sections: slide the pill's width to fit the new title, and fade the title in
-    const setLabel = (text: string) => {
-      const from = button.getBoundingClientRect().width;
-      label.textContent = text;
-      if (reducedMotion() || picker.hidden || !from) return;
-      const to = button.getBoundingClientRect().width;
-      if (Math.abs(from - to) > 1) button.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 280, easing: ease('snappy') });
-      label.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: ease('snappy') });
-    };
+    // Changing sections: the button is icon-only, so just keep its hidden label (for screen readers) current
+    const setLabel = (text: string) => { label.textContent = text; };
 
     // Showing replays the CSS drop-in; hiding lifts it away and fades it out first
     let leaving: Animation | null = null;
@@ -276,5 +272,23 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     // pointerdown, not click: iPhone Safari sends no click for a tap on plain text or images
     document.addEventListener('pointerdown', (e) => { if (!picker.contains(e.target as Node)) setOpen(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+
+    // While the list is open, a swipe on it scrolls the list, never the page behind. iPhone Safari passes
+    // the swipe through to the page when the list is short enough not to scroll, or once it reaches its
+    // top or bottom (it doesn't reliably honour overscroll-behavior), so stop those moves by hand.
+    // Moves under a few pixels are left alone: blocking a tap's jitter would cancel the tap.
+    let startY = 0;
+    let lastY = 0;
+    menu.addEventListener('touchstart', (e) => { startY = lastY = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (menu.hidden || !menu.contains(e.target as Node)) return;
+      const y = e.touches[0].clientY;
+      if (Math.abs(y - startY) < 4) return;
+      const dy = y - lastY; // this move's direction, so turning back mid-swipe scrolls the list again
+      lastY = y;
+      const atTop = menu.scrollTop <= 0;
+      const atBottom = menu.scrollTop + menu.clientHeight >= menu.scrollHeight - 1;
+      if ((dy > 0 && atTop) || (dy < 0 && atBottom)) e.preventDefault();
+    }, { passive: false });
   }
 </script>
