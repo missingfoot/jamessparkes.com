@@ -1,0 +1,12 @@
+---
+// "Thanks, your message is on its way": shown in place after sending (ContactForm.astro),
+// and on /contact/thanks/ when the form was sent without JavaScript.
+const { hidden = false } = Astro.props;
+---
+<div class="contact-sent" hidden={hidden}>
+  {/* Nucleo icon (licensed): Core paper-plane, fill 32 */}
+  <svg class="contact-sent-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="currentColor"><polygon points="-.143 11.66 5.971 16.179 17.479 11.677 9 18.418 9 30.122 16.482 23.948 25.737 30.788 30.237 1.533 -.143 11.66"></polygon></svg>
+  <p class="contact-sent-title" role="status" tabindex="-1">Thanks, your message is on its way.</p>
+  <p>I'll get back to you soon.</p>
+  <a class="btn btn--md btn--ghost" href="/"><span class="btn-label">Back to my work</span></a>
+</div>

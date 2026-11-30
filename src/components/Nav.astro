@@ -11,9 +11,12 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     <div class="nav-role">Senior Product Designer</div>
   </a>
   {/* The project list scrolls on short screens; the footer (theme and Download CV) stays at the bottom */}
-  <div class="nav-scroll">
+  <div class="nav-scroll" data-nav-scroll>
     <NavLinks currentPath={currentPath} />
   </div>
+  {/* On short screens the project list scrolls: keep its position from page to page (this tab only).
+      Inline and straight after the list, so it's restored before the page first draws, with no jump. */}
+  <script is:inline>(function(){var el=document.querySelector('[data-nav-scroll]');if(!el)return;var k='sidebar-scroll';try{var y=Number(sessionStorage.getItem(k));if(y)el.scrollTop=y;}catch(e){}el.addEventListener('scroll',function(){try{sessionStorage.setItem(k,String(Math.round(el.scrollTop)));}catch(e){}},{passive:true});})();</script>
   <div class="nav-actions nav-footer">
     <button type="button" class="nav-theme-toggle" data-theme-toggle aria-label="Switch between light and dark mode" title="Switch between light and dark mode">
       {/* Lucide moon / sun; CSS shows the one for the theme you'd switch to */}

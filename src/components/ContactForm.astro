@@ -1,0 +1,47 @@
+---
+// The contact form, on its own page (pages/contact.astro). Netlify finds data-netlify forms in the
+// built HTML and emails each message to me. My email address is deliberately not shown anywhere.
+// It works without JavaScript: the form posts to Netlify, which shows /contact/thanks/. With JavaScript
+// it sends in the background and shows the thanks message in place, keeping you on the page.
+---
+<form class="contact-form" name="contact" method="POST" action="/contact/thanks/" data-netlify="true" netlify-honeypot="company">
+  <input type="hidden" name="form-name" value="contact" />
+  <p class="contact-trap" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+  <label class="contact-field"><span>Name</span><input name="name" type="text" autocomplete="name" required /></label>
+  <label class="contact-field"><span>Email</span><input name="email" type="email" autocomplete="email" required /></label>
+  <label class="contact-field"><span>Message</span><textarea name="message" rows="6" required></textarea></label>
+  <p class="contact-error" role="alert" hidden>Sorry, that didn't send. Please try again in a moment, or message me on <a href="https://uk.linkedin.com/in/jamessparkesdesign" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
+  <div class="contact-actions">
+    <button type="submit" class="btn btn--md btn--solid"><span class="btn-label">Send</span><svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+  </div>
+</form>
+
+<script>
+  // Send in the background and show the thanks message in place; if anything goes wrong before the
+  // request, the browser's normal submit (to /contact/thanks/) still works.
+  const form = document.querySelector<HTMLFormElement>('.contact-form');
+  const sent = document.querySelector<HTMLElement>('.contact-sent');
+  const intro = document.querySelector<HTMLElement>('.contact-intro');
+  if (form && sent) {
+    const error = form.querySelector<HTMLElement>('.contact-error')!;
+    const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.hidden = true;
+      submit.disabled = true;
+      try {
+        const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString();
+        const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+        if (!res.ok) throw new Error(String(res.status));
+        form.hidden = true;
+        if (intro) intro.hidden = true;
+        sent.hidden = false;
+        sent.querySelector<HTMLElement>('.contact-sent-title')?.focus();
+      } catch {
+        error.hidden = false;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+</script>

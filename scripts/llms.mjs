@@ -102,7 +102,7 @@ Everything on ${site} in one file: the About page, the full CV and every case st
 - Availability: ${availability}
 - Website: ${site}
 - LinkedIn: https://www.${contact.linkedin}
-- Contact: ${site}/?contact (contact form)
+- Contact: ${site}/contact/ (contact form)
 - Experience: ${yearsExperience} years
 
 ## About
@@ -153,7 +153,7 @@ ${personal.map((p) => `- [${p.data.title}](${site}/personal/${p.slug}/): ${p.dat
 ## More
 
 - [CV](${site}/cv/)
-- [Contact](${site}/?contact)
+- [Contact](${site}/contact/)
 `;
 await writeFile(`${root}public/llms.txt`, index);
 console.log(`Wrote public/llms-full.txt (${out.split(/\s+/).length} words) and public/llms.txt`);

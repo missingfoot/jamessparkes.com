@@ -1,0 +1,10 @@
+---
+// Where the contact form lands when it's sent without JavaScript (Netlify shows the form's action page)
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactSent from '../../components/ContactSent.astro';
+---
+<BaseLayout title="Message sent — James Sparkes" description="Thanks for getting in touch." path="/contact/thanks" noindex>
+  <div class="contact-view">
+    <ContactSent />
+  </div>
+</BaseLayout>
