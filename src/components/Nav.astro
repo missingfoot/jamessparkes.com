@@ -6,9 +6,9 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 <!-- Desktop sidebar: always visible ≥768px, no toggle, no JS -->
 <header class="nav-desktop">
-  <a class="nav-identity" href="/" aria-label="James Sparkes, Senior Product Designer: home">
+  <a class="nav-identity" href="/">
     <div class="nav-name">James Sparkes</div>
-    <div class="nav-role">Senior Product Designer</div>
+    <div class="nav-role">Senior Product Designer<span class="visually-hidden">, home</span></div>
   </a>
   {/* The project list scrolls on short screens; the footer (theme and Download CV) stays at the bottom */}
   <div class="nav-scroll" data-nav-scroll>
@@ -33,9 +33,9 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 <!-- Mobile nav: fixed top bar + full-viewport overlay panel, <768px -->
 <header class="nav-mobile" data-mobile-nav>
   <div class="nav-mobile-bar">
-    <a class="nav-identity" href="/" aria-label="James Sparkes, Senior Product Designer: home">
+    <a class="nav-identity" href="/">
       <div class="nav-name">James Sparkes</div>
-      <div class="nav-role">Senior Product Designer</div>
+      <div class="nav-role">Senior Product Designer<span class="visually-hidden">, home</span></div>
     </a>
     {/* Phones: the CV download sits top right; the Menu button lives in the bottom dock (BaseLayout) */}
     <a class="btn btn--solid nav-mobile-cv" href="/james-sparkes-cv.pdf" target="_blank" rel="noopener" aria-label="Download CV (PDF)">

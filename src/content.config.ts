@@ -25,6 +25,9 @@ const projects = defineCollection({
       // Work projects only: headline results shown at the top of the case study.
       // Optional `category`: a one- or two-word topic shown above the point.
       highlights: z.array(z.object({ category: z.string().optional(), icon: z.string().optional(), value: z.string(), label: z.string() })).optional(),
+      // Work projects only: a client's or colleague's words about working with me, shown under the highlights.
+      // `by` is who said it, e.g. "Client, H4 Technologies"; `source` is where it was said, e.g. "LinkedIn recommendation".
+      quote: z.object({ text: z.string(), by: z.string(), source: z.string().optional() }).optional(),
       order: z.number(),
       visible: z.boolean().default(true),
       images: z.array(z.object({ src: image(), alt: z.string() })),

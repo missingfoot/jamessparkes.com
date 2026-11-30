@@ -484,6 +484,28 @@
 .project-highlights {
     margin: 0 0 2rem;
 }
+
+/* A client's words: a rule down the left, the quote, then who said it. Under the highlights on a case study
+   (.project-quote), and a snippet on the about page (.about-quote) */
+.project-quote, .about-quote {
+    margin: 0 0 2.5rem;
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--border);
+}
+.project-quote blockquote, .about-quote blockquote { margin: 0; }
+.project-quote p, .about-quote p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text);
+    quotes: '\201C' '\201D';
+}
+.project-quote p::before, .about-quote p::before { content: open-quote; }
+.project-quote p::after, .about-quote p::after { content: close-quote; }
+.project-quote figcaption, .about-quote figcaption {
+    margin-top: 0.75rem;
+    font-size: 13px;
+    color: var(--text-dim);
+}
 /* Same look as the case study's own section headings (plain h2) */
 .highlights-title {
     margin: 0 0 0.75rem;

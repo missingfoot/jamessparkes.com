@@ -369,3 +369,14 @@ html.breaker-playing * {
     .about-hero { gap: 1.1rem; align-items: center; }
     .about-bubble { font-size: 14.5px; }
 }
+
+/* The client quote between the bio and the links (shared look: .about-quote in project.css) */
+.about-view .about-quote { margin: 2rem 0 0; }
+.about-quote figcaption a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.15s;
+}
+.about-quote figcaption a:hover { text-decoration-color: currentColor; }

@@ -18,12 +18,13 @@ export interface Props {
   role?: string;
   years?: string;
   highlights?: { category?: string; icon?: string; value: string; label: string }[];
+  quote?: { text: string; by: string; source?: string };
   // Section headings from the MDX, for the contents list on long case studies
   headings?: { depth: number; slug: string; text: string }[];
   stage?: string;
   screenRadius?: number;
 }
-const { title, seoTitle, cover, coverAlt, description, tags, images, path, role, years, highlights = [], headings = [], stage, screenRadius } = Astro.props;
+const { title, seoTitle, cover, coverAlt, description, tags, images, path, role, years, highlights = [], quote, headings = [], stage, screenRadius } = Astro.props;
 // Per-project colours and corners for screenshots on a stage (styles/parts/media.css: .stage)
 const stageStyle = [stage && `--stage-bg: ${stage}`, screenRadius !== undefined && `--screen-radius: ${screenRadius}px`].filter(Boolean).join('; ') || undefined;
 // Long case studies get a contents list so skimmers can jump to the part they care about
@@ -70,6 +71,13 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
           ))}
         </ul>
       </section>
+    )}
+
+    {quote && (
+      <figure class="project-quote">
+        <blockquote><p>{quote.text}</p></blockquote>
+        <figcaption>{quote.by}{quote.source && <span class="project-quote-source"> · {quote.source}</span>}</figcaption>
+      </figure>
     )}
 
     {showContents && (
