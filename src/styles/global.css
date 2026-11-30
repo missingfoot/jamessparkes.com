@@ -2623,9 +2623,9 @@ html:has(.nav-mobile.open) .top-rail { pointer-events: none; }
 }
 
 /* ─── One style for every image and video in case studies and galleries ─────────────
-   12px corners and a faint 1px edge, the same on desktop and phones. No heavy shadows.
+   12px corners, the same on desktop and phones. No outlines or shadows.
    (Plan drawings stay frameless: they're line drawings blended into the page.) */
-:root { --media-radius: 12px; --media-edge: color-mix(in srgb, var(--text) 10%, transparent); }
+:root { --media-radius: 12px; }
 
 .project-case-study img,
 .project-inline-video,
@@ -2633,8 +2633,6 @@ html:has(.nav-mobile.open) .top-rail { pointer-events: none; }
 .ui-window,
 .project-thumb {
     border-radius: var(--media-radius);
-    outline: 1px solid var(--media-edge);
-    outline-offset: -1px;
 }
 .project-inline-video,
 .ui-window,
@@ -2653,11 +2651,11 @@ html:has(.nav-mobile.open) .top-rail { pointer-events: none; }
 
 /* Screen recordings and screenshots no longer get a separate dark outline and drop shadow */
 .ui-window,
-[data-theme="dark"] .ui-window { box-shadow: none; outline-color: var(--media-edge); }
+[data-theme="dark"] .ui-window { box-shadow: none; outline: none; }
 
 /* A video capped to the screen's height (a tall phone video): frame the video itself, not the full-width row */
 .project-inline-video.video-capped { overflow: visible; outline: none; border-radius: 0; }
-.project-inline-video.video-capped video { border-radius: var(--media-radius); outline: 1px solid var(--media-edge); outline-offset: -1px; }
+.project-inline-video.video-capped video { border-radius: var(--media-radius); }
 
 /* Plan drawings: frameless */
 .project-images-inline.plan-drawings .project-thumb { outline: none; border-radius: 0; }
