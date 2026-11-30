@@ -188,8 +188,20 @@
    so every video on the site has the same corners */
 .project-case-study .stage img { border-radius: var(--screen-radius, var(--media-radius)); }
 
-/* A tall screenshot capped in height: centred on its panel */
-.project-case-study .stage img.h-capped { width: auto; margin: 0 auto; }
+/* A tall screenshot (img.h-capped): a square panel, the screenshot centred and as large as fits */
+.project-case-study .stage:has(> img.h-capped) {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.project-case-study .stage img.h-capped {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    margin: 0;
+}
 
 .project-case-study .stage video {
     cursor: zoom-in;
