@@ -181,12 +181,12 @@
     width: 100%;
     height: auto;
     margin: 0;
-    border-radius: var(--screen-radius, var(--media-radius));   /* --screen-radius: the project's screenRadius */
+    border-radius: var(--media-radius);
     box-shadow: var(--shadow-media);
 }
-
-/* A tall screenshot capped in height: centred on its panel */
-.project-case-study .stage img.h-capped { width: auto; margin: 0 auto; }
+/* App screenshots can match their app's own window corners (the project's screenRadius); videos never do,
+   so every video on the site has the same corners */
+.project-case-study .stage img { border-radius: var(--screen-radius, var(--media-radius)); }
 
 .project-case-study .stage video {
     cursor: zoom-in;

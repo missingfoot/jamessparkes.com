@@ -17,11 +17,12 @@ import { Image } from 'astro:assets';
 import KV from '../../components/KV.astro';
 import KVGroup from '../../components/KVGroup.astro';
 import KVHeading from '../../components/KVHeading.astro';
-import travelModeCover from '../../assets/images/travel-mode.png';
+// Square, with the dark panel and shadow built into the image (travel-mode.png is the plain window)
+import travelModeCover from '../../assets/images/travel-mode-square.png';
 
 Metered tethering and data caps are the everyday trigger: knowing that Steam or a backup client is quietly saturating a hotspot, and being able to shut it off without killing the app or firewalling the whole machine.
 
-<div class="stage"><Image src={travelModeCover} alt="Travel Mode's dashboard, showing network info, live traffic, and active/blocked app counts" loading="lazy" class="h-capped" /></div>
+<Image src={travelModeCover} alt="Travel Mode's dashboard, showing network info, live traffic, and active/blocked app counts" loading="lazy" />
 
 ## Overview
 

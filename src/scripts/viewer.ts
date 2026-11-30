@@ -50,8 +50,15 @@ function dialogFocus(overlay: HTMLElement) {
 // Tablets and desktop: things that open the viewer can be reached and opened from the keyboard.
 // On phones they don't open it, so they stay out of the tab order.
 function keyboardOpener(el: HTMLElement, label: string, open: () => void, role = 'button') {
+  // Put back the element's own label on phones (a video's description), rather than leave it unnamed
+  const own = el.getAttribute('aria-label');
   const apply = () => {
-    if (isPhone()) { el.removeAttribute('tabindex'); if (role) el.removeAttribute('role'); el.removeAttribute('aria-label'); return; }
+    if (isPhone()) {
+      el.removeAttribute('tabindex');
+      if (role) el.removeAttribute('role');
+      if (own) el.setAttribute('aria-label', own); else el.removeAttribute('aria-label');
+      return;
+    }
     el.tabIndex = 0;
     if (role) el.setAttribute('role', role);
     el.setAttribute('aria-label', label);
