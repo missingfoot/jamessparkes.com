@@ -885,6 +885,33 @@
             var w = Math.min(360, W - 80), h = 58;
             return { x: W / 2 - w / 2, y: H / 2 + 28, w: w, h: h };
         }
+        // A clear way out of the end and pause screens: an outlined QUIT GAME button, plus a solid
+        // PLAY AGAIN on the game-over screen (tapping elsewhere still does what it always did)
+        function endButton(y) {
+            var w = Math.min(240, W - 80), h = 46;
+            return { x: W / 2 - w / 2, y: y, w: w, h: h };
+        }
+        function quitButton() {
+            if (state === 'won') { var wb = winButton(); return endButton(wb.y + wb.h + 52); }
+            if (state === 'lost') { var pa = playAgainButton(); return endButton(pa.y + pa.h + 12); }
+            if (state === 'paused') return endButton(pauseButton(pauseTopY + 66).y + 52 + 40);
+            return null;
+        }
+        function playAgainButton() { return endButton(H / 2 + 20); }
+        var pauseTopY = 0; // set by draw(): where the pause screen's stack starts
+        function inBox(b) { return b && pointerX != null && pointerX >= b.x && pointerX <= b.x + b.w && pointerY >= b.y && pointerY <= b.y + b.h; }
+        function drawEndButton(b, label, fg, bg, solid) {
+            var hover = inBox(b);
+            ctx.globalAlpha = hover ? 1 : 0.92;
+            if (solid) { ctx.fillStyle = fg; rrect(b.x, b.y, b.w, b.h, 10); ctx.fill(); }
+            else { ctx.lineWidth = 1.5; ctx.strokeStyle = fg; rrect(b.x + 0.75, b.y + 0.75, b.w - 1.5, b.h - 1.5, 10); ctx.stroke(); }
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = solid ? bg : fg;
+            ctx.font = '700 14px "JetBrains Mono", ui-monospace, monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(label, b.x + b.w / 2, b.y + b.h / 2 + 1);
+            return hover;
+        }
         function downloadCV() {
             try { window.open(CV_URL, '_blank', 'noopener'); } catch (e) {}
         }
@@ -904,6 +931,7 @@
             if (e.clientX != null) { pointerX = e.clientX; pointerY = e.clientY; }
             if (hitMute(e)) { sfx.toggleMuted(); return; }
             if (hitClose(e)) { exit(); return; }
+            if ((state === 'won' || state === 'lost' || state === 'paused') && inBox(quitButton())) { exit(); return; }
             if (state === 'paused') {
                 resumeGame();
                 // request the lock synchronously, right inside this real click —
@@ -1717,114 +1745,118 @@
             ctx.fillStyle = fg;
             bullets.forEach(function (bu) { ctx.fillRect(bu.x - 1.5, bu.y - 10, 3, 12); });
 
-            var pw = paddle.w, px = paddle.x - pw / 2, py = paddle.y + paddle.yOff, ph = paddle.h;
-            var gunX = [px + 7, px + pw - 7];
+            // once the game is over or won, the end screen replaces the paddle (and the thumb handle)
+            if (state !== 'won' && state !== 'lost') {
+                var pw = paddle.w, px = paddle.x - pw / 2, py = paddle.y + paddle.yOff, ph = paddle.h;
+                var gunX = [px + 7, px + pw - 7];
 
-            // magnet force field: a crackling electric dome — bigger and brighter per shield level
-            if (timers.magnet) {
-                var mlv = timers.magnet;
-                var fx = paddle.x, fy = py + ph / 2, frad = pw / 2 + 8 + (mlv - 1) * 7, ft = performance.now();
-                var fpulse = 0.6 + 0.4 * Math.sin(ft / 140);
-                var mboost = 1 + (mlv - 1) * 0.5; // 1 · 1.5 · 2
-                ctx.save();
-                ctx.globalCompositeOperation = 'lighter';
-                var aura = ctx.createRadialGradient(fx, fy, frad * 0.55, fx, fy, frad + 14);
-                aura.addColorStop(0, 'rgba(0,180,255,0)');
-                aura.addColorStop(0.72, 'rgba(0,190,255,' + (0.13 * mboost * fpulse).toFixed(3) + ')');
-                aura.addColorStop(1, 'rgba(0,190,255,0)');
-                ctx.fillStyle = aura;
-                ctx.beginPath(); ctx.arc(fx, fy, frad + 14, Math.PI, Math.PI * 2); ctx.fill();
+                // magnet force field: a crackling electric dome — bigger and brighter per shield level
+                if (timers.magnet) {
+                    var mlv = timers.magnet;
+                    var fx = paddle.x, fy = py + ph / 2, frad = pw / 2 + 8 + (mlv - 1) * 7, ft = performance.now();
+                    var fpulse = 0.6 + 0.4 * Math.sin(ft / 140);
+                    var mboost = 1 + (mlv - 1) * 0.5; // 1 · 1.5 · 2
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    var aura = ctx.createRadialGradient(fx, fy, frad * 0.55, fx, fy, frad + 14);
+                    aura.addColorStop(0, 'rgba(0,180,255,0)');
+                    aura.addColorStop(0.72, 'rgba(0,190,255,' + (0.13 * mboost * fpulse).toFixed(3) + ')');
+                    aura.addColorStop(1, 'rgba(0,190,255,0)');
+                    ctx.fillStyle = aura;
+                    ctx.beginPath(); ctx.arc(fx, fy, frad + 14, Math.PI, Math.PI * 2); ctx.fill();
 
-                // dome: stacked additive strokes for a soft glow (cheaper than shadowBlur)
-                ctx.lineCap = 'round';
-                var domeA = Math.min(1, (0.32 + 0.26 * fpulse) * mboost);
-                [[9, 0.16], [5, 0.3], [2, 0.8]].forEach(function (layer) {
-                    ctx.strokeStyle = 'rgba(150,238,255,' + (domeA * layer[1]).toFixed(3) + ')';
-                    ctx.lineWidth = layer[0];
-                    ctx.beginPath(); ctx.arc(fx, fy, frad, Math.PI, Math.PI * 2); ctx.stroke();
-                });
+                    // dome: stacked additive strokes for a soft glow (cheaper than shadowBlur)
+                    ctx.lineCap = 'round';
+                    var domeA = Math.min(1, (0.32 + 0.26 * fpulse) * mboost);
+                    [[9, 0.16], [5, 0.3], [2, 0.8]].forEach(function (layer) {
+                        ctx.strokeStyle = 'rgba(150,238,255,' + (domeA * layer[1]).toFixed(3) + ')';
+                        ctx.lineWidth = layer[0];
+                        ctx.beginPath(); ctx.arc(fx, fy, frad, Math.PI, Math.PI * 2); ctx.stroke();
+                    });
 
-                ctx.strokeStyle = 'rgba(210,248,255,' + Math.min(1, 0.7 + mlv * 0.1).toFixed(2) + ')';
-                ctx.lineWidth = 1.3;
-                var boltSpan = 5 * 0.14;
-                for (var kb = 0; kb < 2 + mlv; kb++) {
-                    // keep the whole zig-zag inside the top half of the dome
-                    var a0 = Math.PI + (ft / 380 + kb * (Math.PI / 3)) % (Math.PI - boltSpan);
-                    ctx.beginPath();
-                    for (var sg = 0; sg <= 5; sg++) {
-                        var aa = a0 + sg * 0.14;
-                        var edge = Math.min(aa - Math.PI, Math.PI * 2 - aa) / boltSpan; // 0 at ends
-                        var rr = frad + (Math.random() - 0.5) * 6 * Math.min(1, edge * 3);
-                        var xx = fx + Math.cos(aa) * rr, yy = fy + Math.sin(aa) * rr;
-                        sg ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy);
+                    ctx.strokeStyle = 'rgba(210,248,255,' + Math.min(1, 0.7 + mlv * 0.1).toFixed(2) + ')';
+                    ctx.lineWidth = 1.3;
+                    var boltSpan = 5 * 0.14;
+                    for (var kb = 0; kb < 2 + mlv; kb++) {
+                        // keep the whole zig-zag inside the top half of the dome
+                        var a0 = Math.PI + (ft / 380 + kb * (Math.PI / 3)) % (Math.PI - boltSpan);
+                        ctx.beginPath();
+                        for (var sg = 0; sg <= 5; sg++) {
+                            var aa = a0 + sg * 0.14;
+                            var edge = Math.min(aa - Math.PI, Math.PI * 2 - aa) / boltSpan; // 0 at ends
+                            var rr = frad + (Math.random() - 0.5) * 6 * Math.min(1, edge * 3);
+                            var xx = fx + Math.cos(aa) * rr, yy = fy + Math.sin(aa) * rr;
+                            sg ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy);
+                        }
+                        ctx.stroke();
                     }
-                    ctx.stroke();
+                    ctx.restore();
                 }
-                ctx.restore();
-            }
 
-            // laser gun barrels — drawn BEHIND the paddle so their bases are hidden
-            if (timers.laser) {
-                gunX.forEach(function (gx) {
-                    var gw = 7, gh = 12;
-                    ctx.fillStyle = '#555';
-                    ctx.fillRect(gx - gw / 2, py - gh, gw, gh + 6);
-                    var gg = ctx.createLinearGradient(gx - gw / 2, 0, gx + gw / 2, 0);
-                    gg.addColorStop(0, 'rgba(255,255,255,0.35)');
-                    gg.addColorStop(0.5, 'rgba(255,255,255,0)');
-                    gg.addColorStop(1, 'rgba(0,0,0,0.4)');
-                    ctx.fillStyle = gg;
-                    ctx.fillRect(gx - gw / 2, py - gh, gw, gh + 6);
-                    ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 1;
-                    ctx.strokeRect(gx - gw / 2 + 0.5, py - gh + 0.5, gw - 1, gh + 5);
-                });
-            }
-
-            // touch: the thumb handle below the paddle, joined by a thin stem, drawn under the paddle
-            if (touch) {
-                var hx = paddle.x, hy = handleY();
-                ctx.globalAlpha = 0.35;
-                ctx.strokeStyle = fg; ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.moveTo(hx, py + ph); ctx.lineTo(hx, hy - HANDLE_R); ctx.stroke();
-                ctx.globalAlpha = 0.16;
-                ctx.fillStyle = fg;
-                ctx.beginPath(); ctx.arc(hx, hy, HANDLE_R, 0, Math.PI * 2); ctx.fill();
-                ctx.globalAlpha = 0.6;
-                ctx.lineWidth = 1.5; ctx.strokeStyle = fg;
-                ctx.beginPath(); ctx.arc(hx, hy, HANDLE_R - 0.75, 0, Math.PI * 2); ctx.stroke();
-                ctx.beginPath(); ctx.arc(hx, hy, 5, 0, Math.PI * 2); ctx.fillStyle = fg; ctx.fill();
-                ctx.globalAlpha = 1;
-            }
-
-            // paddle body: flat colour + gloss/shadow gradient + border
-            ctx.fillStyle = performance.now() < paddle.punchUntil ? '#ffb224'
-                : timers.magnet ? '#00a8e8' : (timers.laser ? '#9c5cd4' : fg);
-            rrect(px, py, pw, ph, ph / 2); ctx.fill();
-            var pg = ctx.createLinearGradient(0, py, 0, py + ph);
-            pg.addColorStop(0, 'rgba(255,255,255,0.45)');
-            pg.addColorStop(0.5, 'rgba(255,255,255,0)');
-            pg.addColorStop(1, 'rgba(0,0,0,0.28)');
-            ctx.fillStyle = pg;
-            rrect(px, py, pw, ph, ph / 2); ctx.fill();
-            ctx.lineWidth = 1.5;
-            ctx.strokeStyle = 'rgba(0,0,0,0.35)';
-            rrect(px + 0.75, py + 0.75, pw - 1.5, ph - 1.5, ph / 2); ctx.stroke();
-
-            // muzzle flashes — on top of everything
-            if (timers.laser) {
-                var flashT = performance.now() - lastFire;
-                if (flashT < 110) {
-                    var fade = 1 - flashT / 110;
+                // laser gun barrels — drawn BEHIND the paddle so their bases are hidden
+                if (timers.laser) {
                     gunX.forEach(function (gx) {
-                        var my = py - 13, mr = 5 + 7 * fade;
-                        var mg = ctx.createRadialGradient(gx, my, 0, gx, my, mr);
-                        mg.addColorStop(0, 'rgba(255,246,214,' + (0.95 * fade).toFixed(3) + ')');
-                        mg.addColorStop(0.4, 'rgba(255,180,60,' + (0.7 * fade).toFixed(3) + ')');
-                        mg.addColorStop(1, 'rgba(255,120,20,0)');
-                        ctx.fillStyle = mg;
-                        ctx.beginPath(); ctx.arc(gx, my, mr, 0, Math.PI * 2); ctx.fill();
+                        var gw = 7, gh = 12;
+                        ctx.fillStyle = '#555';
+                        ctx.fillRect(gx - gw / 2, py - gh, gw, gh + 6);
+                        var gg = ctx.createLinearGradient(gx - gw / 2, 0, gx + gw / 2, 0);
+                        gg.addColorStop(0, 'rgba(255,255,255,0.35)');
+                        gg.addColorStop(0.5, 'rgba(255,255,255,0)');
+                        gg.addColorStop(1, 'rgba(0,0,0,0.4)');
+                        ctx.fillStyle = gg;
+                        ctx.fillRect(gx - gw / 2, py - gh, gw, gh + 6);
+                        ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 1;
+                        ctx.strokeRect(gx - gw / 2 + 0.5, py - gh + 0.5, gw - 1, gh + 5);
                     });
                 }
+
+                // touch: the thumb handle below the paddle, joined by a thin stem, drawn under the paddle
+                if (touch) {
+                    var hx = paddle.x, hy = handleY();
+                    ctx.globalAlpha = 0.35;
+                    ctx.strokeStyle = fg; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(hx, py + ph); ctx.lineTo(hx, hy - HANDLE_R); ctx.stroke();
+                    ctx.globalAlpha = 0.16;
+                    ctx.fillStyle = fg;
+                    ctx.beginPath(); ctx.arc(hx, hy, HANDLE_R, 0, Math.PI * 2); ctx.fill();
+                    ctx.globalAlpha = 0.6;
+                    ctx.lineWidth = 1.5; ctx.strokeStyle = fg;
+                    ctx.beginPath(); ctx.arc(hx, hy, HANDLE_R - 0.75, 0, Math.PI * 2); ctx.stroke();
+                    ctx.beginPath(); ctx.arc(hx, hy, 5, 0, Math.PI * 2); ctx.fillStyle = fg; ctx.fill();
+                    ctx.globalAlpha = 1;
+                }
+
+                // paddle body: flat colour + gloss/shadow gradient + border
+                ctx.fillStyle = performance.now() < paddle.punchUntil ? '#ffb224'
+                    : timers.magnet ? '#00a8e8' : (timers.laser ? '#9c5cd4' : fg);
+                rrect(px, py, pw, ph, ph / 2); ctx.fill();
+                var pg = ctx.createLinearGradient(0, py, 0, py + ph);
+                pg.addColorStop(0, 'rgba(255,255,255,0.45)');
+                pg.addColorStop(0.5, 'rgba(255,255,255,0)');
+                pg.addColorStop(1, 'rgba(0,0,0,0.28)');
+                ctx.fillStyle = pg;
+                rrect(px, py, pw, ph, ph / 2); ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+                rrect(px + 0.75, py + 0.75, pw - 1.5, ph - 1.5, ph / 2); ctx.stroke();
+
+                // muzzle flashes — on top of everything
+                if (timers.laser) {
+                    var flashT = performance.now() - lastFire;
+                    if (flashT < 110) {
+                        var fade = 1 - flashT / 110;
+                        gunX.forEach(function (gx) {
+                            var my = py - 13, mr = 5 + 7 * fade;
+                            var mg = ctx.createRadialGradient(gx, my, 0, gx, my, mr);
+                            mg.addColorStop(0, 'rgba(255,246,214,' + (0.95 * fade).toFixed(3) + ')');
+                            mg.addColorStop(0.4, 'rgba(255,180,60,' + (0.7 * fade).toFixed(3) + ')');
+                            mg.addColorStop(1, 'rgba(255,120,20,0)');
+                            ctx.fillStyle = mg;
+                            ctx.beginPath(); ctx.arc(gx, my, mr, 0, Math.PI * 2); ctx.fill();
+                        });
+                    }
+                }
+
             }
 
             balls.forEach(function (b) {
@@ -1913,6 +1945,7 @@
                 // never overlap, whatever the legend's height ends up being
                 var pauseTop = H / 2 - 60;
                 pauseTop = Math.max(pauseTop, drawLegend(fg, bg) + 40);
+                pauseTopY = pauseTop;
 
                 center(fg, 'PAUSED', pauseTop, 32);
                 center(fg, 'SCORE ' + score + '    BEST ' + Math.max(best, score), pauseTop + 38, 14);
@@ -1931,6 +1964,7 @@
                 ctx.fillText('RESUME', pb.x + pb.w / 2, pb.y + pb.h / 2 + 1);
 
                 center(fg, (touch ? 'TAP TO RESUME' : 'ESC OR Q TO QUIT'), pb.y + pb.h + 24, 12);
+                if (drawEndButton(quitButton(), 'QUIT GAME', fg, bg, false)) wantCursor = 'pointer';
             }
 
             if (state === 'won') {
@@ -1988,9 +2022,12 @@
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.fillText('DOWNLOAD MY CV (PDF)', b.x + b.w / 2, b.y + b.h / 2 + 1);
 
-                center(fg, touch ? 'or tap anywhere for the next board' : 'or click anywhere for the next board  ·  Q to leave', b.y + b.h + 24, 11);
+                center(fg, touch ? 'or tap anywhere for the next board' : 'or click anywhere for the next board', b.y + b.h + 24, 11);
+                if (drawEndButton(quitButton(), 'QUIT GAME', fg, bg, false)) wantCursor = 'pointer';
             } else if (state === 'lost') {
-                center(fg, touch ? 'TAP TO PLAY AGAIN' : 'CLICK TO PLAY AGAIN  ·  Q TO LEAVE', H / 2 + 20, 12);
+                var again = drawEndButton(playAgainButton(), 'PLAY AGAIN', fg, bg, true);
+                var leave = drawEndButton(quitButton(), 'QUIT GAME', fg, bg, false);
+                wantCursor = again || leave ? 'pointer' : 'default';
             }
 
             drawMuteButton(fg, bg);
