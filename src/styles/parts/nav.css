@@ -128,16 +128,21 @@ a.nav-identity {
     background: linear-gradient(to bottom, color-mix(in srgb, var(--kind-bg), #fff 45%), var(--kind-bg));
     border: 1px solid var(--kind-edge);
     border-radius: 4px;
-    padding: 3px 5px 2px;
+    /* Even padding: JetBrains Mono has about as much room above its capitals as below its baseline,
+       so equal top and bottom padding centres the text (3px top / 2px bottom looked top-heavy) */
+    padding: 2.5px 5px;
 }
 .kind-game { --kind-bg: #dcebd6; --kind-fg: #245019; --kind-edge: #b4d2a8; }
 .kind-mod  { --kind-bg: #f6e3c8; --kind-fg: #6b3e07; --kind-edge: #e3c193; }
 .kind-tool { --kind-bg: #d9e5f4; --kind-fg: #1d3f6b; --kind-edge: #afc6e4; }
+/* Work projects' industry: the plain neutral tag, so the coloured kinds still stand out */
+.kind-industry { --kind-bg: #ebe8e1; --kind-fg: #4a463d; --kind-edge: #d3cec3; }
 
 [data-theme="dark"] .kind-tag { background: linear-gradient(to bottom, color-mix(in srgb, var(--kind-bg), #fff 8%), var(--kind-bg)); }
 [data-theme="dark"] .kind-game { --kind-bg: #22381d; --kind-fg: #b9e3a9; --kind-edge: #34552c; }
 [data-theme="dark"] .kind-mod  { --kind-bg: #3d2a12; --kind-fg: #f3cf9b; --kind-edge: #5e421d; }
 [data-theme="dark"] .kind-tool { --kind-bg: #1b2c45; --kind-fg: #b3cdf0; --kind-edge: #2d4569; }
+[data-theme="dark"] .kind-industry { --kind-bg: #2a2925; --kind-fg: #cfcabd; --kind-edge: #3d3b36; }
 
 .timeline-tags .kind-tag {
     font-size: 11px;
