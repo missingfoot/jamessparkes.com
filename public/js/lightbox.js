@@ -40,6 +40,19 @@ document.addEventListener('DOMContentLoaded', function () {
         }, true);
     });
 
+    // Lazy images in a sideways strip only load when scrolled into view, which flashes blank while swiping.
+    // Once a gallery is near the screen, load all of its images.
+    if ('IntersectionObserver' in window) {
+        var eager = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                entry.target.querySelectorAll('img[loading="lazy"]').forEach(function (im) { im.loading = 'eager'; });
+                eager.unobserve(entry.target);
+            });
+        }, { rootMargin: '400px 0px' });
+        Array.prototype.forEach.call(document.querySelectorAll('.project-images'), function (g) { eager.observe(g); });
+    }
+
     // Phones: dots under each multi-image gallery, showing which image you're on and that it scrolls
     Array.prototype.forEach.call(document.querySelectorAll('.project-images'), function (gallery) {
         var thumbs = gallery.querySelectorAll('.project-thumb');
@@ -171,8 +184,26 @@ document.addEventListener('DOMContentLoaded', function () {
         counter.textContent = (current + 1) + ' / ' + images.length;
     }
 
+    // Preload every image in a set as soon as its viewer opens, so swiping never shows a blank
+    var preloaded = {};
+    function preload(set) {
+        set.forEach(function (item) {
+            if (preloaded[item.src]) return;
+            var im = new Image();
+            im.decoding = 'async';
+            im.src = item.src;
+            preloaded[item.src] = im;
+        });
+    }
+    function ready(src) {
+        var im = preloaded[src];
+        if (!im || (im.complete && im.naturalWidth)) return Promise.resolve();
+        return (im.decode ? im.decode() : new Promise(function (r) { im.onload = r; })).catch(function () {});
+    }
+
     function open(set, index) {
         images = set;
+        preload(set);
         show(index);
         overlay.classList.add('open');
         document.body.style.overflow = 'hidden';
@@ -255,12 +286,14 @@ document.addEventListener('DOMContentLoaded', function () {
             img.style.transition = easeOut;
             img.style.transform = 'translateX(' + (-dir * window.innerWidth) + 'px)';
             img.style.opacity = '0';
-            setTimeout(function () {
+            var nextIndex = ((current + dir) % images.length + images.length) % images.length;
+            var waitOut = new Promise(function (r) { setTimeout(r, 200); });
+            Promise.all([waitOut, ready(images[nextIndex].src)]).then(function () {
                 img.style.transition = '';
-                show(current + dir);
+                show(nextIndex);
                 img.style.transform = 'translateX(' + (dir * window.innerWidth * 0.3) + 'px)';
                 requestAnimationFrame(function () { requestAnimationFrame(function () { resetDrag(true); }); });
-            }, 200);
+            });
         } else if (t.axis === 'y' && (t.dy > 110 || (fast && t.dy > 40))) {
             img.style.transition = easeOut;
             img.style.transform = 'translateY(' + window.innerHeight * 0.6 + 'px) scale(0.85)';
