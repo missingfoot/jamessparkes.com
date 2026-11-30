@@ -1,5 +1,9 @@
 /* styles/global.css */
 
+/* Corners on every image and video: case studies, galleries, the viewer, blog posts and cover images.
+   Change it here and everything follows. */
+:root { --media-radius: 12px; }
+
 /* ─── Fonts ─────────────────────────────────────────────── */
 @font-face {
     font-family: 'JetBrains Mono';
@@ -719,7 +723,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 .timeline-thumb {
     width: 100%;
     overflow: hidden;
-    border-radius: 6px;
+    border-radius: var(--media-radius);
     background: var(--bg-nav);
 }
 
@@ -1228,28 +1232,16 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     max-height: 85vh;
     object-fit: contain;
     display: block;
-    border-radius: 20px;
+    border-radius: var(--media-radius);
 }
 
 .lightbox video.lightbox-img {
     /* JS sets width from the video's fitted width; height auto keeps the box the
        same aspect ratio as the video, so it wraps the picture with no padding.
-       Rounding is inherited from .lightbox-img (20px), matching lightbox images. */
+       Rounding is inherited from .lightbox-img, matching lightbox images. */
     height: auto;
     object-fit: contain;
     overflow: hidden;
-}
-
-/* Carry the .ui-window chrome into the lightbox when the source video had it */
-.lightbox video.lb-ui-window {
-    border-radius: 6px;
-    outline: 0.5px solid rgba(0, 0, 0, 0.65);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
-}
-
-[data-theme="dark"] .lightbox video.lb-ui-window {
-    outline-color: rgba(255, 255, 255, 0.35);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
 }
 
 .lightbox-controls {
@@ -1345,6 +1337,8 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 .project-inline-video {
     margin: 2rem 0;
     background: var(--border);
+    border-radius: var(--media-radius);
+    overflow: hidden;
 }
 
 /* Play button over a video that couldn't autoplay (InlineVideo.astro) */
@@ -1374,14 +1368,16 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 6px;
     cursor: zoom-in;
 }
 
+/* Capped to the screen's height (a tall phone video): the video itself carries the corners, not the full-width row */
 .project-inline-video.video-capped {
     display: flex;
     justify-content: center;
     background: none;
+    border-radius: 0;
+    overflow: visible;
 }
 
 .project-inline-video.video-capped video {
@@ -1389,7 +1385,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     max-width: 100%;
     max-height: 80vh;
     object-fit: contain;
-    border-radius: 6px;
+    border-radius: var(--media-radius);
 }
 
 /* A video meant to be heard: native controls, no autoplay (browsers block autoplay with sound) */
@@ -1401,17 +1397,15 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 6px;
+    border-radius: var(--media-radius);
     background: var(--border);
 }
 
 .ui-window {
     margin: 2rem 0;
     background: var(--border);
-    border-radius: 6px;
+    border-radius: var(--media-radius);
     overflow: hidden;
-    outline: 0.5px solid rgba(0, 0, 0, 0.65);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
 }
 
 .project-case-study .ui-window video,
@@ -1431,11 +1425,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 @media (max-width: 767px) {
     .project-inline-video video,
     .project-case-study .ui-window video { cursor: auto; }
-}
-
-[data-theme="dark"] .ui-window {
-    outline-color: rgba(255, 255, 255, 0.35);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
 }
 
 .project-issue-grid {
@@ -1575,7 +1564,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     width: 100%;
     height: auto;
     display: block;
-    border-radius: 2px;
+    border-radius: var(--media-radius);
     margin: 1rem 0;
 }
 
@@ -1672,13 +1661,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     .layout {
         flex-direction: column;
         align-items: stretch;
-    }
-
-    /* Phones: the viewer's images match the rest of the site (12px corners), inset from the screen edge
-       like the text so the corners show */
-    .lightbox-img {
-        max-width: calc(100vw - 2rem);
-        border-radius: var(--media-radius, 12px);
     }
 
     .content {
@@ -2209,7 +2191,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     max-width: 100%;
     height: auto;
     margin: 1rem 0;
-    border-radius: 4px;
+    border-radius: var(--media-radius);
 }
 
 .blog-body p:has(> img:only-child),
@@ -2236,7 +2218,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     color: var(--text-dim);
     background: var(--bg-nav) center / cover no-repeat;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--media-radius);
 }
 
 .blog-body a.video-embed[data-label]::after {
@@ -2267,7 +2249,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     aspect-ratio: 16 / 9;
     margin: 1rem 0;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--media-radius);
 }
 
 /* About: avatar with an availability message beside it, styled like a chat bubble */
@@ -2589,35 +2571,4 @@ html:has(.nav-mobile.open) .back-rail *,
 html:has(.nav-mobile.open) .top-rail,
 html:has(.nav-mobile.open) .top-rail * { pointer-events: none; }
 
-
-/* ─── One style for every image and video in case studies and galleries ─────────────
-   12px corners, the same on desktop and phones. No outlines or shadows.
-   Galleries follow the same rule in their own section (Galleries, below the project header styles). */
-:root { --media-radius: 12px; }
-
-.project-case-study img,
-.project-inline-video,
-.project-sound-video video,
-.ui-window {
-    border-radius: var(--media-radius);
-}
-.project-inline-video,
-.ui-window { overflow: hidden; }
-
-/* Media inside a framed container: the container carries the corners and edge */
-.project-inline-video video,
-.project-inline-video.video-capped video,
-.project-case-study .ui-window img,
-.project-case-study .ui-window video {
-    border-radius: 0;
-    outline: none;
-}
-
-/* Screen recordings and screenshots no longer get a separate dark outline and drop shadow */
-.ui-window,
-[data-theme="dark"] .ui-window { box-shadow: none; outline: none; }
-
-/* A video capped to the screen's height (a tall phone video): frame the video itself, not the full-width row */
-.project-inline-video.video-capped { overflow: visible; outline: none; border-radius: 0; }
-.project-inline-video.video-capped video { border-radius: var(--media-radius); }
 
