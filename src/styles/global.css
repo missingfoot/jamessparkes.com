@@ -2661,3 +2661,9 @@ html:has(.nav-mobile.open) .top-rail { pointer-events: none; }
 
 /* Plan drawings: frameless */
 .project-images-inline.plan-drawings .project-thumb { outline: none; border-radius: 0; }
+
+/* iPhone Safari doesn't clip images to their rounded container inside a sideways-scrolling strip,
+   so gallery images carry the same rounding themselves (plan drawings stay square) */
+.project-thumb img,
+.project-case-study .project-thumb img { border-radius: var(--media-radius); }
+.project-images-inline.plan-drawings .project-thumb img { border-radius: 0; }
