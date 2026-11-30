@@ -1350,11 +1350,19 @@
                     if (b.y - b.r < 0) { b.y = b.r; b.vy = Math.abs(b.vy); wall = true; spin(b, -b.vx); }
                     if (wall) sfx.wallBounce();
 
-                    // paddle
+                    // paddle: its real shape, a flat bar with rounded ends (a capsule), so a ball clipping
+                    // the tip or the side deflects off that edge instead of jumping onto the top
                     var py = paddle.y + paddle.yOff;
-                    if (b.vy > 0 && b.y + b.r >= py && b.y - b.r <= py + paddle.h + b.vy &&
-                        b.x >= paddle.x - paddle.w / 2 - b.r && b.x <= paddle.x + paddle.w / 2 + b.r) {
-                        b.y = py - b.r;
+                    var pR = paddle.h / 2, pCy = py + pR;
+                    var pX1 = paddle.x - paddle.w / 2 + pR, pX2 = paddle.x + paddle.w / 2 - pR;
+                    var pCx = clamp(b.x, pX1, pX2);
+                    var pDx = b.x - pCx, pDy = b.y - pCy, pD = Math.hypot(pDx, pDy), pReach = b.r + pR;
+                    var pHit = pD < pReach;
+                    // came down onto it from above (last frame the ball was above the paddle's middle)
+                    var pFromAbove = pHit && b.vy > 0 && (b.y - b.vy) < pCy;
+                    if (pFromAbove) {
+                        // sit the ball on the surface right where it touched: the flat top, or the curve of an end
+                        b.y = pCy - Math.sqrt(Math.max(0, pReach * pReach - pDx * pDx));
 
                         // magnet: the force field catches the ball and holds it;
                         // the player releases it later with a click / Space
@@ -1389,6 +1397,17 @@
                         b.vy = Math.sin(ang) * sp;
                         spin(b, b.vx * 1.3); // paddle grabs it like a floor
                         if (timers.descend) descendBricks();
+                    } else if (pHit && pD > 0.0001) {
+                        // side or underside: push it out along the edge it touched and reflect, like any wall
+                        var pNx = pDx / pD, pNy = pDy / pD;
+                        b.x = pCx + pNx * pReach;
+                        b.y = pCy + pNy * pReach;
+                        var pVn = b.vx * pNx + b.vy * pNy;
+                        if (pVn < 0) {
+                            b.vx -= 2 * pVn * pNx;
+                            b.vy -= 2 * pVn * pNy;
+                            sfx.paddleHit();
+                        }
                     }
 
                     // bricks
