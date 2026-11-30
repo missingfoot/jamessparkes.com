@@ -95,17 +95,29 @@ body {
     position: sticky;
     top: 0;
     height: 100vh;
-    overflow-y: auto;
     border-right: 1px solid var(--border);
     background: var(--bg-nav);
     display: flex;
     flex-direction: column;
-    padding: 1.5rem 1rem 1rem;
+    padding: 1.5rem 0 0;
     gap: 0;
 }
+.nav-desktop > .nav-identity { padding: 0 1rem; }
 
-.nav-desktop .nav-actions {
-    margin-top: auto;
+/* The project list scrolls inside the sidebar when it's taller than the screen */
+.nav-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 1rem 1rem;
+}
+
+/* Footer pinned to the bottom of the sidebar: theme toggle and Download CV */
+.nav-desktop .nav-footer {
+    flex: none;
+    padding: 0.75rem 1rem 1rem;
+    border-top: 1px solid var(--border);
 }
 
 a.nav-identity {
@@ -2279,14 +2291,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 }
 
 /* Sidebar: personal projects past the first few, behind "Show more" */
-.nav-more summary { list-style: none; cursor: pointer; color: var(--text-dim); }
-.nav-more summary::-webkit-details-marker { display: none; }
-.nav-more summary:hover { color: var(--text); }
-.nav-more-close,
-.nav-more[open] .nav-more-open { display: none; }
-.nav-more[open] .nav-more-close { display: inline; }
-.nav-more[open] summary { order: 1; }
-.nav-more[open] { display: flex; flex-direction: column; }
 
 /* Work case studies: headline results at the top */
 .project-highlights {

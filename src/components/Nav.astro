@@ -10,8 +10,11 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     <div class="nav-name">James Sparkes</div>
     <div class="nav-role">Senior Product Designer</div>
   </a>
-  <NavLinks currentPath={currentPath} />
-  <div class="nav-actions">
+  {/* The project list scrolls on short screens; the footer (theme and Download CV) stays at the bottom */}
+  <div class="nav-scroll">
+    <NavLinks currentPath={currentPath} />
+  </div>
+  <div class="nav-actions nav-footer">
     <button type="button" class="btn btn--md btn--ghost nav-theme-toggle" data-theme-toggle>
       {/* Lucide moon / sun; CSS shows the one for the theme you'd switch to */}
       <span class="btn-icon theme-icon" aria-hidden="true">
@@ -38,7 +41,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     </a>
   </div>
   <div class="nav-mobile-panel" id="nav-mobile-panel" data-mobile-nav-panel>
-    <NavLinks currentPath={currentPath} showAll />
+    <NavLinks currentPath={currentPath} />
     <div class="nav-actions">
       <button type="button" class="btn btn--md btn--ghost nav-theme-toggle" data-theme-toggle>
         {/* Lucide moon / sun; CSS shows the one for the theme you'd switch to */}
