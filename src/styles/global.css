@@ -95,18 +95,54 @@ body {
     position: sticky;
     top: 0;
     height: 100vh;
-    overflow-y: auto;
     border-right: 1px solid var(--border);
     background: var(--bg-nav);
     display: flex;
     flex-direction: column;
-    padding: 1.5rem 1rem 1rem;
+    padding: 1.5rem 0 0;
     gap: 0;
 }
+.nav-desktop > .nav-identity { padding: 0 1rem; }
 
-.nav-desktop .nav-actions {
-    margin-top: auto;
+/* The project list scrolls inside the sidebar when it's taller than the screen */
+.nav-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 1rem 1rem;
 }
+
+/* Footer pinned to the bottom of the sidebar, as a floating rounded box: a round theme button, then Download CV */
+.nav-desktop .nav-footer {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0.75rem 0.75rem;
+    padding: 0.85rem;
+    border: 1px solid var(--border);
+    /* concentric with the 40px pill buttons inside: their radius (20px) plus the padding */
+    border-radius: calc(20px + 0.85rem);
+    background: var(--bg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 20px rgba(0, 0, 0, 0.07);
+}
+.nav-desktop .nav-footer .nav-download { margin-top: 0; flex: 1; width: auto; }
+/* Icon-only theme button: a 40px circle, the same height as Download CV */
+.nav-desktop .nav-footer .nav-theme-toggle {
+    flex: none;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+.nav-desktop .nav-footer .nav-theme-toggle:hover,
+.nav-desktop .nav-footer .nav-theme-toggle:focus-visible { box-shadow: inset 0 0 0 1px var(--text-dim); }
+.nav-desktop .nav-footer .nav-theme-toggle .btn-label { display: none; }
+.nav-desktop .nav-footer .nav-theme-toggle .btn-icon { width: 18px; height: 18px; }
+[data-theme="dark"] .nav-desktop .nav-footer { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); }
 
 a.nav-identity {
     display: block;
@@ -289,7 +325,17 @@ a.nav-identity {
 }
 
 /* Theme toggle (.btn .btn--ghost): offers the theme you'd switch to */
-.nav-theme-toggle { align-self: flex-start; }   /* as wide as its text, not the full column */
+/* Theme toggle: just an icon and text, no button or underline */
+.nav-theme-toggle {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 13px;
+    color: var(--text-dim);
+}
+.nav-theme-toggle:hover, .nav-theme-toggle:focus-visible { color: var(--text); }
+.nav-theme-toggle .btn-icon { width: 15px; height: 15px; flex: none; }
 .theme-icon { position: relative; }
 .theme-icon svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .theme-to-light { display: none; }
@@ -1582,11 +1628,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     color: var(--accent-key);
 }
 
-/* ─── Mobile floating download button ───────────────────── */
-.mobile-download-cv {
-    display: none;
-}
-
 /* ─── Selection highlight ────────────────────────────────── */
 ::selection {
     background: var(--active-bg);
@@ -1683,17 +1724,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 
     .nav-download {
         display: none;
-    }
-
-    /* Floating pill (Download CV, or Filter on the blog): looks come from .btn .btn--solid */
-    .mobile-download-cv {
-        display: flex;
-        position: fixed;
-        bottom: 1.25rem;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 15;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
     }
 
     .content {
@@ -2279,14 +2309,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 }
 
 /* Sidebar: personal projects past the first few, behind "Show more" */
-.nav-more summary { list-style: none; cursor: pointer; color: var(--text-dim); }
-.nav-more summary::-webkit-details-marker { display: none; }
-.nav-more summary:hover { color: var(--text); }
-.nav-more-close,
-.nav-more[open] .nav-more-open { display: none; }
-.nav-more[open] .nav-more-close { display: inline; }
-.nav-more[open] summary { order: 1; }
-.nav-more[open] { display: flex; flex-direction: column; }
 
 /* Work case studies: headline results at the top */
 .project-highlights {
