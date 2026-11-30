@@ -1,7 +1,6 @@
 // js/avatar-game.js
-// Click the About avatar once  -> it bounces around like the old DVD logo.
-// Click it again while it's loose -> the page text fades out, the avatar
-//   shrinks into a ball, and it becomes a game:
+// Click the About avatar -> the page text fades out, the avatar shrinks into a ball,
+//   and it becomes a game:
 //     a DX-Ball style brick breaker with powerups, lives and score. The same
 //     game on every screen: on phones the paddle follows your finger, a tap
 //     serves or jabs, holding fires the laser, and the board fits the width.
@@ -14,8 +13,7 @@
     if (!avatar) return;
 
     var FADE_SELECTOR = '.about-view .about-bio, .about-view .about-links, .about-view .timeline-group, .about-view .about-bubble, .about-view .about-online';
-    var mode = 'idle'; // 'idle' | 'dvd' | 'game'
-    var placeholder = null;
+    var mode = 'idle'; // 'idle' | 'game'
 
     function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
     function cssVar(name, fallback) {
@@ -435,54 +433,8 @@
         };
     })();
 
-    // Placeholder keeps the layout from collapsing while the avatar is loose.
-    function detachAvatar() {
-        var r = avatar.getBoundingClientRect();
-        placeholder = document.createElement('div');
-        placeholder.style.width = r.width + 'px';
-        placeholder.style.height = r.height + 'px';
-        placeholder.style.marginBottom = getComputedStyle(avatar).marginBottom;
-        avatar.parentNode.insertBefore(placeholder, avatar);
-        avatar.style.position = 'fixed';
-        avatar.style.left = '0';
-        avatar.style.top = '0';
-        avatar.style.margin = '0';
-        avatar.style.zIndex = '100000';
-        avatar.style.willChange = 'transform';
-        return r;
-    }
-    function homeAvatar() {
-        if (placeholder && placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
-        placeholder = null;
-        avatar.style.cssText = '';
-    }
-
-    // ---------------------------------------------------------------- DVD mode
-    var dvd = (function () {
-        var raf = null, x = 0, y = 0, vx = 0, vy = 0, w = 0, h = 0;
-
-        function start() {
-            var r = detachAvatar();
-            w = r.width; h = r.height; x = r.left; y = r.top;
-            // always launch on a roughly-45° diagonal (45° ± 15°), random quadrant
-            var sp = 3.4, a = Math.PI / 4 + (Math.random() - 0.5) * (Math.PI / 6);
-            vx = Math.cos(a) * sp * (Math.random() < 0.5 ? -1 : 1);
-            vy = Math.sin(a) * sp * (Math.random() < 0.5 ? -1 : 1);
-            loop();
-        }
-        function stop() { if (raf) cancelAnimationFrame(raf); raf = null; }
-        function loop() {
-            x += vx; y += vy;
-            var mx = window.innerWidth - w, my = window.innerHeight - h;
-            if (x <= 0) { x = 0; vx = Math.abs(vx); }
-            else if (x >= mx) { x = mx; vx = -Math.abs(vx); }
-            if (y <= 0) { y = 0; vy = Math.abs(vy); }
-            else if (y >= my) { y = my; vy = -Math.abs(vy); }
-            avatar.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
-            raf = requestAnimationFrame(loop);
-        }
-        return { start: start, stop: stop };
-    })();
+    // Put the avatar back after the game (it hides it while the ball is in play)
+    function homeAvatar() { avatar.style.cssText = ''; }
 
     // ---------------------------------------------------------------- the game
     var game = (function () {
@@ -2105,21 +2057,8 @@
     // ---------------------------------------------------------------- wiring
     avatar.addEventListener('click', function (e) {
         e.preventDefault();
-        if (mode === 'idle') {
-            mode = 'dvd';
-            dvd.start();
-        } else if (mode === 'dvd') {
-            dvd.stop();
-            mode = 'game';
-            game.start();
-        }
-    });
-
-    window.addEventListener('keydown', function (e) {
-        if (mode === 'dvd' && e.key === 'Escape') {
-            dvd.stop();
-            homeAvatar();
-            mode = 'idle';
-        }
+        if (mode !== 'idle') return;
+        mode = 'game';
+        game.start();
     });
 })();
