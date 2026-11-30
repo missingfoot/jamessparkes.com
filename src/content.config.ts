@@ -16,6 +16,8 @@ const projects = defineCollection({
       category: z.enum(['work', 'personal']).default('work'),
       // Personal projects only: a small label in the sidebar and homepage listing.
       kind: z.enum(['Game', 'Mod', 'Tool']).optional(),
+      // Work projects only: the industry, a small label beside the name in the sidebar, e.g. "Healthtech".
+      industry: z.string().optional(),
       // Work projects only: shown above the title on the homepage, e.g. "2022 – 2025".
       years: z.string().optional(),
       // Work projects only: my job title there, shown above the highlights.
