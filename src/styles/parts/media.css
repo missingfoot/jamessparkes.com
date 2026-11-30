@@ -80,31 +80,21 @@
     .project-images.plan-drawings .project-thumb img { height: 100%; object-fit: contain; }
     .project-thumb:hover img { opacity: 1; }
 
-    /* Each dot is a 24px tap target (WCAG 2.5.8) with the small dot drawn in its middle; the current one a wider pill */
+    /* A slide count, not buttons (galleries.ts): 6px dots, the current one a wider pill */
     .gallery-dots {
         display: flex;
         justify-content: center;
+        gap: 6px;
         margin-bottom: 2rem;
     }
-    /* The row keeps its 6px height: the taller tap area overflows it invisibly (-9px above and below) */
-    .gallery-dots button {
-        display: grid;
-        place-items: center;
-        width: 24px;
-        height: 24px;
-        margin: -9px 0;
-        padding: 0;
-        -webkit-tap-highlight-color: transparent;
-    }
-    .gallery-dots button::before {
-        content: "";
+    .gallery-dots span {
         width: 6px;
         height: 6px;
         border-radius: 999px;
         background: color-mix(in srgb, var(--text) 22%, transparent);
         transition: width 0.25s, background 0.25s;
     }
-    .gallery-dots button[aria-current="true"]::before { width: 18px; background: var(--text); }
+    .gallery-dots span.is-current { width: 18px; background: var(--text); }
 }
 
 .project-inline-video {

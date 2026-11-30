@@ -22,7 +22,7 @@
     padding: 10px 12px;
     border: 1px solid var(--field-border);
     border-radius: 8px;
-    background: var(--bg-nav);
+    background: transparent;
     color: var(--text);
     font: inherit;
     font-size: 14px;

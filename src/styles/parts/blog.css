@@ -115,7 +115,7 @@
     font: inherit;
     font-size: 13px;
     color: var(--text);
-    background: var(--bg-nav);
+    background: transparent;
     border: 1px solid var(--field-border);
     border-radius: 6px;
     padding: 0.6rem 0.8rem;
