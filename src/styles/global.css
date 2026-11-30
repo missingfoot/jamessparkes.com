@@ -2621,3 +2621,43 @@ html:has(.nav-mobile.open) .top-rail { pointer-events: none; }
     }
     .gallery-dots button[aria-current="true"] { width: 18px; background: var(--text); }
 }
+
+/* ─── One style for every image and video in case studies and galleries ─────────────
+   12px corners and a faint 1px edge, the same on desktop and phones. No heavy shadows.
+   (Plan drawings stay frameless: they're line drawings blended into the page.) */
+:root { --media-radius: 12px; --media-edge: color-mix(in srgb, var(--text) 10%, transparent); }
+
+.project-case-study img,
+.project-inline-video,
+.project-sound-video video,
+.ui-window,
+.project-thumb {
+    border-radius: var(--media-radius);
+    outline: 1px solid var(--media-edge);
+    outline-offset: -1px;
+}
+.project-inline-video,
+.ui-window,
+.project-thumb { overflow: hidden; }
+
+/* Media inside a framed container: the container carries the corners and edge */
+.project-inline-video video,
+.project-inline-video.video-capped video,
+.project-case-study .ui-window img,
+.project-case-study .ui-window video,
+.project-thumb img,
+.project-case-study .project-thumb img {
+    border-radius: 0;
+    outline: none;
+}
+
+/* Screen recordings and screenshots no longer get a separate dark outline and drop shadow */
+.ui-window,
+[data-theme="dark"] .ui-window { box-shadow: none; outline-color: var(--media-edge); }
+
+/* A video capped to the screen's height (a tall phone video): frame the video itself, not the full-width row */
+.project-inline-video.video-capped { overflow: visible; outline: none; border-radius: 0; }
+.project-inline-video.video-capped video { border-radius: var(--media-radius); outline: 1px solid var(--media-edge); outline-offset: -1px; }
+
+/* Plan drawings: frameless */
+.project-images-inline.plan-drawings .project-thumb { outline: none; border-radius: 0; }
