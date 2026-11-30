@@ -213,6 +213,21 @@ const timelineGroups = [
 </BaseLayout>
 
 <script>
+  // Say less: closing the points shrinks the page above you, which left you looking at the middle of the
+  // project list. Keep the button where it was under your finger instead, back under the intro.
+  const more = document.querySelector<HTMLDetailsElement>('.about-more');
+  const moreButton = more?.querySelector('summary');
+  if (more && moreButton) {
+    let before: number | null = null;
+    moreButton.addEventListener('click', () => { before = more.open ? moreButton.getBoundingClientRect().top : null; });
+    more.addEventListener('toggle', () => {
+      if (more.open || before === null) return;
+      const after = moreButton.getBoundingClientRect().top;
+      window.scrollBy({ top: after - before, behavior: 'instant' });
+      before = null;
+    });
+  }
+
   // Work / Personal tabs. Without JS both lists simply show one after the other.
   const tabs = document.querySelector<HTMLElement>('.timeline-tabs');
   if (tabs) {

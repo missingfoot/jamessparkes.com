@@ -141,9 +141,12 @@ html.breaker-playing * {
     display: none;
 }
 
-.about-more summary:hover {
-    color: var(--text);
-    border-bottom-color: var(--text);
+/* Hover only where there's a real pointer: on phones a tap leaves :hover stuck on */
+@media (hover: hover) {
+    .about-more summary:hover {
+        color: var(--text);
+        border-bottom-color: var(--text);
+    }
 }
 
 .about-more[open] summary {
