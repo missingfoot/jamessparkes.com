@@ -1,0 +1,337 @@
+/* styles/parts/about.css: About page: intro, chat bubble, links, bio and the work timeline */
+
+.about-view {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.about-avatar {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    margin-bottom: 1.5rem;
+}
+
+[data-theme="dark"] .about-avatar {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+/* About avatar easter egg (see /js/avatar-game.js) */
+.breaker-fade {
+    opacity: 0.5;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+}
+
+.breaker-canvas {
+    display: block;
+}
+
+.about-links {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+}
+
+/* Icon and text, with one underline running under both */
+.about-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border);
+}
+
+.about-links a:hover {
+    border-bottom-color: var(--text);
+}
+
+.about-link-icon {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    color: inherit;   /* same colour as the link text */
+}
+
+@media (max-width: 640px) {
+    .about-links { gap: 0.75rem 1.2rem; }
+}
+/* Narrow phones: a touch smaller so all four stay on one row */
+@media (max-width: 380px) {
+    .about-links { gap: 0.75rem 0.9rem; font-size: 14.5px; }
+    .about-links a { gap: 0.35rem; }
+}
+
+.about-bio {
+    margin-top: 3rem;
+    font-size: 14px;
+}
+
+.about-bio p {
+    margin-bottom: 1rem;
+}
+
+.about-intro {
+    font-size: 17px;
+    line-height: 1.55;
+}
+
+@media (max-width: 640px) {
+    .about-avatar { width: 80px; height: 80px; margin-bottom: 0; }
+    .about-bio { margin-top: 1.5rem; }
+    .about-intro { font-size: 15px; }
+    /* No timeline rail on phones: just the cards */
+    .about-view .timeline { padding-left: 0; border-left: 0; }
+    .about-view .timeline-item::before { display: none; }
+}
+
+/* The full bio restates the intro, so swap rather than stack them. */
+.about-bio:has(.about-more[open]) .about-intro {
+    display: none;
+}
+
+.about-more summary {
+    display: inline-block;
+    cursor: pointer;
+    list-style: none;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+}
+
+.about-more summary::-webkit-details-marker {
+    display: none;
+}
+
+.about-more summary:hover {
+    color: var(--text);
+    border-bottom-color: var(--text);
+}
+
+.about-more[open] summary {
+    order: 1;
+    margin-top: 0.25rem;
+}
+
+.about-more[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.about-more-close,
+.about-more[open] .about-more-open {
+    display: none;
+}
+
+.about-more[open] .about-more-close {
+    display: inline;
+}
+
+/* About: project timeline */
+.timeline-group {
+    margin-top: 4rem;
+}
+
+/* Work / Personal tabs above the timeline */
+.timeline-tabs {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 4rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.timeline-tabs[hidden] { display: none; }
+
+.timeline-tab {
+    font: inherit;
+    font-size: 15px;
+    color: var(--text-dim);
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 0 0 0.6rem;
+    cursor: pointer;
+}
+
+.timeline-tab:hover { color: var(--text); }
+
+.timeline-tab[aria-selected="true"] {
+    color: var(--text);
+    border-bottom-color: var(--text);
+}
+
+.timeline-tab-count {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-left: 4px;
+}
+
+/* With tabs, the panel heading is redundant and the gap comes from the tabs */
+.has-tabs .timeline-group { margin-top: 2rem; }
+.has-tabs .timeline-header { display: none; }
+
+.timeline-header {
+    font-size: 11px;
+    font-weight: normal;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+    margin-bottom: 1.25rem;
+}
+
+.timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.5rem;
+    border-left: 1px solid var(--border);
+}
+
+.timeline-item {
+    position: relative;
+}
+
+.timeline-item + .timeline-item {
+    margin-top: 3rem;
+}
+
+/* Dot sits level with the project title */
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: calc(-1.5rem - 4px);
+    top: 0.55rem;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--text-dim);
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.timeline-item:has(.timeline-years)::before,
+.timeline-item:has(.timeline-kind)::before {
+    top: 2.1rem;
+}
+
+.timeline-item:hover::before {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.timeline-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    color: var(--text);
+    text-decoration: none;
+}
+
+/* Full-width cover at its own aspect ratio */
+.timeline-thumb {
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--media-radius);
+    background: var(--bg-nav);
+}
+
+.timeline-thumb img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: opacity 0.1s, transform 0.3s ease;
+}
+
+.timeline-link:hover .timeline-thumb img {
+    opacity: 0.85;
+    transform: scale(1.02);
+}
+
+.timeline-title {
+    font-size: 20px;
+    font-weight: normal;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.timeline-summary {
+    margin: -0.35rem 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
+}
+
+.timeline-years {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+    margin-bottom: 0.2rem;
+}
+
+.timeline-kind {
+    display: flex;
+    margin-bottom: 0.35rem;
+}
+
+.timeline-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+/* About: avatar with an availability message beside it, styled like a chat bubble */
+.about-hero {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    margin-bottom: 1.5rem;
+}
+.about-hero .about-avatar { margin-bottom: 0; }
+.about-avatar-wrap {
+    position: relative;
+    flex: none;
+}
+
+.about-bubble {
+    --bubble: #d9fdd3;
+    --bubble-text: #111b21;
+    position: relative;
+    max-width: 330px;
+    padding: 0.6rem 0.9rem;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    letter-spacing: -0.005em;
+    line-height: 1.45;
+    color: var(--bubble-text);
+    background: var(--bubble);
+    border-radius: 10px 10px 10px 0;
+    /* the crisp 1px edge, plus a very soft wide shadow for a little definition (drop-shadow follows the tail too) */
+    filter: drop-shadow(0 1px 0.5px rgba(11, 20, 26, 0.13)) drop-shadow(0 2px 6px rgba(11, 20, 26, 0.06));
+}
+[data-theme="dark"] .about-bubble {
+    --bubble: #005c4b;
+    --bubble-text: #e9edef;
+}
+/* The little tail at the bottom-left, pointing back at the avatar. It's 1px wider than the gap and
+   tucks under the bubble's edge, so no hairline seam shows at fractional zoom levels. */
+.about-bubble::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: -8px;
+    width: 9px;
+    height: 13px;
+    background: var(--bubble);
+    clip-path: polygon(100% 0, 0 100%, 100% 100%);
+}
+
+
+@media (max-width: 640px) {
+    .about-hero { gap: 1.1rem; align-items: center; }
+    .about-bubble { font-size: 14.5px; }
+}

@@ -1,0 +1,104 @@
+/* styles/parts/buttons.css: Buttons (.btn and its variants), the round close button and sheet headers */
+
+/* ─── Buttons ─────────────────────────────────────────────────
+   One button for pills, labelled buttons and round icon buttons. Sizes come from three
+   values; everything else is worked out:
+     --btn-icon  icon size, which is also the content height
+     --btn-py    space above and below the content
+     --btn-px    text's space from the edge on a straight-sided button (1em, as in the video;
+                 the curve compensation below is added on top, so don't pre-pad it)
+   Height is icon + 2 × py and the radius is half of that: the real radius, not 999px,
+   so the maths below holds. Each child names the room it needs at the edge:
+     - an icon needs py, which makes it concentric with the rounded end
+       (same space all round; an icon on its own is a perfect circle)
+     - text needs px plus (1 − π/4) × radius ≈ 0.2146 × r, the space the curve
+       takes from the corners, so it looks as far from the edge as its padding says
+   The first and last child then take their own room, so an icon can sit at either end,
+   or there's no icon, or only an icon, and it still lines up.
+   (After Ariakit's "Claude has been styling your pills wrong".) */
+.btn {
+    --btn-icon: 20px;
+    --btn-py: 15px;
+    --btn-px: 1em;
+    --btn-gap: 8px;
+    --btn-h: calc(var(--btn-icon) + 2 * var(--btn-py));
+    --btn-r: calc(var(--btn-h) / 2);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--btn-gap);
+    height: var(--btn-h);
+    padding: 0;
+    border: 0;
+    border-radius: var(--btn-r);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: var(--btn-icon);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+}
+.btn { -webkit-tap-highlight-color: transparent; }   /* the buttons have their own feedback; no grey or blue tap flash */
+.btn > * { flex: none; }
+.btn-icon {
+    --btn-edge: var(--btn-py);
+    width: var(--btn-icon);
+    height: var(--btn-icon);
+}
+.btn-label {
+    --btn-edge: calc(var(--btn-px) + 0.2146 * var(--btn-r));
+}
+.btn > :first-child { margin-inline-start: var(--btn-edge); }
+.btn > :last-child { margin-inline-end: var(--btn-edge); }
+
+/* Sizes */
+.btn--sm { --btn-icon: 20px; --btn-py: 6px; }            /* 32px: round buttons in the desktop margins */
+.btn--md { --btn-icon: 18px; --btn-py: 11px; }            /* 40px: sidebar buttons */
+.btn--block {                                              /* full width, content centred */
+    display: flex;
+    width: 100%;
+    justify-content: center;
+}
+
+/* Looks */
+.btn--solid {
+    background: var(--active-bg);
+    color: var(--active-text);
+}
+.btn--float {
+    background: #fff;
+    color: #161614;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(0, 0, 0, 0.1);
+}
+.btn--ghost {
+    background: transparent;
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+.btn--ghost:hover,
+.btn--ghost:focus-visible {
+    box-shadow: inset 0 0 0 1px var(--text-dim);
+}
+.btn--float:hover,
+.btn--float:focus-visible {
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 8px 22px rgba(0, 0, 0, 0.16);
+}
+
+/* Round X that closes a sheet or dialog (CloseButton.astro): a 32px tinted circle */
+.btn--tint {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    color: var(--text);
+}
+.btn--tint:hover,
+.btn--tint:focus-visible { background: color-mix(in srgb, var(--text) 14%, transparent); }
+.close-button { --btn-icon: 18px; --btn-py: 7px; flex: none; }
+
+/* Sheet and dialog headers: title on the left, round X on the right */
+.sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+.sheet-head h2 { font-size: 18px; }

@@ -1,0 +1,528 @@
+/* styles/parts/project.css: Case studies: header, back and back-to-top buttons, highlights, body text, figures and the pager */
+
+.project-view {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.project-title {
+    color: var(--text);
+    margin-bottom: 0.5rem;
+}
+
+/* Back button: sticks in the margin to the left of the title on wide screens.
+   The rail spans the page height so the button can stay put while you scroll;
+   clip (not hidden) keeps the window as the scroller so sticky works. */
+.content:has(> .back-rail) {
+    position: relative;
+    overflow-x: clip;
+}
+
+.back-rail {
+    position: absolute;
+    top: 3rem;
+    bottom: 0;
+    /* title's left edge (50% - 350px + 3rem padding), minus the gap and the button */
+    left: calc(50% - 350px + 3rem - 2rem - 32px);
+    width: 32px;
+    z-index: 5;
+    pointer-events: none;   /* the column spans the page; only the button takes clicks, so galleries under it stay clickable */
+}
+
+.back-rail > * { pointer-events: auto; }
+
+/* Round icon buttons (back, back to top): .btn .btn--sm .btn--float, a 32px circle */
+.round-button {
+    transition: opacity 0.2s, visibility 0.2s, box-shadow 0.15s, transform 0.15s;
+}
+
+/* Phones: the floating pill's size (50px) and colours, so they sit level beside Download CV */
+@media (max-width: 767px) {
+    .round-button {
+        --btn-icon: 20px;
+        --btn-py: 15px;
+        background: var(--active-bg);
+        color: var(--active-text);
+        box-shadow: var(--shadow-float);
+    }
+}
+
+.back-button {
+    position: sticky;
+    top: 1.5rem;
+    margin-top: 3px;
+}
+
+.back-button:hover,
+.back-button:focus-visible {
+    transform: translateX(-2px);
+}
+
+/* Back to top: mirrors the back button in the right margin, pinned to the bottom of the screen */
+.content:has(> .top-rail) {
+    position: relative;
+    overflow-x: clip;
+}
+
+.top-rail {
+    position: absolute;
+    top: 3rem;
+    bottom: 0;
+    left: calc(50% + 350px - 3rem + 2rem);
+    width: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.to-top {
+    position: sticky;
+    bottom: 1.5rem;
+    opacity: 0;
+    visibility: hidden;
+}
+
+.to-top.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.to-top:hover,
+.to-top:focus-visible {
+    transform: translateY(-2px);
+}
+
+/* No room in the margin: sit above the title instead */
+@media (max-width: 1100px) {
+    .back-rail {
+        position: static;
+        width: auto;
+        max-width: 700px;
+        margin: 0 auto 1rem;
+        padding: 0 3rem;
+    }
+    .back-button { position: static; margin-top: 0; }
+    .top-rail { display: none; }
+}
+
+/* Phones: back and back-to-top flank the floating Download CV button */
+@media (max-width: 767px) {
+    .back-rail,
+    .top-rail {
+        position: fixed;
+        top: auto;
+        bottom: 1.25rem;
+        width: auto;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        z-index: 15;
+    }
+    .back-rail { left: 1rem; right: auto; }
+    .top-rail { display: flex; left: auto; right: 1rem; }
+    .back-button,
+    .to-top { position: static; margin-top: 0; }
+}
+
+.project-tags {
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* Subtle boxed tags, sentence case (project pages and homepage listing) */
+.tag-chip {
+    display: inline-block;
+    font-size: 12px;
+    line-height: 1.3;
+    /* A faint, quiet pill: no border, gradient or strong colour */
+    color: color-mix(in srgb, var(--text) 80%, transparent);
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    border-radius: 999px;
+    padding: 3px 9px;
+    white-space: nowrap;
+}
+
+
+/* Role and years, right under the case study title */
+.project-role {
+    margin: -0.25rem 0 1.25rem;
+    font-size: 14px;
+    color: var(--text-dim);
+}
+
+.project-description {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 2.5rem;
+}
+
+.project-case-study {
+    margin-top: 3rem;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.project-case-study h1,
+.project-case-study h2 {
+    margin-top: 4.5rem;
+    padding-top: 2.5rem;
+    margin-bottom: 0.75rem;
+    border-top: 1px solid var(--border);
+}
+
+.project-case-study h1:first-child,
+.project-case-study h2:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+}
+
+.project-case-study img + h1,
+.project-case-study img + h2 {
+    margin-top: 2rem;
+    padding-top: 0;
+    border-top: none;
+}
+
+.project-case-study h3,
+.project-case-study h4 {
+    margin-top: 4rem;
+    margin-bottom: 0.5rem;
+}
+/* On pages split into sections (h2), subheadings inside a section (Why / What I did / Result)
+   sit closer together, and one straight after the section heading sits right under it */
+.project-case-study h2 ~ h3 {
+    margin-top: 2.25rem;
+}
+.project-case-study h2 + h3 {
+    margin-top: 1rem;
+}
+
+.project-case-study p {
+    margin-bottom: 1rem;
+}
+
+.project-case-study p a {
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--text);
+}
+
+.project-case-study p a:hover {
+    border-bottom-color: var(--accent, var(--text));
+    opacity: 0.7;
+}
+
+.project-issue-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 2rem 0;
+}
+
+.project-issue-grid figure {
+    margin: 0;
+    padding: 0.75rem 0.75rem 0;
+    background: var(--bg);
+}
+
+.project-issue-grid img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: center bottom;
+}
+
+.project-issue-grid figcaption {
+    padding: 0.5rem 0 0;
+    font-size: 12px;
+    color: var(--text-dim);
+}
+
+/* Mobile: single column, so every image needs the same padding/gutter treatment. */
+@media (max-width: 640px) {
+    .project-issue-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .project-issue-grid figure {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+        padding-top: 0.75rem;
+    }
+
+    .project-issue-grid figure:first-child {
+        padding-top: 0;
+    }
+
+    .project-issue-grid figcaption {
+        padding-bottom: 0;
+    }
+
+    .project-issue-grid figure:not(:last-child) figcaption {
+        padding-bottom: 1rem;
+    }
+}
+
+/* Desktop: 2-column grid, so left/right/top padding depends on row/column position. */
+@media (min-width: 641px) {
+    .project-issue-grid figure:nth-child(odd) {
+        padding-left: 0;
+    }
+
+    .project-issue-grid figure:nth-child(even) {
+        padding-right: 0;
+    }
+
+    .project-issue-grid figure:nth-child(-n+2) {
+        padding-top: 0;
+    }
+
+    .project-issue-grid figure:nth-child(-n+2) figcaption {
+        padding-bottom: 1rem;
+    }
+}
+
+.project-case-study p + ul,
+.project-case-study p + .kv-group {
+    margin-top: 1rem;
+}
+
+.project-case-study ul,
+.project-case-study ol {
+    margin-bottom: 1rem;
+    padding-left: 0;
+}
+
+.project-case-study ol {
+    padding-left: 1.5rem;
+}
+
+.project-case-study ul {
+    list-style: none;
+}
+
+.project-case-study ul li {
+    position: relative;
+    padding-left: 1.5rem;
+    margin-bottom: 0.4rem;
+}
+
+.project-case-study .kv-row {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    column-gap: 1rem;
+    padding: 0.6rem 0;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.project-case-study .kv-row:last-child,
+.project-case-study .kv-row:not(:has(+ .kv-row)) {
+    border-bottom: none;
+}
+
+.project-case-study .kv-group {
+    margin-bottom: 1.5rem;
+}
+
+.project-case-study .kv-heading {
+    font-weight: 500;
+    color: var(--text);
+    margin-top: 4rem;
+    margin-bottom: 0.5rem;
+}
+
+.project-case-study .kv-heading:first-child,
+.project-case-study h2 + .kv-heading,
+.project-case-study h3 + .kv-heading {
+    margin-top: 0.5rem;
+}
+
+.project-case-study ul li::before {
+    content: "—";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+}
+
+.project-case-study img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: var(--media-radius);
+    margin: 1rem 0;
+}
+
+/* A single image with a caption under it, in the text column. */
+.project-figure {
+    margin: 2rem 0;
+}
+
+/* A short aside at the top of a case study (e.g. where the screens come from): dark box, light text */
+.project-case-study .project-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin: 0 0 3rem;
+    padding: 1rem 1.15rem;
+    background: var(--active-bg);
+    color: var(--active-text);
+    border-radius: 8px;
+}
+.project-case-study .project-note p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: inherit;
+}
+.project-note-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+}
+/* A heading straight after the note, like the first heading, gets no divider: lines only go between content */
+.project-case-study .project-note + h2 {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+}
+
+.project-case-study .project-figure img {
+    margin: 0;
+}
+
+.project-figure figcaption {
+    padding-top: 0.5rem;
+    font-size: 12px;
+    color: var(--text-dim);
+}
+
+.project-case-study img.h-capped {
+    width: auto;
+    max-width: 100%;
+    max-height: 480px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* No bold in body text; a lead-in like "Discovery:" is enough on its own */
+.project-case-study strong {
+    font-weight: inherit;
+}
+
+.project-case-study hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2rem 0;
+}
+
+/* Previous / next project links at the bottom of each project */
+.project-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+}
+
+.pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.pager-link:hover {
+    border-color: var(--text-dim);
+    background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+.pager-next { text-align: right; }
+
+.pager-label {
+    font-size: 12px;
+    color: var(--text-dim);
+}
+
+.pager-title {
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+@media (max-width: 640px) {
+    .project-pager { grid-template-columns: 1fr; }
+    .project-pager > span:empty { display: none; }
+}
+
+/* Work case studies: headline results at the top */
+.project-highlights {
+    margin: 0 0 2rem;
+}
+/* Same look as the case study's own section headings (plain h2) */
+.highlights-title {
+    margin: 0 0 0.75rem;
+}
+
+/* Each highlight reads as one sentence with a bold opening, e.g. "Pioneered designing in code…" */
+.highlights-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.highlight {
+    display: block;
+    padding: 0.75rem 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: color-mix(in srgb, var(--text) 78%, var(--bg));
+}
+.highlight-value {
+    color: var(--text);
+}
+/* Rules only between rows, not above the first or below the last */
+.highlight + .highlight {
+    border-top: 1px solid var(--border);
+}
+.highlight:first-child { padding-top: 0; }
+.highlight:last-child { padding-bottom: 0; }
+.highlight-category {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.2rem;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+}
+.highlight-icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+}
+
+/* Phones */
+@media (max-width: 767px) {
+    .project-title {
+        font-size: 26px;
+    }
+
+    .project-case-study .kv-row {
+        grid-template-columns: 1fr;
+        row-gap: 0.25rem;
+    }
+}

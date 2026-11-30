@@ -1,0 +1,11 @@
+/* styles/parts/motion.css: Reduce Motion overrides */
+
+/* ─── Reduce Motion ──────────────────────────────────────────
+   Last in the file so it beats the rules above. Things appear and change in place
+   (the scripted animations in Nav.astro, ProjectLayout.astro and lightbox.js check this too). */
+@media (prefers-reduced-motion: reduce) {
+    .contents-picker:not([hidden]),
+    .contents-rail:not([hidden]) { animation: none; }
+    .contents-picker-chevron,
+    .gallery-dots button { transition: none; }
+}

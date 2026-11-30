@@ -1,0 +1,326 @@
+/* styles/parts/nav.css: Navigation: the desktop sidebar, the phone top bar, menu panel and bottom dock, and the paper grain */
+
+/* ─── Nav: desktop sidebar (≥768px), always visible, no toggle ─ */
+.nav-mobile {
+    display: none;
+}
+
+.nav-desktop {
+    width: 240px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    border-right: 1px solid var(--border);
+    background: var(--bg-nav);
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem 0 0;
+    gap: 0;
+}
+.nav-desktop > .nav-identity { padding: 0 1rem; }
+
+/* The project list scrolls inside the sidebar when it's taller than the screen */
+.nav-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 1rem 1rem;
+}
+
+/* Footer pinned to the bottom of the sidebar, as a floating rounded box: a round theme button, then Download CV */
+.nav-desktop .nav-footer {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0.75rem 0.75rem;
+    padding: 0.85rem;
+    border: 1px solid var(--border);
+    /* concentric with the 40px pill buttons inside: their radius (20px) plus the padding */
+    border-radius: calc(20px + 0.85rem);
+    background: var(--bg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 20px rgba(0, 0, 0, 0.07);
+}
+.nav-desktop .nav-footer .nav-download { margin-top: 0; flex: 1; width: auto; }
+/* Icon-only theme button: a 40px circle, the same height as Download CV */
+.nav-desktop .nav-footer .nav-theme-toggle {
+    flex: none;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+.nav-desktop .nav-footer .nav-theme-toggle:hover,
+.nav-desktop .nav-footer .nav-theme-toggle:focus-visible { box-shadow: inset 0 0 0 1px var(--text-dim); }
+.nav-desktop .nav-footer .nav-theme-toggle .btn-label { display: none; }
+.nav-desktop .nav-footer .nav-theme-toggle .btn-icon { width: 18px; height: 18px; }
+[data-theme="dark"] .nav-desktop .nav-footer { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); }
+
+a.nav-identity {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.nav-name {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 0;
+}
+
+.nav-role {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: -4px;
+    margin-bottom: 1.25rem;
+}
+
+.nav-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.nav-group-header {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+    margin-bottom: 0.25rem;
+}
+
+.nav-item {
+    display: block;
+    width: calc(100% + 12px);
+    margin: 0 -6px;
+    font-size: 13px;
+    color: var(--text);
+    padding: 3px 6px;
+    border-radius: 2px;
+    line-height: 1.5;
+}
+
+.nav-item:hover {
+    color: var(--active-bg);
+}
+
+.nav-item-kind {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+/* Small Game / Mod / Tool label on personal projects (sidebar and homepage) */
+.kind-tag {
+    --kind-bg: #ebe8e1;
+    --kind-fg: #4a463d;
+    --kind-edge: #d3cec3;
+    flex: none;
+    font-size: 10px;
+    line-height: 1;
+    color: var(--kind-fg);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--kind-bg), #fff 45%), var(--kind-bg));
+    border: 1px solid var(--kind-edge);
+    border-radius: 4px;
+    padding: 3px 5px 2px;
+}
+.kind-game { --kind-bg: #dcebd6; --kind-fg: #245019; --kind-edge: #b4d2a8; }
+.kind-mod  { --kind-bg: #f6e3c8; --kind-fg: #6b3e07; --kind-edge: #e3c193; }
+.kind-tool { --kind-bg: #d9e5f4; --kind-fg: #1d3f6b; --kind-edge: #afc6e4; }
+
+[data-theme="dark"] .kind-tag { background: linear-gradient(to bottom, color-mix(in srgb, var(--kind-bg), #fff 8%), var(--kind-bg)); }
+[data-theme="dark"] .kind-game { --kind-bg: #22381d; --kind-fg: #b9e3a9; --kind-edge: #34552c; }
+[data-theme="dark"] .kind-mod  { --kind-bg: #3d2a12; --kind-fg: #f3cf9b; --kind-edge: #5e421d; }
+[data-theme="dark"] .kind-tool { --kind-bg: #1b2c45; --kind-fg: #b3cdf0; --kind-edge: #2d4569; }
+
+.timeline-tags .kind-tag {
+    font-size: 11px;
+    padding: 3px 6px;
+}
+
+.nav-item.active {
+    background: var(--active-bg);
+    color: var(--active-text);
+}
+
+.nav-download {
+    margin-top: 0.5rem;
+}
+
+.nav-download:hover {
+    opacity: 1;
+}
+
+/* Theme toggle (.btn .btn--ghost): offers the theme you'd switch to */
+/* Theme toggle: just an icon and text, no button or underline */
+.nav-theme-toggle {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 13px;
+    color: var(--text-dim);
+}
+.nav-theme-toggle:hover, .nav-theme-toggle:focus-visible { color: var(--text); }
+.nav-theme-toggle .btn-icon { width: 15px; height: 15px; flex: none; }
+.theme-icon { position: relative; }
+.theme-icon svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.theme-to-light { display: none; }
+[data-theme="dark"] .theme-to-light { display: block; }
+[data-theme="dark"] .theme-to-dark { display: none; }
+.btn-label .theme-to-light { display: none; }
+[data-theme="dark"] .btn-label .theme-to-light { display: inline; }
+
+/* ─── Mobile: fixed top bar + full-viewport overlay panel ───── */
+.nav-actions {
+    display: flex;
+    flex-direction: column;
+}
+
+@media (max-width: 767px) {
+    .nav-desktop {
+        display: none;
+    }
+
+    .nav-mobile {
+        display: block;
+    }
+
+    .layout {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .content {
+        width: 100%;
+    }
+
+    .nav-mobile-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        height: 5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--bg);
+        padding: 0 1rem;
+    }
+
+    .nav-mobile-bar .nav-role {
+        margin-bottom: 0;
+    }
+
+    /* CV pill in the top bar: .btn .btn--solid at 38px */
+    .nav-mobile-cv {
+        --btn-icon: 22px;
+        --btn-py: 8px;
+        --btn-gap: 6px;
+        font-size: 14px;
+    }
+
+
+    .nav-mobile-panel {
+        display: none;
+    }
+
+    .nav-mobile.open .nav-mobile-panel {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 5rem;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 9;
+        background: var(--bg);
+        overflow-y: auto;
+        /* bottom room so the last item (the theme toggle) can scroll clear of the floating Download CV pill */
+        padding: 0 1rem calc(1.25rem + 50px + 1.5rem);
+    }
+
+    .nav-mobile-panel .nav-groups {
+        margin-top: 1rem;
+    }
+
+
+    .nav-item {
+        padding: 12px 6px;
+        font-size: 15px;
+        border-radius: 5px;
+    }
+
+    .nav-download {
+        display: none;
+    }
+}
+
+/* While the main navigation menu is open on phones, hide the page's floating UI
+   (back, back to top, the blog's Filter and the contents pill): it belongs to the page underneath */
+html:has(.nav-mobile.open) .round-button,
+html:has(.nav-mobile.open) .blog-filter-toggle,
+html:has(.nav-mobile.open) .contents-picker {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Phones: the bottom dock, with the Menu button (BaseLayout.astro) */
+.mobile-dock { display: none; }
+@media (max-width: 767px) {
+    .mobile-dock {
+        display: flex;
+        gap: 8px;
+        position: fixed;
+        bottom: 1.25rem;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 15;
+    }
+    .mobile-dock > .btn { box-shadow: var(--shadow-float); }
+    .nav-toggle-icon { position: relative; }
+    .nav-toggle-icon svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .nav-mobile-toggle .nav-toggle-open { display: none; }
+    html:has(.nav-mobile.open) .nav-mobile-toggle .nav-toggle-open { display: inline; }
+    html:has(.nav-mobile.open) .nav-mobile-toggle .nav-toggle-closed { display: none; }
+}
+
+/* Phones: round theme button, bottom left while the main menu is open (where the back button sits on case studies) */
+.nav-mobile-theme { display: none; }
+@media (max-width: 767px) {
+    .nav-mobile.open .nav-mobile-theme {
+        display: flex;
+        --btn-icon: 20px;
+        --btn-py: 15px;
+        width: var(--btn-h);
+        justify-content: center;
+        position: fixed;
+        left: 1rem;
+        bottom: 1.25rem;
+        z-index: 15;
+        box-shadow: var(--shadow-float);
+    }
+    .nav-mobile-theme .btn-icon { margin: 0; }
+}
+/* While the menu is open, the hidden back / back-to-top areas mustn't catch taps meant for the menu's buttons */
+html:has(.nav-mobile.open) .back-rail,
+html:has(.nav-mobile.open) .back-rail *,
+html:has(.nav-mobile.open) .top-rail,
+html:has(.nav-mobile.open) .top-rail * { pointer-events: none; }
+
+/* Paper grain on the page surfaces only (not images or videos) */
+.content,
+.nav-desktop,
+.nav-mobile-bar,
+.nav-mobile.open .nav-mobile-panel {
+    background-image: var(--paper);
+    background-size: 180px 180px;
+}

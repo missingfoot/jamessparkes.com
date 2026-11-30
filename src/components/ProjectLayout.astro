@@ -23,7 +23,7 @@ export interface Props {
   screenRadius?: number;
 }
 const { title, seoTitle, cover, coverAlt, description, tags, images, path, role, years, highlights = [], headings = [], stage, screenRadius } = Astro.props;
-// Per-project colours and corners for screenshots on a stage (global.css: .stage)
+// Per-project colours and corners for screenshots on a stage (styles/parts/media.css: .stage)
 const stageStyle = [stage && `--stage-bg: ${stage}`, screenRadius !== undefined && `--screen-radius: ${screenRadius}px`].filter(Boolean).join('; ') || undefined;
 // Long case studies get a contents list so skimmers can jump to the part they care about
 const sections = headings.filter((h) => h.depth === 2);

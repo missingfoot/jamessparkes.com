@@ -1,0 +1,432 @@
+/* styles/parts/blog.css: Uni Blog page */
+
+/* Posts on the left at the old blog's image width (500px), filters in a sticky column on the right */
+.blog-view {
+    display: grid;
+    grid-template-columns: minmax(0, 500px) 260px;
+    gap: 4rem;
+    justify-content: center;
+    align-items: start;
+}
+
+/* `overflow-x: hidden` on .content would make it the sticky container; clip keeps the window as scroller */
+.content:has(> .blog-view) { overflow-x: clip; }
+
+.blog-posts { grid-column: 1; grid-row: 1; }
+
+.blog-side {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 3rem;
+    /* Full screen height so the back-to-top button can sit at the bottom */
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 6rem);
+    max-height: calc(100vh - 6rem);
+}
+
+/* Only the header and filters scroll (e.g. with "View more" open); the button keeps its own space */
+.blog-side-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding-bottom: 1rem;
+}
+
+.blog-side .project-title { font-size: 26px; }
+
+.blog-posts > .blog-post:first-of-type,
+.blog-posts > .blog-post.is-first {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+@media (max-width: 1100px) {
+    .blog-view {
+        grid-template-columns: minmax(0, 500px);
+        gap: 0;
+    }
+    .blog-side {
+        grid-column: 1;
+        position: static;
+        height: auto;
+        max-height: none;
+        margin-bottom: 3rem;
+    }
+    .blog-side-scroll {
+        overflow: visible;
+        padding-bottom: 0;
+    }
+    .blog-posts { grid-row: 2; }
+}
+
+.blog-meta,
+.blog-post-meta,
+/* "View more": the more specific tags, under the categories */
+.blog-more-tags { margin-top: 0.75rem; }
+
+.blog-more-tags summary {
+    display: inline-block;
+    cursor: pointer;
+    list-style: none;
+    font-size: 12px;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+}
+
+.blog-more-tags summary::-webkit-details-marker { display: none; }
+.blog-more-tags summary:hover { color: var(--text); border-bottom-color: var(--text); }
+.blog-more-close,
+.blog-more-tags[open] .blog-more-open { display: none; }
+.blog-more-tags[open] .blog-more-close { display: inline; }
+.blog-more-tags .blog-cats { margin-top: 0.75rem; }
+
+/* Tags under each post filter the list */
+.blog-tag { cursor: pointer; font: inherit; font-size: 12px; }
+.blog-tag:hover { border-color: color-mix(in srgb, var(--text) 40%, transparent); }
+
+.blog-tag.is-active {
+    color: var(--active-text);
+    background: var(--active-bg);
+    border-color: var(--active-bg);
+}
+
+.blog-status {
+    font-size: 12px;
+    color: var(--text-dim);
+}
+
+.blog-intro {
+    margin-top: 1rem;
+    font-size: 13px;
+}
+
+.blog-controls {
+    margin-top: 2rem;
+}
+
+.blog-controls[hidden] { display: none; }
+
+.blog-search {
+    width: 100%;
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg-nav);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.6rem 0.8rem;
+}
+
+.blog-search::placeholder { color: var(--text-dim); }
+
+/* Clear button: Lucide "x" in the text colour instead of the browser's blue one */
+.blog-search::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    background-color: var(--text);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+    opacity: 0.7;
+}
+
+.blog-search::-webkit-search-cancel-button:hover { opacity: 1; }
+
+.blog-search:focus {
+    outline: none;
+    border-color: var(--text-dim);
+}
+
+.blog-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 1rem;
+}
+
+.blog-cat {
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+
+.blog-cat:hover { color: var(--text); border-color: var(--text-dim); }
+
+.blog-cat[aria-pressed="true"] {
+    color: var(--active-text);
+    background: var(--active-bg);
+    border-color: var(--active-bg);
+}
+
+.blog-cat[aria-pressed="true"] .timeline-tab-count { color: inherit; opacity: 0.7; }
+
+.blog-status {
+    margin-top: 0.75rem;
+    min-height: 1em;
+}
+
+.blog-empty {
+    color: var(--text-dim);
+}
+
+/* Selected category: a heading above the posts, and highlighted in each post's meta line */
+.blog-results {
+    margin-bottom: 3rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.blog-results[hidden] { display: none; }
+
+.blog-results-title { font-size: 22px; }
+
+.blog-results-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.blog-results-clear {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+}
+
+.blog-results-clear svg { width: 16px; height: 16px; }
+.blog-results-clear:hover { color: var(--text); border-color: var(--text-dim); }
+
+.blog-results-count {
+    margin-top: 0.25rem;
+    font-size: 12px;
+    color: var(--text-dim);
+}
+
+/* Back to top (blog): a round button pinned to the bottom of the sticky side column;
+   it floats bottom-right when the column isn't sticky */
+.blog-top {
+    align-self: flex-start;
+    opacity: 0;
+    visibility: hidden;
+}
+
+.blog-top.is-visible { opacity: 1; visibility: visible; }
+
+@media (max-width: 1100px) {
+    .blog-top {
+        position: fixed;
+        right: 1.5rem;
+        bottom: 1.5rem;
+        z-index: 15;
+    }
+}
+
+@media (max-width: 767px) {
+    .blog-top { right: 1rem; bottom: 1.25rem; }
+}
+
+/* Phones: search & filter open as a sheet from the floating button (see blog.astro) */
+.blog-sheet-head,
+.blog-filter-toggle { display: none; }
+
+@media (max-width: 767px) {
+    .blog-filter-toggle:not([hidden]) { display: flex; }
+
+    /* Search and filters live only in the sheet on phones, not at the top of the page */
+    .blog-view:not(.filters-open) .blog-controls { display: none; }
+    .blog-side { margin-bottom: 2rem; }
+
+    .blog-view.filters-open::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: rgba(0, 0, 0, 0.5);
+    }
+
+    .blog-view.filters-open .blog-controls {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 31;
+        max-height: 75vh;
+        overflow-y: auto;
+        margin: 0;
+        padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom));
+        background: var(--bg-nav);
+        border-top: 1px solid var(--border);
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .blog-view.filters-open .blog-sheet-head { display: flex; }
+
+    html:has(.blog-view.filters-open) { overflow: hidden; }
+    html:has(.blog-view.filters-open) .blog-filter-toggle,
+    html:has(.blog-view.filters-open) .blog-top { display: none; }
+}
+
+/* Dev server only: dead links (npm run blog:check-links) */
+.blog-body a.is-dead {
+    color: #e5484d;
+    border-bottom: 1px dashed #e5484d;
+    text-decoration: line-through;
+}
+
+.blog-body a.is-dead:has(> img) { outline: 2px dashed #e5484d; outline-offset: 2px; }
+
+/* Search matches inside posts (see highlight() in blog.astro) */
+::highlight(blog-search) {
+    color: var(--active-text);
+    background-color: var(--accent);
+}
+
+.blog-post-cat.is-active {
+    color: var(--active-text);
+    background: var(--active-bg);
+    border-radius: 3px;
+    padding: 1px 5px;
+}
+
+.blog-post {
+    margin-top: 3rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.6;
+    scroll-margin-top: 1.5rem;
+}
+
+.blog-post[hidden] { display: none; }
+
+.blog-post-title {
+    font-size: 18px;
+    margin: 0.35rem 0 1.25rem;
+}
+
+.blog-post-title a:hover { color: var(--text-dim); }
+
+.blog-body p,
+.blog-body ul,
+.blog-body ol,
+.blog-body blockquote {
+    margin-bottom: 1rem;
+}
+
+.blog-body ul,
+.blog-body ol { padding-left: 1.5rem; }
+
+.blog-body li { margin-bottom: 0.3rem; }
+
+.blog-body blockquote {
+    padding-left: 1rem;
+    border-left: 2px solid var(--border);
+    color: var(--text-dim);
+}
+
+.blog-body a {
+    border-bottom: 1px solid var(--text-dim);
+}
+
+.blog-body a:hover { border-bottom-color: var(--accent); }
+
+.blog-body a:has(> img) { border-bottom: 0; }
+
+/* Old images keep their natural size (mostly 500px), never stretched */
+.blog-body img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1rem 0;
+    border-radius: var(--media-radius);
+}
+
+.blog-body p:has(> img:only-child),
+.blog-body p:has(> a:only-child > img) { margin-bottom: 0; }
+
+.blog-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 1.5rem;
+}
+
+/* Video: a link until clicked (see blog.astro), then an iframe */
+.blog-body a.video-embed {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    max-width: 500px;
+    aspect-ratio: 16 / 9;
+    margin: 1rem 0;
+    padding: 0.75rem;
+    font-size: 12px;
+    color: var(--text-dim);
+    background: var(--bg-nav) center / cover no-repeat;
+    border: 1px solid var(--border);
+    border-radius: var(--media-radius);
+}
+
+.blog-body a.video-embed[data-label]::after {
+    content: " · " attr(data-label);
+    margin-left: 0.3em;
+}
+
+.blog-body a.video-embed::before {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 56px;
+    height: 56px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.65) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M8 5v14l11-7z'/%3E%3C/svg%3E") 55% 50% / 24px no-repeat;
+    transition: background-color 0.15s;
+}
+
+.blog-body a.video-embed:hover::before { background-color: rgba(0, 0, 0, 0.85); }
+
+.blog-body a.video-embed[style*="background-image"] { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+
+.video-embed-frame {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    aspect-ratio: 16 / 9;
+    margin: 1rem 0;
+    border: 0;
+    border-radius: var(--media-radius);
+}
+
+/* Phones: the blog's Filter button sits bottom left, where case studies have the back button */
+@media (max-width: 767px) {
+    .blog-filter-toggle:not([hidden]) {
+        /* a round icon button, the same 50px as the back button on case studies */
+        --btn-icon: 20px;
+        --btn-py: 15px;
+        position: fixed;
+        left: 1rem;
+        bottom: 1.25rem;
+        z-index: 15;
+        box-shadow: var(--shadow-float);
+    }
+    .blog-filter-toggle .btn-label { display: none; }
+    .blog-filter-toggle:not([hidden]) { width: var(--btn-h); justify-content: center; }
+    .blog-filter-toggle .btn-icon { margin: 0; }
+}
