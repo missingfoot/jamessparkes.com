@@ -597,7 +597,9 @@
             brickW = bw + pad;
             brickBW = bw; brickBH = bh; brickSprites = {}; // sprite cache, keyed per colour/hp
             var left = 12;
-            var layout = LAYOUTS[(Math.random() * LAYOUTS.length) | 0];
+            // phones are too narrow for shaped patterns (columns, diamonds, arches leave a few bricks a row):
+            // always the solid block there; wider screens get a random pattern
+            var layout = W < 560 ? LAYOUTS[0] : LAYOUTS[(Math.random() * LAYOUTS.length) | 0];
             var m = layout(rows, cols);
             var cells = {};
             for (var r = 0; r < rows; r++) {
