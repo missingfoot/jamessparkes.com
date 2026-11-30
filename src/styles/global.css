@@ -1712,9 +1712,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
         margin-top: 1rem;
     }
 
-    .nav-mobile-panel .nav-theme-toggle {
-        margin-top: 1rem;
-    }
 
     .nav-item {
         padding: 12px 6px;
@@ -2551,3 +2548,24 @@ html:has(.nav-mobile.open) .contents-picker {
     .blog-filter-toggle:not([hidden]) { width: var(--btn-h); justify-content: center; }
     .blog-filter-toggle .btn-icon { margin: 0; }
 }
+
+/* Phones: round theme button, bottom left while the main menu is open (where the back button sits on case studies) */
+.nav-mobile-theme { display: none; }
+@media (max-width: 767px) {
+    .nav-mobile.open .nav-mobile-theme {
+        display: flex;
+        --btn-icon: 20px;
+        --btn-py: 15px;
+        width: var(--btn-h);
+        justify-content: center;
+        position: fixed;
+        left: 1rem;
+        bottom: 1.25rem;
+        z-index: 15;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    .nav-mobile-theme .btn-icon { margin: 0; }
+}
+/* While the menu is open, the hidden back / back-to-top areas mustn't catch taps meant for the menu's buttons */
+html:has(.nav-mobile.open) .back-rail,
+html:has(.nav-mobile.open) .top-rail { pointer-events: none; }
