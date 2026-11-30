@@ -1,7 +1,7 @@
 // Shared helpers for the site's scripts: the phone breakpoint and motion settings,
 // kept in step with the CSS (styles/tokens.css and the 767px breakpoint in styles/parts/).
 
-const phoneQuery = window.matchMedia('(max-width: 767px)');
+export const phoneQuery = window.matchMedia('(max-width: 767px)');
 const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 /** Phone layout: the width where the CSS switches to the phone design. */

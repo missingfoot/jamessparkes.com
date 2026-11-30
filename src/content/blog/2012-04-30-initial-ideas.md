@@ -10,10 +10,10 @@ My initial ideas so far for my 3D project are that I’d like to explore either 
 
 My other idea was to create a fantasy based scene with mountains and some sort of monuments or buildings. I looked back over my previous inspiration that I’d done and looked at some of the matte paintings that caught my attention, mostly pieces that were based in the fantasy genre. Here are a few that I looked at:
 
-![](../../assets/blog/divinity-sinkholer-district-sketch.jpg)
+![Fantasy matte painting of a city built around a vast sinkhole, seen from above](../../assets/blog/divinity-sinkholer-district-sketch.jpg)
 
-![](../../assets/blog/dragon-valley-by-andreewallin.jpg)
+![Dragon Valley matte painting by Andree Wallin, with a waterfall and misty jungle cliffs](../../assets/blog/dragon-valley-by-andreewallin.jpg)
 
-![](../../assets/blog/green-hills-by-i-netgrafx.jpg)
+![Green Hills matte painting of lush mountains, waterfalls and palm trees under storm clouds](../../assets/blog/green-hills-by-i-netgrafx.jpg)
 
 I feel more inclined to go down the fantasy landscape scene route more than the architectural style of 3D renderings. This is mostly because I feel more comfortable with landscapes as my previous project was a landscape. I want to explore the techniques that I attempted to use first time round and improve on them instead of going in a totally different directs and starting off with no experience in the subject at all.

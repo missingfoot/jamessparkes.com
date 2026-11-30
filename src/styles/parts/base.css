@@ -100,6 +100,24 @@ body {
     padding: 0 3rem;
 }
 
+/* Skip to content (BaseLayout): hidden until a keyboard user tabs to it, then shown top left */
+.skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    background: var(--active-bg);
+    color: var(--active-text);
+    font-size: 14px;
+    text-decoration: none;
+    transform: translateY(calc(-100% - 1rem));
+}
+.skip-link:focus { transform: none; }
+/* The skip link moves focus to <main>; it doesn't need a ring of its own */
+#main:focus { outline: none; }
+
 .visually-hidden {
     position: absolute;
     width: 1px;

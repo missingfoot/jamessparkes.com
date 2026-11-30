@@ -64,9 +64,11 @@ const ogImageURL = new URL(ogImage?.src ?? '/images/og-image.jpg', Astro.site);
     <link rel="apple-touch-icon" href="/images/webclip.png">
 </head>
 <body>
+    {/* First thing a keyboard user reaches: jump past the navigation to the page (WCAG 2.4.1) */}
+    <a class="skip-link" href="#main">Skip to content</a>
     <div class="layout">
         <Nav />
-        <main class="content">
+        <main class="content" id="main" tabindex="-1">
             <slot />
         </main>
     </div>

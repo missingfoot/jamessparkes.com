@@ -10,4 +10,4 @@ I was listening to a song called Above Your Head by Anoraak, the song itself and
 
 I took various samples of the colours then created a gradient from it. I then used a large white soft brush set to overlay to gradually building up the brightness in the bottom half of the gradient to replicate the photograph used for their album artwork.
 
-![](../../assets/blog/anoraak.jpg)
+![Anoraak Wherever the Sun Sets cover, a white sun behind palm trees in purple and orange](../../assets/blog/anoraak.jpg)

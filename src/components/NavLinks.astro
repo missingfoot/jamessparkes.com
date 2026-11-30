@@ -15,7 +15,7 @@ const personalProjects = projects.filter((project) => project.data.category === 
 // hrefs carry a trailing slash (what Netlify serves); currentPath has it stripped
 const isActive = (href: string) => (currentPath === (href.replace(/\/$/, '') || '/') ? ' active' : '');
 ---
-<nav class="nav-groups">
+<nav class="nav-groups" aria-label="Site">
   <div class="nav-group">
     <div class="nav-group-header">Info</div>
     <a class={`nav-item${isActive('/')}`} href="/">About</a>
@@ -26,7 +26,7 @@ const isActive = (href: string) => (currentPath === (href.replace(/\/$/, '') || 
     {workProjects.map((project) => (
       <a class={`nav-item nav-item-kind${isActive(`/work/${project.id}/`)}`} href={`/work/${project.id}/`}>
         <span class="nav-item-title">{project.data.title}</span>
-        {project.data.industry && <span class="kind-tag kind-industry">{project.data.industry}</span>}
+        {project.data.industry && <><span class="visually-hidden">, </span><span class="kind-tag kind-industry">{project.data.industry}</span></>}
       </a>
     ))}
   </div>
@@ -35,7 +35,7 @@ const isActive = (href: string) => (currentPath === (href.replace(/\/$/, '') || 
     {personalProjects.map((project) => (
       <a class={`nav-item nav-item-kind${isActive(`/personal/${project.id}/`)}`} href={`/personal/${project.id}/`}>
         <span class="nav-item-title">{project.data.title}</span>
-        {project.data.kind && <span class={`kind-tag kind-${project.data.kind.toLowerCase()}`}>{project.data.kind}</span>}
+        {project.data.kind && <><span class="visually-hidden">, </span><span class={`kind-tag kind-${project.data.kind.toLowerCase()}`}>{project.data.kind}</span></>}
       </a>
     ))}
   </div>

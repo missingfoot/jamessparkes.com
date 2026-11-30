@@ -1,7 +1,7 @@
 // Gallery strips (.project-images): the sideways rows of images in case studies.
 // Desktop: drag to scroll. Phones: swipe, dots underneath, and swiping past the last image glides back to the first.
 // Clicking an image to open it full screen is handled by viewer.ts.
-import { scrollBehavior } from './ui';
+import { isPhone, onChange, phoneQuery, scrollBehavior } from './ui';
 
 const galleries = [...document.querySelectorAll<HTMLElement>('.project-images')];
 
@@ -22,9 +22,23 @@ if ('IntersectionObserver' in window) {
 }
 
 for (const gallery of galleries) {
+  labelStrip(gallery);
   enableDrag(gallery);
   addDots(gallery);
   loopAtEnd(gallery);
+}
+
+/** A labelled region. On phones the images don't open anything, so the strip itself is focusable,
+ *  letting keyboard users scroll it with the arrow keys (on larger screens each image is focusable, viewer.ts). */
+function labelStrip(gallery: HTMLElement) {
+  gallery.setAttribute('role', 'region');
+  // Named after the section it's in, so a page with more than one gallery has distinct names
+  const headings = [...document.querySelectorAll<HTMLElement>('.project-case-study h2')];
+  const section = headings.filter((h) => h.compareDocumentPosition(gallery) & Node.DOCUMENT_POSITION_FOLLOWING).pop();
+  gallery.setAttribute('aria-label', section ? `Image gallery: ${section.textContent?.trim()}` : 'Image gallery');
+  const apply = () => (isPhone() ? (gallery.tabIndex = 0) : gallery.removeAttribute('tabindex'));
+  apply();
+  onChange(phoneQuery, apply);
 }
 
 /** Mouse: drag the strip sideways. A drag isn't a click, so it doesn't open the viewer. */

@@ -15,54 +15,92 @@ const posterSrc = poster.src;
 ---
 <Wrapper class={caption ? 'project-figure project-figure-video' : undefined}>
 <div class={className}>
-  {/* No autoplay attribute and preload="none": nothing downloads until the video nears the screen (script below).
-      Width, height and aspect-ratio come from the poster (the same size as the video), so the box is the right
-      shape before the video loads. Otherwise Safari sizes it from defaults and it jumps when it starts. */}
-  <video data-autoplay loop muted playsinline preload="none" poster={posterSrc} aria-label={alt} width={poster.width} height={poster.height} style={`aspect-ratio: ${poster.width} / ${poster.height}`}>
-    <source src={src} type="video/mp4" />
-  </video>
-  {/* Shown only when the video can't autoplay (see script). Nucleo icon (licensed): Core media-play, fill 24 */}
-  <button type="button" class="video-play" aria-label="Play video" hidden>
-    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 21.7232L22.0156 12L5 2.27685L5 21.7232Z"></path></svg>
-  </button>
+  {/* The frame is the video's own box, so the buttons sit on the picture (not on a stage's coloured margin) */}
+  <div class="video-frame">
+    {/* No autoplay attribute and preload="none": nothing downloads until the video nears the screen (script below).
+        Width, height and aspect-ratio come from the poster (the same size as the video), so the box is the right
+        shape before the video loads. Otherwise Safari sizes it from defaults and it jumps when it starts. */}
+    <video data-autoplay loop muted playsinline preload="none" poster={posterSrc} aria-label={alt} width={poster.width} height={poster.height} style={`aspect-ratio: ${poster.width} / ${poster.height}`}>
+      <source src={src} type="video/mp4" />
+    </video>
+    {/* Shown when the video isn't playing on its own (blocked autoplay, data saver, Reduce Motion).
+        Nucleo icon (licensed): Core media-play, fill 24 */}
+    <button type="button" class="video-play" aria-label="Play video" hidden>
+      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 21.7232L22.0156 12L5 2.27685L5 21.7232Z"></path></svg>
+    </button>
+    {/* Pause / play while it loops: anything moving on its own for more than 5 seconds needs a way to stop it (WCAG 2.2.2) */}
+    <button type="button" class="video-toggle" aria-label="Pause video" hidden>
+      <svg class="video-toggle-pause" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+      <svg class="video-toggle-play" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5L7 4.5Z"/></svg>
+    </button>
+  </div>
 </div>
 {caption && <figcaption>{caption}</figcaption>}
 </Wrapper>
 
 <script>
-  // Play each video only while it's on (or about to come on) screen, so a page with
-  // several clips doesn't download all of them up front. They're short, silent loops that
-  // show the work, so they autoplay for everyone; clicking one opens it full screen (scripts/viewer.ts).
-  // When a video can't autoplay, it shows a play button to start it instead: the browser blocked
-  // autoplay (e.g. iOS Low Power Mode), or data saver is on, so big files aren't downloaded unasked.
+  // Play each video only while it's on (or about to come on) screen, so a page with several clips doesn't
+  // download all of them up front. They're short, silent loops that show the work, so they autoplay, with a
+  // pause button on each. Clicking one opens it full screen on tablets and desktop (scripts/viewer.ts).
+  // A video doesn't play on its own, and shows a big play button instead, when the visitor has Reduce Motion
+  // on, data saver is on (so big files aren't downloaded unasked), or the browser blocks autoplay
+  // (e.g. iOS Low Power Mode). Once you've paused or played one yourself, scrolling doesn't override you.
+  import { reducedMotion } from '../scripts/ui';
+
   const videos = [...document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]')];
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-  const started = new WeakSet<HTMLVideoElement>();   // started by a tap, so it can autoplay from now on
+  const chosen = new WeakMap<HTMLVideoElement, 'play' | 'pause'>(); // what the visitor picked, if anything
+  const declined = new WeakSet<HTMLVideoElement>(); // didn't start on its own: waits for the big play button
+  const played = new WeakSet<HTMLVideoElement>();
 
-  const playButton = (v: HTMLVideoElement) => v.parentElement?.querySelector<HTMLButtonElement>('.video-play');
-  const tryPlay = (v: HTMLVideoElement) => {
-    if (saveData && !started.has(v)) { playButton(v)!.hidden = false; return; }
-    v.play().then(() => { playButton(v)!.hidden = true; }).catch(() => { playButton(v)!.hidden = false; });
+  const frame = (v: HTMLVideoElement) => v.parentElement!;
+  const playButton = (v: HTMLVideoElement) => frame(v).querySelector<HTMLButtonElement>('.video-play')!;
+  const toggle = (v: HTMLVideoElement) => frame(v).querySelector<HTMLButtonElement>('.video-toggle')!;
+
+  // Show the right control: the big play button while a video that didn't start on its own waits,
+  // otherwise, once it has played, the small pause / play toggle in the corner
+  const sync = (v: HTMLVideoElement) => {
+    const t = toggle(v);
+    const waiting = declined.has(v) && !played.has(v);
+    playButton(v).hidden = !waiting;
+    t.hidden = waiting || !played.has(v);
+    t.classList.toggle('is-paused', v.paused);
+    t.setAttribute('aria-label', v.paused ? 'Play video' : 'Pause video');
+  };
+  const play = (v: HTMLVideoElement) => v.play().catch(() => declined.add(v)).finally(() => sync(v));
+
+  const autoplay = (v: HTMLVideoElement) => {
+    const pick = chosen.get(v);
+    if (pick === 'pause') return;
+    if (!pick && (reducedMotion() || saveData)) { declined.add(v); sync(v); return; }
+    play(v);
   };
 
   videos.forEach((v) => {
-    const button = playButton(v)!;
-    button.addEventListener('click', (e) => {
-      e.stopPropagation();   // start it here, rather than opening the full-screen viewer
-      started.add(v);
-      button.hidden = true;
-      v.play().catch(() => { button.hidden = false; });
+    v.addEventListener('playing', () => { played.add(v); sync(v); });
+    v.addEventListener('play', () => sync(v));
+    v.addEventListener('pause', () => sync(v));
+    playButton(v).addEventListener('click', (e) => {
+      e.stopPropagation(); // start it here, rather than opening the full-screen viewer
+      chosen.set(v, 'play');
+      play(v);
     });
+    toggle(v).addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (v.paused) { chosen.set(v, 'play'); play(v); }
+      else { chosen.set(v, 'pause'); v.pause(); }
+    });
+    sync(v);
   });
 
   if (!('IntersectionObserver' in window)) {
-    videos.forEach((v) => { v.preload = 'auto'; tryPlay(v); });
+    videos.forEach((v) => { v.preload = 'auto'; autoplay(v); });
   } else {
     const io = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
         const v = target as HTMLVideoElement;
-        if (isIntersecting) tryPlay(v);
-        else if (!v.paused) v.pause();
+        if (isIntersecting) autoplay(v);
+        else if (!v.paused) { v.pause(); }
       }
     }, { rootMargin: '300px 0px' });
     videos.forEach((v) => io.observe(v));

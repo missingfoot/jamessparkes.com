@@ -20,7 +20,7 @@
 .contact-field textarea {
     width: 100%;
     padding: 10px 12px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--field-border);
     border-radius: 8px;
     background: var(--bg-nav);
     color: var(--text);

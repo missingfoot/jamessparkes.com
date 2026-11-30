@@ -30,6 +30,8 @@
 :root {
     /* Corners on every image and video: case studies, galleries, the viewer, blog posts and cover images */
     --media-radius: 8px;
+    /* Text fields' edge: at least 3:1 against the field in both themes, so you can see where to type (WCAG 1.4.11) */
+    --field-border: color-mix(in srgb, var(--text) 50%, var(--bg-nav));
     /* Background behind screenshots and recordings (.stage); a project can set its own (`stage` frontmatter) */
     --stage-bg: #d7e0e5;
     /* Shadows: floating round buttons and the dock; screenshots lifted off their stage */

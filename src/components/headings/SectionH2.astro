@@ -1,0 +1,7 @@
+---
+// Personal case studies written with ### sections and no ## (see pages/personal/[slug].astro): the
+// sections render as <h2> so heading levels don't jump from the page's <h1> to <h3> (WCAG 1.3.1),
+// keeping the smaller ### look (.as-h3 in styles/parts/project.css).
+const props = Astro.props;
+---
+<h2 {...props} class="as-h3"><slot /></h2>
