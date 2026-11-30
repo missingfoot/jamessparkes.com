@@ -188,8 +188,11 @@
    so every video on the site has the same corners */
 .project-case-study .stage img { border-radius: var(--screen-radius, var(--media-radius)); }
 
-/* A tall screenshot (img.h-capped): a square panel, the screenshot centred and as large as fits */
+/* A tall screenshot (img.h-capped): a square panel, the screenshot centred and as large as fits.
+   Its height limit is the panel's inner width (100cqw: a container's width excludes its padding, and the
+   panel is square), not a percentage height, which iPhone Safari doesn't resolve against aspect-ratio. */
 .project-case-study .stage:has(> img.h-capped) {
+    container-type: inline-size;
     aspect-ratio: 1;
     display: flex;
     align-items: center;
@@ -199,7 +202,7 @@
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: 100%;
+    max-height: 100cqw;
     margin: 0;
 }
 
