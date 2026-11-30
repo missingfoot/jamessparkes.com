@@ -35,14 +35,12 @@
 .contents-rail, .contents-picker { display: none; }
 
 @media (max-width: 1449px) {
+    /* A round icon-only button at the top right; the list drops down from it, anchored to the right */
     .contents-picker:not([hidden]) {
         display: block;
         position: fixed;
         top: 1rem;
-        /* centred over the content column, right of the 240px sidebar */
-        left: calc(240px + (100% - 240px) / 2);
-        width: min(420px, calc(100% - 240px - 2rem));
-        transform: translateX(-50%);
+        right: 1rem;
         z-index: 9;
         animation: contents-in 0.32s var(--ease-gentle);
     }
@@ -52,23 +50,24 @@
     .contents-picker-button {
         display: flex;
         align-items: center;
-        gap: 10px;
-        max-width: 100%;
+        justify-content: center;
+        width: 44px;
         height: 44px;
-        margin: 0 auto;
-        padding: 0 16px;
-        border-radius: 22px;
+        margin: 0 0 0 auto;
+        padding: 0;
+        border-radius: 50%;
         background: var(--active-bg);
         color: var(--active-text);
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
         font-size: 13px;
         font-weight: 500;
     }
-    .contents-picker-icon, .contents-picker-chevron { flex: none; width: 18px; height: 18px; }
-    .contents-picker-chevron { transition: transform 0.2s; opacity: 0.7; }
-    .contents-picker.is-open .contents-picker-chevron { transform: rotate(180deg); }
-    .contents-picker-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .contents-picker-icon { flex: none; width: 20px; height: 20px; }
     .contents-picker-menu {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        width: min(340px, calc(100vw - 2rem));
         list-style: none;
         counter-reset: picker;
         margin-top: 8px;
@@ -97,8 +96,8 @@
 }
 @media (max-width: 767px) {
     .project-contents { display: none; }
-    /* below the fixed phone top bar, full width */
-    .contents-picker:not([hidden]) { top: calc(5rem + 0.25rem); left: 1rem; width: auto; right: 1rem; transform: none; }
+    /* just below the fixed phone top bar, under the CV button */
+    .contents-picker:not([hidden]) { top: calc(5rem + 0.25rem); right: 1rem; }
 }
 
 /* Wide screens: the list floats in the empty space left of the back button */

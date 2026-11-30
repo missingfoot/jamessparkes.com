@@ -95,8 +95,7 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     <div class="contents-picker" data-contents-picker hidden>
       <button type="button" class="contents-picker-button" aria-expanded="false" aria-controls="contents-picker-menu">
         <svg class="contents-picker-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>
-        <span class="contents-picker-label" data-contents-current>On this page</span>
-        <svg class="contents-picker-chevron" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        <span class="visually-hidden">On this page, now reading: </span><span class="visually-hidden" data-contents-current>On this page</span>
       </button>
       <ol class="contents-picker-menu" id="contents-picker-menu" hidden>
         {sections.map((h) => <li><a href={`#${h.slug}`} data-slug={h.slug}>{h.text}</a></li>)}
@@ -224,15 +223,8 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
       }
     };
 
-    // Changing sections: slide the pill's width to fit the new title, and fade the title in
-    const setLabel = (text: string) => {
-      const from = button.getBoundingClientRect().width;
-      label.textContent = text;
-      if (reducedMotion() || picker.hidden || !from) return;
-      const to = button.getBoundingClientRect().width;
-      if (Math.abs(from - to) > 1) button.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 280, easing: ease('snappy') });
-      label.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: ease('snappy') });
-    };
+    // Changing sections: the button is icon-only, so just keep its hidden label (for screen readers) current
+    const setLabel = (text: string) => { label.textContent = text; };
 
     // Showing replays the CSS drop-in; hiding lifts it away and fades it out first
     let leaving: Animation | null = null;
