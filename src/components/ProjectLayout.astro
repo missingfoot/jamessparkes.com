@@ -203,14 +203,10 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     const rail = document.querySelector<HTMLElement>('[data-contents-rail]');
     const railLinks = rail ? [...rail.querySelectorAll<HTMLAnchorElement>('a')] : [];
 
-    // Opening grows the list out of the pill (its width, no height) to full size; closing shrinks it back
+    // Opening unrolls the list downwards from under the pill and fades it in; closing rolls it back up
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     let growing: Animation | null = null;
-    const pillClip = () => {
-      const m = menu.getBoundingClientRect(), b = button.getBoundingClientRect();
-      const left = Math.max(0, b.left - m.left), right = Math.max(0, m.right - b.right);
-      return `inset(0px ${right}px ${m.height}px ${left}px round 16px)`;
-    };
+    const pillClip = () => `inset(0px 0px ${menu.getBoundingClientRect().height}px 0px round 16px)`;
     const setOpen = (open: boolean) => {
       const isOpen = button.getAttribute('aria-expanded') === 'true';
       if (open === isOpen) return;
@@ -218,19 +214,18 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
       button.setAttribute('aria-expanded', String(open));
       picker.classList.toggle('is-open', open);
       const animate = !reduce.matches && !picker.hidden && !!menu.animate;
-      const ease = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
       if (open) {
         menu.hidden = false;
         menu.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView({ block: 'center' });
         if (animate) {
           growing = menu.animate(
-            [{ clipPath: pillClip(), opacity: 0.4 }, { clipPath: 'inset(0px 0px 0px 0px round 16px)', opacity: 1 }],
-            { duration: 280, easing: ease });
+            [{ clipPath: pillClip(), opacity: 0 }, { clipPath: 'inset(0px 0px 0px 0px round 16px)', opacity: 1 }],
+            { duration: 320, easing: 'cubic-bezier(0.25, 0.1, 0.25, 1)' });
         }
       } else if (animate && !menu.hidden) {
         const anim = menu.animate(
           [{ clipPath: 'inset(0px 0px 0px 0px round 16px)', opacity: 1 }, { clipPath: pillClip(), opacity: 0 }],
-          { duration: 200, easing: ease, fill: 'forwards' });
+          { duration: 240, easing: 'cubic-bezier(0.4, 0, 0.6, 1)', fill: 'forwards' });
         growing = anim;
         anim.onfinish = () => { menu.hidden = true; anim.cancel(); if (growing === anim) growing = null; };
       } else {
@@ -272,7 +267,8 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
 
     button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
     links.forEach((a) => a.addEventListener('click', () => setOpen(false)));
-    document.addEventListener('click', (e) => { if (!picker.contains(e.target as Node)) setOpen(false); });
+    // pointerdown, not click: iPhone Safari sends no click for a tap on plain text or images
+    document.addEventListener('pointerdown', (e) => { if (!picker.contains(e.target as Node)) setOpen(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
   }
 </script>

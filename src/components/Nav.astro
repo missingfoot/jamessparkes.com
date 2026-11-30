@@ -88,9 +88,12 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     // The menu and its round theme button fade in, and fade out before the menu goes
     function fade(open, done) {
         var els = [panel, root.querySelector('.nav-mobile-theme')].filter(Boolean);
-        var frames = open ? [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }]
-                          : [{ opacity: 1 }, { opacity: 0 }];
-        var anims = els.map(function (el) { return el.animate(frames, { duration: open ? 220 : 160, easing: ease, fill: 'both' }); });
+        // A gentle curve: the snappy one used for the buttons finishes a fade almost at once, so it looks instant
+        var frames = open ? [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }]
+                          : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px)' }];
+        var anims = els.map(function (el) {
+            return el.animate(frames, { duration: open ? 320 : 240, easing: open ? 'cubic-bezier(0.25, 0.1, 0.25, 1)' : 'cubic-bezier(0.4, 0, 0.6, 1)', fill: 'both' });
+        });
         fading = anims;
         anims[0].onfinish = function () {
             anims.forEach(function (a) { a.cancel(); });
