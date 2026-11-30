@@ -479,10 +479,10 @@
         function saveBest(v) { try { sessionStorage.setItem(bestKey(), String(v)); } catch (e) {} }
 
         // Touch screens: the paddle sits higher, with a round handle below it for your thumb, so your
-        // finger never covers the paddle. The handle stays above the mute button in the corner.
+        // finger never covers the paddle. The handle sits above the round mute button in the corner.
         var HANDLE_R = 22;
-        function paddleY() { return touch ? H - 160 : H - 54; }
-        function handleY() { return H - 84; }
+        function paddleY() { return touch ? H - 176 : H - 54; }
+        function handleY() { return H - 100; }   // clear of the round mute button in the bottom-right corner
 
         function resize() {
             dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -748,6 +748,7 @@
             on(window, 'keyup', onKeyUp);
             on(window, 'resize', resize);
             if (touch) { addQuitButton(); on(window, 'resize', placeQuitButton); }
+            addMuteButton();
             on(document, 'pointerlockchange', onLock);
 
             loop();
@@ -798,6 +799,7 @@
             if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
             canvas = null;
             removeQuitButton();
+            removeMuteButton();
             document.querySelectorAll('.breaker-fade').forEach(function (el) { el.classList.remove('breaker-fade'); });
             if (savedTheme != null && savedTheme !== 'dark') {
                 document.documentElement.setAttribute('data-theme', savedTheme);
@@ -951,16 +953,33 @@
             if (quitButtonEl && quitButtonEl.parentNode) quitButtonEl.parentNode.removeChild(quitButtonEl);
             quitButtonEl = null;
         }
-        function muteButton() { return { x: W - 46, y: H - 46, w: 30, h: 30 }; }
-        function hitMute(e) {
-            var p = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e;
-            var b = muteButton();
-            return p.clientX >= b.x && p.clientX <= b.x + b.w && p.clientY >= b.y && p.clientY <= b.y + b.h;
+        // Sound on / off: a real round icon button, styled like the site's round theme button (.breaker-mute)
+        var muteButtonEl = null;
+        var ICON_SOUND = '<svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg>';
+        var ICON_MUTED = '<svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>';
+        function syncMuteButton() {
+            if (!muteButtonEl) return;
+            var m = sfx.isMuted();
+            muteButtonEl.innerHTML = m ? ICON_MUTED : ICON_SOUND;
+            muteButtonEl.setAttribute('aria-pressed', m ? 'true' : 'false');
+        }
+        function toggleMute() { sfx.toggleMuted(); syncMuteButton(); }
+        function addMuteButton() {
+            muteButtonEl = document.createElement('button');
+            muteButtonEl.type = 'button';
+            muteButtonEl.className = 'btn btn--solid breaker-mute';
+            muteButtonEl.setAttribute('aria-label', 'Mute sound');
+            muteButtonEl.addEventListener('click', function (e) { e.stopPropagation(); toggleMute(); });
+            document.body.appendChild(muteButtonEl);
+            syncMuteButton();
+        }
+        function removeMuteButton() {
+            if (muteButtonEl && muteButtonEl.parentNode) muteButtonEl.parentNode.removeChild(muteButtonEl);
+            muteButtonEl = null;
         }
         function onDown(e) {
             if (e.cancelable && e.pointerType === 'touch') e.preventDefault();
             if (e.clientX != null) { pointerX = e.clientX; pointerY = e.clientY; }
-            if (hitMute(e)) { sfx.toggleMuted(); return; }
             if (hitClose(e)) { exit(); return; }
             if ((state === 'won' || state === 'lost' || state === 'paused') && inBox(quitButton())) { exit(); return; }
             if (state === 'paused') {
@@ -1014,7 +1033,7 @@
                 if (state === 'paused') exit(); else pauseGame();
                 return;
             }
-            if (e.key === 'm' || e.key === 'M') { sfx.toggleMuted(); return; }
+            if (e.key === 'm' || e.key === 'M') { toggleMute(); return; }
             if (e.key === '`') { debug = !debug; return; }
             if (debug) {
                 var di = DEBUG_KEYS.indexOf(e.key);
@@ -2089,7 +2108,6 @@
                 wantCursor = again || leave ? 'pointer' : 'default';
             }
 
-            drawMuteButton(fg, bg);
 
             if (debug) drawDebug(fg);
 
@@ -2097,35 +2115,6 @@
         }
 
         // small speaker toggle, bottom-right — always available, even on the win/lose screens
-        function drawMuteButton(fg, bg) {
-            var b = muteButton();
-            ctx.globalAlpha = 0.55;
-            ctx.fillStyle = bg;
-            rrect(b.x, b.y, b.w, b.h, 8); ctx.fill();
-            ctx.globalAlpha = 1;
-            ctx.strokeStyle = 'rgba(127,127,127,0.35)'; ctx.lineWidth = 1;
-            rrect(b.x, b.y, b.w, b.h, 8); ctx.stroke();
-
-            var cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-            ctx.fillStyle = fg;
-            ctx.beginPath();
-            ctx.moveTo(cx - 9, cy - 3); ctx.lineTo(cx - 4, cy - 3); ctx.lineTo(cx + 2, cy - 8);
-            ctx.lineTo(cx + 2, cy + 8); ctx.lineTo(cx - 4, cy + 3); ctx.lineTo(cx - 9, cy + 3);
-            ctx.closePath(); ctx.fill();
-
-            ctx.lineCap = 'round';
-            if (sfx.isMuted()) {
-                ctx.strokeStyle = fg; ctx.lineWidth = 1.6;
-                ctx.beginPath(); ctx.moveTo(cx - 10, cy - 9); ctx.lineTo(cx + 11, cy + 9); ctx.stroke();
-            } else {
-                ctx.strokeStyle = fg; ctx.lineWidth = 1.4;
-                ctx.beginPath(); ctx.arc(cx + 5, cy, 6, -0.7, 0.7); ctx.stroke();
-                ctx.globalAlpha = 0.6;
-                ctx.beginPath(); ctx.arc(cx + 5, cy, 10, -0.6, 0.6); ctx.stroke();
-                ctx.globalAlpha = 1;
-            }
-        }
-
         function drawDebug(fg) {
             ctx.textAlign = 'left';
             ctx.textBaseline = 'top';
