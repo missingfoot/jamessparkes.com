@@ -800,6 +800,7 @@
             canvas = null;
             removeQuitButton();
             removeMuteButton();
+            syncCvLink(false);
             document.querySelectorAll('.breaker-fade').forEach(function (el) { el.classList.remove('breaker-fade'); });
             if (savedTheme != null && savedTheme !== 'dark') {
                 document.documentElement.setAttribute('data-theme', savedTheme);
@@ -948,6 +949,25 @@
             quitButtonEl.addEventListener('click', function (e) { e.stopPropagation(); exit(); });
             document.body.appendChild(quitButtonEl);
             placeQuitButton();
+        }
+        // The gold CV prize is drawn on the canvas, with a real, invisible link laid exactly over it.
+        // Opening a tab from the canvas's press was blocked by iPhone Safari (pop-ups need a real tap on
+        // a link or a click); a real link always works, and screen readers can reach it.
+        var cvLinkEl = null;
+        function syncCvLink(show) {
+            if (!show) { if (cvLinkEl && cvLinkEl.parentNode) cvLinkEl.parentNode.removeChild(cvLinkEl); cvLinkEl = null; return; }
+            if (!cvLinkEl) {
+                cvLinkEl = document.createElement('a');
+                cvLinkEl.href = CV_URL;
+                cvLinkEl.target = '_blank';
+                cvLinkEl.rel = 'noopener';
+                cvLinkEl.setAttribute('aria-label', 'Download my CV (PDF)');
+                cvLinkEl.style.cssText = 'position:fixed;z-index:100000;border-radius:12px;-webkit-tap-highlight-color:transparent;';
+                document.body.appendChild(cvLinkEl);
+            }
+            var b = winButton();
+            cvLinkEl.style.left = b.x + 'px'; cvLinkEl.style.top = b.y + 'px';
+            cvLinkEl.style.width = b.w + 'px'; cvLinkEl.style.height = b.h + 'px';
         }
         function removeQuitButton() {
             if (quitButtonEl && quitButtonEl.parentNode) quitButtonEl.parentNode.removeChild(quitButtonEl);
@@ -2025,6 +2045,7 @@
                 if (drawEndButton(quitButton(), 'QUIT GAME', fg, bg, false)) wantCursor = 'pointer';
             }
 
+            syncCvLink(state === 'won');
             if (state === 'won') {
                 var b = winButton();
                 var hover = pointerX != null && pointerX >= b.x && pointerX <= b.x + b.w &&
