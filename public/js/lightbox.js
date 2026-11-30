@@ -80,6 +80,25 @@ document.addEventListener('DOMContentLoaded', function () {
         gallery.addEventListener('scroll', sync, { passive: true });
         window.addEventListener('resize', sync);
         sync();
+
+        // Swiping on past the last image glides back to the first
+        var swipe = null;
+        function atEnd() { return gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 4; }
+        gallery.addEventListener('touchstart', function (e) {
+            swipe = atEnd() ? { x: e.touches[0].clientX, y: e.touches[0].clientY, loop: false } : null;
+        }, { passive: true });
+        gallery.addEventListener('touchmove', function (e) {
+            if (!swipe) return;
+            var dx = e.touches[0].clientX - swipe.x, dy = e.touches[0].clientY - swipe.y;
+            swipe.loop = dx < -50 && Math.abs(dx) > Math.abs(dy);
+        }, { passive: true });
+        gallery.addEventListener('touchend', function () {
+            if (!swipe || !swipe.loop) { swipe = null; return; }
+            swipe = null;
+            // Wait for the edge bounce to settle, then glide back
+            setTimeout(function () { gallery.scrollTo({ left: 0, behavior: 'smooth' }); }, 120);
+        }, { passive: true });
+        gallery.addEventListener('touchcancel', function () { swipe = null; }, { passive: true });
     });
 
     // Fullscreen viewer for inline hero videos — reuses the .lightbox overlay,
