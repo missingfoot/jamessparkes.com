@@ -458,15 +458,15 @@
 
         var COLORS = ['#e5484d', '#f76808', '#ffb224', '#46a758', '#0091ff', '#8e4ec6'];
         // legend / drop pool order: good ones first, hazards last
-        var PU_LIST = ['multi', 'wide', 'slow', 'laser', 'magnet', 'fire', 'zap', 'bomb', 'life', 'shrink', 'fast', 'descend'];
+        var PU_LIST = ['multi', 'wide', 'laser', 'magnet', 'fire', 'zap', 'bomb', 'life', 'shrink', 'fast', 'descend'];
         var PU_BAD = { descend: 1, shrink: 1, fast: 1 };
         var PU_COLOR = {
-            multi: '#0091ff', wide: '#46a758', slow: '#ffb224', laser: '#8e4ec6', magnet: '#00a8e8',
+            multi: '#0091ff', wide: '#46a758', laser: '#8e4ec6', magnet: '#00a8e8',
             fire: '#f76808', zap: '#12a594', bomb: '#eab308', life: '#30a46c',
             shrink: '#c2183b', fast: '#ff4d6d', descend: '#e5484d'
         };
         var PU_NAME = {
-            multi: 'Split Ball', wide: 'Expand Paddle', slow: 'Slow Ball', laser: 'Laser Paddle',
+            multi: 'Split Ball', wide: 'Expand Paddle', laser: 'Laser Paddle',
             magnet: 'Grab Paddle', fire: 'Fire Ball', zap: 'Zap Bricks', bomb: 'Exploding',
             life: 'Extra Life', shrink: 'Shrink Paddle', fast: 'Fast Ball', descend: 'Falling Bricks'
         };
@@ -751,7 +751,7 @@
         }
 
         function levelSpeed() {
-            return Math.max(4.6, Math.min(W, H) * 0.0072) * (1 + (level - 1) * 0.05);
+            return Math.max(5.5, Math.min(W, H) * 0.0086) * (1 + (level - 1) * 0.05);
         }
         function reset() {
             sfx.silenceLoops();
@@ -995,7 +995,7 @@
 
         // ---- powerups
         var PU_WEIGHT = {
-            multi: 3, wide: 3, slow: 3, laser: 3, magnet: 3,
+            multi: 3, wide: 3, laser: 3, magnet: 3,
             fire: 2, zap: 2, bomb: 1, // bomb clears the board — keep it rare
             life: 2, shrink: 2, fast: 2, descend: 2
         };
@@ -1024,7 +1024,7 @@
             paddle.w = Math.min(paddle.baseW * mult, W * 0.62);
         }
         function applyBallSpeed() {
-            speed = baseSpeed * (timers.fast ? 1.5 : (timers.slow ? 0.5 : 1));
+            speed = baseSpeed * (timers.fast ? 1.5 : 1);
             scaleBalls();
         }
         function zapRow() {
@@ -1047,8 +1047,9 @@
                 particles.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 22 + Math.random() * 14, color: i % 2 ? '#ffb224' : '#f76808' });
             }
         }
-        var PU_GOOD = ['multi', 'wide', 'slow', 'laser', 'magnet', 'fire', 'life', 'zap'];
-        // Blow up bricks around a point; any exploding brick caught in it chains.
+        var PU_GOOD = ['multi', 'wide', 'laser', 'magnet', 'fire', 'life', 'zap'];
+        // A bomb sets off the bombs next to it, and they set off theirs: the chain runs through the
+        // whole vein of exploding bricks, but ordinary bricks around them are left standing.
         // `seed` is an already-dead exploding brick to start the chain from.
         // A decent chain rewards the player with a scatter of good power-ups.
         function blast(cx, cy, seed) {
@@ -1058,7 +1059,7 @@
             sfx.explosion();
             var hitOne = function (fx, fy) {
                 bricks.forEach(function (o) {
-                    if (!o.alive) return;
+                    if (!o.alive || !o.boom) return;   // only other bombs: ordinary bricks survive
                     if (Math.abs(o.x + o.w / 2 - fx) <= rx && Math.abs(o.y + o.h / 2 - fy) <= ry) {
                         o.alive = false; score += 40; killed++;
                         burst(o.x + o.w / 2, o.y + o.h / 2, o.color);
@@ -1127,10 +1128,8 @@
                 timers.wide = 0;
                 timers.shrink = Math.max((timers.shrink || 1) * 0.78, 0.4);
                 applyPaddleW();
-            } else if (t === 'slow') {
-                timers.slow = 1; timers.fast = 0; applyBallSpeed();
             } else if (t === 'fast') {
-                timers.fast = 1; timers.slow = 0; applyBallSpeed();
+                timers.fast = 1; applyBallSpeed();
             } else if (t === 'life') {
                 lives = Math.min(5, lives + 1);
                 sfx.extraLife();
@@ -1560,7 +1559,6 @@
             laser: { d: 'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z', fill: true },
             multi: { d: 'M8 8h11a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1zM4 16a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1', fill: false },
             wide: { d: 'M18 8l4 4-4 4M6 8l-4 4 4 4M2 12h20', fill: false },
-            slow: { d: 'M7 6l5 5 5-5M7 13l5 5 5-5', fill: false },
             descend: { d: 'M12 5v14M19 12l-7 7-7-7', fill: false },
             magnet: { d: 'M6 4v7a6 6 0 0 0 12 0V4M6 4h4M14 4h4M6 11h4M14 11h4', fill: false },
             shrink: { d: 'M22 8l-4 4 4 4M2 8l4 4-4 4M8 12h8', fill: false },
