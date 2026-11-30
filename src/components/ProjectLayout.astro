@@ -157,6 +157,21 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     } catch {}
   });
 
+  // Contents links (list, side menu, pill menu) jump to a section without adding #section to the address bar.
+  // So the back button returns to the previous page instead of stepping back through sections, and refreshing
+  // doesn't jump back down to the last section you picked.
+  const smoothScroll = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLAnchorElement>('.project-contents-list a, .contents-rail-list a, .contents-picker-menu a').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const target = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: smoothScroll() ? 'smooth' : 'auto', block: 'start' });
+    });
+  });
+  // An older link with #section in it: tidy the address once we've jumped there
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+
   // Back to top: shows once you've scrolled a screen's worth.
   const toTop = document.querySelector<HTMLButtonElement>('[data-to-top]');
   if (toTop) {
@@ -164,8 +179,7 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     sync();
     window.addEventListener('scroll', sync, { passive: true });
     toTop.addEventListener('click', () => {
-      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+      window.scrollTo({ top: 0, behavior: smoothScroll() ? 'smooth' : 'auto' });
     });
   }
 </script>
