@@ -61,27 +61,57 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     if (!root || !toggle) return;
     var panel = root.querySelector('[data-mobile-nav-panel]');
 
+    // The button's state, not the class: while the menu fades out it's still on screen but already closed
     function isOpen() {
-        return root.classList.contains('open');
+        return toggle.getAttribute('aria-expanded') === 'true';
     }
 
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    function setOpen(open) {
+    var ease = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+    var fading = null;   // the panel's fade, so a quick second tap can cut it short
+
+    function swap(open) {
         // Animate Main menu <-> Close: slide the width between the two sizes and fade the new label and icon in
         var from = toggle.getBoundingClientRect().width;
         root.classList.toggle('open', open);
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        document.body.style.overflow = open ? 'hidden' : '';
         if (reduceMotion.matches || !toggle.animate) return;
         var to = toggle.getBoundingClientRect().width;
-        var ease = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
         if (from && to && Math.abs(from - to) > 1) {
             toggle.animate([{ width: from + 'px' }, { width: to + 'px' }], { duration: 260, easing: ease });
         }
         toggle.querySelectorAll('.btn-label, .nav-toggle-icon').forEach(function (el) {
             el.animate([{ opacity: 0, transform: 'scale(0.85)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: ease });
         });
+    }
+
+    // The menu and its round theme button fade in, and fade out before the menu goes
+    function fade(open, done) {
+        var els = [panel, root.querySelector('.nav-mobile-theme')].filter(Boolean);
+        var frames = open ? [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }]
+                          : [{ opacity: 1 }, { opacity: 0 }];
+        var anims = els.map(function (el) { return el.animate(frames, { duration: open ? 220 : 160, easing: ease, fill: 'both' }); });
+        fading = anims;
+        anims[0].onfinish = function () {
+            anims.forEach(function (a) { a.cancel(); });
+            if (fading === anims) fading = null;
+            if (done) done();
+        };
+    }
+
+    function setOpen(open) {
+        if (fading) { fading.forEach(function (a) { a.onfinish = null; a.cancel(); }); fading = null; }
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        document.body.style.overflow = open ? 'hidden' : '';
+        var animate = !reduceMotion.matches && !!panel.animate;
+        if (open) {
+            swap(true);
+            if (animate) fade(true);
+        } else if (animate && root.classList.contains('open')) {
+            fade(false, function () { swap(false); });
+        } else {
+            swap(false);
+        }
     }
 
     toggle.addEventListener('click', function () {
@@ -96,6 +126,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     // Close the menu as you leave through one of its links, so going back to this page doesn't land
     // you on the open menu (browsers restore the page exactly as it was). Also close it on any restore.
     function closeQuietly() {
+        if (fading) { fading.forEach(function (a) { a.onfinish = null; a.cancel(); }); fading = null; }
         root.classList.remove('open');
         toggle.setAttribute('aria-expanded', 'false');
         document.body.style.overflow = '';
