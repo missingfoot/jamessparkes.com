@@ -2,7 +2,7 @@
 
 /* Corners on every image and video: case studies, galleries, the viewer, blog posts and cover images.
    Change it here and everything follows. */
-:root { --media-radius: 12px; }
+:root { --media-radius: 8px; }
 
 /* ─── Fonts ─────────────────────────────────────────────── */
 @font-face {
@@ -1106,7 +1106,7 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 }
 
 /* ─── Galleries ──────────────────────────────────────────────
-   One style everywhere: a sideways strip of images with 12px corners and 8px gaps.
+   One style everywhere: a sideways strip of images with rounded corners (--media-radius) and 8px gaps.
    Desktop and tablet: fixed-height images; drag (or swipe on iPad) to scroll, click to open the viewer.
    Phones: one image per view, the width of the text column and lined up with it, snapping, with dots
    underneath; the viewer doesn't open (lightbox.js), you just swipe the strip.
