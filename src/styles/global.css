@@ -2570,3 +2570,36 @@ html:has(.nav-mobile.open) .contents-picker {
 /* While the menu is open, the hidden back / back-to-top areas mustn't catch taps meant for the menu's buttons */
 html:has(.nav-mobile.open) .back-rail,
 html:has(.nav-mobile.open) .top-rail { pointer-events: none; }
+
+/* Phones: galleries get a small gap, rounded images, snapping, and dots showing there's more to swipe */
+.gallery-dots { display: none; }
+@media (max-width: 767px) {
+    .project-images {
+        gap: 8px;
+        padding-inline: 1rem;
+        scroll-padding-inline: 1rem;
+        scroll-snap-type: x mandatory;
+        margin-bottom: 0.75rem;
+    }
+    .project-thumb {
+        border-radius: 12px;
+        scroll-snap-align: start;
+    }
+    .project-case-study .project-images-inline { margin-bottom: 0.75rem; }
+    .gallery-dots {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 2rem;
+    }
+    .gallery-dots button {
+        width: 6px;
+        height: 6px;
+        padding: 0;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--text) 22%, transparent);
+        transition: width 0.25s, background 0.25s;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .gallery-dots button[aria-current="true"] { width: 18px; background: var(--text); }
+}

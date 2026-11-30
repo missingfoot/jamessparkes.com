@@ -40,6 +40,36 @@ document.addEventListener('DOMContentLoaded', function () {
         }, true);
     });
 
+    // Phones: dots under each multi-image gallery, showing which image you're on and that it scrolls
+    Array.prototype.forEach.call(document.querySelectorAll('.project-images'), function (gallery) {
+        var thumbs = gallery.querySelectorAll('.project-thumb');
+        if (thumbs.length < 2) return;
+        var dots = document.createElement('div');
+        dots.className = 'gallery-dots';
+        dots.setAttribute('aria-label', 'Gallery position');
+        Array.prototype.forEach.call(thumbs, function (thumb, i) {
+            var dot = document.createElement('button');
+            dot.type = 'button';
+            dot.setAttribute('aria-label', 'Image ' + (i + 1) + ' of ' + thumbs.length);
+            dot.addEventListener('click', function () {
+                gallery.scrollTo({ left: thumb.offsetLeft - gallery.offsetLeft - parseFloat(getComputedStyle(gallery).paddingLeft || 0), behavior: 'smooth' });
+            });
+            dots.appendChild(dot);
+        });
+        gallery.insertAdjacentElement('afterend', dots);
+        var buttons = dots.querySelectorAll('button');
+        function sync() {
+            // The current image is the last one whose left edge has reached the start of the strip
+            var start = gallery.getBoundingClientRect().left + 24, current = 0;
+            Array.prototype.forEach.call(thumbs, function (t, i) { if (t.getBoundingClientRect().left <= start) current = i; });
+            if (gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 4) current = thumbs.length - 1;
+            Array.prototype.forEach.call(buttons, function (b, i) { b.setAttribute('aria-current', i === current ? 'true' : 'false'); });
+        }
+        gallery.addEventListener('scroll', sync, { passive: true });
+        window.addEventListener('resize', sync);
+        sync();
+    });
+
     // Fullscreen viewer for inline hero videos — reuses the .lightbox overlay,
     // works even on pages that have no image gallery.
     (function () {
