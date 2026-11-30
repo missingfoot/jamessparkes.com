@@ -6,6 +6,7 @@
 @media (prefers-reduced-motion: reduce) {
     .contents-picker:not([hidden]),
     .contents-rail:not([hidden]) { animation: none; }
-    .contents-picker-chevron,
+    .contents-picker-icon,
+    .contents-picker-close,
     .gallery-dots span { transition: none; }
 }

@@ -62,7 +62,18 @@
         font-size: 13px;
         font-weight: 500;
     }
-    .contents-picker-icon { flex: none; width: 20px; height: 20px; }
+    /* The list icon turns into an X while the list is open: both share one spot and cross-fade */
+    .contents-picker-button { display: grid; place-items: center; }
+    .contents-picker-icon,
+    .contents-picker-close {
+        grid-area: 1 / 1;
+        width: 20px;
+        height: 20px;
+        transition: opacity 0.2s var(--ease-gentle), transform 0.25s var(--ease-snappy);
+    }
+    .contents-picker-close { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+    .contents-picker.is-open .contents-picker-icon { opacity: 0; transform: rotate(90deg) scale(0.6); }
+    .contents-picker.is-open .contents-picker-close { opacity: 1; transform: none; }
     .contents-picker-menu {
         position: absolute;
         top: 100%;
