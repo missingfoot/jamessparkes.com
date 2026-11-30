@@ -122,7 +122,8 @@ body {
     margin: 0 0.75rem 0.75rem;
     padding: 0.85rem;
     border: 1px solid var(--border);
-    border-radius: 14px;
+    /* concentric with the 40px pill buttons inside: their radius (20px) plus the padding */
+    border-radius: calc(20px + 0.85rem);
     background: var(--bg);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 20px rgba(0, 0, 0, 0.07);
 }
