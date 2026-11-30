@@ -690,6 +690,8 @@
                 b.vx = Math.cos(ang) * sp;
                 b.vy = Math.sin(ang) * sp;
                 b.heldDx = 0;
+                // a magnet release is only a burst: the ball drops back to normal speed at its first brick
+                b.boosted = hard;
             });
             if (any && hard) { paddle.punchUntil = 0; paddle.yOff = -22; }
             if (any && state === 'serving') state = 'playing';
@@ -1425,6 +1427,12 @@
                             var k = bricks[j];
                             if (!k.alive) continue;
                             if (b.x + b.r > k.x && b.x - b.r < k.x + k.w && b.y + b.r > k.y && b.y - b.r < k.y + k.h) {
+                                // released from the magnet: the burst ends at the first brick, back to normal pace
+                                if (b.boosted) {
+                                    var bm = Math.hypot(b.vx, b.vy) || 1;
+                                    b.vx = b.vx / bm * speed; b.vy = b.vy / bm * speed;
+                                    b.boosted = false;
+                                }
                                 if (timers.fire) {
                                     // fireball: melt straight through, no bounce
                                     var kcx = k.x + k.w / 2, kcy = k.y + k.h / 2;
