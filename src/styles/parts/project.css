@@ -195,6 +195,16 @@
     margin-top: 4rem;
     margin-bottom: 0.5rem;
 }
+/* Personal pages written with ### sections render them as <h2> (components/headings/): same look as h3 / h4 */
+.project-case-study h2.as-h3,
+.project-case-study h3.as-h4 {
+    margin-top: 4rem;
+    margin-bottom: 0.5rem;
+    padding-top: 0;
+    border-top: none;
+}
+.project-case-study h2.as-h3 { font-size: 18px; line-height: 1.4; }
+.project-case-study h3.as-h4 { font-size: 1em; font-weight: bold; line-height: inherit; }
 /* On pages split into sections (h2), subheadings inside a section (Why / What I did / Result)
    sit closer together, and one straight after the section heading sits right under it */
 .project-case-study h2 ~ h3 {

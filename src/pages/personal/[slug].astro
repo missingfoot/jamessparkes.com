@@ -1,6 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
 import ProjectLayout from '../../components/ProjectLayout.astro';
+import SectionH2 from '../../components/headings/SectionH2.astro';
+import SectionH3 from '../../components/headings/SectionH3.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => data.visible && data.category === 'personal');
@@ -12,6 +14,8 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content, headings } = await render(project);
+// Pages written with ### sections (no ##) render them as <h2>, so heading levels don't skip; they look the same
+const headingComponents = headings.some((h) => h.depth === 2) ? {} : { h3: SectionH2, h4: SectionH3 };
 ---
 <ProjectLayout
   headings={headings}
@@ -26,5 +30,5 @@ const { Content, headings } = await render(project);
   stage={project.data.stage}
   screenRadius={project.data.screenRadius}
 >
-  <Content />
+  <Content components={headingComponents} />
 </ProjectLayout>

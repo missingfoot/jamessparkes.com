@@ -28,10 +28,10 @@ Again, with adjustment layers my workflow has been significantly improved as I c
 
 Here you can see how cumbersome the layers become when using the way I used to do it. Very quickly doing something complex would become overwhelming with multiple layers which probably won’t be named.
 
-![](../../assets/blog/old-way.png)
+![Photoshop layers panel with five ungrouped, duplicated layers for a Milky Way bar edit](../../assets/blog/old-way.png)
 
 With the combination of layer masks and adjustment layers my work can now be completely non-destructive so I can go back at any time and change, remove or add something. Grouping layers is also now required as the adjustment layers build up quickly.
 
-![](../../assets/blog/new-way.png)
+![Photoshop layers panel with one Milky Way Bar group holding masked adjustment layers](../../assets/blog/new-way.png)
 
 Here you can see clearly how much cleaner the layers become, each layer and it’s adjustment layers can be grouped, meaning you only need to name the groups to tell what’s inside them instead of having to name the layers which I would never do. These simple techniques have made my work flow a lot more efficient and and organised so I can get on with editing without worrying about finding everything.

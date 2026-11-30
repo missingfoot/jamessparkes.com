@@ -173,7 +173,18 @@
 
 /* With tabs, the panel heading is redundant and the gap comes from the tabs */
 .has-tabs .timeline-group { margin-top: 2rem; }
-.has-tabs .timeline-header { display: none; }
+/* Tabs replace the Work / Personal headings visually; keep them for screen readers so the cards' h3s sit under an h2 */
+.has-tabs .timeline-header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
 
 .timeline-header {
     font-size: 11px;

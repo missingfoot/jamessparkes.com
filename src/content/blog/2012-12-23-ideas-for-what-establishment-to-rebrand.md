@@ -22,7 +22,7 @@ Vizio After their Rebrand
 
 I decided to look at some of the brands that were big a few years ago but are now relatively over-looked in todays tech market, such as Toshiba who were one of the major players in the late 90′s but are now hardly the first choice for home electronics in todays market dominated by the current big leaders. Another company I looked into was Archos who in a time before the iPad were one of the only companies exploring hand held devices for multimedia consumption but are now not much more than a footnote producing Android tablets that have never really impacted the market like Amazon’s Kindle Fire or Google’s Nexus 7 has.
 
-![compare_hero_ipad_retina](../../assets/blog/compare-hero-ipad-retina.jpeg)
+![Apple iPad, Google Nexus 7 and Amazon Kindle Fire tablets side by side](../../assets/blog/compare-hero-ipad-retina.jpeg)
 
  The iPad, Google Nexus 7 and Amazon’s Kindle Fire
 
@@ -30,11 +30,11 @@ I believe these are prime targets for rebrand and product line overhaul. There w
 
 If I can find a way of doing this then this would be my project of choice as there is a lot I could do with their brand images but it seems unlikely I will be able to as I’m not very experienced with 3D software and it may turn out to be too much effort in producing what is essentially a proof of concept in terms of graphic design.
 
-[![](../../assets/blog/73d85e8c8c3b5c54da5a446b2514fe30.jpg)](http://www.behance.net/gallery/LG-Define/6148491)
+[![LG Define concept, slide 1 of 3, LG logo and lifestyle photo grid, on Behance](../../assets/blog/73d85e8c8c3b5c54da5a446b2514fe30.jpg)](http://www.behance.net/gallery/LG-Define/6148491)
 
-[![](../../assets/blog/ab61b9445df876ae10be06512a74bd00.jpg)](http://www.behance.net/gallery/LG-Define/6148491)
+[![LG Define concept, slide 2 of 3, LG brand book, type guide and stationery, on Behance](../../assets/blog/ab61b9445df876ae10be06512a74bd00.jpg)](http://www.behance.net/gallery/LG-Define/6148491)
 
-[![](../../assets/blog/df12cdc974109cf5975bd6373d96c79b.jpg)](http://www.behance.net/gallery/LG-Define/6148491)
+[![LG Define concept, slide 3 of 3, black LG Define smartphone renders, on Behance](../../assets/blog/df12cdc974109cf5975bd6373d96c79b.jpg)](http://www.behance.net/gallery/LG-Define/6148491)
 
 This leads me to my other idea of branding something like a museum. Museums often have a lot of print based branding and promotional material as it is a lot cheaper than other mediums. One particular museum that has a branding issue is Bletchley Park. This is a fascinating part of both the countries history and scientific innovation, however it’s branding is very dated and could be brought out into the public eye through the use of effective design.
 
@@ -46,19 +46,19 @@ I then started looking at slightly more corporate branding design challenges and
 
 The current Saudia website / branding
 
-![7c89cf0692db4fbba646fd6b221839c0](../../assets/blog/7c89cf0692db4fbba646fd6b221839c0-500x540.jpeg)
+![Leaders stationery set in sky blue with a looping aeroplane trail motif](../../assets/blog/7c89cf0692db4fbba646fd6b221839c0-500x540.jpeg)
 
-![182e79f1a937ffc568f9bc9c5b136c50](../../assets/blog/182e79f1a937ffc568f9bc9c5b136c50-500x722.jpeg)
+![Al Adba Advocates stationery in navy with large gold Arabic calligraphy](../../assets/blog/182e79f1a937ffc568f9bc9c5b136c50-500x722.jpeg)
 
-![332b6a93d4eb958724adc3eb124199cc](../../assets/blog/332b6a93d4eb958724adc3eb124199cc-500x595.jpeg)
+![Al Gharabally stationery in deep maroon with large Arabic calligraphy](../../assets/blog/332b6a93d4eb958724adc3eb124199cc-500x595.jpeg)
 
-![798cdea126b82cf19b1708a7a1c10456](../../assets/blog/798cdea126b82cf19b1708a7a1c10456-500x333.jpeg)
+![Gold foil calligraphic wing emblem on dark textured paper](../../assets/blog/798cdea126b82cf19b1708a7a1c10456-500x333.jpeg)
 
-![4637acb668e23773b58a5e986b806ef4](../../assets/blog/4637acb668e23773b58a5e986b806ef4-500x333.jpeg)
+![Al Gharabally logo, maroon Arabic calligraphy above the company name](../../assets/blog/4637acb668e23773b58a5e986b806ef4-500x333.jpeg)
 
-![57527e306a8bdd9f412f354992305f67](../../assets/blog/57527e306a8bdd9f412f354992305f67-500x333.jpeg)
+![Al Adba Advocates logo, gold Arabic calligraphy above navy lettering](../../assets/blog/57527e306a8bdd9f412f354992305f67-500x333.jpeg)
 
-![fce3988e8a4d6f19f2bfbd797145863c](../../assets/blog/fce3988e8a4d6f19f2bfbd797145863c-500x333.jpeg)
+![Royal Jet airline logo in gold foil with English and Arabic wordmarks](../../assets/blog/fce3988e8a4d6f19f2bfbd797145863c-500x333.jpeg)
 
 Some interesting use of Arabic Calligraphy in design and airline branding
 

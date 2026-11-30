@@ -80,22 +80,21 @@
     .project-images.plan-drawings .project-thumb img { height: 100%; object-fit: contain; }
     .project-thumb:hover img { opacity: 1; }
 
+    /* A slide count, not buttons (galleries.ts): 6px dots, the current one a wider pill */
     .gallery-dots {
         display: flex;
         justify-content: center;
         gap: 6px;
         margin-bottom: 2rem;
     }
-    .gallery-dots button {
+    .gallery-dots span {
         width: 6px;
         height: 6px;
-        padding: 0;
         border-radius: 999px;
         background: color-mix(in srgb, var(--text) 22%, transparent);
         transition: width 0.25s, background 0.25s;
-        -webkit-tap-highlight-color: transparent;
     }
-    .gallery-dots button[aria-current="true"] { width: 18px; background: var(--text); }
+    .gallery-dots span.is-current { width: 18px; background: var(--text); }
 }
 
 .project-inline-video {
@@ -198,3 +197,30 @@
     .project-inline-video video,
     .project-case-study .stage video { cursor: auto; }
 }
+
+/* Inline videos (InlineVideo.astro): the frame is the video's own box, so its buttons sit on the picture */
+.video-frame { position: relative; }
+.project-inline-video.video-capped .video-frame { display: flex; max-width: 100%; }
+
+/* Pause / play in the corner of a looping video (WCAG 2.2.2): small and quiet, like the viewer's controls */
+.video-toggle {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    opacity: 0.85;
+    transition: opacity 0.15s, background 0.15s;
+}
+.video-toggle:hover, .video-toggle:focus-visible { opacity: 1; background: rgba(0, 0, 0, 0.7); }
+.video-toggle[hidden] { display: none; }
+.video-toggle .video-toggle-play,
+.video-toggle.is-paused .video-toggle-pause { display: none; }
+.video-toggle.is-paused .video-toggle-play { display: block; }

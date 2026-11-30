@@ -1,7 +1,7 @@
 // Gallery strips (.project-images): the sideways rows of images in case studies.
 // Desktop: drag to scroll. Phones: swipe, dots underneath, and swiping past the last image glides back to the first.
 // Clicking an image to open it full screen is handled by viewer.ts.
-import { scrollBehavior } from './ui';
+import { isPhone, onChange, phoneQuery, scrollBehavior } from './ui';
 
 const galleries = [...document.querySelectorAll<HTMLElement>('.project-images')];
 
@@ -22,9 +22,23 @@ if ('IntersectionObserver' in window) {
 }
 
 for (const gallery of galleries) {
+  labelStrip(gallery);
   enableDrag(gallery);
   addDots(gallery);
   loopAtEnd(gallery);
+}
+
+/** A labelled region. On phones the images don't open anything, so the strip itself is focusable,
+ *  letting keyboard users scroll it with the arrow keys (on larger screens each image is focusable, viewer.ts). */
+function labelStrip(gallery: HTMLElement) {
+  gallery.setAttribute('role', 'region');
+  // Named after the section it's in, so a page with more than one gallery has distinct names
+  const headings = [...document.querySelectorAll<HTMLElement>('.project-case-study h2')];
+  const section = headings.filter((h) => h.compareDocumentPosition(gallery) & Node.DOCUMENT_POSITION_FOLLOWING).pop();
+  gallery.setAttribute('aria-label', section ? `Image gallery: ${section.textContent?.trim()}` : 'Image gallery');
+  const apply = () => (isPhone() ? (gallery.tabIndex = 0) : gallery.removeAttribute('tabindex'));
+  apply();
+  onChange(phoneQuery, apply);
 }
 
 /** Mouse: drag the strip sideways. A drag isn't a click, so it doesn't open the viewer. */
@@ -65,24 +79,16 @@ function enableDrag(gallery: HTMLElement) {
   );
 }
 
-/** Phones: dots under a multi-image gallery, showing which image you're on and that it scrolls (hidden by CSS elsewhere). */
+/** Phones: dots under a multi-image gallery, showing which image you're on and that it scrolls (hidden by CSS elsewhere).
+ *  They're an indicator only, so they aren't tappable and don't need tap-sized spacing. */
 function addDots(gallery: HTMLElement) {
   const thumbs = [...gallery.querySelectorAll<HTMLElement>('.project-thumb')];
   if (thumbs.length < 2) return;
+  // A visual slide count, not a control: hidden from screen readers (the images themselves carry the content)
   const dots = document.createElement('div');
   dots.className = 'gallery-dots';
-  dots.setAttribute('aria-label', 'Gallery position');
-  const buttons = thumbs.map((thumb, i) => {
-    const dot = document.createElement('button');
-    dot.type = 'button';
-    dot.setAttribute('aria-label', `Image ${i + 1} of ${thumbs.length}`);
-    dot.addEventListener('click', () => {
-      const padding = parseFloat(getComputedStyle(gallery).paddingLeft || '0');
-      gallery.scrollTo({ left: thumb.offsetLeft - gallery.offsetLeft - padding, behavior: scrollBehavior() });
-    });
-    dots.appendChild(dot);
-    return dot;
-  });
+  dots.setAttribute('aria-hidden', 'true');
+  const marks = thumbs.map(() => dots.appendChild(document.createElement('span')));
   gallery.insertAdjacentElement('afterend', dots);
 
   const sync = () => {
@@ -93,7 +99,7 @@ function addDots(gallery: HTMLElement) {
       if (t.getBoundingClientRect().left <= start) current = i;
     });
     if (atEnd(gallery)) current = thumbs.length - 1;
-    buttons.forEach((b, i) => b.setAttribute('aria-current', i === current ? 'true' : 'false'));
+    marks.forEach((m, i) => m.classList.toggle('is-current', i === current));
   };
   gallery.addEventListener('scroll', sync, { passive: true });
   window.addEventListener('resize', sync);

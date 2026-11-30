@@ -5,7 +5,7 @@ import NavLinks from './NavLinks.astro';
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 <!-- Desktop sidebar: always visible ≥768px, no toggle, no JS -->
-<aside class="nav-desktop">
+<header class="nav-desktop">
   <a class="nav-identity" href="/" aria-label="James Sparkes, Senior Product Designer: home">
     <div class="nav-name">James Sparkes</div>
     <div class="nav-role">Senior Product Designer</div>
@@ -25,10 +25,10 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     </button>
     <a class="btn btn--md btn--solid btn--block nav-download" href="/james-sparkes-cv.pdf" target="_blank" rel="noopener"><span class="btn-label">Download CV</span></a>
   </div>
-</aside>
+</header>
 
 <!-- Mobile nav: fixed top bar + full-viewport overlay panel, <768px -->
-<div class="nav-mobile" data-mobile-nav>
+<header class="nav-mobile" data-mobile-nav>
   <div class="nav-mobile-bar">
     <a class="nav-identity" href="/" aria-label="James Sparkes, Senior Product Designer: home">
       <div class="nav-name">James Sparkes</div>
@@ -50,7 +50,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
       <svg class="theme-to-light" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
     </span>
   </button>
-</div>
+</header>
 
 <script>
   // Phone main menu: Main menu <-> Close in the bottom dock (BaseLayout.astro) opens this panel.
@@ -101,14 +101,19 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
       };
     };
 
+    // While the menu is open the page underneath is inert: keyboard and screen-reader users stay in the menu
+    const main = document.getElementById('main');
     const setOpen = (open: boolean) => {
       stopFade();
       toggle.setAttribute('aria-expanded', String(open));
       document.body.style.overflow = open ? 'hidden' : '';
+      if (main) main.inert = open;
       const animate = !reducedMotion() && !!panel.animate;
       if (open) {
         swap(true);
         if (animate) fade(true);
+        // Now the panel is showing, move focus into it (to its first link)
+        panel.querySelector<HTMLElement>('a[href]')?.focus({ preventScroll: true });
       } else if (animate && root.classList.contains('open')) {
         fade(false, () => swap(false));
       } else {
@@ -117,6 +122,12 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     };
 
     toggle.addEventListener('click', () => setOpen(!isOpen()));
+    // Escape closes it and puts focus back on the Main menu button
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !isOpen()) return;
+      setOpen(false);
+      toggle.focus();
+    });
     // Tap outside the panel's content (on the panel's own background) closes it
     panel.addEventListener('click', (e) => { if (e.target === panel) setOpen(false); });
 
@@ -127,6 +138,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
       root.classList.remove('open');
       toggle.setAttribute('aria-expanded', 'false');
       document.body.style.overflow = '';
+      if (main) main.inert = false;
     };
     panel.querySelectorAll('a[href]').forEach((a) => a.addEventListener('click', closeQuietly));
     window.addEventListener('pageshow', (e) => { if (e.persisted) closeQuietly(); });

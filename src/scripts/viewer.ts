@@ -3,7 +3,7 @@
 // - Gallery images: arrows, keys, one image per wheel or trackpad gesture, and on touch screens a carousel
 //   swipe (the neighbouring images slide in with your finger) or a swipe down to close.
 // - Inline videos: open in the same overlay, playing from the start.
-import { ease, isPhone, reducedMotion } from './ui';
+import { ease, isPhone, onChange, phoneQuery, reducedMotion } from './ui';
 
 const icon = (paths: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
@@ -15,10 +15,54 @@ function makeOverlay(label: string, html: string) {
   const overlay = document.createElement('div');
   overlay.className = 'lightbox';
   overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
   overlay.setAttribute('aria-label', label);
   overlay.innerHTML = html;
   document.body.appendChild(overlay);
   return overlay;
+}
+
+// Keyboard and screen readers: opening moves focus into the viewer, Tab stays inside it,
+// and closing puts focus back on whatever opened it
+function dialogFocus(overlay: HTMLElement) {
+  let opener: HTMLElement | null = null;
+  const buttons = () => [...overlay.querySelectorAll<HTMLButtonElement>('button')].filter((b) => b.offsetParent);
+  overlay.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const list = buttons();
+    if (!list.length) return;
+    const first = list[0], last = list[list.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  return {
+    opened() {
+      opener = document.activeElement as HTMLElement | null;
+      overlay.querySelector<HTMLButtonElement>('[data-lb-close]')?.focus({ preventScroll: true });
+    },
+    closed() {
+      opener?.focus({ preventScroll: true });
+      opener = null;
+    },
+  };
+}
+
+// Tablets and desktop: things that open the viewer can be reached and opened from the keyboard.
+// On phones they don't open it, so they stay out of the tab order.
+function keyboardOpener(el: HTMLElement, label: string, open: () => void, role = 'button') {
+  const apply = () => {
+    if (isPhone()) { el.removeAttribute('tabindex'); if (role) el.removeAttribute('role'); el.removeAttribute('aria-label'); return; }
+    el.tabIndex = 0;
+    if (role) el.setAttribute('role', role);
+    el.setAttribute('aria-label', label);
+  };
+  apply();
+  onChange(phoneQuery, apply);
+  el.addEventListener('keydown', (e) => {
+    if (isPhone() || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    open();
+  });
 }
 
 videoViewer();
@@ -34,6 +78,7 @@ function videoViewer() {
       `<button type="button" class="lightbox-btn lightbox-close" data-lb-close aria-label="Close">${iconClose}</button>`,
   );
   const video = overlay.querySelector('video')!;
+  const focus = dialogFocus(overlay);
 
   // Set only the width to the video's fitted width; height stays auto so the box keeps the video's
   // aspect ratio exactly (no letterbox, no stretch), which puts the rounded corners on the picture's own edges.
@@ -57,14 +102,20 @@ function videoViewer() {
     video.currentTime = 0;
     video.play().catch(() => {});
     size();
+    focus.opened();
   };
   const close = () => {
     overlay.classList.remove('open');
     document.body.style.overflow = '';
     video.pause();
+    focus.closed();
   };
 
-  videos.forEach((v) => v.addEventListener('click', () => { if (!isPhone()) open(v); }));
+  videos.forEach((v) => {
+    v.addEventListener('click', () => { if (!isPhone()) open(v); });
+    // A <video> keeps its own role; it just becomes focusable, and Enter opens it full screen
+    keyboardOpener(v, `${v.getAttribute('aria-label') ?? 'Video'}: press Enter to watch full screen`, () => open(v), '');
+  });
   overlay.querySelector('[data-lb-close]')!.addEventListener('click', (e) => {
     e.stopPropagation();
     close();
@@ -98,6 +149,8 @@ function imageViewer() {
   );
   const img = overlay.querySelector<HTMLImageElement>('.lightbox-img')!;
   const counter = overlay.querySelector<HTMLElement>('.lightbox-counter')!;
+  counter.setAttribute('aria-live', 'polite'); // screen readers hear "3 / 10" as you step through
+  const focus = dialogFocus(overlay);
 
   const wrap = (i: number) => ((i % images.length) + images.length) % images.length;
   const show = (index: number) => {
@@ -128,10 +181,12 @@ function imageViewer() {
     show(index);
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
+    focus.opened();
   };
   const close = () => {
     overlay.classList.remove('open');
     document.body.style.overflow = '';
+    focus.closed();
   };
 
   for (const gallery of galleries) {
@@ -140,12 +195,13 @@ function imageViewer() {
       const im = thumb.querySelector('img')!;
       return { src: im.currentSrc || im.src, alt: im.alt };
     });
-    thumbs.forEach((thumb, i) =>
+    thumbs.forEach((thumb, i) => {
       thumb.addEventListener('click', () => {
         if (isPhone()) return; // phones swipe the strip itself; the viewer is for tablets and desktop
         open(set, i);
-      }),
-    );
+      });
+      keyboardOpener(thumb, `Open image ${i + 1} of ${set.length}: ${set[i].alt}`, () => open(set, i));
+    });
   }
 
   const button = (name: string) => overlay.querySelector<HTMLButtonElement>(`[data-lb-${name}]`)!;
