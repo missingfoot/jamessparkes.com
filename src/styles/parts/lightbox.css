@@ -1,4 +1,4 @@
-/* styles/parts/lightbox.css: Full-screen viewer for gallery images and videos (lightbox.js) */
+/* styles/parts/lightbox.css: Full-screen viewer for gallery images and videos (scripts/viewer.ts) */
 
 .lightbox {
     position: fixed;

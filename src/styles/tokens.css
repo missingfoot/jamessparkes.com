@@ -35,7 +35,7 @@
     /* Shadows: floating round buttons and the dock; screenshots lifted off their stage */
     --shadow-float: 0 4px 20px rgba(0, 0, 0, 0.35);
     --shadow-media: 0 2px 6px rgba(20, 30, 45, 0.08), 0 12px 32px rgba(20, 30, 45, 0.16);
-    /* Motion. Scripts read these too (src/scripts/motion.ts), so CSS and JS animations match.
+    /* Motion. Scripts read these too (src/scripts/ui.ts), so CSS and JS animations match.
        snappy: buttons and labels; gentle: things fading or unrolling in; exit: things leaving */
     --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
     --ease-gentle: cubic-bezier(0.25, 0.1, 0.25, 1);

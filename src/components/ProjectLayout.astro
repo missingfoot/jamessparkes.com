@@ -146,8 +146,13 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     </button>
   </div>
 
-  <script slot="scripts" src="/js/lightbox.js" defer></script>
 </BaseLayout>
+
+<script>
+  // Gallery strips and the full-screen viewer (bundled by Astro)
+  import '../scripts/galleries';
+  import '../scripts/viewer';
+</script>
 
 <script>
   // Back: return to wherever you came from on this site (keeps the About page's scroll and tab),

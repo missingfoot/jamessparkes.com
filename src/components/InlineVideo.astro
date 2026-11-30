@@ -32,7 +32,7 @@ const posterSrc = poster.src;
 <script>
   // Play each video only while it's on (or about to come on) screen, so a page with
   // several clips doesn't download all of them up front. They're short, silent loops that
-  // show the work, so they autoplay for everyone; clicking one opens it full screen (lightbox.js).
+  // show the work, so they autoplay for everyone; clicking one opens it full screen (scripts/viewer.ts).
   // When a video can't autoplay, it shows a play button to start it instead: the browser blocked
   // autoplay (e.g. iOS Low Power Mode), or data saver is on, so big files aren't downloaded unasked.
   const videos = [...document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]')];

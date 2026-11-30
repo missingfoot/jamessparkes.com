@@ -1,0 +1,32 @@
+// Shared helpers for the site's scripts: the phone breakpoint and motion settings,
+// kept in step with the CSS (styles/tokens.css and the 767px breakpoint in styles/parts/).
+
+const phoneQuery = window.matchMedia('(max-width: 767px)');
+const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/** Phone layout: the width where the CSS switches to the phone design. */
+export const isPhone = () => phoneQuery.matches;
+
+/** The visitor asked for less motion (Reduce Motion): change things in place, don't animate them. */
+export const reducedMotion = () => reduceQuery.matches;
+
+/** For scrollTo / scrollIntoView: smooth, unless the visitor asked for less motion. */
+export const scrollBehavior = (): ScrollBehavior => (reduceQuery.matches ? 'auto' : 'smooth');
+
+const fallback = {
+  snappy: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+  gentle: 'cubic-bezier(0.25, 0.1, 0.25, 1)',
+  exit: 'cubic-bezier(0.4, 0, 0.6, 1)',
+} as const;
+
+/** The easing curves from tokens.css (--ease-snappy, --ease-gentle, --ease-exit), so scripted and CSS animations match.
+ *  snappy: buttons and labels; gentle: things fading or unrolling in; exit: things leaving. */
+export function ease(name: keyof typeof fallback): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(`--ease-${name}`).trim() || fallback[name];
+}
+
+/** Calls fn when the media query starts or stops matching (older Safari only has addListener). */
+export function onChange(query: MediaQueryList, fn: () => void) {
+  if (query.addEventListener) query.addEventListener('change', fn);
+  else query.addListener(fn);
+}
