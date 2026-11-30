@@ -128,8 +128,8 @@ a.nav-identity {
     background: linear-gradient(to bottom, color-mix(in srgb, var(--kind-bg), #fff 45%), var(--kind-bg));
     border: 1px solid var(--kind-edge);
     border-radius: 4px;
-    /* Even padding centres the capitals: JetBrains Mono already sits a little low in its line box,
-       so the old 3px top / 2px bottom left about 1px more space above the text than below */
+    /* Even padding: JetBrains Mono has about as much room above its capitals as below its baseline,
+       so equal top and bottom padding centres the text (3px top / 2px bottom looked top-heavy) */
     padding: 2.5px 5px;
 }
 .kind-game { --kind-bg: #dcebd6; --kind-fg: #245019; --kind-edge: #b4d2a8; }
