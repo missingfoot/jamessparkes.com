@@ -4,8 +4,10 @@ import { getCollection } from 'astro:content';
 
 export interface Props {
   currentPath: string;
+  // The phone menu has room for every project, so it shows the full list without "Show more"
+  showAll?: boolean;
 }
-const { currentPath } = Astro.props;
+const { currentPath, showAll = false } = Astro.props;
 
 const projects = (await getCollection('projects', ({ data }) => data.visible)).sort(
   (a, b) => a.data.order - b.data.order
@@ -14,7 +16,7 @@ const workProjects = projects.filter((project) => project.data.category === 'wor
 const personalProjects = projects.filter((project) => project.data.category === 'personal');
 // Only the first few personal projects show; the rest sit behind "Show more".
 // The list starts open when you're on one of the hidden projects, so it stays highlighted.
-const PERSONAL_SHOWN = 5;
+const PERSONAL_SHOWN = showAll ? Infinity : 5;
 const shownPersonal = personalProjects.slice(0, PERSONAL_SHOWN);
 const morePersonal = personalProjects.slice(PERSONAL_SHOWN);
 const onHiddenProject = morePersonal.some((project) => currentPath === `/personal/${project.id}`);

@@ -38,7 +38,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     </a>
   </div>
   <div class="nav-mobile-panel" id="nav-mobile-panel" data-mobile-nav-panel>
-    <NavLinks currentPath={currentPath} />
+    <NavLinks currentPath={currentPath} showAll />
     <div class="nav-actions">
       <button type="button" class="btn btn--md btn--ghost nav-theme-toggle" data-theme-toggle>
         {/* Lucide moon / sun; CSS shows the one for the theme you'd switch to */}
