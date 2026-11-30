@@ -1628,11 +1628,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
     color: var(--accent-key);
 }
 
-/* ─── Mobile floating download button ───────────────────── */
-.mobile-download-cv {
-    display: none;
-}
-
 /* ─── Selection highlight ────────────────────────────────── */
 ::selection {
     background: var(--active-bg);
@@ -1729,17 +1724,6 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 
     .nav-download {
         display: none;
-    }
-
-    /* Floating pill (Download CV, or Filter on the blog): looks come from .btn .btn--solid */
-    .mobile-download-cv {
-        display: flex;
-        position: fixed;
-        bottom: 1.25rem;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 15;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
     }
 
     .content {
