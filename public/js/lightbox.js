@@ -212,7 +212,67 @@ document.addEventListener('DOMContentLoaded', function () {
         close();
     });
 
+    // Touch: swipe left or right to change image, swipe down to close. The image follows your finger.
+    var touch = null, dragged = false;
+    var easeOut = 'transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s';
+    function setDrag(x, y, fade) {
+        img.style.transform = 'translate(' + x + 'px, ' + y + 'px)' + (y > 0 ? ' scale(' + Math.max(0.85, 1 - y / 1200) + ')' : '');
+        overlay.style.backgroundColor = fade == null ? '' : 'color-mix(in srgb, var(--bg) ' + Math.round(75 * fade) + '%, transparent)';
+    }
+    function resetDrag(animate) {
+        img.style.transition = animate ? easeOut : '';
+        setDrag(0, 0, null);
+        img.style.opacity = '';
+    }
+    overlay.addEventListener('touchstart', function (e) {
+        if (e.touches.length !== 1 || e.target.closest('.lightbox-btn')) return;
+        var t = e.touches[0];
+        touch = { x: t.clientX, y: t.clientY, time: Date.now(), axis: null, dx: 0, dy: 0 };
+        dragged = false;
+        img.style.transition = '';
+    }, { passive: true });
+    overlay.addEventListener('touchmove', function (e) {
+        if (!touch) return;
+        var t = e.touches[0];
+        touch.dx = t.clientX - touch.x;
+        touch.dy = t.clientY - touch.y;
+        if (!touch.axis && Math.abs(touch.dx) + Math.abs(touch.dy) > 10) {
+            touch.axis = Math.abs(touch.dx) > Math.abs(touch.dy) ? 'x' : 'y';
+        }
+        if (!touch.axis) return;
+        dragged = true;
+        e.preventDefault();
+        if (touch.axis === 'x' && images.length > 1) setDrag(touch.dx, 0, null);
+        else if (touch.axis === 'y' && touch.dy > 0) setDrag(0, touch.dy, Math.max(0, 1 - touch.dy / 400));
+    }, { passive: false });
+    overlay.addEventListener('touchend', function () {
+        if (!touch) return;
+        var t = touch; touch = null;
+        var fast = Date.now() - t.time < 250;
+        if (t.axis === 'x' && images.length > 1 && (Math.abs(t.dx) > 60 || (fast && Math.abs(t.dx) > 25))) {
+            // Slide the current image off, then bring the next one in from the other side
+            var dir = t.dx < 0 ? 1 : -1;
+            img.style.transition = easeOut;
+            img.style.transform = 'translateX(' + (-dir * window.innerWidth) + 'px)';
+            img.style.opacity = '0';
+            setTimeout(function () {
+                img.style.transition = '';
+                show(current + dir);
+                img.style.transform = 'translateX(' + (dir * window.innerWidth * 0.3) + 'px)';
+                requestAnimationFrame(function () { requestAnimationFrame(function () { resetDrag(true); }); });
+            }, 200);
+        } else if (t.axis === 'y' && (t.dy > 110 || (fast && t.dy > 40))) {
+            img.style.transition = easeOut;
+            img.style.transform = 'translateY(' + window.innerHeight * 0.6 + 'px) scale(0.85)';
+            img.style.opacity = '0';
+            setTimeout(function () { close(); resetDrag(false); overlay.style.backgroundColor = ''; }, 220);
+        } else {
+            resetDrag(true);
+        }
+    });
+
     overlay.addEventListener('click', function (e) {
+        if (dragged) { dragged = false; return; }   // a swipe isn't a tap
         if (e.target === overlay || e.target === img) close();
     });
 

@@ -1159,6 +1159,8 @@ html:has(.contact-dialog[open]) { overflow: hidden; }
 .lightbox.open {
     display: flex;
 }
+/* The viewer handles touch itself (swipe to change image or close), so the page underneath doesn't scroll or zoom */
+.lightbox { touch-action: none; }
 
 .lightbox-img {
     max-width: 100vw;
