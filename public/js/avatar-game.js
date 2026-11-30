@@ -1891,9 +1891,17 @@
             // controls hint, top-right
             ctx.textAlign = 'right';
             ctx.font = '600 11px "JetBrains Mono", ui-monospace, monospace';
-            ctx.globalAlpha = 0.7;
-            ctx.fillText(touch ? 'TAP HERE TO QUIT' : 'ESC TO PAUSE  ·  Q TO QUIT', W - 16, 17);
-            ctx.globalAlpha = 1;
+            if (touch) {
+                // touch: a plain, bright QUIT (the whole top-right corner is the tap target, see hitClose)
+                ctx.fillStyle = '#fff';
+                ctx.font = '700 13px "JetBrains Mono", ui-monospace, monospace';
+                ctx.fillText('QUIT', W - 16, 17);
+                ctx.fillStyle = fg;
+            } else {
+                ctx.globalAlpha = 0.7;
+                ctx.fillText('ESC TO PAUSE  ·  Q TO QUIT', W - 16, 17);
+                ctx.globalAlpha = 1;
+            }
             ctx.font = '600 13px "JetBrains Mono", ui-monospace, monospace';
 
             {
