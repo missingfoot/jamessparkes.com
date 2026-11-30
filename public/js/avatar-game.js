@@ -936,19 +936,20 @@
             var q = quitPill();
             ctx.fillStyle = fg;
             rrect(q.x, q.y, q.w, q.h, q.h / 2); ctx.fill();
-            // label then an X, centred together like the site's buttons (label + icon on the right)
-            ctx.font = '600 14px "JetBrains Mono", ui-monospace, monospace';
+            // matches the CV button it covers: 500 14px label, a 22px icon box 6px after it,
+            // and the X drawn like a Lucide icon (lines 6 to 18 of 24, stroke 2 of 24)
+            ctx.font = '500 14px "JetBrains Mono", ui-monospace, monospace';
             ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-            var label = 'Quit', icon = 14, gap = 8;
-            var tw = ctx.measureText(label).width, total = tw + gap + icon;
+            var label = 'Quit', box = 22, gap = 6;
+            var tw = ctx.measureText(label).width, total = tw + gap + box;
             var x0 = q.x + (q.w - total) / 2, cy = q.y + q.h / 2;
             ctx.fillStyle = bg;
             ctx.fillText(label, x0, cy + 1);
-            var ix = x0 + tw + gap, s2 = icon / 2;
-            ctx.strokeStyle = bg; ctx.lineWidth = 2; ctx.lineCap = 'round';
+            var k = box / 24, bx = x0 + tw + gap, by = cy - box / 2;
+            ctx.strokeStyle = bg; ctx.lineWidth = 2 * k; ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(ix, cy - s2); ctx.lineTo(ix + icon, cy + s2);
-            ctx.moveTo(ix + icon, cy - s2); ctx.lineTo(ix, cy + s2);
+            ctx.moveTo(bx + 6 * k, by + 6 * k); ctx.lineTo(bx + 18 * k, by + 18 * k);
+            ctx.moveTo(bx + 18 * k, by + 6 * k); ctx.lineTo(bx + 6 * k, by + 18 * k);
             ctx.stroke();
             ctx.lineCap = 'butt';
         }
