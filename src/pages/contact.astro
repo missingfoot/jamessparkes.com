@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BackButton from '../components/BackButton.astro';
+import ContactForm from '../components/ContactForm.astro';
+import ContactSent from '../components/ContactSent.astro';
+---
+<BaseLayout
+  title="Contact — James Sparkes, Senior Product Designer, London"
+  description="Get in touch with James Sparkes, a senior product designer in London, about a role, a project or a collaboration."
+  path="/contact"
+>
+  <BackButton />
+  <div class="contact-view">
+    <h1 class="contact-title">Let's work together</h1>
+    <p class="contact-intro">Hiring or have a project? Tell me about it.</p>
+    <ContactForm />
+    <ContactSent hidden />
+  </div>
+</BaseLayout>

@@ -110,6 +110,7 @@ a.nav-identity {
 }
 
 .nav-item-kind {
+    position: relative;   /* keeps the hidden ", " for screen readers inside the item, not the page */
     display: flex;
     align-items: center;
     justify-content: space-between;

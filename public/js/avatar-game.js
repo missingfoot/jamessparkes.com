@@ -1,11 +1,11 @@
 // js/avatar-game.js
-// Click the About avatar once  -> it bounces around like the old DVD logo.
-// Click it again while it's loose -> the page text fades out, the avatar
-//   shrinks into a ball, and it becomes a game:
-//     desktop -> a DX-Ball style brick breaker with powerups, lives, score
-//     mobile  -> a simple keep-it-up rally: no bricks, the ball speeds up a
-//                little on every paddle hit, and the score counts paddle hits
-// Esc or the on-screen  x  leaves the game and drops the avatar back home.
+// Click the About avatar -> the page text fades out, the avatar shrinks into a ball,
+//   and it becomes a game:
+//     a DX-Ball style brick breaker with powerups, lives and score. The same
+//     game on every screen: on phones the paddle follows your finger, a tap
+//     serves or jabs, holding fires the laser, and the board fits the width.
+// Esc (or tapping QUIT, top right, on touch screens) leaves the game and drops
+// the avatar back home.
 // Best score is remembered for the browser session.
 
 (function () {
@@ -13,8 +13,7 @@
     if (!avatar) return;
 
     var FADE_SELECTOR = '.about-view .about-bio, .about-view .about-links, .about-view .timeline-group, .about-view .about-bubble, .about-view .about-online';
-    var mode = 'idle'; // 'idle' | 'dvd' | 'game'
-    var placeholder = null;
+    var mode = 'idle'; // 'idle' | 'game'
 
     function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
     function cssVar(name, fallback) {
@@ -434,60 +433,14 @@
         };
     })();
 
-    // Placeholder keeps the layout from collapsing while the avatar is loose.
-    function detachAvatar() {
-        var r = avatar.getBoundingClientRect();
-        placeholder = document.createElement('div');
-        placeholder.style.width = r.width + 'px';
-        placeholder.style.height = r.height + 'px';
-        placeholder.style.marginBottom = getComputedStyle(avatar).marginBottom;
-        avatar.parentNode.insertBefore(placeholder, avatar);
-        avatar.style.position = 'fixed';
-        avatar.style.left = '0';
-        avatar.style.top = '0';
-        avatar.style.margin = '0';
-        avatar.style.zIndex = '100000';
-        avatar.style.willChange = 'transform';
-        return r;
-    }
-    function homeAvatar() {
-        if (placeholder && placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
-        placeholder = null;
-        avatar.style.cssText = '';
-    }
-
-    // ---------------------------------------------------------------- DVD mode
-    var dvd = (function () {
-        var raf = null, x = 0, y = 0, vx = 0, vy = 0, w = 0, h = 0;
-
-        function start() {
-            var r = detachAvatar();
-            w = r.width; h = r.height; x = r.left; y = r.top;
-            // always launch on a roughly-45° diagonal (45° ± 15°), random quadrant
-            var sp = 3.4, a = Math.PI / 4 + (Math.random() - 0.5) * (Math.PI / 6);
-            vx = Math.cos(a) * sp * (Math.random() < 0.5 ? -1 : 1);
-            vy = Math.sin(a) * sp * (Math.random() < 0.5 ? -1 : 1);
-            loop();
-        }
-        function stop() { if (raf) cancelAnimationFrame(raf); raf = null; }
-        function loop() {
-            x += vx; y += vy;
-            var mx = window.innerWidth - w, my = window.innerHeight - h;
-            if (x <= 0) { x = 0; vx = Math.abs(vx); }
-            else if (x >= mx) { x = mx; vx = -Math.abs(vx); }
-            if (y <= 0) { y = 0; vy = Math.abs(vy); }
-            else if (y >= my) { y = my; vy = -Math.abs(vy); }
-            avatar.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
-            raf = requestAnimationFrame(loop);
-        }
-        return { start: start, stop: stop };
-    })();
+    // Put the avatar back after the game (it hides it while the ball is in play)
+    function homeAvatar() { avatar.style.cssText = ''; }
 
     // ---------------------------------------------------------------- the game
     var game = (function () {
         var canvas, ctx, raf, startTimer, W, H, dpr;
         var state;          // 'entering' | 'serving' | 'playing' | 'paused' | 'won' | 'lost'
-        var simple = false; // mobile rally mode
+        var touch = false; // a touch screen: only changes the on-screen wording (tap, not click / Esc)
         var bricks, balls, paddle, powerups, bullets, particles;
         var score, best, lives, level, speed, baseSpeed, tEnter, lastFire, lastBoost, bombArmed;
         var brickStep, brickW, brickBW, brickBH, brickSprites = {};
@@ -505,15 +458,15 @@
 
         var COLORS = ['#e5484d', '#f76808', '#ffb224', '#46a758', '#0091ff', '#8e4ec6'];
         // legend / drop pool order: good ones first, hazards last
-        var PU_LIST = ['multi', 'wide', 'slow', 'laser', 'magnet', 'fire', 'zap', 'bomb', 'life', 'shrink', 'fast', 'descend'];
+        var PU_LIST = ['multi', 'wide', 'laser', 'magnet', 'fire', 'zap', 'bomb', 'life', 'shrink', 'fast', 'descend'];
         var PU_BAD = { descend: 1, shrink: 1, fast: 1 };
         var PU_COLOR = {
-            multi: '#0091ff', wide: '#46a758', slow: '#ffb224', laser: '#8e4ec6', magnet: '#00a8e8',
+            multi: '#0091ff', wide: '#46a758', laser: '#8e4ec6', magnet: '#00a8e8',
             fire: '#f76808', zap: '#12a594', bomb: '#eab308', life: '#30a46c',
             shrink: '#c2183b', fast: '#ff4d6d', descend: '#e5484d'
         };
         var PU_NAME = {
-            multi: 'Split Ball', wide: 'Expand Paddle', slow: 'Slow Ball', laser: 'Laser Paddle',
+            multi: 'Split Ball', wide: 'Expand Paddle', laser: 'Laser Paddle',
             magnet: 'Grab Paddle', fire: 'Fire Ball', zap: 'Zap Bricks', bomb: 'Exploding',
             life: 'Extra Life', shrink: 'Shrink Paddle', fast: 'Fast Ball', descend: 'Falling Bricks'
         };
@@ -521,9 +474,15 @@
         function on(t, ev, fn, opts) { t.addEventListener(ev, fn, opts); listeners.push([t, ev, fn, opts]); }
         function offAll() { listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2], l[3]); }); listeners = []; }
 
-        function bestKey() { return simple ? 'avatarRallyBest' : 'avatarBreakerBest'; }
+        function bestKey() { return 'avatarBreakerBest'; }
         function loadBest() { try { return parseInt(sessionStorage.getItem(bestKey()) || '0', 10) || 0; } catch (e) { return 0; } }
         function saveBest(v) { try { sessionStorage.setItem(bestKey(), String(v)); } catch (e) {} }
+
+        // Touch screens: the paddle sits higher, with a round handle below it for your thumb, so your
+        // finger never covers the paddle. The handle sits above the round mute button in the corner.
+        var HANDLE_R = 22;
+        function paddleY() { return touch ? H - 176 : H - 54; }
+        function handleY() { return H - 100; }   // clear of the round mute button in the bottom-right corner
 
         function resize() {
             dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -531,7 +490,7 @@
             canvas.width = W * dpr; canvas.height = H * dpr;
             canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            if (paddle) paddle.y = H - 54;
+            if (paddle) paddle.y = paddleY();
         }
 
         // Each layout returns a per-cell code for an r x c grid:
@@ -586,7 +545,6 @@
 
         function makeBricks() {
             bricks = [];
-            if (simple) return;
             var pad = 4, top = 84, bh = 28;
             brickStep = bh + pad;
             var cols = clamp(Math.round((W - 24) / 46), 8, 20);
@@ -597,7 +555,9 @@
             brickW = bw + pad;
             brickBW = bw; brickBH = bh; brickSprites = {}; // sprite cache, keyed per colour/hp
             var left = 12;
-            var layout = LAYOUTS[(Math.random() * LAYOUTS.length) | 0];
+            // phones are too narrow for shaped patterns (columns, diamonds, arches leave a few bricks a row):
+            // always the solid block there; wider screens get a random pattern
+            var layout = W < 560 ? LAYOUTS[0] : LAYOUTS[(Math.random() * LAYOUTS.length) | 0];
             var m = layout(rows, cols);
             var cells = {};
             for (var r = 0; r < rows; r++) {
@@ -683,17 +643,9 @@
         // ball spin (radians): friction on each contact kicks it, then it bleeds off
         var SPIN_GAIN = 0.016, SPIN_MAX = 0.34, SPIN_DAMP = 0.985;
 
-        // mobile rally speed, as a multiple of baseSpeed: starts at 1.2x and every
-        // paddle hit adds the same step (1.4x by 5 hits, 1.65x by 10, 2.15x by 20), no cap
-        var RALLY_START = 1.2, RALLY_STEP = 0.05;
-        function rallySpeed(hits) { return baseSpeed * (RALLY_START + RALLY_STEP * (hits - 1)); }
-
         function newBall(x, y, vx, vy) {
-            // simple/mobile mode has no bricks to eyeball the ball against, and
-            // it's viewed at touchscreen distance, so give it a bigger floor/scale
-            var r = simple
-                ? Math.max(16, Math.round(Math.min(W, H) * 0.028))
-                : Math.max(9, Math.round(Math.min(W, H) * 0.016));
+            // a touch screen is held closer and the finger covers some of it: a slightly bigger floor
+            var r = Math.max(touch ? 11 : 9, Math.round(Math.min(W, H) * 0.016));
             return {
                 x: x, y: y, r: r,
                 vx: vx, vy: vy, stuck: false, rot: Math.random() * Math.PI * 2, av: 0
@@ -704,8 +656,8 @@
             balls = [newBall(paddle.x, paddle.y - 16, 0, 0)];
             balls[0].stuck = true;
             balls[0].heldDx = 0;
-            state = simple ? 'serving' : (state === 'entering' ? 'entering' : 'serving');
-            if (!simple && bricksSliding()) state = 'entering';
+            state = state === 'entering' ? 'entering' : 'serving';
+            if (bricksSliding()) state = 'entering';
         }
         function bricksSliding() {
             for (var i = 0; i < bricks.length; i++) if (Math.abs(bricks[i].y - bricks[i].ty) > 0.5) return true;
@@ -727,7 +679,8 @@
                 var ang = -Math.PI / 2 + off * (Math.PI / 3) + (off === 0 ? (Math.random() * 0.4 - 0.2) : 0);
                 var sp = speed;
                 if (hard) {
-                    sp = Math.min(speed * 1.4, baseSpeed * 3.4);
+                    // released from the magnet: fire it off quickly (the same top-speed cap as a punch)
+                    sp = Math.min(speed * 1.9, baseSpeed * 3.4);
                     ang += off * -0.12;
                     for (var pk = 0; pk < 10; pk++) {
                         var pa = -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
@@ -737,6 +690,8 @@
                 b.vx = Math.cos(ang) * sp;
                 b.vy = Math.sin(ang) * sp;
                 b.heldDx = 0;
+                // a magnet release is only a burst: the ball drops back to normal speed at its first brick
+                b.boosted = hard;
             });
             if (any && hard) { paddle.punchUntil = 0; paddle.yOff = -22; }
             if (any && state === 'serving') state = 'playing';
@@ -753,7 +708,7 @@
         // ---- lifecycle
         var savedTheme = null;
         function start() {
-            simple = isMobile();
+            touch = window.matchMedia('(pointer: coarse)').matches || isMobile();
             sfx.resume(); // called directly from the click handler — satisfies autoplay policy
             // the game reads --bg / --text; force dark for the run (without touching
             // the saved preference) since it doesn't read well in light mode
@@ -765,6 +720,8 @@
 
         function begin() {
             startTimer = null;
+            // while playing, a long press mustn't select the page's text behind the game (styles: .breaker-playing)
+            document.documentElement.classList.add('breaker-playing');
             canvas = document.createElement('canvas');
             canvas.className = 'breaker-canvas';
             canvas.style.cssText = 'position:fixed;inset:0;z-index:99999;touch-action:none;cursor:none;';
@@ -772,7 +729,8 @@
             ctx = canvas.getContext('2d');
             resize();
 
-            paddle = { x: W / 2, y: H - 54, w: simple ? 96 : 112, baseW: simple ? 96 : 112, h: 12, yOff: 0, punchUntil: 0 };
+            var pw = W < 560 ? 96 : 112; // a little narrower on phones, where the board is too
+            paddle = { x: W / 2, y: paddleY(), w: pw, baseW: pw, h: 12, yOff: 0, punchUntil: 0 };
             level = 1;
             baseSpeed = levelSpeed();
             best = loadBest();
@@ -791,6 +749,8 @@
             on(window, 'keydown', onKey);
             on(window, 'keyup', onKeyUp);
             on(window, 'resize', resize);
+            if (touch) { addQuitButton(); on(window, 'resize', placeQuitButton); }
+            addMuteButton();
             on(document, 'pointerlockchange', onLock);
 
             loop();
@@ -798,18 +758,18 @@
         }
 
         function levelSpeed() {
-            return Math.max(4.6, Math.min(W, H) * 0.0072) * (1 + (level - 1) * 0.05);
+            return Math.max(5.5, Math.min(W, H) * 0.0086) * (1 + (level - 1) * 0.05);
         }
         function reset() {
             sfx.silenceLoops();
             sfx.startMusic(); // no-op if already playing — restarts it if game-over stopped it
             powerups = []; bullets = []; particles = []; timers = {};
             level = 1;
-            score = 0; lives = simple ? 1 : 3; baseSpeed = levelSpeed(); speed = simple ? rallySpeed(1) : baseSpeed;
+            score = 0; lives = 3; baseSpeed = levelSpeed(); speed = baseSpeed;
             tEnter = 0; lastFire = 0; lastBoost = 0; bombArmed = false; zapFlash = 0;
             paddle.w = paddle.baseW;
             makeBricks();
-            state = simple ? 'serving' : 'entering';
+            state = 'entering';
             serve();
         }
         // after a win: keep the score, bump the difficulty, deal a fresh (harder)
@@ -840,6 +800,10 @@
             locked = false;
             if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
             canvas = null;
+            removeQuitButton();
+            removeMuteButton();
+            document.documentElement.classList.remove('breaker-playing');
+            syncCvLink(false);
             document.querySelectorAll('.breaker-fade').forEach(function (el) { el.classList.remove('breaker-fade'); });
             if (savedTheme != null && savedTheme !== 'dark') {
                 document.documentElement.setAttribute('data-theme', savedTheme);
@@ -882,7 +846,7 @@
         }
         function attemptRelock() {
             relockTimer = null;
-            if (simple || locked) { stopRelock(); return; }
+            if (touch || locked) { stopRelock(); return; }
             if (state !== 'entering' && state !== 'serving' && state !== 'playing') { stopRelock(); return; }
             if (relockAttempts >= 12) { stopRelock(); return; } // ~1.8s of retries, then give up — next click still recaptures it
             relockAttempts++;
@@ -913,7 +877,7 @@
             state = prePauseState || 'playing';
             prePauseState = null;
             sfx.resumeAll();
-            if (!simple) { relockAttempts = 0; attemptRelock(); }
+            if (!touch) { relockAttempts = 0; attemptRelock(); }
         }
         function onMove(e) {
             if (locked && typeof e.movementX === 'number') {
@@ -921,6 +885,9 @@
                 pointerX = paddle.x; pointerY = paddle.y;
                 return;
             }
+            // a touch on one of the game's real buttons or the CV link: leave it alone. Cancelling its
+            // movement would make iPhone Safari drop the tap (a finger always moves a little).
+            if (e.target && e.target.closest && e.target.closest('a, button')) return;
             var p = e.touches && e.touches[0] ? e.touches[0] : e;
             if (p.clientX == null) return;
             if (e.cancelable && e.type.indexOf('touch') === 0) e.preventDefault();
@@ -931,32 +898,123 @@
             var w = Math.min(360, W - 80), h = 58;
             return { x: W / 2 - w / 2, y: H / 2 + 28, w: w, h: h };
         }
+        // A clear way out of the end and pause screens: an outlined QUIT GAME button, plus a solid
+        // PLAY AGAIN on the game-over screen (tapping elsewhere still does what it always did)
+        function endButton(y) {
+            var w = Math.min(360, W - 80), h = 46;   // as wide as the CV prize button, so the stack lines up
+            return { x: W / 2 - w / 2, y: y, w: w, h: h };
+        }
+        function quitButton() {
+            if (state === 'won') { var cb = continueButton(); return endButton(cb.y + cb.h + 12); }
+            if (state === 'lost') { var pa = playAgainButton(); return endButton(pa.y + pa.h + 12); }
+            if (state === 'paused') return endButton(pauseButton(pauseTopY + 66).y + 52 + 40);
+            return null;
+        }
+        function playAgainButton() { return endButton(H / 2 + 20); }
+        function continueButton() { var wb = winButton(); return endButton(wb.y + wb.h + 12); }
+        var pauseTopY = 0; // set by draw(): where the pause screen's stack starts
+        function inBox(b) { return b && pointerX != null && pointerX >= b.x && pointerX <= b.x + b.w && pointerY >= b.y && pointerY <= b.y + b.h; }
+        function drawEndButton(b, label, fg, bg, solid) {
+            var hover = inBox(b);
+            ctx.globalAlpha = hover ? 1 : 0.92;
+            if (solid) { ctx.fillStyle = fg; rrect(b.x, b.y, b.w, b.h, 10); ctx.fill(); }
+            else { ctx.lineWidth = 1.5; ctx.strokeStyle = fg; rrect(b.x + 0.75, b.y + 0.75, b.w - 1.5, b.h - 1.5, 10); ctx.stroke(); }
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = solid ? bg : fg;
+            ctx.font = '700 14px "JetBrains Mono", ui-monospace, monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(label, b.x + b.w / 2, b.y + b.h / 2 + 1);
+            return hover;
+        }
         function downloadCV() {
             try { window.open(CV_URL, '_blank', 'noopener'); } catch (e) {}
         }
         // the "quit" hint text top-right doubles as a tap target (touch has no Esc)
         function hitClose(e) {
             var p = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e;
+            if (touch) return false; // touch screens have the real Quit button (quitButtonEl) instead
             return p.clientX > W - 160 && p.clientY < 32;
         }
-        function muteButton() { return { x: W - 46, y: H - 46, w: 30, h: 30 }; }
-        function hitMute(e) {
-            var p = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e;
-            var b = muteButton();
-            return p.clientX >= b.x && p.clientX <= b.x + b.w && p.clientY >= b.y && p.clientY <= b.y + b.h;
+        // Touch screens: a real Quit button, made from the site's own button classes (the same ones as the
+        // phone bar's CV button), floated above the game exactly where the CV button sits. Being a real
+        // button, its type, padding and icon match the site exactly, and screen readers can reach it.
+        var quitButtonEl = null;
+        function placeQuitButton() {
+            var cv = document.querySelector('.nav-mobile-cv');
+            var r = cv && cv.getBoundingClientRect();
+            quitButtonEl.style.top = (r && r.height ? r.top : 12) + 'px';
+            quitButtonEl.style.right = (r && r.width ? window.innerWidth - r.right : 16) + 'px';
+        }
+        function addQuitButton() {
+            quitButtonEl = document.createElement('button');
+            quitButtonEl.type = 'button';
+            quitButtonEl.className = 'btn btn--solid nav-mobile-cv breaker-quit';
+            quitButtonEl.innerHTML = '<span class="btn-label">Quit</span>' +
+                '<svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+            quitButtonEl.style.cssText = 'position:fixed;z-index:100000;';
+            quitButtonEl.addEventListener('click', function (e) { e.stopPropagation(); exit(); });
+            document.body.appendChild(quitButtonEl);
+            placeQuitButton();
+        }
+        // The gold CV prize is drawn on the canvas, with a real, invisible link laid exactly over it.
+        // Opening a tab from the canvas's press was blocked by iPhone Safari (pop-ups need a real tap on
+        // a link or a click); a real link always works, and screen readers can reach it.
+        var cvLinkEl = null;
+        function syncCvLink(show) {
+            if (!show) { if (cvLinkEl && cvLinkEl.parentNode) cvLinkEl.parentNode.removeChild(cvLinkEl); cvLinkEl = null; return; }
+            if (!cvLinkEl) {
+                cvLinkEl = document.createElement('a');
+                cvLinkEl.href = CV_URL;
+                cvLinkEl.target = '_blank';
+                cvLinkEl.rel = 'noopener';
+                cvLinkEl.setAttribute('aria-label', 'Download my CV (PDF)');
+                cvLinkEl.style.cssText = 'position:fixed;z-index:100000;border-radius:12px;-webkit-tap-highlight-color:transparent;';
+                document.body.appendChild(cvLinkEl);
+            }
+            var b = winButton();
+            cvLinkEl.style.left = b.x + 'px'; cvLinkEl.style.top = b.y + 'px';
+            cvLinkEl.style.width = b.w + 'px'; cvLinkEl.style.height = b.h + 'px';
+        }
+        function removeQuitButton() {
+            if (quitButtonEl && quitButtonEl.parentNode) quitButtonEl.parentNode.removeChild(quitButtonEl);
+            quitButtonEl = null;
+        }
+        // Sound on / off: a real round icon button, styled like the site's round theme button (.breaker-mute)
+        var muteButtonEl = null;
+        var ICON_SOUND = '<svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg>';
+        var ICON_MUTED = '<svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>';
+        function syncMuteButton() {
+            if (!muteButtonEl) return;
+            var m = sfx.isMuted();
+            muteButtonEl.innerHTML = m ? ICON_MUTED : ICON_SOUND;
+            muteButtonEl.setAttribute('aria-pressed', m ? 'true' : 'false');
+        }
+        function toggleMute() { sfx.toggleMuted(); syncMuteButton(); }
+        function addMuteButton() {
+            muteButtonEl = document.createElement('button');
+            muteButtonEl.type = 'button';
+            muteButtonEl.className = 'btn btn--solid breaker-mute';
+            muteButtonEl.setAttribute('aria-label', 'Mute sound');
+            muteButtonEl.addEventListener('click', function (e) { e.stopPropagation(); toggleMute(); });
+            document.body.appendChild(muteButtonEl);
+            syncMuteButton();
+        }
+        function removeMuteButton() {
+            if (muteButtonEl && muteButtonEl.parentNode) muteButtonEl.parentNode.removeChild(muteButtonEl);
+            muteButtonEl = null;
         }
         function onDown(e) {
             if (e.cancelable && e.pointerType === 'touch') e.preventDefault();
             if (e.clientX != null) { pointerX = e.clientX; pointerY = e.clientY; }
-            if (hitMute(e)) { sfx.toggleMuted(); return; }
             if (hitClose(e)) { exit(); return; }
+            if ((state === 'won' || state === 'lost' || state === 'paused') && inBox(quitButton())) { exit(); return; }
             if (state === 'paused') {
                 resumeGame();
                 // request the lock synchronously, right inside this real click —
                 // that's a genuine user gesture, so it reliably succeeds (unlike
                 // the retry loop in resumeGame(), which fires from a timer with
                 // no attached gesture and is only a fallback for keyboard resume)
-                if (!simple) {
+                if (!touch) {
                     try {
                         var pl2 = canvas.requestPointerLock && canvas.requestPointerLock();
                         if (pl2 && pl2.catch) pl2.catch(function () {});
@@ -969,14 +1027,14 @@
                 if (pointerX >= b.x && pointerX <= b.x + b.w && pointerY >= b.y && pointerY <= b.y + b.h) {
                     downloadCV();
                 } else {
-                    nextBoard(); // keep the score, next board is a bit harder
+                    nextBoard(); // CONTINUE (or a tap anywhere else): keep the score, next board is a bit harder
                 }
                 return;
             }
             if (state === 'lost') { reset(); return; }
             // capture the mouse so the paddle keeps tracking past the screen edges
             // (best-effort — if the browser refuses, we fall back to clientX tracking)
-            if (!simple && e.pointerType !== 'touch' && document.pointerLockElement !== canvas) {
+            if (e.pointerType !== 'touch' && document.pointerLockElement !== canvas) {
                 try {
                     var pl = canvas.requestPointerLock && canvas.requestPointerLock();
                     if (pl && pl.catch) pl.catch(function () {});
@@ -985,7 +1043,7 @@
             if (state === 'serving') { launch(); return; }
             if (state === 'playing') {
                 pointerHeld = true;
-                if (!launch()) { punch(); if (!simple && timers.laser) fire(); }
+                if (!launch()) { punch(); if (timers.laser) fire(); }
             }
         }
         function onUp() { pointerHeld = false; }
@@ -1001,7 +1059,7 @@
                 if (state === 'paused') exit(); else pauseGame();
                 return;
             }
-            if (e.key === 'm' || e.key === 'M') { sfx.toggleMuted(); return; }
+            if (e.key === 'm' || e.key === 'M') { toggleMute(); return; }
             if (e.key === '`') { debug = !debug; return; }
             if (debug) {
                 var di = DEBUG_KEYS.indexOf(e.key);
@@ -1016,7 +1074,7 @@
                 else if (state === 'serving') launch();
                 else if (state === 'playing') {
                     spaceHeld = true;
-                    if (!launch()) { punch(); if (!simple && timers.laser) fire(); }
+                    if (!launch()) { punch(); if (timers.laser) fire(); }
                 }
             }
         }
@@ -1042,7 +1100,7 @@
 
         // ---- powerups
         var PU_WEIGHT = {
-            multi: 3, wide: 3, slow: 3, laser: 3, magnet: 3,
+            multi: 3, wide: 3, laser: 3, magnet: 3,
             fire: 2, zap: 2, bomb: 1, // bomb clears the board — keep it rare
             life: 2, shrink: 2, fast: 2, descend: 2
         };
@@ -1060,7 +1118,7 @@
             return PU_LIST[0];
         }
         function maybeDrop(x, y) {
-            if (simple || Math.random() > 0.16) return;
+            if (Math.random() > 0.16) return;
             sfx.powerupDrop();
             powerups.push({ x: x, y: y, w: 26, h: 26, vy: 2.1, type: pickPowerup() });
         }
@@ -1071,7 +1129,7 @@
             paddle.w = Math.min(paddle.baseW * mult, W * 0.62);
         }
         function applyBallSpeed() {
-            speed = baseSpeed * (timers.fast ? 1.5 : (timers.slow ? 0.5 : 1));
+            speed = baseSpeed * (timers.fast ? 1.5 : 1);
             scaleBalls();
         }
         function zapRow() {
@@ -1094,8 +1152,9 @@
                 particles.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 22 + Math.random() * 14, color: i % 2 ? '#ffb224' : '#f76808' });
             }
         }
-        var PU_GOOD = ['multi', 'wide', 'slow', 'laser', 'magnet', 'fire', 'life', 'zap'];
-        // Blow up bricks around a point; any exploding brick caught in it chains.
+        var PU_GOOD = ['multi', 'wide', 'laser', 'magnet', 'fire', 'life', 'zap'];
+        // A bomb sets off the bombs next to it, and they set off theirs: the chain runs through the
+        // whole vein of exploding bricks, but ordinary bricks around them are left standing.
         // `seed` is an already-dead exploding brick to start the chain from.
         // A decent chain rewards the player with a scatter of good power-ups.
         function blast(cx, cy, seed) {
@@ -1105,7 +1164,7 @@
             sfx.explosion();
             var hitOne = function (fx, fy) {
                 bricks.forEach(function (o) {
-                    if (!o.alive) return;
+                    if (!o.alive || !o.boom) return;   // only other bombs: ordinary bricks survive
                     if (Math.abs(o.x + o.w / 2 - fx) <= rx && Math.abs(o.y + o.h / 2 - fy) <= ry) {
                         o.alive = false; score += 40; killed++;
                         burst(o.x + o.w / 2, o.y + o.h / 2, o.color);
@@ -1121,7 +1180,7 @@
                 blastFx(bx, by);
                 hitOne(bx, by);
             }
-            if (!simple && killed >= 6) {
+            if (killed >= 6) {
                 var loot = Math.min(3, 1 + ((killed - 6) / 12 | 0));
                 for (var l = 0; l < loot; l++) {
                     var lx = clamp(cx + (l - (loot - 1) / 2) * 46, 24, W - 24);
@@ -1174,10 +1233,8 @@
                 timers.wide = 0;
                 timers.shrink = Math.max((timers.shrink || 1) * 0.78, 0.4);
                 applyPaddleW();
-            } else if (t === 'slow') {
-                timers.slow = 1; timers.fast = 0; applyBallSpeed();
             } else if (t === 'fast') {
-                timers.fast = 1; timers.slow = 0; applyBallSpeed();
+                timers.fast = 1; applyBallSpeed();
             } else if (t === 'life') {
                 lives = Math.min(5, lives + 1);
                 sfx.extraLife();
@@ -1270,7 +1327,7 @@
         // ---- update
         function update() {
             if (state === 'paused') return; // frozen — draw() still renders the last frame + pause overlay
-            if (!locked && pointerX != null) paddle.x += (pointerX - paddle.x) * (simple ? 0.35 : 0.5);
+            if (!locked && pointerX != null) paddle.x += (pointerX - paddle.x) * 0.5;
             paddle.x = clamp(paddle.x, paddle.w / 2, W - paddle.w / 2);
             paddle.yOff += (0 - paddle.yOff) * 0.25; // jab springs back to rest
             sfx.setFireLoop(timers.fire || 0);
@@ -1349,11 +1406,19 @@
                     if (b.y - b.r < 0) { b.y = b.r; b.vy = Math.abs(b.vy); wall = true; spin(b, -b.vx); }
                     if (wall) sfx.wallBounce();
 
-                    // paddle
+                    // paddle: its real shape, a flat bar with rounded ends (a capsule), so a ball clipping
+                    // the tip or the side deflects off that edge instead of jumping onto the top
                     var py = paddle.y + paddle.yOff;
-                    if (b.vy > 0 && b.y + b.r >= py && b.y - b.r <= py + paddle.h + b.vy &&
-                        b.x >= paddle.x - paddle.w / 2 - b.r && b.x <= paddle.x + paddle.w / 2 + b.r) {
-                        b.y = py - b.r;
+                    var pR = paddle.h / 2, pCy = py + pR;
+                    var pX1 = paddle.x - paddle.w / 2 + pR, pX2 = paddle.x + paddle.w / 2 - pR;
+                    var pCx = clamp(b.x, pX1, pX2);
+                    var pDx = b.x - pCx, pDy = b.y - pCy, pD = Math.hypot(pDx, pDy), pReach = b.r + pR;
+                    var pHit = pD < pReach;
+                    // came down onto it from above (last frame the ball was above the paddle's middle)
+                    var pFromAbove = pHit && b.vy > 0 && (b.y - b.vy) < pCy;
+                    if (pFromAbove) {
+                        // sit the ball on the surface right where it touched: the flat top, or the curve of an end
+                        b.y = pCy - Math.sqrt(Math.max(0, pReach * pReach - pDx * pDx));
 
                         // magnet: the force field catches the ball and holds it;
                         // the player releases it later with a click / Space
@@ -1368,17 +1433,14 @@
 
                         var off = clamp((b.x - paddle.x) / (paddle.w / 2), -1, 1);
                         var ang = -Math.PI / 2 + off * (Math.PI / 3);
-                        // rally ramps up per return, not per wall hit (a narrow phone
-                        // screen bounces off the sides several times per return)
-                        if (simple) speed = rallySpeed(score + 1);
-                        var sp = simple ? speed : (Math.hypot(b.vx, b.vy) || speed);
+                        var sp = Math.hypot(b.vx, b.vy) || speed;
                         // timed punch: click as the ball meets the paddle for extra pace
                         if (performance.now() < paddle.punchUntil) {
                             sp = Math.min(sp * 1.4, baseSpeed * 3.4);
                             ang += off * -0.12; // flatten the outgoing angle a touch toward vertical
                             paddle.punchUntil = 0;
                             paddle.yOff = -22;
-                            score += simple ? 0 : 25;
+                            score += 25;
                             sfx.punchHit();
                             for (var pk = 0; pk < 10; pk++) {
                                 var pa = -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
@@ -1391,15 +1453,31 @@
                         b.vy = Math.sin(ang) * sp;
                         spin(b, b.vx * 1.3); // paddle grabs it like a floor
                         if (timers.descend) descendBricks();
-                        if (simple) { score++; if (score > best) { best = score; saveBest(best); } }
+                    } else if (pHit && pD > 0.0001) {
+                        // side or underside: push it out along the edge it touched and reflect, like any wall
+                        var pNx = pDx / pD, pNy = pDy / pD;
+                        b.x = pCx + pNx * pReach;
+                        b.y = pCy + pNy * pReach;
+                        var pVn = b.vx * pNx + b.vy * pNy;
+                        if (pVn < 0) {
+                            b.vx -= 2 * pVn * pNx;
+                            b.vy -= 2 * pVn * pNy;
+                            sfx.paddleHit();
+                        }
                     }
 
                     // bricks
-                    if (!simple) {
+                    {
                         for (var j = 0; j < bricks.length; j++) {
                             var k = bricks[j];
                             if (!k.alive) continue;
                             if (b.x + b.r > k.x && b.x - b.r < k.x + k.w && b.y + b.r > k.y && b.y - b.r < k.y + k.h) {
+                                // released from the magnet: the burst ends at the first brick, back to normal pace
+                                if (b.boosted) {
+                                    var bm = Math.hypot(b.vx, b.vy) || 1;
+                                    b.vx = b.vx / bm * speed; b.vy = b.vy / bm * speed;
+                                    b.boosted = false;
+                                }
                                 if (timers.fire) {
                                     // fireball: melt straight through, no bounce
                                     var kcx = k.x + k.w / 2, kcy = k.y + k.h / 2;
@@ -1449,7 +1527,7 @@
                 if (balls.length === 0) loseBall();
 
                 // lvl 3 laser: keep firing while the button / Space is held
-                if (timers.laser >= 3 && !simple && (pointerHeld || spaceHeld)) fire();
+                if (timers.laser >= 3 && (pointerHeld || spaceHeld)) fire();
 
                 // powerups
                 for (var p = powerups.length - 1; p >= 0; p--) {
@@ -1497,7 +1575,7 @@
                     if (gone) bullets.splice(bi, 1);
                 }
 
-                if (!simple) {
+                {
                     var alive = 0;
                     for (var q = 0; q < bricks.length; q++) if (bricks[q].alive) alive++;
                     if (alive === 0) {
@@ -1544,13 +1622,17 @@
         function drawLegend(fg, bg) {
             var cols = W < 820 ? 2 : 3;
             var rows = Math.ceil(PU_LIST.length / cols);
-            var cellW = Math.min(258, (W - 56) / cols);
+            // narrow screens: less side padding, so the panel stays inside the screen
+            var padX = W < 560 ? 14 : 32, padTop = 50, padBot = 22;
+            var cellW = Math.min(258, (W - 24 - padX * 2) / cols);
             var rowH = 36, chip = 27;
             var blockW = cellW * cols;
             var x0 = (W - blockW) / 2;
             var y0 = Math.max(H * 0.32, 250);
-            var padX = 32, padTop = 50, padBot = 22;
             var panelH = (rows - 1) * rowH + chip + padTop + padBot;
+            // touch: the paddle sits higher, so lift the key to end just above the serve prompt
+            // (prompt box: 2 lines, about 56px, 26px above the paddle), keeping clear of the score line
+            if (touch) y0 = Math.max(60 + padTop, Math.min(y0, paddle.y - 26 - 56 - 12 + padTop - panelH));
 
             ctx.globalAlpha = 0.9;
             ctx.fillStyle = bg;
@@ -1588,7 +1670,6 @@
             laser: { d: 'M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z', fill: true },
             multi: { d: 'M8 8h11a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1zM4 16a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1', fill: false },
             wide: { d: 'M18 8l4 4-4 4M6 8l-4 4 4 4M2 12h20', fill: false },
-            slow: { d: 'M7 6l5 5 5-5M7 13l5 5 5-5', fill: false },
             descend: { d: 'M12 5v14M19 12l-7 7-7-7', fill: false },
             magnet: { d: 'M6 4v7a6 6 0 0 0 12 0V4M6 4h4M14 4h4M6 11h4M14 11h4', fill: false },
             shrink: { d: 'M22 8l-4 4 4 4M2 8l4 4-4 4M8 12h8', fill: false },
@@ -1675,7 +1756,7 @@
             ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
             ctx.globalAlpha = 1;
 
-            if (!simple) {
+            {
                 var pulse = 0.5 + 0.5 * Math.sin(performance.now() / 180);
                 bricks.forEach(function (b) {
                     if (!b.alive) return;
@@ -1746,98 +1827,118 @@
             ctx.fillStyle = fg;
             bullets.forEach(function (bu) { ctx.fillRect(bu.x - 1.5, bu.y - 10, 3, 12); });
 
-            var pw = paddle.w, px = paddle.x - pw / 2, py = paddle.y + paddle.yOff, ph = paddle.h;
-            var gunX = [px + 7, px + pw - 7];
+            // once the game is over or won, the end screen replaces the paddle (and the thumb handle)
+            if (state !== 'won' && state !== 'lost') {
+                var pw = paddle.w, px = paddle.x - pw / 2, py = paddle.y + paddle.yOff, ph = paddle.h;
+                var gunX = [px + 7, px + pw - 7];
 
-            // magnet force field: a crackling electric dome — bigger and brighter per shield level
-            if (timers.magnet) {
-                var mlv = timers.magnet;
-                var fx = paddle.x, fy = py + ph / 2, frad = pw / 2 + 8 + (mlv - 1) * 7, ft = performance.now();
-                var fpulse = 0.6 + 0.4 * Math.sin(ft / 140);
-                var mboost = 1 + (mlv - 1) * 0.5; // 1 · 1.5 · 2
-                ctx.save();
-                ctx.globalCompositeOperation = 'lighter';
-                var aura = ctx.createRadialGradient(fx, fy, frad * 0.55, fx, fy, frad + 14);
-                aura.addColorStop(0, 'rgba(0,180,255,0)');
-                aura.addColorStop(0.72, 'rgba(0,190,255,' + (0.13 * mboost * fpulse).toFixed(3) + ')');
-                aura.addColorStop(1, 'rgba(0,190,255,0)');
-                ctx.fillStyle = aura;
-                ctx.beginPath(); ctx.arc(fx, fy, frad + 14, Math.PI, Math.PI * 2); ctx.fill();
+                // magnet force field: a crackling electric dome — bigger and brighter per shield level
+                if (timers.magnet) {
+                    var mlv = timers.magnet;
+                    var fx = paddle.x, fy = py + ph / 2, frad = pw / 2 + 8 + (mlv - 1) * 7, ft = performance.now();
+                    var fpulse = 0.6 + 0.4 * Math.sin(ft / 140);
+                    var mboost = 1 + (mlv - 1) * 0.5; // 1 · 1.5 · 2
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    var aura = ctx.createRadialGradient(fx, fy, frad * 0.55, fx, fy, frad + 14);
+                    aura.addColorStop(0, 'rgba(0,180,255,0)');
+                    aura.addColorStop(0.72, 'rgba(0,190,255,' + (0.13 * mboost * fpulse).toFixed(3) + ')');
+                    aura.addColorStop(1, 'rgba(0,190,255,0)');
+                    ctx.fillStyle = aura;
+                    ctx.beginPath(); ctx.arc(fx, fy, frad + 14, Math.PI, Math.PI * 2); ctx.fill();
 
-                // dome: stacked additive strokes for a soft glow (cheaper than shadowBlur)
-                ctx.lineCap = 'round';
-                var domeA = Math.min(1, (0.32 + 0.26 * fpulse) * mboost);
-                [[9, 0.16], [5, 0.3], [2, 0.8]].forEach(function (layer) {
-                    ctx.strokeStyle = 'rgba(150,238,255,' + (domeA * layer[1]).toFixed(3) + ')';
-                    ctx.lineWidth = layer[0];
-                    ctx.beginPath(); ctx.arc(fx, fy, frad, Math.PI, Math.PI * 2); ctx.stroke();
-                });
+                    // dome: stacked additive strokes for a soft glow (cheaper than shadowBlur)
+                    ctx.lineCap = 'round';
+                    var domeA = Math.min(1, (0.32 + 0.26 * fpulse) * mboost);
+                    [[9, 0.16], [5, 0.3], [2, 0.8]].forEach(function (layer) {
+                        ctx.strokeStyle = 'rgba(150,238,255,' + (domeA * layer[1]).toFixed(3) + ')';
+                        ctx.lineWidth = layer[0];
+                        ctx.beginPath(); ctx.arc(fx, fy, frad, Math.PI, Math.PI * 2); ctx.stroke();
+                    });
 
-                ctx.strokeStyle = 'rgba(210,248,255,' + Math.min(1, 0.7 + mlv * 0.1).toFixed(2) + ')';
-                ctx.lineWidth = 1.3;
-                var boltSpan = 5 * 0.14;
-                for (var kb = 0; kb < 2 + mlv; kb++) {
-                    // keep the whole zig-zag inside the top half of the dome
-                    var a0 = Math.PI + (ft / 380 + kb * (Math.PI / 3)) % (Math.PI - boltSpan);
-                    ctx.beginPath();
-                    for (var sg = 0; sg <= 5; sg++) {
-                        var aa = a0 + sg * 0.14;
-                        var edge = Math.min(aa - Math.PI, Math.PI * 2 - aa) / boltSpan; // 0 at ends
-                        var rr = frad + (Math.random() - 0.5) * 6 * Math.min(1, edge * 3);
-                        var xx = fx + Math.cos(aa) * rr, yy = fy + Math.sin(aa) * rr;
-                        sg ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy);
+                    ctx.strokeStyle = 'rgba(210,248,255,' + Math.min(1, 0.7 + mlv * 0.1).toFixed(2) + ')';
+                    ctx.lineWidth = 1.3;
+                    var boltSpan = 5 * 0.14;
+                    for (var kb = 0; kb < 2 + mlv; kb++) {
+                        // keep the whole zig-zag inside the top half of the dome
+                        var a0 = Math.PI + (ft / 380 + kb * (Math.PI / 3)) % (Math.PI - boltSpan);
+                        ctx.beginPath();
+                        for (var sg = 0; sg <= 5; sg++) {
+                            var aa = a0 + sg * 0.14;
+                            var edge = Math.min(aa - Math.PI, Math.PI * 2 - aa) / boltSpan; // 0 at ends
+                            var rr = frad + (Math.random() - 0.5) * 6 * Math.min(1, edge * 3);
+                            var xx = fx + Math.cos(aa) * rr, yy = fy + Math.sin(aa) * rr;
+                            sg ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy);
+                        }
+                        ctx.stroke();
                     }
-                    ctx.stroke();
+                    ctx.restore();
                 }
-                ctx.restore();
-            }
 
-            // laser gun barrels — drawn BEHIND the paddle so their bases are hidden
-            if (timers.laser) {
-                gunX.forEach(function (gx) {
-                    var gw = 7, gh = 12;
-                    ctx.fillStyle = '#555';
-                    ctx.fillRect(gx - gw / 2, py - gh, gw, gh + 6);
-                    var gg = ctx.createLinearGradient(gx - gw / 2, 0, gx + gw / 2, 0);
-                    gg.addColorStop(0, 'rgba(255,255,255,0.35)');
-                    gg.addColorStop(0.5, 'rgba(255,255,255,0)');
-                    gg.addColorStop(1, 'rgba(0,0,0,0.4)');
-                    ctx.fillStyle = gg;
-                    ctx.fillRect(gx - gw / 2, py - gh, gw, gh + 6);
-                    ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 1;
-                    ctx.strokeRect(gx - gw / 2 + 0.5, py - gh + 0.5, gw - 1, gh + 5);
-                });
-            }
-
-            // paddle body: flat colour + gloss/shadow gradient + border
-            ctx.fillStyle = performance.now() < paddle.punchUntil ? '#ffb224'
-                : timers.magnet ? '#00a8e8' : (timers.laser ? '#9c5cd4' : fg);
-            rrect(px, py, pw, ph, ph / 2); ctx.fill();
-            var pg = ctx.createLinearGradient(0, py, 0, py + ph);
-            pg.addColorStop(0, 'rgba(255,255,255,0.45)');
-            pg.addColorStop(0.5, 'rgba(255,255,255,0)');
-            pg.addColorStop(1, 'rgba(0,0,0,0.28)');
-            ctx.fillStyle = pg;
-            rrect(px, py, pw, ph, ph / 2); ctx.fill();
-            ctx.lineWidth = 1.5;
-            ctx.strokeStyle = 'rgba(0,0,0,0.35)';
-            rrect(px + 0.75, py + 0.75, pw - 1.5, ph - 1.5, ph / 2); ctx.stroke();
-
-            // muzzle flashes — on top of everything
-            if (timers.laser) {
-                var flashT = performance.now() - lastFire;
-                if (flashT < 110) {
-                    var fade = 1 - flashT / 110;
+                // laser gun barrels — drawn BEHIND the paddle so their bases are hidden
+                if (timers.laser) {
                     gunX.forEach(function (gx) {
-                        var my = py - 13, mr = 5 + 7 * fade;
-                        var mg = ctx.createRadialGradient(gx, my, 0, gx, my, mr);
-                        mg.addColorStop(0, 'rgba(255,246,214,' + (0.95 * fade).toFixed(3) + ')');
-                        mg.addColorStop(0.4, 'rgba(255,180,60,' + (0.7 * fade).toFixed(3) + ')');
-                        mg.addColorStop(1, 'rgba(255,120,20,0)');
-                        ctx.fillStyle = mg;
-                        ctx.beginPath(); ctx.arc(gx, my, mr, 0, Math.PI * 2); ctx.fill();
+                        var gw = 7, gh = 12;
+                        ctx.fillStyle = '#555';
+                        ctx.fillRect(gx - gw / 2, py - gh, gw, gh + 6);
+                        var gg = ctx.createLinearGradient(gx - gw / 2, 0, gx + gw / 2, 0);
+                        gg.addColorStop(0, 'rgba(255,255,255,0.35)');
+                        gg.addColorStop(0.5, 'rgba(255,255,255,0)');
+                        gg.addColorStop(1, 'rgba(0,0,0,0.4)');
+                        ctx.fillStyle = gg;
+                        ctx.fillRect(gx - gw / 2, py - gh, gw, gh + 6);
+                        ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 1;
+                        ctx.strokeRect(gx - gw / 2 + 0.5, py - gh + 0.5, gw - 1, gh + 5);
                     });
                 }
+
+                // touch: the thumb handle below the paddle, joined by a thin stem, drawn under the paddle
+                if (touch) {
+                    var hx = paddle.x, hy = handleY();
+                    ctx.globalAlpha = 0.35;
+                    ctx.strokeStyle = fg; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(hx, py + ph); ctx.lineTo(hx, hy - HANDLE_R); ctx.stroke();
+                    ctx.globalAlpha = 0.16;
+                    ctx.fillStyle = fg;
+                    ctx.beginPath(); ctx.arc(hx, hy, HANDLE_R, 0, Math.PI * 2); ctx.fill();
+                    ctx.globalAlpha = 0.6;
+                    ctx.lineWidth = 1.5; ctx.strokeStyle = fg;
+                    ctx.beginPath(); ctx.arc(hx, hy, HANDLE_R - 0.75, 0, Math.PI * 2); ctx.stroke();
+                    ctx.beginPath(); ctx.arc(hx, hy, 5, 0, Math.PI * 2); ctx.fillStyle = fg; ctx.fill();
+                    ctx.globalAlpha = 1;
+                }
+
+                // paddle body: flat colour + gloss/shadow gradient + border
+                ctx.fillStyle = performance.now() < paddle.punchUntil ? '#ffb224'
+                    : timers.magnet ? '#00a8e8' : (timers.laser ? '#9c5cd4' : fg);
+                rrect(px, py, pw, ph, ph / 2); ctx.fill();
+                var pg = ctx.createLinearGradient(0, py, 0, py + ph);
+                pg.addColorStop(0, 'rgba(255,255,255,0.45)');
+                pg.addColorStop(0.5, 'rgba(255,255,255,0)');
+                pg.addColorStop(1, 'rgba(0,0,0,0.28)');
+                ctx.fillStyle = pg;
+                rrect(px, py, pw, ph, ph / 2); ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+                rrect(px + 0.75, py + 0.75, pw - 1.5, ph - 1.5, ph / 2); ctx.stroke();
+
+                // muzzle flashes — on top of everything
+                if (timers.laser) {
+                    var flashT = performance.now() - lastFire;
+                    if (flashT < 110) {
+                        var fade = 1 - flashT / 110;
+                        gunX.forEach(function (gx) {
+                            var my = py - 13, mr = 5 + 7 * fade;
+                            var mg = ctx.createRadialGradient(gx, my, 0, gx, my, mr);
+                            mg.addColorStop(0, 'rgba(255,246,214,' + (0.95 * fade).toFixed(3) + ')');
+                            mg.addColorStop(0.4, 'rgba(255,180,60,' + (0.7 * fade).toFixed(3) + ')');
+                            mg.addColorStop(1, 'rgba(255,120,20,0)');
+                            ctx.fillStyle = mg;
+                            ctx.beginPath(); ctx.arc(gx, my, mr, 0, Math.PI * 2); ctx.fill();
+                        });
+                    }
+                }
+
             }
 
             balls.forEach(function (b) {
@@ -1872,22 +1973,24 @@
             // controls hint, top-right
             ctx.textAlign = 'right';
             ctx.font = '600 11px "JetBrains Mono", ui-monospace, monospace';
-            ctx.globalAlpha = 0.7;
-            ctx.fillText(simple ? 'TAP TO QUIT' : 'ESC TO PAUSE  ·  Q TO QUIT', W - 16, 17);
-            ctx.globalAlpha = 1;
+            if (!touch) {
+                ctx.globalAlpha = 0.7;
+                ctx.fillText('ESC TO PAUSE  ·  Q TO QUIT', W - 16, 17);
+                ctx.globalAlpha = 1;
+            }
             ctx.font = '600 13px "JetBrains Mono", ui-monospace, monospace';
 
-            if (!simple) {
+            {
                 for (var i = 0; i < lives; i++) {
                     drawIcon('life', 23 + i * 18, 43, 14, '#e5484d');
                 }
             }
 
-            if ((state === 'serving' || state === 'entering') && !simple) {
+            if (state === 'serving' || state === 'entering') {
                 drawLegend(fg, bg);
                 if (state === 'serving') {
                     // floats just above the paddle/ball and tracks it so it can't be missed
-                    var lines = ['Q TO QUIT', 'ESC TO PAUSE', 'CLICK TO SERVE'];
+                    var lines = touch ? ['TAP TO SERVE', 'HOLD TO FIRE A LASER'] : ['Q TO QUIT', 'ESC TO PAUSE', 'CLICK TO SERVE'];
                     ctx.font = '600 14px "JetBrains Mono", ui-monospace, monospace';
                     var maxw = 0;
                     lines.forEach(function (t) { maxw = Math.max(maxw, ctx.measureText(t).width); });
@@ -1925,7 +2028,8 @@
                 // pause UI below it (instead of a fixed H/2 position) so they
                 // never overlap, whatever the legend's height ends up being
                 var pauseTop = H / 2 - 60;
-                if (!simple) pauseTop = Math.max(pauseTop, drawLegend(fg, bg) + 40);
+                pauseTop = Math.max(pauseTop, drawLegend(fg, bg) + 40);
+                pauseTopY = pauseTop;
 
                 center(fg, 'PAUSED', pauseTop, 32);
                 center(fg, 'SCORE ' + score + '    BEST ' + Math.max(best, score), pauseTop + 38, 14);
@@ -1943,10 +2047,12 @@
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.fillText('RESUME', pb.x + pb.w / 2, pb.y + pb.h / 2 + 1);
 
-                center(fg, (simple ? 'TAP TO RESUME' : 'ESC OR Q TO QUIT'), pb.y + pb.h + 24, 12);
+                center(fg, (touch ? 'TAP TO RESUME' : 'ESC OR Q TO QUIT'), pb.y + pb.h + 24, 12);
+                if (drawEndButton(quitButton(), 'QUIT GAME', fg, bg, false)) wantCursor = 'pointer';
             }
 
-            if (state === 'won' && !simple) {
+            syncCvLink(state === 'won');
+            if (state === 'won') {
                 var b = winButton();
                 var hover = pointerX != null && pointerX >= b.x && pointerX <= b.x + b.w &&
                     pointerY >= b.y && pointerY <= b.y + b.h;
@@ -1954,59 +2060,81 @@
 
                 center(fg, 'THE PRIZE:', b.y - 22, 12);
 
+                // Polished gold: contrast does the work. Bright pale gold top and bottom with a darker
+                // bronze "horizon" through the middle, a crisp edge, and a narrow glint that sweeps
+                // across now and then (rather than a wide white haze, which reads as cloudy yellow).
                 ctx.save();
-                // base + glow
-                ctx.shadowColor = 'rgba(245,184,0,' + (hover ? 0.85 : 0.5) + ')';
-                ctx.shadowBlur = hover ? 34 : 20;
+                ctx.shadowColor = 'rgba(255,186,64,' + (hover ? 0.55 : 0.32) + ')';
+                ctx.shadowBlur = hover ? 26 : 14;
                 var base = ctx.createLinearGradient(0, b.y, 0, b.y + b.h);
-                base.addColorStop(0, '#ffd54a');
-                base.addColorStop(0.5, '#f5b300');
-                base.addColorStop(1, '#d98e00');
+                base.addColorStop(0, '#fff3c4');
+                base.addColorStop(0.14, '#f5d57a');
+                base.addColorStop(0.4, '#d9a441');
+                base.addColorStop(0.5, '#a96c19');
+                base.addColorStop(0.56, '#8c5810');
+                base.addColorStop(0.66, '#b98327');
+                base.addColorStop(0.86, '#e7bc56');
+                base.addColorStop(1, '#f8de8c');
                 ctx.fillStyle = base;
                 rrect(b.x, b.y, b.w, b.h, 12); ctx.fill();
                 ctx.shadowBlur = 0;
 
-                // shimmer clipped to the button
                 rrect(b.x, b.y, b.w, b.h, 12); ctx.clip();
-                var st = (performance.now() % 1900) / 1900;
-                var sx = b.x - b.w * 0.6 + st * (b.w * 2.2);
-                var sg = ctx.createLinearGradient(sx - b.w * 0.35, 0, sx + b.w * 0.35, 0);
-                sg.addColorStop(0, 'rgba(255,255,255,0)');
-                sg.addColorStop(0.5, 'rgba(255,255,255,0.6)');
-                sg.addColorStop(1, 'rgba(255,255,255,0)');
-                ctx.fillStyle = sg;
+                // faint brushed-metal banding across the width
+                var brush = ctx.createLinearGradient(b.x, 0, b.x + b.w, 0);
+                for (var bi = 0; bi <= 8; bi++) brush.addColorStop(bi / 8, bi % 2 ? 'rgba(255,255,255,0.07)' : 'rgba(80,45,0,0.06)');
+                ctx.fillStyle = brush;
                 ctx.fillRect(b.x, b.y, b.w, b.h);
+                // the glint: a narrow, slanted bright streak; it crosses, then rests off-button for a beat
+                var gt = (performance.now() % 3200) / 3200 * 1.6;   // 0..1 crossing, 1..1.6 resting
+                if (gt < 1) {
+                    var gx = b.x - b.w * 0.2 + gt * b.w * 1.4, slant = b.h * 0.6;
+                    ctx.beginPath();
+                    ctx.moveTo(gx, b.y); ctx.lineTo(gx + 18, b.y);
+                    ctx.lineTo(gx + 18 - slant, b.y + b.h); ctx.lineTo(gx - slant, b.y + b.h);
+                    ctx.closePath();
+                    var gg2 = ctx.createLinearGradient(gx - slant, 0, gx + 18, 0);
+                    gg2.addColorStop(0, 'rgba(255,255,255,0)');
+                    gg2.addColorStop(0.5, 'rgba(255,252,235,0.75)');
+                    gg2.addColorStop(1, 'rgba(255,255,255,0)');
+                    ctx.fillStyle = gg2; ctx.fill();
+                }
                 if (hover) {
-                    var mg = ctx.createRadialGradient(pointerX, pointerY, 0, pointerX, pointerY, 110);
-                    mg.addColorStop(0, 'rgba(255,255,255,0.55)');
-                    mg.addColorStop(1, 'rgba(255,255,255,0)');
+                    var mg = ctx.createRadialGradient(pointerX, pointerY, 0, pointerX, pointerY, 70);
+                    mg.addColorStop(0, 'rgba(255,248,220,0.3)');
+                    mg.addColorStop(1, 'rgba(255,248,220,0)');
                     ctx.fillStyle = mg;
                     ctx.fillRect(b.x, b.y, b.w, b.h);
                 }
-                // inner highlight / lower shade
-                var gl = ctx.createLinearGradient(0, b.y, 0, b.y + b.h);
-                gl.addColorStop(0, 'rgba(255,255,255,0.5)');
-                gl.addColorStop(0.5, 'rgba(255,255,255,0)');
-                gl.addColorStop(1, 'rgba(0,0,0,0.22)');
-                ctx.fillStyle = gl;
-                ctx.fillRect(b.x, b.y, b.w, b.h);
                 ctx.restore();
 
+                // crisp edge: dark bronze rim, and a thin bright line just inside the top
                 ctx.lineWidth = 1.5;
-                ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+                ctx.strokeStyle = 'rgba(96,58,6,0.9)';
                 rrect(b.x + 0.75, b.y + 0.75, b.w - 1.5, b.h - 1.5, 11); ctx.stroke();
+                ctx.save();
+                rrect(b.x, b.y, b.w, b.h, 12); ctx.clip();
+                ctx.strokeStyle = 'rgba(255,250,225,0.9)'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(b.x + 10, b.y + 2.5); ctx.lineTo(b.x + b.w - 10, b.y + 2.5); ctx.stroke();
+                ctx.restore();
 
-                ctx.fillStyle = '#3a2200';
+                // engraved label: a light line under dark brown text
                 ctx.font = '700 16px "JetBrains Mono", ui-monospace, monospace';
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillStyle = 'rgba(255,240,190,0.55)';
+                ctx.fillText('DOWNLOAD MY CV (PDF)', b.x + b.w / 2, b.y + b.h / 2 + 2);
+                ctx.fillStyle = '#2e1c02';
                 ctx.fillText('DOWNLOAD MY CV (PDF)', b.x + b.w / 2, b.y + b.h / 2 + 1);
 
-                center(fg, 'or click anywhere for the next board  ·  Q to leave', b.y + b.h + 24, 11);
+                var cont = drawEndButton(continueButton(), 'CONTINUE', fg, bg, true);
+                var quit = drawEndButton(quitButton(), 'QUIT GAME', fg, bg, false);
+                if (cont || quit) wantCursor = 'pointer';
             } else if (state === 'lost') {
-                center(fg, (simple ? 'TAP' : 'CLICK') + ' TO PLAY AGAIN' + (simple ? '' : '  ·  Q TO LEAVE'), H / 2 + 20, 12);
+                var again = drawEndButton(playAgainButton(), 'PLAY AGAIN', fg, bg, true);
+                var leave = drawEndButton(quitButton(), 'QUIT GAME', fg, bg, false);
+                wantCursor = again || leave ? 'pointer' : 'default';
             }
 
-            drawMuteButton(fg, bg);
 
             if (debug) drawDebug(fg);
 
@@ -2014,35 +2142,6 @@
         }
 
         // small speaker toggle, bottom-right — always available, even on the win/lose screens
-        function drawMuteButton(fg, bg) {
-            var b = muteButton();
-            ctx.globalAlpha = 0.55;
-            ctx.fillStyle = bg;
-            rrect(b.x, b.y, b.w, b.h, 8); ctx.fill();
-            ctx.globalAlpha = 1;
-            ctx.strokeStyle = 'rgba(127,127,127,0.35)'; ctx.lineWidth = 1;
-            rrect(b.x, b.y, b.w, b.h, 8); ctx.stroke();
-
-            var cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-            ctx.fillStyle = fg;
-            ctx.beginPath();
-            ctx.moveTo(cx - 9, cy - 3); ctx.lineTo(cx - 4, cy - 3); ctx.lineTo(cx + 2, cy - 8);
-            ctx.lineTo(cx + 2, cy + 8); ctx.lineTo(cx - 4, cy + 3); ctx.lineTo(cx - 9, cy + 3);
-            ctx.closePath(); ctx.fill();
-
-            ctx.lineCap = 'round';
-            if (sfx.isMuted()) {
-                ctx.strokeStyle = fg; ctx.lineWidth = 1.6;
-                ctx.beginPath(); ctx.moveTo(cx - 10, cy - 9); ctx.lineTo(cx + 11, cy + 9); ctx.stroke();
-            } else {
-                ctx.strokeStyle = fg; ctx.lineWidth = 1.4;
-                ctx.beginPath(); ctx.arc(cx + 5, cy, 6, -0.7, 0.7); ctx.stroke();
-                ctx.globalAlpha = 0.6;
-                ctx.beginPath(); ctx.arc(cx + 5, cy, 10, -0.6, 0.6); ctx.stroke();
-                ctx.globalAlpha = 1;
-            }
-        }
-
         function drawDebug(fg) {
             ctx.textAlign = 'left';
             ctx.textBaseline = 'top';
@@ -2069,21 +2168,8 @@
     // ---------------------------------------------------------------- wiring
     avatar.addEventListener('click', function (e) {
         e.preventDefault();
-        if (mode === 'idle') {
-            mode = 'dvd';
-            dvd.start();
-        } else if (mode === 'dvd') {
-            dvd.stop();
-            mode = 'game';
-            game.start();
-        }
-    });
-
-    window.addEventListener('keydown', function (e) {
-        if (mode === 'dvd' && e.key === 'Escape') {
-            dvd.stop();
-            homeAvatar();
-            mode = 'idle';
-        }
+        if (mode !== 'idle') return;
+        mode = 'game';
+        game.start();
     });
 })();

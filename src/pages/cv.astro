@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BackButton from '../components/BackButton.astro';
 import { yearsExperience } from '../data/career';
 // All CV text lives in src/data/cv.ts, shared with the PDF (/cv-print/).
 import { contact, summary, jobs, recentJobs, skills, education } from '../data/cv';
@@ -11,6 +12,7 @@ const earlier = jobs.slice(recentJobs);
   description={`CV for ${contact.name}, a senior product designer in London with ${yearsExperience} years of experience across healthtech, ticketing, education and hospitality.`}
   path="/cv"
 >
+  <BackButton column="860px" />
   <div class="cv-view">
     <div class="cv-header">
       <div class="cv-name-block">

@@ -22,14 +22,16 @@
     position: absolute;
     top: 3rem;
     bottom: 0;
-    /* title's left edge (50% - 350px + 3rem padding), minus the gap and the button */
-    left: calc(50% - 350px + 3rem - 2rem - 32px);
+    /* title's left edge (centre minus half the page's column, plus its 3rem padding), minus the gap and the
+       button. --column is the column width: 700px, or wider on the CV (BackButton.astro) */
+    left: calc(50% - var(--column, 700px) / 2 + 3rem - 2rem - 32px);
     width: 32px;
     z-index: 5;
     pointer-events: none;   /* the column spans the page; only the button takes clicks, so galleries under it stay clickable */
 }
 
 .back-rail > * { pointer-events: auto; }
+.back-rail[hidden] { display: none; }
 
 /* Round icon buttons (back, back to top): .btn .btn--sm .btn--float, a 32px circle */
 .round-button {
@@ -100,7 +102,7 @@
     .back-rail {
         position: static;
         width: auto;
-        max-width: 700px;
+        max-width: var(--column, 700px);
         margin: 0 auto 1rem;
         padding: 0 3rem;
     }
