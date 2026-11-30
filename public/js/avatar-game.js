@@ -890,16 +890,17 @@
         // A clear way out of the end and pause screens: an outlined QUIT GAME button, plus a solid
         // PLAY AGAIN on the game-over screen (tapping elsewhere still does what it always did)
         function endButton(y) {
-            var w = Math.min(240, W - 80), h = 46;
+            var w = Math.min(360, W - 80), h = 46;   // as wide as the CV prize button, so the stack lines up
             return { x: W / 2 - w / 2, y: y, w: w, h: h };
         }
         function quitButton() {
-            if (state === 'won') { var wb = winButton(); return endButton(wb.y + wb.h + 52); }
+            if (state === 'won') { var cb = continueButton(); return endButton(cb.y + cb.h + 12); }
             if (state === 'lost') { var pa = playAgainButton(); return endButton(pa.y + pa.h + 12); }
             if (state === 'paused') return endButton(pauseButton(pauseTopY + 66).y + 52 + 40);
             return null;
         }
         function playAgainButton() { return endButton(H / 2 + 20); }
+        function continueButton() { var wb = winButton(); return endButton(wb.y + wb.h + 12); }
         var pauseTopY = 0; // set by draw(): where the pause screen's stack starts
         function inBox(b) { return b && pointerX != null && pointerX >= b.x && pointerX <= b.x + b.w && pointerY >= b.y && pointerY <= b.y + b.h; }
         function drawEndButton(b, label, fg, bg, solid) {
@@ -979,7 +980,7 @@
                 if (pointerX >= b.x && pointerX <= b.x + b.w && pointerY >= b.y && pointerY <= b.y + b.h) {
                     downloadCV();
                 } else {
-                    nextBoard(); // keep the score, next board is a bit harder
+                    nextBoard(); // CONTINUE (or a tap anywhere else): keep the score, next board is a bit harder
                 }
                 return;
             }
@@ -2052,8 +2053,9 @@
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.fillText('DOWNLOAD MY CV (PDF)', b.x + b.w / 2, b.y + b.h / 2 + 1);
 
-                center(fg, touch ? 'or tap anywhere for the next board' : 'or click anywhere for the next board', b.y + b.h + 24, 11);
-                if (drawEndButton(quitButton(), 'QUIT GAME', fg, bg, false)) wantCursor = 'pointer';
+                var cont = drawEndButton(continueButton(), 'CONTINUE', fg, bg, true);
+                var quit = drawEndButton(quitButton(), 'QUIT GAME', fg, bg, false);
+                if (cont || quit) wantCursor = 'pointer';
             } else if (state === 'lost') {
                 var again = drawEndButton(playAgainButton(), 'PLAY AGAIN', fg, bg, true);
                 var leave = drawEndButton(quitButton(), 'QUIT GAME', fg, bg, false);
