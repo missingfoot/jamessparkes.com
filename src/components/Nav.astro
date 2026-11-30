@@ -137,6 +137,10 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
         a.addEventListener('click', closeQuietly);
     });
     window.addEventListener('pageshow', function (e) { if (e.persisted) closeQuietly(); });
+    // Widening to desktop (or rotating a tablet) hides the phone menu: drop its scroll lock too
+    var desktop = window.matchMedia('(min-width: 768px)');
+    var onWiden = function () { if (desktop.matches && isOpen()) closeQuietly(); };
+    if (desktop.addEventListener) desktop.addEventListener('change', onWiden); else desktop.addListener(onWiden);
     window.addEventListener('pagehide', closeQuietly);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

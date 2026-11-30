@@ -6,6 +6,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
+// Playwright: see scripts/cv-pdf.mjs for how to install it
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { setPdfMeta } from './pdf-meta.mjs';
 

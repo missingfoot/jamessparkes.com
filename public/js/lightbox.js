@@ -2,6 +2,8 @@
 document.addEventListener('DOMContentLoaded', function () {
     // On phones a picture is already full width, so the viewer adds nothing: it only opens on tablets and desktop.
     function isPhone() { return window.matchMedia('(max-width: 767px)').matches; }
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function scrollMode() { return reduceMotion.matches ? 'auto' : 'smooth'; }
 
     // Every .project-images strip (the one at the top, plus any further down a case study) drags to scroll.
     Array.prototype.forEach.call(document.querySelectorAll('.project-images'), function (gallery) {
@@ -29,6 +31,9 @@ document.addEventListener('DOMContentLoaded', function () {
             isDown = false;
             gallery.classList.remove('dragging');
         });
+
+        // Firefox ignores -webkit-user-drag and starts its own image drag, which swallows the mouseup
+        gallery.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
         // Suppress the click-to-open-lightbox when the mousedown was actually a drag
         gallery.addEventListener('click', function (e) {
@@ -64,7 +69,7 @@ document.addEventListener('DOMContentLoaded', function () {
             dot.type = 'button';
             dot.setAttribute('aria-label', 'Image ' + (i + 1) + ' of ' + thumbs.length);
             dot.addEventListener('click', function () {
-                gallery.scrollTo({ left: thumb.offsetLeft - gallery.offsetLeft - parseFloat(getComputedStyle(gallery).paddingLeft || 0), behavior: 'smooth' });
+                gallery.scrollTo({ left: thumb.offsetLeft - gallery.offsetLeft - parseFloat(getComputedStyle(gallery).paddingLeft || 0), behavior: scrollMode() });
             });
             dots.appendChild(dot);
         });
@@ -96,7 +101,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!swipe || !swipe.loop) { swipe = null; return; }
             swipe = null;
             // Wait for the edge bounce to settle, then glide back
-            setTimeout(function () { gallery.scrollTo({ left: 0, behavior: 'smooth' }); }, 120);
+            setTimeout(function () { gallery.scrollTo({ left: 0, behavior: scrollMode() }); }, 120);
         }, { passive: true });
         gallery.addEventListener('touchcancel', function () { swipe = null; }, { passive: true });
     });
@@ -267,7 +272,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // carousel), or swipe down to close.
     var touch = null, dragged = false;
     var EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
-    var easeOut = 'transform 0.28s ' + EASE + ', opacity 0.28s';
+    // Reduce Motion: the image still follows your finger, but swipes finish without the glide
+    function easeOut() { return reduceMotion.matches ? 'none' : 'transform 0.28s ' + EASE + ', opacity 0.28s'; }
     var GAP = 24;
     // The images either side, parked off screen and shown only while swiping
     function makeSide() {
@@ -293,7 +299,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     function hideSides() { sidePrev.style.visibility = sideNext.style.visibility = 'hidden'; }
     function setX(x, animate) {
-        var t = animate ? easeOut : '';
+        var t = animate ? easeOut() : '';
         var w = window.innerWidth;
         img.style.transition = sidePrev.style.transition = sideNext.style.transition = t;
         img.style.transform = 'translateX(' + x + 'px)';
@@ -305,7 +311,7 @@ document.addEventListener('DOMContentLoaded', function () {
         overlay.style.backgroundColor = 'color-mix(in srgb, var(--bg) ' + Math.round(75 * Math.max(0, 1 - y / 400)) + '%, transparent)';
     }
     function resetDrag(animate) {
-        img.style.transition = animate ? easeOut : '';
+        img.style.transition = animate ? easeOut() : '';
         img.style.transform = '';
         img.style.opacity = '';
         overlay.style.backgroundColor = '';
@@ -356,7 +362,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 hideSides();
             }, 290);
         } else if (t.axis === 'y' && (t.dy > 110 || (fast && t.dy > 40))) {
-            img.style.transition = easeOut;
+            img.style.transition = easeOut();
             img.style.transform = 'translateY(' + window.innerHeight * 0.6 + 'px) scale(0.85)';
             img.style.opacity = '0';
             setTimeout(function () { close(); resetDrag(false); }, 220);
@@ -377,9 +383,14 @@ document.addEventListener('DOMContentLoaded', function () {
         else if (e.key === 'Escape') close();
     });
 
+    // Scroll wheel / trackpad: one image per gesture. A single trackpad swipe sends dozens of wheel events,
+    // so step once, then ignore the rest until the gesture has stopped for a moment.
+    var wheelQuietUntil = 0;
     overlay.addEventListener('wheel', function (e) {
         e.preventDefault();
-        if (e.deltaY > 0 || e.deltaX > 0) show(current + 1);
-        else show(current - 1);
+        var now = Date.now(), quiet = now >= wheelQuietUntil;
+        wheelQuietUntil = now + 250;
+        if (!quiet || Math.max(Math.abs(e.deltaX), Math.abs(e.deltaY)) < 4) return;
+        show(current + ((e.deltaY || e.deltaX) > 0 ? 1 : -1));
     }, { passive: false });
 });

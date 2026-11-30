@@ -56,8 +56,13 @@ export function byNewest(a: { date: Date; order: number }, b: { date: Date; orde
   return b.date.valueOf() - a.date.valueOf() || a.order - b.order;
 }
 
-/** Same-length folding (case and quote style) so match positions map straight back onto the text. */
-const fold = (s: string) => s.toLowerCase().replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"');
+/** Same-length folding (case, accents and quote style, like normalize()) so match positions map straight
+ *  back onto the text: each character is folded on its own, and kept as it was if folding would change its length. */
+const fold = (s: string) =>
+  Array.from(s.toLowerCase(), (ch) => {
+    const base = ch.normalize('NFD').replace(/\p{M}/gu, '');
+    return base.length === ch.length ? base : ch;
+  }).join('').replace(/[‘’ʼ]/g, "'").replace(/[“”]/g, '"');
 
 /** [start, end) ranges in `text` where any search term occurs, sorted and merged. */
 export function findRanges(text: string, q: string): [number, number][] {
