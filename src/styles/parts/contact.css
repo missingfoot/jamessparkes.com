@@ -82,7 +82,7 @@
         background: var(--bg-nav);
     }
     .contact-dialog .contact-field input,
-    .contact-dialog .contact-field textarea { background: var(--bg); }
+    .contact-dialog .contact-field textarea { background: transparent; }
     .contact-actions .btn { display: flex; width: 100%; justify-content: center; }
     /* Full screen: the thanks message sits in the middle of the screen */
     .contact-dialog[open]:has(.contact-sent:not([hidden])) { display: flex; flex-direction: column; }
