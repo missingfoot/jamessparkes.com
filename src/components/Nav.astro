@@ -92,6 +92,19 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     panel.addEventListener('click', function (e) {
         if (e.target === panel) setOpen(false);
     });
+
+    // Close the menu as you leave through one of its links, so going back to this page doesn't land
+    // you on the open menu (browsers restore the page exactly as it was). Also close it on any restore.
+    function closeQuietly() {
+        root.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+    }
+    panel.querySelectorAll('a[href]').forEach(function (a) {
+        a.addEventListener('click', closeQuietly);
+    });
+    window.addEventListener('pageshow', function (e) { if (e.persisted) closeQuietly(); });
+    window.addEventListener('pagehide', closeQuietly);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();</script>
