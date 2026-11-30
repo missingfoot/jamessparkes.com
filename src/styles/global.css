@@ -113,12 +113,19 @@ body {
     padding: 0 1rem 1rem;
 }
 
-/* Footer pinned to the bottom of the sidebar: theme toggle and Download CV */
+/* Footer pinned to the bottom of the sidebar, as a floating rounded box: theme toggle and Download CV */
 .nav-desktop .nav-footer {
     flex: none;
-    padding: 0.75rem 1rem 1rem;
-    border-top: 1px solid var(--border);
+    gap: 0.85rem;
+    margin: 0 0.75rem 0.75rem;
+    padding: 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 20px rgba(0, 0, 0, 0.07);
 }
+.nav-desktop .nav-footer .nav-download { margin-top: 0; }
+[data-theme="dark"] .nav-desktop .nav-footer { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4); }
 
 a.nav-identity {
     display: block;
@@ -301,7 +308,19 @@ a.nav-identity {
 }
 
 /* Theme toggle (.btn .btn--ghost): offers the theme you'd switch to */
-.nav-theme-toggle { align-self: flex-start; }   /* as wide as its text, not the full column */
+/* Theme toggle: a plain link with an icon and one underline under both, like the About page links */
+.nav-theme-toggle {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 13px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    padding: 0 0 1px;
+}
+.nav-theme-toggle:hover, .nav-theme-toggle:focus-visible { border-bottom-color: var(--text); }
+.nav-theme-toggle .btn-icon { width: 15px; height: 15px; flex: none; }
 .theme-icon { position: relative; }
 .theme-icon svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .theme-to-light { display: none; }
