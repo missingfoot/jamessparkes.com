@@ -219,11 +219,6 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
                     <h3 class="timeline-title">{thought.data.title}</h3>
                   </div>
                   <p class="timeline-summary">{thought.data.description}</p>
-                  {thought.data.cover && (
-                    <div class="timeline-thumb">
-                      <Image src={thought.data.cover} alt="" width={1200} widths={[600, 900, 1200, 1600]} sizes="(max-width: 640px) 100vw, 700px" loading="lazy" />
-                    </div>
-                  )}
                 </a>
               </li>
             );

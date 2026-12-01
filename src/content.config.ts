@@ -65,7 +65,7 @@ const thoughts = defineCollection({
       // The card summary on the homepage, and the description in search results and link previews
       description: z.string(),
       date: z.coerce.date(),
-      // Homepage card image and link preview
+      // Link preview image (the homepage cards are text only)
       cover: image().optional(),
       visible: z.boolean().default(true),
     }),
