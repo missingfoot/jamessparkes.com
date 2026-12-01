@@ -131,11 +131,11 @@
     margin-bottom: 0.2rem;
 }
 
+/* Skills as tag chips (.tag-chip in project.css), wrapping like the case study tags */
 .cv-skill-items {
-    font-family: var(--font-text);
-    font-size: 14px;
-    color: var(--text);
-    line-height: 1.6;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
 }
 
 .cv-edu-deg {

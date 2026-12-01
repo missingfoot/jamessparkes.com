@@ -68,7 +68,8 @@ const earlier = jobs.slice(recentJobs);
           {skills.map((group) => (
             <div class="cv-skill-group">
               <div class="cv-skill-label">{group.label}</div>
-              <div class="cv-skill-items" set:html={group.items} />
+              {/* The same tags as the case studies; the PDF keeps the comma-separated list from cv.ts */}
+              <div class="cv-skill-items">{group.items.replace(/&amp;/g, '&').split(', ').map((item) => <span class="tag-chip">{item.charAt(0).toUpperCase() + item.slice(1)}</span>)}</div>
             </div>
           ))}
         </div>
