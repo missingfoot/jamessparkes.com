@@ -327,6 +327,13 @@
 .blog-body blockquote {
     margin-bottom: 1rem;
 }
+/* Post text in Switzer, like the case studies (titles, dates and labels stay mono) */
+.blog-body :is(p, li, blockquote) {
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+}
+.blog-body ol li::marker { font-family: var(--font-mono); }
 
 .blog-body ul,
 .blog-body ol { padding-left: 1.5rem; }
