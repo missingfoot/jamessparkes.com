@@ -191,7 +191,9 @@ One intake queue for every way a patient arrives, with AI reading the referral l
 
 ### Result
 
-Handling a referral used to take 20–40 minutes of copying data from different places, checking it and chasing missing details. The AI now reads it in seconds, and staff spend a minute or two checking it came in correctly. One clinic went from four referral staff to one. The extraction worked well enough that wawa planned to roll it out across all patient intake and into other parts of the platform.
+Handling a referral used to take 20–40 minutes of copying data from different places, checking it and chasing missing details. The AI now reads it in seconds, and staff spend a minute or two checking it came in correctly.
+
+One clinic went from four referral staff to one. The extraction worked well enough that wawa planned to roll it out across all patient intake and into other parts of the platform.
 
 <figure class="project-figure">
   <Image src={referralsCrm} alt="The referrals intake queue listing patients by source, urgency and status, and referral analytics with pipeline, contact and conversion metrics" loading="lazy" />
@@ -249,17 +251,25 @@ A replacement for every clinic's patient surveys, where answers flow straight in
 
 ### Result
 
-Rolled out to all clinics in the app and on the web, working alongside the team building the platform's data collection. Clinics no longer copy survey results in by hand, clinicians review instead of transcribe, and missing regulator fields are captured during intake. The same data feeds other parts of the platform: doctors review it on the patient's health information page when shaping their treatment plan, and it supplies the fields regulatory reporting needs.
+Rolled out to all clinics in the app and on the web, working alongside the team building the platform's data collection. Clinics no longer copy survey results in by hand, clinicians review instead of transcribe, and missing regulator fields are captured during intake.
+
+The same data feeds other parts of the platform: doctors review it on the patient's health information page when shaping their treatment plan, and it supplies the fields regulatory reporting needs.
 
 ### Getting it built
 
-This wasn't on the roadmap. I saw that every clinic wanted this information and almost every other project depended on it, so I started it myself, but for almost a year there was no developer to build it into the app or the web. I used that time to make it as complete as possible: covering every niche case I could find across clinics, working out every workflow, and mapping everywhere in the platform the data needed to go. By the time it was built, the whole flow was already worked out.
+This wasn't on the roadmap. I saw that every clinic wanted this information and almost every other project depended on it, so I started it myself, but for almost a year there was no developer to build it into the app or the web.
 
-It took three pieces coming together, and I'd designed two of them: the regulatory reporting, which made the patient data essential because PRISM needed fields only a structured intake could reliably capture, and the question bank, which could capture that data and feed it straight into the platform. The third was a React developer to build it into the patient app. Once one joined, it moved from design to release quickly.
+I used that time to make it as complete as possible: covering every niche case I could find across clinics, working out every workflow, and mapping everywhere in the platform the data needed to go. By the time it was built, the whole flow was already worked out.
+
+It took three pieces coming together, and I'd designed two of them: the regulatory reporting, which made the patient data essential because PRISM needed fields only a structured intake could reliably capture, and the question bank, which could capture that data and feed it straight into the platform.
+
+The third was a React developer to build it into the patient app. Once one joined, it moved from design to release quickly.
 
 ### What I'd do differently
 
-I shared the designs regularly, showed how the data tied the platform together, and offered to build the intake form myself in React. What I'd do now is frame it in business terms much earlier: which clinics it would help sign, which regulatory deadlines it protected, and the cost of every clinic typing survey results in by hand. That's ultimately what got it built, and making that case up front could have saved months.
+I shared the designs regularly, showed how the data tied the platform together, and offered to build the intake form myself in React.
+
+What I'd do now is frame it in business terms much earlier: which clinics it would help sign, which regulatory deadlines it protected, and the cost of every clinic typing survey results in by hand. That's ultimately what got it built, and making that case up front could have saved months.
 
 <figure class="project-figure">
   <Image src={healthSurvey} alt="The patient health survey on phones: the list of sections Dr. James has requested, and a question about how often periods occur with one answer chosen" loading="lazy" />
@@ -356,7 +366,9 @@ It scaled with the clinic: small clinics with clean data could largely onboard t
 
 ### Result
 
-The guided setup was chosen at the company all-hands as the template for future implementations. Midway through, a new implementation team came in and the business shifted its focus to self-service, so the scope was reset. When the project came back to me, I reshaped it into a lean MVP built directly on the platform: a short, polished onboarding flow that clinics complete on their own, backed by realistic example content and simple signposting.
+The guided setup was chosen at the company all-hands as the template for future implementations.
+
+Midway through, a new implementation team came in and the business shifted its focus to self-service, so the scope was reset. When the project came back to me, I reshaped it into a lean MVP built directly on the platform: a short, polished onboarding flow that clinics complete on their own, backed by realistic example content and simple signposting.
 
 ### What I'd do differently
 
@@ -419,7 +431,11 @@ A design system built in the real codebase, not in Figma.
 
 Everyone wanted a design system, and the obvious way to get one quickly was to build it in Figma. The pressure to do that was constant, and I took a lot of flak for pushing back on it, because from the outside it looked like I was holding the design system up.
 
-I turned it down because I'd lived the alternative. In earlier roles I'd maintained a Figma design system alongside a separate component library in the production code, and however hard everyone worked at it, the two never stayed aligned. There is always the version the designer makes and the version the developer builds, and sooner or later they differ. A Figma design system always has to be ported into the developer's environment, so it can never be the single source of truth. At wawa it would also have added a handover at exactly the point where quality was already slipping. I'd seen code-first design systems work well at other companies, and others still struggling to keep their Figma versions in step with what actually shipped.
+I turned it down because I'd lived the alternative. In earlier roles I'd maintained a Figma design system alongside a separate component library in the production code, and however hard everyone worked at it, the two never stayed aligned.
+
+There is always the version the designer makes and the version the developer builds, and sooner or later they differ. A Figma design system always has to be ported into the developer's environment, so it can never be the single source of truth.
+
+At wawa it would also have added a handover at exactly the point where quality was already slipping. I'd seen code-first design systems work well at other companies, and others still struggling to keep their Figma versions in step with what actually shipped.
 
 The cost was real: months without the design system everyone was asking for, while I made the case for the developer time to build it properly in code.
 
@@ -433,7 +449,11 @@ The cost was real: months without the design system everyone was asking for, whi
 
 ### Result
 
-It worked, and it happened because I kept pushing for designers to work directly on the platform rather than through a Figma-to-code handover. Once it existed, the same people who'd pushed for Figma adopted it straight away and loved it. My early Rails Blocks groundwork became the foundation of much of the final system, and when developers joined we set it up as I'd proposed: wawa UI components packaged as Ruby gems that ship straight to the platform, with Claude Code built into the workflow. Developers take components from it, and designers improve and extend them in the same place, so it became the single source of truth. Design Mode stayed an experiment, but it tested the idea that designers could change real code without writing it, which is where the team ended up once everyone moved to AI. [See the Design Mode case study.](/personal/design-mode/)
+It worked, and it happened because I kept pushing for designers to work directly on the platform rather than through a Figma-to-code handover. Once it existed, the same people who'd pushed for Figma adopted it straight away and loved it.
+
+My early Rails Blocks groundwork became the foundation of much of the final system, and when developers joined we set it up as I'd proposed: wawa UI components packaged as Ruby gems that ship straight to the platform, with Claude Code built into the workflow. Developers take components from it, and designers improve and extend them in the same place, so it became the single source of truth.
+
+Design Mode stayed an experiment, but it tested the idea that designers could change real code without writing it, which is where the team ended up once everyone moved to AI. [See the Design Mode case study.](/personal/design-mode/)
 
 <figure class="project-figure">
   <Image src={components} alt="The component documentation page, with a live playground for a button and a toggle" loading="lazy" />
@@ -452,7 +472,9 @@ It worked, and it happened because I kept pushing for designers to work directly
 
 ## AI booking assistant (prototype)
 
-An in-platform assistant that knew how the whole system worked and could act on it. The plan was to connect it to Intercom so it learned from every help article the team wrote, and to the platform's backend through tools, much like an MCP server, so it could do things rather than just explain them. Staff could book appointments and build schedules by typing, even with typos: it matches the patient, confirms who they mean, then walks through the details.
+An in-platform assistant that knew how the whole system worked and could act on it. The plan was to connect it to Intercom so it learned from every help article the team wrote, and to the platform's backend through tools, much like an MCP server, so it could do things rather than just explain them.
+
+Staff could book appointments and build schedules by typing, even with typos: it matches the patient, confirms who they mean, then walks through the details.
 
 It stayed a prototype. Around then, Intercom released Fin, which answered help questions well enough without any integration work, so the company went with that. Fin explains how to do things; my design was about actually doing them inside the platform, which is still where I think these assistants are heading.
 
