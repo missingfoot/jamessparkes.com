@@ -297,11 +297,10 @@ html.breaker-playing * {
     width: 100%;
     height: auto;
     display: block;
-    transition: opacity 0.1s, transform 0.3s ease;
+    transition: transform 0.3s ease;
 }
 
 .timeline-link:hover .timeline-thumb img {
-    opacity: 0.85;
     transform: scale(1.02);
 }
 
