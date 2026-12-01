@@ -121,7 +121,14 @@ const timelineGroups = [
 
     {/* The heart of a client's recommendation; the whole of it is on the H4 case study */}
     <figure class="about-quote">
-      <blockquote><p>His design sensibility, attention to detail, and ability to understand both user needs and business goals made him a valuable partner.</p></blockquote>
+      <blockquote>
+        <p class="quote-snippet">His design sensibility, attention to detail, and ability to understand both user needs and business goals made him a valuable partner.</p>
+        {/* The whole recommendation, swapped in for the snippet when opened (no script needed) */}
+        <details class="quote-more">
+          <summary><span class="quote-more-open">Read more</span><span class="quote-more-close">Read less</span></summary>
+          <p>James worked with us at H4 on adhub and made a significant impact in a short time. He led a complete revamp of our UI and branding, bringing a modern, cohesive, and user-focused approach that truly elevated the product. His design sensibility, attention to detail, and ability to understand both user needs and business goals made him a valuable partner. James was a pleasure to work with.</p>
+        </details>
+      </blockquote>
       <figcaption>Hani Altwaijry, former Senior Computer Vision/ML Engineer at Apple, <a href="/work/h4-adhub/">H4 Technologies</a></figcaption>
     </figure>
 

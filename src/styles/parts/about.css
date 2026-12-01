@@ -396,3 +396,23 @@ html.breaker-playing * {
     transition: text-decoration-color 0.15s;
 }
 .about-quote figcaption a:hover { text-decoration-color: currentColor; }
+
+/* Read more inside the quote bubble: the whole recommendation replaces the snippet */
+.about-quote .quote-more summary {
+    display: inline-block;
+    margin-top: 0.5rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: 13px;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+}
+.about-quote .quote-more summary::-webkit-details-marker { display: none; }
+@media (hover: hover) {
+    .about-quote .quote-more summary:hover { color: var(--text); border-bottom-color: var(--text); }
+}
+.about-quote .quote-more[open] { display: flex; flex-direction: column; align-items: flex-start; }
+.about-quote .quote-more[open] summary { order: 1; }
+.about-quote:has(.quote-more[open]) .quote-snippet { display: none; }
+.quote-more-close, .quote-more[open] .quote-more-open { display: none; }
+.quote-more[open] .quote-more-close { display: inline; }
