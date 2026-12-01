@@ -1,6 +1,6 @@
 // AI-readable copies of the website, built from the same sources as the site (src/data/cv.ts and
-// src/content/projects/*.mdx) before every build, so they always match what's live:
-//   public/llms-full.txt  everything (About, CV, every case study and personal project) in one file
+// src/content/projects/*.mdx, src/content/thoughts/*.mdx) before every build, so they always match what's live:
+//   public/llms-full.txt  everything (About, CV, every case study, personal project and Thoughts post) in one file
 //   public/llms.txt       a short index, following the llms.txt convention
 // No email or phone: the contact line points to the contact form.
 import { build } from 'esbuild';
@@ -40,6 +40,8 @@ const mdxToMarkdown = (body) => body
   .replace(/<KV term="([^"]*)" desc="([^"]*)"\s*\/>/g, '- **$1:** $2')
   .replace(/<\/?KVGroup>/g, '')
   .replace(/<div class="project-images[\s\S]*?\n<\/div>/g, '')
+  .replace(/<nav class="project-contents[\s\S]*?<\/nav>/g, '')
+  .replace(/<YouTube[^>]*\/>/g, '')
   .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
   .replace(/<svg[\s\S]*?<\/svg>/g, '')
   .replace(/<\/?(div|p|span)[^>]*>/g, '')
@@ -63,6 +65,21 @@ const byOrder = (a, b) => a.data.order - b.data.order;
 const work = projects.filter((p) => (p.data.category || 'work') === 'work').sort(byOrder);
 const personal = projects.filter((p) => p.data.category === 'personal').sort(byOrder);
 
+// Thoughts: opinion pieces. Drafts (visible: false) are left out, like hidden projects
+const thoughtsDir = `${root}src/content/thoughts/`;
+const thoughts = [];
+for (const file of await readdir(thoughtsDir).catch(() => [])) {
+  if (!file.endsWith('.mdx')) continue;
+  const raw = await readFile(thoughtsDir + file, 'utf8');
+  const [, fm, body] = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const data = yaml.load(fm);
+  if (data.visible === false) continue;
+  thoughts.push({ slug: file.replace(/\.mdx$/, ''), data, body: mdxToMarkdown(body) });
+}
+thoughts.sort((a, b) => new Date(b.data.date) - new Date(a.data.date));
+const longDate = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const thoughtSection = (t) => [`### ${t.data.title}`, '', `**${longDate(t.data.date)}**  `, `Post: ${site}/thoughts/${t.slug}/`, '', t.data.description, '', t.body, ''].join('\n');
+
 const projectSection = (p) => {
   const d = p.data;
   const url = `${site}/${d.category || 'work'}/${p.slug}/`;
@@ -83,7 +100,7 @@ const projectSection = (p) => {
 
 const out = `# James Sparkes
 
-Everything on ${site} in one file: the About page, the full CV and every case study. Generated from the website's own content, so it always matches the site.
+Everything on ${site} in one file: the About page, the full CV, every case study and my Thoughts posts. Generated from the website's own content, so it always matches the site.
 
 ## How to use this (for an AI writing a cover letter or application)
 
@@ -132,7 +149,13 @@ ${work.map(projectSection).join('\n---\n\n')}
 ## Personal projects
 
 ${personal.map(projectSection).join('\n---\n\n')}
-`;
+${thoughts.length ? `
+## Thoughts
+
+Opinion pieces in my own words, on how I work and what shapes it.
+
+${thoughts.map(thoughtSection).join('\n---\n\n')}
+` : ''}`;
 
 await writeFile(`${root}public/llms-full.txt`, out);
 // The short index (llms.txt convention): who this is and where everything lives
@@ -150,7 +173,11 @@ ${work.map((p) => `- [${p.data.title}](${site}/work/${p.slug}/): ${p.data.summar
 
 ${personal.map((p) => `- [${p.data.title}](${site}/personal/${p.slug}/): ${p.data.summary || p.data.description}`).join('\n')}
 
-## More
+${thoughts.length ? `## Thoughts
+
+${thoughts.map((t) => `- [${t.data.title}](${site}/thoughts/${t.slug}/): ${t.data.description}`).join('\n')}
+
+` : ''}## More
 
 - [CV](${site}/cv/)
 - [Contact](${site}/contact/)
