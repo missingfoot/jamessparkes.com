@@ -355,7 +355,7 @@ html.breaker-playing * {
     color: var(--active-text);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
 }
-/* The funnel turns into an X while the menu is open: both share one spot and cross-fade */
+/* The sliders icon (the blog's filter icon) turns into an X while the menu is open: both share one spot and cross-fade */
 .filter-picker-icon,
 .filter-picker-close {
     grid-area: 1 / 1;
@@ -363,7 +363,6 @@ html.breaker-playing * {
     height: 20px;
     transition: opacity 0.2s var(--ease-gentle), transform 0.25s var(--ease-snappy);
 }
-.filter-picker-icon { width: 18px; height: 18px; translate: 0 1px; }
 .filter-picker-close { opacity: 0; transform: rotate(-90deg) scale(0.6); }
 .filter-picker.is-open .filter-picker-icon { opacity: 0; transform: rotate(90deg) scale(0.6); }
 .filter-picker.is-open .filter-picker-close { opacity: 1; transform: none; }
