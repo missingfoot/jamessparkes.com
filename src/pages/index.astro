@@ -32,16 +32,15 @@ const jsonLd = {
 const projects = (await getCollection('projects', ({ data }) => data.visible)).sort(
   (a, b) => a.data.order - b.data.order
 );
-// Side projects read as a log: newest first by date; any without a date yet keep their hand-set order, after the dated ones.
-const byDate = (a: (typeof projects)[number], b: (typeof projects)[number]) =>
-  (b.data.date ?? '').localeCompare(a.data.date ?? '') || a.data.order - b.data.order;
+// Side projects' `order` is already newest first (they were added as they were made), so the list reads as a
+// log of progress; `date` is only the label on each card.
 const timelineGroups = [
   { label: 'Work', category: 'work' },
   { label: 'Side projects', category: 'personal' },
-].map((group) => {
-  const list = projects.filter((project) => project.data.category === group.category);
-  return { ...group, projects: group.category === 'personal' ? [...list].sort(byDate) : list };
-});
+].map((group) => ({
+  ...group,
+  projects: projects.filter((project) => project.data.category === group.category),
+}));
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthYear = (d: string) => `${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
 // The Games / Mods / Tools filter above the side projects, with a count for each
