@@ -2,6 +2,7 @@
 // src/components/ProjectLayout.astro
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BackButton from './BackButton.astro';
+import ContactLinks from './ContactLinks.astro';
 import { Image, getImage } from 'astro:assets';
 import { getCollection } from 'astro:content';
 
@@ -70,7 +71,8 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     {quote && (
       <figure class="project-quote">
         <blockquote><p>{quote.text}</p></blockquote>
-        <figcaption>{quote.by}{quote.source && <span class="project-quote-source"> · {quote.source}</span>}</figcaption>
+        {/* The name on its own line, then who they are (the part of quote.by after the first comma) */}
+        <figcaption><span class="quote-name">{quote.by.split(', ')[0]}</span>{quote.by.includes(', ') && <span class="quote-role">{quote.by.split(', ').slice(1).join(', ')}</span>}{quote.source && <span class="project-quote-source"> · {quote.source}</span>}</figcaption>
       </figure>
     )}
 
@@ -121,17 +123,24 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
       <slot />
     </div>
 
+    {/* After the story: an easy next step for anyone it convinced */}
+    <section class="project-cta" aria-labelledby="project-cta-heading">
+      <h2 id="project-cta-heading" class="project-cta-title">Like what you see?</h2>
+      <p class="project-cta-text">I'm open to senior product design roles and contracts in London, hybrid or remote. <a href="/contact/">Get in touch</a>, or find me here:</p>
+      <div class="about-links project-cta-links"><ContactLinks /></div>
+    </section>
+
     {(prev || next) && (
       <nav class="project-pager" aria-label="More projects">
         {prev ? (
           <a class="pager-link pager-prev" href={prev.href} rel="prev">
-            <span class="pager-label">&larr; Previous</span>
+            <span class="pager-label"><svg class="pager-arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Previous</span>
             <span class="pager-title">{prev.title}</span>
           </a>
         ) : <span />}
         {next && (
           <a class="pager-link pager-next" href={next.href} rel="next">
-            <span class="pager-label">Next &rarr;</span>
+            <span class="pager-label">Next<svg class="pager-arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
             <span class="pager-title">{next.title}</span>
           </a>
         )}

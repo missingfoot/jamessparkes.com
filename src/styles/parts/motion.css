@@ -6,7 +6,11 @@
 @media (prefers-reduced-motion: reduce) {
     .contents-picker:not([hidden]),
     .contents-rail:not([hidden]) { animation: none; }
+    .pager-arrow,
     .contents-picker-icon,
     .contents-picker-close,
     .gallery-dots span { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pager-link:hover .pager-arrow { transform: none; }
 }
