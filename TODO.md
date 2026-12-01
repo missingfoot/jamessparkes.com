@@ -15,6 +15,6 @@ A small page of the products, games and people that shaped how I design.
 
 ## Other open items
 
-- **H4 adhub screenshots:** add some to `src/content/projects/h4-adhub.mdx` (images, plus a cover), and fill in the TODO comments there.
+- **H4 adhub:** anything more that happened after launch.
 - **Onboarding wording:** reword wawa's onboarding "What I'd do differently" so it doesn't read as not proactive, like the health information one.
 - **wawa engineer:** ask the engineer from wawa whether he's happy to be named and linked in the health information "What I'd do differently", and ideally for a LinkedIn recommendation to use as a second quote.
