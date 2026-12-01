@@ -400,4 +400,5 @@ html.breaker-playing * {
 /* Phones: the top bar's Links menu has these, so skip the row and bring the projects up */
 @media (max-width: 767px) {
     .about-links { display: none; }
+    .about-view .timeline-tabs { margin-top: 2.5rem; }
 }
