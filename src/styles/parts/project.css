@@ -480,7 +480,7 @@
     left: 0;
     top: 0.1em;
     font-size: 14px;
-    color: var(--text-dim);
+    color: var(--accent);   /* orange, like the dashes on bullet lists */
 }
 .project-case-study > ul:has(> li > strong:first-child) > li > ol > li > strong:first-child,
 .project-case-study > ol:has(> li > strong:first-child) > li > strong:first-child {
@@ -693,4 +693,4 @@
 .quote-name { color: var(--text); }
 
 /* Plain numbered lists in a case study: the numbers in the mono, the text in Switzer */
-.project-case-study ol li::marker { font-family: var(--font-mono); }
+.project-case-study ol li::marker { font-family: var(--font-mono); color: var(--accent); }
