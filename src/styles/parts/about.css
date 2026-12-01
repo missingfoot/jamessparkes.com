@@ -325,9 +325,89 @@ html.breaker-playing * {
     margin-bottom: 0.2rem;
 }
 
-/* Side projects: the Games / Mods / Tools filter (blog chip style) sits between the tabs and the list */
-.timeline-filter { margin: 0 0 2rem; }
-.timeline-filter[hidden], .timeline-item[hidden] { display: none; }
+/* Side projects filter (index.astro): a round button like the case studies' chapters button (contents.css),
+   fixed top right, that floats in while the list is on screen and opens a small menu */
+.timeline-item[hidden] { display: none; }
+.filter-picker[hidden] { display: none; }
+.filter-picker {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 9;
+    animation: contents-in 0.32s var(--ease-gentle);
+}
+@keyframes contents-in { from { opacity: 0; translate: 0 -10px; } }
+@media (max-width: 767px) {
+    /* just below the fixed phone top bar */
+    .filter-picker { top: calc(5rem + 0.25rem); }
+}
+.filter-picker-button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--active-bg);
+    color: var(--active-text);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+/* The funnel turns into an X while the menu is open: both share one spot and cross-fade */
+.filter-picker-icon,
+.filter-picker-close {
+    grid-area: 1 / 1;
+    width: 20px;
+    height: 20px;
+    transition: opacity 0.2s var(--ease-gentle), transform 0.25s var(--ease-snappy);
+}
+.filter-picker-icon { width: 18px; height: 18px; translate: 0 1px; }
+.filter-picker-close { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+.filter-picker.is-open .filter-picker-icon { opacity: 0; transform: rotate(90deg) scale(0.6); }
+.filter-picker.is-open .filter-picker-close { opacity: 1; transform: none; }
+/* A small accent dot while a filter is on, so it's clear the list is filtered */
+.filter-picker-dot {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 0.2s var(--ease-gentle), transform 0.25s var(--ease-snappy);
+}
+.filter-picker.is-filtered .filter-picker-dot { opacity: 1; transform: none; }
+.filter-picker-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 200px;
+    list-style: none;
+    margin-top: 8px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--bg);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+.filter-picker-menu[hidden] { display: none; }
+.filter-picker-menu button {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--text);
+}
+.filter-picker-menu button:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.filter-picker-menu button[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 8%, transparent); font-weight: 500; }
+.filter-picker-count { font-size: 12px; color: var(--text-dim); font-weight: normal; }
 
 .timeline-tags {
     display: flex;

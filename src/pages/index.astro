@@ -80,6 +80,95 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
         new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       })();
     </script>
+
+<script>
+  import { ease, reducedMotion, scrollBehavior } from '../scripts/ui';
+  // Side projects filter: a round button (styled like the case studies' chapters button) floats in while the
+  // Side projects list is on screen, and opens a menu of All / Games / Mods / Tools.
+  const picker = document.querySelector<HTMLElement>('[data-filter-picker]');
+  const panel = document.querySelector<HTMLElement>('[data-panel="personal"]');
+  const tabs = document.querySelector<HTMLElement>('.timeline-tabs');
+  if (picker && panel) {
+    const button = picker.querySelector<HTMLButtonElement>('.filter-picker-button')!;
+    const menu = picker.querySelector<HTMLElement>('.filter-picker-menu')!;
+    const current = picker.querySelector<HTMLElement>('[data-filter-current]')!;
+    const options = [...menu.querySelectorAll<HTMLButtonElement>('button')];
+    const list = panel.querySelector<HTMLElement>('.timeline')!;
+    const items = [...list.querySelectorAll<HTMLElement>('.timeline-item')];
+
+    // Opening unrolls the menu down from the button and fades it in; closing rolls it back up
+    let growing: Animation | null = null;
+    const shutClip = () => `inset(-60px -60px ${menu.getBoundingClientRect().height}px -60px)`;
+    const openClip = 'inset(-60px -60px -60px -60px)';
+    const setOpen = (open: boolean) => {
+      if (open === (button.getAttribute('aria-expanded') === 'true')) return;
+      growing?.cancel(); growing = null;
+      button.setAttribute('aria-expanded', String(open));
+      picker.classList.toggle('is-open', open);
+      const animate = !reducedMotion() && !picker.hidden && !!menu.animate;
+      if (open) {
+        menu.hidden = false;
+        if (animate) growing = menu.animate([{ clipPath: shutClip(), opacity: 0 }, { clipPath: openClip, opacity: 1 }], { duration: 320, easing: ease('gentle') });
+      } else if (animate && !menu.hidden) {
+        const anim = menu.animate([{ clipPath: openClip, opacity: 1 }, { clipPath: shutClip(), opacity: 0 }], { duration: 240, easing: ease('exit'), fill: 'forwards' });
+        growing = anim;
+        anim.onfinish = () => { menu.hidden = true; anim.cancel(); if (growing === anim) growing = null; };
+      } else {
+        menu.hidden = true;
+      }
+    };
+
+    // Showing replays the CSS drop-in; hiding lifts it away and fades it out first
+    let leaving: Animation | null = null;
+    const showPicker = (show: boolean) => {
+      if (show) {
+        if (leaving) { leaving.onfinish = null; leaving.cancel(); leaving = null; }
+        picker.hidden = false;
+        return;
+      }
+      setOpen(false);
+      if (picker.hidden || leaving) return;
+      if (reducedMotion() || !picker.animate) { picker.hidden = true; return; }
+      leaving = picker.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -10px' }], { duration: 220, easing: ease('exit'), fill: 'forwards' });
+      leaving.onfinish = () => { picker.hidden = true; leaving?.cancel(); leaving = null; };
+    };
+
+    // Shown while the Side projects list fills the screen: from when its top passes 40% of the way up the
+    // screen until its end does (so it stays after a filter jumps back to the top of the list)
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = list.getBoundingClientRect();
+      const line = window.innerHeight * 0.4;
+      showPicker(!panel.hidden && r.top < line && r.bottom > line);
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    // Switching tabs changes which list shows
+    tabs?.addEventListener('click', () => requestAnimationFrame(update));
+    update();
+
+    options.forEach((option) => option.addEventListener('click', () => {
+      const kind = option.dataset.kind;
+      options.forEach((o) => o.setAttribute('aria-pressed', String(o === option)));
+      items.forEach((item) => (item.hidden = !!kind && item.dataset.kind !== kind));
+      picker.classList.toggle('is-filtered', !!kind);
+      current.textContent = option.dataset.label!;
+      setOpen(false);
+      // Back to the top of the list, so the first match is in view
+      const bar = document.querySelector<HTMLElement>('.nav-mobile-bar');
+      const barH = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().bottom : 0;
+      const target = (tabs && !tabs.hidden ? tabs : list).getBoundingClientRect().top + window.scrollY - barH - 24;
+      window.scrollTo({ top: Math.max(0, target), behavior: scrollBehavior() });
+    }));
+
+    button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+    // pointerdown, not click: iPhone Safari sends no click for a tap on plain text or images
+    document.addEventListener('pointerdown', (e) => { if (!picker.contains(e.target as Node)) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  }
+</script>
     </div>
 
     {/* Availability, as a chat bubble coming from the avatar */}
@@ -155,14 +244,6 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
     {timelineGroups.map((group) => (
       <section class="timeline-group" id={`panel-${group.category}`} role="tabpanel" aria-labelledby={`tab-${group.category}`} data-panel={group.category}>
         <h2 class="timeline-header">{group.label}</h2>
-        {group.category === 'personal' && (
-          <div class="blog-cats timeline-filter" role="group" aria-label="Filter side projects" hidden>
-            <button type="button" class="blog-cat" data-kind="" aria-pressed="true">All <span class="timeline-tab-count">{sideProjects.length}</span></button>
-            {kindFilters.map((f) => (
-              <button type="button" class="blog-cat" data-kind={f.kind} aria-pressed="false">{f.label} <span class="timeline-tab-count">{f.count}</span></button>
-            ))}
-          </div>
-        )}
         <ol class="timeline">
           {group.projects.map((project) => {
             const cover = project.data.cover ?? project.data.images[0]?.src;
@@ -188,6 +269,23 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
         </ol>
       </section>
     ))}
+  </div>
+
+  {/* Side projects: a round filter button, like the chapters button on case studies. It floats in once
+      you've scrolled into the list and opens a menu of All / Games / Mods / Tools. Without JS it stays hidden. */}
+  <div class="filter-picker" data-filter-picker hidden>
+    <button type="button" class="filter-picker-button" aria-expanded="false" aria-controls="filter-picker-menu">
+      <svg class="filter-picker-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"/></svg>
+      <svg class="filter-picker-close" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      <span class="filter-picker-dot" aria-hidden="true"></span>
+      <span class="visually-hidden">Filter side projects, showing: </span><span class="visually-hidden" data-filter-current>All</span>
+    </button>
+    <ul class="filter-picker-menu" id="filter-picker-menu" hidden>
+      <li><button type="button" data-kind="" data-label="All" aria-pressed="true">All <span class="filter-picker-count">{sideProjects.length}</span></button></li>
+      {kindFilters.map((f) => (
+        <li><button type="button" data-kind={f.kind} data-label={f.label} aria-pressed="false">{f.label} <span class="filter-picker-count">{f.count}</span></button></li>
+      ))}
+    </ul>
   </div>
 
   {/* The avatar game (/js/avatar-game.js, about 110 KB) is an easter egg, so it never competes with the page:
@@ -265,18 +363,6 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
     show(start, false);
     buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab!)));
 
-    // Side projects: filter by Games / Mods / Tools. Without JS the filter stays hidden and everything shows.
-    const filter = document.querySelector<HTMLElement>('.timeline-filter');
-    if (filter) {
-      const chips = [...filter.querySelectorAll<HTMLButtonElement>('.blog-cat')];
-      const items = [...document.querySelectorAll<HTMLElement>('[data-panel="personal"] .timeline-item')];
-      filter.hidden = false;
-      chips.forEach((chip) => chip.addEventListener('click', () => {
-        const kind = chip.dataset.kind;
-        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-        items.forEach((item) => (item.hidden = !!kind && item.dataset.kind !== kind));
-      }));
-    }
     tabs.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       const i = buttons.findIndex((b) => b.getAttribute('aria-selected') === 'true');
