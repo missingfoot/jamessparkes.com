@@ -87,7 +87,7 @@ export const jobs: Job[] = [
     "location": "London &middot; Full-time",
     "points": [
       "<strong>Sole product designer through rapid growth.</strong> The number of residents doubled each year.",
-      "<strong>Got new staff up to speed 40% faster.</strong> Redesigned the internal operations platform: check-in, room allocation, occupancy and pricing.",
+      "<strong>Got new staff up to speed with almost no training.</strong> Redesigned the internal operations platform: check-in, room allocation, occupancy and pricing.",
       "<strong>Moved the whole community of around 700 residents off Facebook.</strong> Designed the resident app, plus a self-service member account and the marketing website.",
       "<strong>Designed Acquire, a land acquisition tool.</strong> Plus occupancy dashboards with the innovation lab, all on one shared design system."
     ]
