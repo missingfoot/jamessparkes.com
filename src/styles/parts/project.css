@@ -576,10 +576,7 @@
     line-height: 1.5;
     color: var(--text);
     margin: 0;
-    quotes: '\201C' '\201D';
 }
-.project-quote p::before, .about-quote p::before { content: open-quote; }
-.project-quote p::after, .about-quote p::after { content: close-quote; }
 .project-quote figcaption, .about-quote figcaption {
     margin-top: 0.6rem;
     text-align: right;
