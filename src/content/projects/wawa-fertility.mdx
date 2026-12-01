@@ -99,18 +99,19 @@ When I joined, wawa had two designers working entirely in Figma. The product was
 - **Into the production codebase** With the lead developer's support, I started making small edits in the real codebase (Ruby on Rails, Phlex and Tailwind), months before design officially moved there.
 - **Winning the team over** It took a lot of convincing, but the results did it: wawa moved design into production code, and I got the other two designers, who had only worked in Figma, designing with AI too.
 - **Owning the whole cycle** I took each feature from start to finish, like a product manager:
-  - **Discovery** Clinic visits to understand their problems and workflows, listening before designing.
-  - **Scope** Writing the brief, agreeing it with stakeholders and deciding what made the MVP.
-  - **Validation** Presenting designs back to clinics, and beta testing with a few engaged clinic contacts, first on my React prototypes and later in production.
-  - **Delivery** Handing over to developers, or building it myself and getting my pull requests reviewed and approved by other engineers.
-  - **Release** Final checks with those beta clinics before rolling out to every clinic and announcing it.
+  1. **Discovery** Clinic visits to understand their problems and workflows, listening before designing.
+  2. **Scope** Writing the brief, agreeing it with stakeholders and deciding what made the MVP.
+  3. **Validation** Presenting designs back to clinics, and beta testing with a few engaged clinic contacts, first on my React prototypes and later in production.
+  4. **Delivery** Handing over to developers, or building it myself and getting my pull requests reviewed and approved by other engineers.
+  5. **Release** Final checks with those beta clinics before rolling out to every clinic and announcing it.
 
 ### Result
 
 wawa had no product analytics, so the results on this page come from the clinics themselves: beta testing, and reviews after each release with the contact we had at every clinic.
 
-- Prototypes looked and behaved like the real product, so I could turn a feature request into a working demo in a day to a week. Sales and the CEO used them in major client pitches to show features before they were built, for contracts worth £200k to £1m a year, including a European group with dozens of clinics. These demos weren't throwaway: once a feature was in demand, the same prototype became the starting point for the real feature, which I then took through proper discovery and validation with clinics before it was built.
-- Once the team designed in production, a design became a pull request for engineers to review, not a file to rebuild: smaller features went from one or two days of developer time to about an hour.
+- **Demos that helped sell** Prototypes looked and behaved like the real product, so I could turn a feature request into a working demo in a day to a week. Sales and the CEO used them in pitches for contracts worth £200k to £1m a year, including a European group with dozens of clinics.
+- **Not throwaway** Once a feature was in demand, the same prototype became the starting point for the real feature, which I then took through proper discovery and validation with clinics.
+- **An hour, not days** Once the team designed in production, a design became a pull request to review, not a file to rebuild: smaller features went from one or two days of developer time to about an hour.
 
 <figure class="project-figure">
   <Image src={replicaGrid} alt="Nine screens from the React recreation of wawa: home dashboard, calendar, patient overview, treatment plans, donors, a cryo device, referrals, the clinical inbox and protocol settings" loading="lazy" />
@@ -123,17 +124,17 @@ Reporting to fertility regulators, built on data clinics already record.
 
 ### Why
 
-- Clinics have to report every registration, cycle and outcome to their regulator (HFEA in the UK, ANZARD in Australia, BORN in Canada, SART in the US), each with its own format.
-- Staff re-entered data that already existed, with no view of what was outstanding and no deadline reminders, despite penalties for late or wrong submissions.
-- Many prospective clinics needed reporting before they could sign.
+- **Four regulators, four formats** Clinics have to report every registration, cycle and outcome to their regulator (HFEA in the UK, ANZARD in Australia, BORN in Canada, SART in the US), each in its own format.
+- **Typing it all again** Staff re-entered data that already existed, with no view of what was outstanding and no deadline reminders, despite penalties for late or wrong submissions.
+- **A blocker for sales** Many prospective clinics needed reporting before they could sign.
 
 ### What I did
 
-- Rejected the obvious answer of reporting forms. wawa already holds the data, so reporting became verification: a dashboard of what's ready, what's wrong and what's overdue.
-- Each error is fixed in place with a link back to its source record, then checked off and sent in one batch.
-- One canonical data model, mapped to each regulator only at submission. Regulators without an API get the same workflow with "Export CSV" instead of "Submit".
-- Deadlines and reminders for each form type, plus an activity log of who changed, checked and submitted what.
-- An explorer for the regulator's own reports, with charts for timeliness, rejected records and validation errors.
+- **Verification, not forms** I rejected the obvious answer of reporting forms. wawa already holds the data, so reporting became verification: a dashboard of what's ready, what's wrong and what's overdue.
+- **Fix in place, send in one go** Each error is fixed in place with a link back to its source record, then checked off and sent in one batch.
+- **One data model for every regulator** One canonical data model, mapped to each regulator only at submission. Regulators without an API get the same workflow with "Export CSV" instead of "Submit".
+- **Nothing slips** Deadlines and reminders for each form type, plus an activity log of who changed, checked and submitted what.
+- **The regulator's view** An explorer for the regulator's own reports, with charts for timeliness, rejected records and validation errors.
 
 ### Result
 
@@ -170,15 +171,15 @@ One intake queue for every way a patient arrives, with AI reading the referral l
 
 ### Why
 
-- Patients arrive by referral letter, web form, direct sign-up and marketing, and each new lead was mixed in with existing patients.
-- Typing up a single referral took 20 to 40 minutes.
-- Duplicates slipped through and referrals expired without anyone noticing.
+- **Leads lost in the mix** Patients arrive by referral letter, web form, direct sign-up and marketing, and each new lead was mixed in with existing patients.
+- **20 to 40 minutes a referral** That's how long typing up a single referral took.
+- **Duplicates and expired referrals** Duplicates slipped through, and referrals expired without anyone noticing.
 
 ### What I did
 
-- Reframed referrals as one intake queue across every source, with a clear lifecycle from unprocessed to booked.
-- AI extracts patient details from uploaded referral documents; staff check and correct them instead of typing.
-- Duplicate detection at the point of entry, and a view of referrals about to expire.
+- **One intake queue** I reframed referrals as one queue across every source, with a clear lifecycle from unprocessed to booked.
+- **AI reads the letters** AI extracts patient details from uploaded referral documents; staff check and correct them instead of typing.
+- **Catching problems early** Duplicate detection at the point of entry, and a view of referrals about to expire.
 
 <InlineVideo src="/videos/wawa-referral-ai.mp4" poster={referralPoster} alt="Creating a new patient from a referral: a GP's referral letter is dropped in, processed, and the patient's name, date of birth, phone and email fill in automatically, with a note to check them before submitting" class="stage" caption="A referral letter dropped in and read by AI: the coordinator just checks the details it filled in." />
 
@@ -201,11 +202,11 @@ Three large clinics were waiting on treatment planning before they would sign, a
 
 ### What I did
 
-- Plans built from protocol templates (medication, tests, consents and options), with clear signs when a plan drifts from its template and a one-click reset.
-- A lifecycle from suggested to sent, accepted, active and completed, with the next action always obvious.
-- Plans draw on the patient's health information from the question bank, so doctors can adjust a plan based on what the patient has already told them.
-- Settings for treatment types, protocols, templates and pre-treatment checks. I explored three layouts for the same data before settling on one.
-- A patient-side view to compare plans side by side on a phone and accept one.
+- **Built from templates** Plans are built from protocol templates (medication, tests, consents and options), with clear signs when a plan drifts from its template and a one-click reset.
+- **Always the next step** A lifecycle from suggested to sent, accepted, active and completed, with the next action always obvious.
+- **Informed by the patient** Plans draw on the patient's health information from the question bank, so doctors can adjust a plan based on what the patient has already told them.
+- **Clinic settings** Settings for treatment types, protocols, templates and pre-treatment checks. I explored three layouts for the same data before settling on one.
+- **Choosing on a phone** A patient-side view to compare plans side by side and accept one.
 
 ### Result
 
@@ -227,18 +228,18 @@ A replacement for every clinic's patient surveys, where answers flow straight in
 
 ### Why
 
-- Clinics wrote their own surveys, had the results emailed to them, then typed the answers into the platform by hand.
-- Every clinic asked largely the same questions in different words, so nothing could be reused or compared.
-- Doctors spent appointment time asking questions and writing down answers, and required regulator fields were often missing.
+- **Surveys typed up by hand** Clinics wrote their own surveys, had the results emailed to them, then typed the answers into the platform.
+- **Same questions, different words** Every clinic asked largely the same questions in different words, so nothing could be reused or compared.
+- **Appointment time lost** Doctors spent appointments asking questions and writing down answers, and required regulator fields were often missing.
 
 ### What I did
 
-- Gathered every survey any clinic had ever sent and built one bank of questions that covers all of them.
-- Mapped every question and answer to a field in the platform, so a patient's answers go straight into their record.
-- Clinics pick the questions they want as sets and customise them, instead of writing surveys from scratch.
-- Moved filling it in to the patient: themed sections, one question at a time, gentler wording, and a mode that walks through only what's left.
-- Answers enter the record after a clinician reviews them, with a label showing whether each came from the patient or the clinician.
-- A builder for conditional questions, clinical labels and long lists like medications, plus analytics on how long surveys take and where patients stall.
+- **One bank for every clinic** I gathered every survey any clinic had ever sent and built one bank of questions that covers all of them.
+- **Straight into the record** Every question and answer maps to a field in the platform, so a patient's answers go straight into their record.
+- **Pick, don't write** Clinics pick the questions they want as sets and customise them, instead of writing surveys from scratch.
+- **Made for patients** Patients fill it in themselves: themed sections, one question at a time, gentler wording, and a mode that walks through only what's left.
+- **Reviewed before it counts** Answers enter the record after a clinician reviews them, labelled by whether they came from the patient or the clinician.
+- **Tools for the team** A builder for conditional questions, clinical labels and long lists like medications, plus analytics on how long surveys take and where patients stall.
 
 ### Result
 
@@ -276,10 +277,10 @@ Smaller redesigns of the tools staff use all day.
 ### What I did
 
 - **Stim sheets** Extending a medication took seven or more clicks and a page reload, around five minutes each, which added up to an hour or two for staff doing it for many patients. I made it a single spreadsheet-style drag.
-- **Task inbox** clinical tasks work like an email inbox: auto-advance to the next item, keyboard shortcuts, and overdue and today filters. It became a page type reused across the platform.
-- **Donors** a dedicated donors section in cryo storage, with family limits at a glance, replacing a workflow built up from one-off fixes.
-- **Cryo safety** two-person witnessing for high-risk actions like thawing, with status for each witness.
-- **Lab sheets** instead of printing sheets to fill in by hand and type up again, a QR code on the sample opens its live digital sheet.
+- **Task inbox** Clinical tasks work like an email inbox: auto-advance to the next item, keyboard shortcuts, and overdue and today filters. It became a page type reused across the platform.
+- **Donors** A dedicated donors section in cryo storage, with family limits at a glance, replacing a workflow built up from one-off fixes.
+- **Cryo safety** Two-person witnessing for high-risk actions like thawing, with status for each witness.
+- **Lab sheets** Instead of printing sheets to fill in by hand and type up again, a QR code on the sample opens its live digital sheet.
 
 <InlineVideo src="/videos/wawa-stim-extend.mp4" poster={stimPoster} alt="A stim sheet: clicking the last day of Cetrotide, then dragging its blue handle three days to the right, filling in the dose for each day and listing them in the side panel" class="stage" caption="Extending a medication on the stim sheet: one drag, instead of seven clicks and a page reload for every change." />
 
@@ -308,15 +309,15 @@ A second-generation scheduler built around how clinics really book.
 
 ### Why
 
-- The scheduler couldn't block out recurring time, like lunch breaks, or limit which appointments could be booked when. For one clinic this threatened their go-live.
-- Some appointments need two resources one after the other, like a scan followed straight away by bloods, and the old scheduler could only book one at a time.
+- **No room for real rules** The scheduler couldn't block out recurring time, like lunch breaks, or limit which appointments could be booked when. For one clinic this threatened their go-live.
+- **One resource at a time** Some appointments need two resources one after the other, like a scan followed straight away by bloods, and the old scheduler could only book one at a time.
 
 ### What I did
 
-- Ran discovery with clinics to find their real booking constraints rather than assumed ones.
-- Designed schedule templates for recurring blocked time and booking windows for each appointment type.
-- Designed linked bookings, where one appointment type books several resources with a set offset as a single unit.
-- Designed about 80% of the feature, then worked closely with a developer to get the rest over the line while I moved on to other priorities.
+- **Real constraints first** I ran discovery with clinics to find their real booking constraints rather than assumed ones.
+- **Templates and booking windows** Schedule templates for recurring blocked time, and booking windows for each appointment type.
+- **Linked bookings** One appointment type books several resources with a set offset, as a single unit.
+- **Handing it over** I designed about 80% of the feature, then worked closely with a developer to get the rest over the line while I moved on to other priorities.
 
 ### Result
 
@@ -333,17 +334,17 @@ One place for wawa and a clinic to set the clinic up together.
 
 ### Why
 
-- Onboarding was the implementation team's biggest bottleneck. Clinic details were collected across documents, shared spreadsheets and email threads, which was confusing and hard for new team members to learn.
-- Onboarding took weeks to months, up to a year for large clinics, and neither side could easily see how far along it was.
-- Progress stalled for weeks waiting on one person who held a piece of information.
+- **The biggest bottleneck** Onboarding was the implementation team's biggest bottleneck. Clinic details were collected across documents, shared spreadsheets and email threads, which was confusing and hard for new team members to learn.
+- **Weeks to a year** Onboarding took weeks to months, up to a year for large clinics, and neither side could easily see how far along it was.
+- **Waiting on one person** Progress stalled for weeks waiting on one person who held a piece of information.
 
 ### What I did
 
 After working with the implementation team on their problems, I designed one tool that tackled all three:
 
 - **Structured setup** A guided checklist of setup sections in place of scattered documents, with bulk import that matches columns, maps unknown values and catches duplicates.
-- **Shared visibility** wawa and the clinic see the same progress, so the implementation team can manage it and a clinic's admins and board know exactly where things stand.
-- **Delegation** anyone on either side can assign a section to the person who actually knows the answer by adding their email, and it takes them straight to that section.
+- **Shared visibility** Wawa and the clinic see the same progress, so the implementation team can manage it and a clinic's admins and board know exactly where things stand.
+- **Delegation** Anyone on either side can assign a section to the person who actually knows the answer by adding their email, and it takes them straight to that section.
 
 It scaled with the clinic: small clinics with clean data could largely onboard themselves, while large migrations kept full support.
 
@@ -375,10 +376,10 @@ The existing app had grown into many separate sections. Patients mostly need to 
 
 ### What I did
 
-- A single timeline anchored at "now": what to do today in the middle, upcoming above, history below, and a way back to now when you scroll away.
-- One detail page for every item type: medication logging, consents with several signatories, add-ons to accept or decline, appointments that go straight into your calendar.
-- Overdue items are flagged calmly, not as walls of red. Every text colour meets the strictest (AAA) contrast level.
-- One codebase that works as a phone app and on desktop.
+- **One timeline, anchored at now** What to do today in the middle, upcoming above, history below, and a way back to now when you scroll away.
+- **One page for every item** Medication logging, consents with several signatories, add-ons to accept or decline, appointments that go straight into your calendar.
+- **Calm, not alarming** Overdue items are flagged calmly, not as walls of red. Every text colour meets the strictest (AAA) contrast level.
+- **Phone and desktop** One codebase that works as a phone app and on desktop.
 
 ### Result
 
@@ -405,8 +406,8 @@ A design system built in the real codebase, not in Figma.
 
 ### Why
 
-- A Figma design system would have been a second copy that drifted from what engineers actually built. I wanted one source of truth that designers and developers both worked on.
-- Quality was slipping: small features shipped without design, with inconsistent UI and developers sometimes rebuilding components that already existed.
+- **One source of truth** A Figma design system would have been a second copy that drifted from what engineers actually built. I wanted one source of truth that designers and developers both worked on.
+- **Quality slipping** Small features shipped without design, with inconsistent UI and developers sometimes rebuilding components that already existed.
 
 ### The judgement call
 
@@ -418,11 +419,11 @@ The cost was real: months without the design system everyone was asking for, whi
 
 ### What I did
 
-- Argued for building the design system directly in the production frontend, and kept making that case until there was developer time to set it up properly.
-- Got engineers using Rails Blocks, a ready-made Rails component library (similar to shadcn/ui), before we had our own system, so new work started from consistent components.
-- Set up a quick design check before developer-built features went live: confirming the right components were used, catching duplicates and UX problems, and suggesting improvements before release.
-- Built a components page in my React prototype documenting every part of the UI kit, with live controls for each component's options, as the groundwork.
-- Built Design Mode, a visual editor for Tailwind inside the running prototype: pick any component, then change its layout, spacing, colours, borders and states, Figma-style. My idea was that it would output the changes as a set of rules an AI could apply to the real code at the press of a button. I built it before the team moved to AI, when I wasn't yet sure it was realistic to bring every designer into a code environment.
+- **Making the case** I argued for building the design system directly in the production frontend, and kept making that case until there was developer time to set it up properly.
+- **Consistency in the meantime** I got engineers using Rails Blocks, a ready-made Rails component library (similar to shadcn/ui), before we had our own system, so new work started from consistent components.
+- **A design check before release** A quick review of developer-built features before they went live: the right components, no duplicates or UX problems, and suggested improvements.
+- **Documenting the kit** A components page in my React prototype documenting every part of the UI kit, with live controls for each component's options.
+- **Design Mode** A visual editor for Tailwind inside the running prototype: pick any component, then change its layout, spacing, colours, borders and states, Figma-style. The idea was that it would output the changes as rules an AI could apply to the real code at the press of a button. I built it before the team moved to AI, when I wasn't yet sure it was realistic to bring every designer into a code environment.
 
 ### Result
 
@@ -457,6 +458,6 @@ It stayed a prototype. Around then, Intercom released Fin, which answered help q
 
 ## What I took away
 
-- In regulated software, the better answer is usually to design a thin layer over data that already exists, not a new form asking for it again.
-- Designing in code meant my designs had to survive real data and real constraints from day one.
-- The same feature can differ a lot between the UK, US, Canada and Australia; designing for that from the start beats treating it as localisation later.
+- **Build on data that exists** In regulated software, the better answer is usually a thin layer over data that already exists, not a new form asking for it again.
+- **Real constraints from day one** Designing in code meant my designs had to survive real data and real constraints from day one.
+- **Design for every country early** The same feature can differ a lot between the UK, US, Canada and Australia; designing for that from the start beats treating it as localisation later.

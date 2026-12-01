@@ -433,6 +433,9 @@
     gap: 1.25rem;
     margin-bottom: 1.75rem;
 }
+/* A little room under Why / What I did, so the first point's heading doesn't crowd it */
+.project-case-study > h3 + ul:has(> li > strong:first-child),
+.project-case-study > p + ul:has(> li > strong:first-child) { margin-top: 1.25rem; }
 .project-case-study > ul:has(> li > strong:first-child) > li {
     padding-left: 0;
     margin: 0;
@@ -446,26 +449,31 @@
     line-height: 1.45;
     color: var(--text);
 }
-/* A list of steps inside a point (like Discovery, Scope… in wawa's Owning the whole cycle): numbered 01, 02…
-   in grey, like the contents list, each step's name as a clear heading with its text under it */
-.project-case-study > ul:has(> li > strong:first-child) > li > ul {
+/* An ordered list of steps inside a point (like Discovery, Scope… in wawa's Owning the whole cycle):
+   numbered 01, 02… in grey, like the contents list, each step's name a heading with its text under it */
+.project-case-study > ul:has(> li > strong:first-child) > li > ol {
     display: grid;
     gap: 1rem;
     margin-top: 1rem;
+    padding-left: 0;
+    list-style: none;
     counter-reset: step;
 }
-.project-case-study > ul:has(> li > strong:first-child) > li > ul > li {
+.project-case-study > ul:has(> li > strong:first-child) > li > ol > li {
+    position: relative;
     padding-left: 2.5rem;
     margin: 0;
     counter-increment: step;
 }
-.project-case-study > ul:has(> li > strong:first-child) > li > ul > li::before {
+.project-case-study > ul:has(> li > strong:first-child) > li > ol > li::before {
     content: counter(step, decimal-leading-zero);
+    position: absolute;
+    left: 0;
     top: 0.1em;
     font-size: 14px;
     color: var(--text-dim);
 }
-.project-case-study > ul:has(> li > strong:first-child) > li > ul > li > strong:first-child {
+.project-case-study > ul:has(> li > strong:first-child) > li > ol > li > strong:first-child {
     display: block;
     margin-bottom: 0.2rem;
     font-weight: 500;
