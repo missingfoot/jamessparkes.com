@@ -618,6 +618,7 @@
     margin: 0;
 }
 .about-quote figcaption {
+    font-family: var(--font-text);
     margin-top: 0.6rem;
     text-align: right;
     font-size: 13px;
