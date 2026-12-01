@@ -389,6 +389,7 @@ html.breaker-playing * {
 /* The client quote between the bio and the links (shared look: .about-quote in project.css) */
 .about-view .about-quote { margin: 2rem 0 0; }
 .about-quote figcaption a {
+    white-space: nowrap;
     color: var(--text);
     text-decoration: underline;
     text-decoration-color: var(--border);
