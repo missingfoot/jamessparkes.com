@@ -101,7 +101,9 @@
 
 .blog-intro {
     margin-top: 1rem;
-    font-size: 13px;
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
 }
 
 .blog-controls {
