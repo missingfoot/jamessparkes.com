@@ -497,6 +497,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 12px;
     margin-top: 3rem;
+    margin-bottom: 4rem;   /* room below, clear of the floating buttons on phones */
 }
 
 .pager-link {
