@@ -89,6 +89,9 @@ import designMode from '../../assets/images/wawa-design-mode.jpg';
 import designModeClasses from '../../assets/images/wawa-design-mode-classes.jpg';
 import aiBooking from '../../assets/images/wawa-ai-booking.jpg';
 import schedulerLinked from '../../assets/images/wawa-scheduler-linked.jpg';
+import calendarDay from '../../assets/images/wawa-calendar-day.jpg';
+import calendarWeek from '../../assets/images/wawa-calendar-week.jpg';
+import calendarAppointment from '../../assets/images/wawa-calendar-appointment.jpg';
 
 <div class="project-note"><svg class="project-note-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12,1C5.935,1,1,5.935,1,12s4.935,11,11,11,11-4.935,11-11S18.065,1,12,1Zm1,17h-2v-6h-2v-2h2.5c.827,0,1.5.673,1.5,1.5v6.5Zm-1-9.5c-.689,0-1.25-.561-1.25-1.25s.561-1.25,1.25-1.25,1.25.561,1.25,1.25-.561,1.25-1.25,1.25Z"/></svg><p>Every screen on this page is from my own React recreation of the wawa platform, the working prototype I designed in. The real work was built in wawa's production platform, which I can't show here.</p></div>
 
@@ -374,23 +377,33 @@ All of these shipped. Extending a medication went from about five minutes to one
 
 ## Scheduler v2
 
-A second-generation scheduler built around how clinics really book.
+A calendar rebuilt scheduler first, around the receptionist booking patients all day.
 
 ### Why
 
-- **No room for real rules** The scheduler couldn't block out recurring time, like lunch breaks, or limit which appointments could be booked when. For one clinic this threatened their go-live.
-- **One resource at a time** Some appointments need two resources one after the other, like a scan followed straight away by bloods, and the old scheduler could only book one at a time.
+- **Built for the wrong person** The calendar I inherited copied Google and Outlook: built for someone looking at their own week, not a receptionist booking patients across many clinicians, rooms and sites. It had grown without a clear design, and the code was fragile.
+- **Clinics said it bluntly** One clinic called it "the worst designed calendar I've ever seen", said they were "terrified of booking appointments" after two years on the system, and were still paying £300 a month for their old booking tool because they didn't trust ours. Another talked about delaying their go-live.
+- **A patch that didn't flow** One of my first projects at wawa was bolting scheduling controls, like blocking out lunch and limiting which appointments could be booked when, onto the old calendar. It shipped under go-live pressure, but sitting apart from the calendar it never flowed, and it showed the whole thing needed rebuilding from the ground up.
 
 ### What I did
 
-- **Real constraints first** I ran discovery with clinics to find their real booking constraints rather than assumed ones.
-- **Templates and booking windows** Schedule templates for recurring blocked time, and booking windows for each appointment type.
-- **Linked bookings** One appointment type books several resources with a set offset, as a single unit.
-- **Handing it over** I designed about 80% of the feature, then worked closely with a developer to get the rest over the line while I moved on to other priorities.
+- **Starting without being asked** Everyone agreed the calendar needed a rebuild, but there was no developer free for a job that size. It wasn't formally my project, but booking is what clinics do all day, so I started the discovery and redesign myself.
+- **Four clinics, four rival systems** I ran sessions with four clinics moving from different booking systems, which doubled as a ready-made review of the competition: what each did better, and where wawa fell behind.
+- **The bug behind the bugs** Room and site were stored as separate fields, turning a simple grid into a 3D problem. It broke click-to-book and drag and drop, and let appointments vanish when a field was left empty. I made location one field, and location and clinician required.
+- **Warn, never hard-block** Clinical staff need to book over a soft block with a confirmation; hard blocks are only for when a clinician really isn't there.
+- **Booking in seconds** Click a cell and the clinician, location, date and time fill themselves in, so only the patient and appointment type are left. Drag to move or copy, which makes booking a run of IVF scans quick.
+- **How clinics really book** Views by clinician, location or whole clinic. Appointment categories, so a block marked "Theatre" takes any theatre procedure without editing the template. Linked bookings, like a scan with bloods straight after, booking two resources as one. And pencilled-in slots that expire if they aren't confirmed.
+- **A head start for the developer** When a developer finally joined, I handed over the research, a spec in priority order and a working prototype, so they could start building straight away. I designed about 80% of it, then stayed on as design adviser while they took it over the line.
 
 ### Result
 
 Scheduler v2 was fully released and was very well received, with strong reviews from clinics.
+
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={calendarDay} alt="The rebuilt calendar's day view with six clinicians side by side: consultations, egg collections, embryo thaws, scans and follow-ups, each colour-coded by appointment type" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={calendarWeek} alt="A clinician's working week in the calendar, Monday to Friday, packed with consultations, pre-op assessments, scans and hysteroscopies" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={calendarAppointment} alt="An egg collection appointment opened beside the day view, marked as pencilled in and not yet confirmed, with the patient, host clinician and location" loading="lazy" /></div>
+</div>
 
 <figure class="project-figure">
   <Image src={schedulerLinked} alt="The scheduler with a treatment scan booked as two linked appointments, a scan then bloods straight after, beside the new appointment panel with linked people and rooms" loading="lazy" />
