@@ -249,7 +249,8 @@ html.breaker-playing * {
     position: relative;
 }
 
-.timeline-item + .timeline-item {
+/* Space between cards, counting only visible ones, so the first card left by a filter has none above it */
+.timeline-item:not([hidden]) ~ .timeline-item {
     margin-top: 3rem;
 }
 
@@ -369,10 +370,10 @@ html.breaker-playing * {
 /* A small accent dot while a filter is on, so it's clear the list is filtered */
 .filter-picker-dot {
     position: absolute;
-    top: 2px;
-    right: 2px;
-    width: 10px;
-    height: 10px;
+    top: -1px;
+    right: -1px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
     background: var(--accent);
     border: 2px solid var(--bg);
