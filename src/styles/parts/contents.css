@@ -31,7 +31,13 @@
 .post-related .project-contents-list { padding: 0; margin: 0; }
 .post-related .project-contents-list li { margin: 0; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; }
 .post-related .project-contents-list li::marker { content: none; }
-@media (max-width: 767px) { .project-contents.post-related { display: block; } }
+@media (max-width: 767px) {
+    .project-contents.post-related { display: block; }
+    /* Bigger, easier to tap on phones: larger text, and each row about 44px tall */
+    .post-related .project-contents-list li { position: relative; font-size: 15px; padding: 0.65rem 0; }
+    /* the whole row is the tap target, not just the words */
+    .post-related .project-contents-list a::after { content: ''; position: absolute; inset: 0; }
+}
 /* Leave room above a section when jumping to it (the phone nav bar is fixed) */
 .project-case-study h2 { scroll-margin-top: 1.5rem; }
 @media (max-width: 767px) { .project-case-study h2 { scroll-margin-top: 8.5rem; } }
