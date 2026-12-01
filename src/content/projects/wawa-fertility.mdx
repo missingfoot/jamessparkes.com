@@ -73,6 +73,9 @@ import inboxTasks from '../../assets/images/wawa-platform-03.jpg';
 import patientDonors from '../../assets/images/wawa-platform-02.jpg';
 import cryoThaw from '../../assets/images/wawa-cryo-thaw.jpg';
 import cryoFilters from '../../assets/images/wawa-cryo-filters.jpg';
+import patientOverview from '../../assets/images/wawa-patient-overview.jpg';
+import patientCycles from '../../assets/images/wawa-patient-cycles.jpg';
+import patientRelationships from '../../assets/images/wawa-patient-relationships.jpg';
 import donorSummary from '../../assets/images/wawa-donor-summary.jpg';
 import donorAllocations from '../../assets/images/wawa-donor-allocations.jpg';
 import cryoSample from '../../assets/images/wawa-cryo-sample.jpg';
@@ -354,6 +357,33 @@ It took three pieces coming together, and I'd designed two of them:
   <Image src={surveyAnalytics} alt="Survey analytics: median time to submit and approve, a funnel from sent to approved, and concepts for reminder effectiveness and where patients stall" loading="lazy" />
   <figcaption>How long surveys take from sent to approved. The lower panels were concepts for the next version.</figcaption>
 </figure>
+
+## The patient record
+
+The page clinic staff open more than any other: everything about one patient and their treatment.
+
+### Why
+
+- **Too much to find** A lot of the record was already there, but key information was scattered or buried, so staff hunted for what they needed.
+- **Two patients, or more** Fertility treatment rarely involves one person. Partners, donors and surrogates all needed linking to the right records.
+
+### What I did
+
+- **Cleaning it up** I tidied the overview and its tiles so the important information stood out, and added search to make moving around the record easier.
+- **Bringing in the rest of the work** I surfaced treatment plans, health information from the question bank and patient details in the record, where staff already looked.
+- **Cycles you can follow** A view of every treatment cycle, from planned to completed, so staff can track where each one is and how it ended.
+- **Relationships from either side** Partners, donors and surrogates linked to a patient, addable from either person's record.
+- **History from the old system** Previous records imported from a clinic's old system, kept with the patient instead of lost in the move.
+
+### Result
+
+These designs shipped. I later started a wider redesign of the record, which another designer took over.
+
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={patientOverview} alt="A patient's overview: quick actions down the side, today's activity and past days grouped by date, and encounters, referrals and notes" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={patientCycles} alt="A patient's cycles: every treatment cycle with its status from suggested to completed, sperm and oocyte source, funder, outcome and lab results" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={patientRelationships} alt="A patient's relationships as a diagram: a partner, a known oocyte provider, an anonymous sperm provider and a registered parent linked to the patient" loading="lazy" /></div>
+</div>
 
 ## Clinical workflows
 
