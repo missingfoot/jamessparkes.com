@@ -710,3 +710,18 @@
 
 /* Plain numbered lists in a case study: the numbers in the mono, the text in Switzer */
 .project-case-study ol li::marker { font-family: var(--font-mono); color: var(--accent); }
+
+/* Notes to self in draft Thoughts posts (a dashed accent box, so they never pass for finished copy) */
+.project-case-study .draft-note {
+    margin: 0 0 2rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px dashed var(--accent);
+    border-radius: 10px;
+}
+.project-case-study .draft-note p {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--accent);
+}

@@ -23,8 +23,10 @@ export interface Props {
   headings?: { depth: number; slug: string; text: string }[];
   stage?: string;
   screenRadius?: number;
+  // Drafts (Thoughts posts not yet listed): kept out of search results
+  noindex?: boolean;
 }
-const { title, seoTitle, cover, coverAlt, description, tags, images, path, role, years, highlights = [], quote, headings = [], stage, screenRadius } = Astro.props;
+const { title, seoTitle, cover, coverAlt, description, tags, images, path, role, years, highlights = [], quote, headings = [], stage, screenRadius, noindex = false } = Astro.props;
 // Per-project colours and corners for screenshots on a stage (styles/parts/media.css: .stage)
 const stageStyle = [stage && `--stage-bg: ${stage}`, screenRadius !== undefined && `--screen-radius: ${screenRadius}px`].filter(Boolean).join('; ') || undefined;
 // Long case studies get a contents list so skimmers can jump to the part they care about
@@ -45,7 +47,7 @@ const prev = here > 0 ? sequence[here - 1] : undefined;
 const backHref = path.startsWith('/personal') ? '/#personal' : path.startsWith('/thoughts') ? '/#thoughts' : '/#work';
 const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : undefined;
 ---
-<BaseLayout title={pageTitle} description={description} path={path} ogImage={ogImage && { src: ogImage.src, width: 1200, height: 630, alt: coverAlt ?? (seoTitle ? `${title}: ${seoTitle}` : title) }} ogType="article">
+<BaseLayout title={pageTitle} description={description} path={path} ogImage={ogImage && { src: ogImage.src, width: 1200, height: 630, alt: coverAlt ?? (seoTitle ? `${title}: ${seoTitle}` : title) }} ogType="article" noindex={noindex}>
   <BackButton href={backHref} label={path.startsWith('/thoughts') ? 'Back to thoughts' : 'Back to projects'} always />
 
   <div class="project-view">

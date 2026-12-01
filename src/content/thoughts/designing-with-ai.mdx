@@ -1,0 +1,94 @@
+---
+title: "How I design with AI"
+description: "How I use AI to design in code: small steps rather than one big prompt, real data from day one, and where it still needs a designer who understands people."
+date: 2026-12-01
+visible: false
+---
+
+{/* DRAFT. Scaffolded from every mention of AI across the site, so each fact here already appears in a case study,
+    the about page or the CV. The dashed notes are prompts for James and come out before this goes live. */}
+
+import InlineVideo from '../../components/InlineVideo.astro';
+import referralPoster from '../../assets/images/wawa-referral-ai-poster.jpg';
+import { Image } from 'astro:assets';
+import aiBooking from '../../assets/images/wawa-ai-booking.jpg';
+
+At wawa I swapped Figma for AI and code while it was still niche, as soon as Claude Code was good enough for real work. It changed how I design more than any tool before it. Not because it does the design for me, but because it lets me design in the material software is actually made of.
+
+<div class="draft-note"><p>Intro: say in your own words why you wanted to write this. Maybe that the about page only had room for a line or two, or that people assume "designing with AI" means typing one prompt and taking what comes out.</p></div>
+
+## Why I left Figma
+
+When I joined wawa, the two designers worked entirely in Figma. The product was too dense for it: big tables, lots of linked data and more states than static frames could keep track of, and design tools then had no good way to work with realistic data.
+
+So in my first weeks I started designing with Claude Code, when it had only just become good enough for real work and almost nobody designed this way. I rebuilt nearly the whole platform in React, with realistic data based on cleaned-up wawa data, and used it as my design tool.
+
+<div class="draft-note"><p>Add: what made you try it in the first place, and what the first week of working that way felt like compared with Figma.</p></div>
+
+## Small steps, not one big prompt
+
+I work with AI the way a design lead works with a very capable engineer: I bring the vision and the judgement, and it makes far more of it real. I build up in small, deliberate steps from a blank canvas, never one big prompt, all the way to my own pull requests in production.
+
+The side projects taught me a lot of this. On [Tab Tools](/personal/tab-tools/) I drove the whole thing from problem definition to release, using AI to generate early concepts and prototypes, and keeping a readme and roadmap so I could pick the project back up between AI sessions without losing context. It showed me how much AI-assisted development rewards clear documentation and requirements, much like good teamwork, and it's a workflow I've since carried back into professional projects.
+
+<div class="draft-note"><p>Add: what a typical session looks like. How you start, how big each step is, how you check what it made, and when you step in and change things by hand. One real example would make this section.</p></div>
+
+## Better designs, not just faster ones
+
+Speed is the obvious part, but the real gain is that my designs have to survive real data and real constraints from day one. A table that looks fine with five tidy rows in Figma has to cope with a real clinic's patients, long names, missing details and all.
+
+The prototypes were things anyone could open. A link was all it took, and feedback was built in within minutes, so iteration was faster than it had ever been. The bigger projects, like the health question bank, the patient app and the onboarding tool, ran on a real-time database, so clinics and colleagues could use them with live data. At wawa these prototypes were used to pitch contracts worth up to £1m a year.
+
+It changed the handover too. Once design moved into the production codebase, developer time on smaller features dropped from one or two days to about an hour.
+
+<div class="draft-note"><p>Add: one design that came out better because it was real rather than a mock-up. Something you only noticed because you were clicking through it with real data.</p></div>
+
+## Bringing the team along
+
+It took a lot of convincing, but the results did it. With the lead developer's support I started making small edits in the real codebase (Ruby on Rails, Phlex and Tailwind), months before design officially moved there. wawa then moved design into production code, and I got the other two designers, who had only worked in Figma, designing with AI too.
+
+Before that, I wasn't sure it was realistic to put every designer in a code environment. So I built [Design Mode](/personal/design-mode/), a Figma-style editor for real, running components, to test whether designers could change real code without writing it. The plan was for it to hand each change to an AI to apply to the codebase. It stayed an experiment, because soon after, the team moved to designing directly in the codebase with Claude Code.
+
+<div class="draft-note"><p>Add: what convinced people in the end, and how the two designers found the switch. Keep it anonymous (no names).</p></div>
+
+## Designing AI into the product
+
+Using AI to design is one thing. Designing AI features people rely on at work is another.
+
+<InlineVideo src="/videos/wawa-referral-ai.mp4" poster={referralPoster} alt="Creating a new patient from a referral: a GP's referral letter is dropped in, processed, and the patient's name, date of birth, phone and email fill in automatically, with a note to check them before submitting" class="stage" caption="A referral letter dropped in and read by AI, with a note to check the details before submitting." />
+
+At wawa, handling a referral used to take 20–40 minutes of copying data from different places, checking it and chasing missing details. In the intake I designed, AI reads the letter in seconds, and staff spend a minute or two checking and correcting it instead of typing. One clinic went from four referral staff to one.
+
+I also prototyped a booking assistant that knew how the whole platform worked and could act on it. Staff could book appointments and build schedules by typing, even with typos: it matches the patient, confirms who they mean, then walks through the details. It stayed a prototype, because Intercom released Fin around then and the company went with that. Fin explains how to do things; my design was about actually doing them inside the platform, which is still where I think these assistants are heading.
+
+<figure class="project-figure">
+  <Image src={aiBooking} alt="The wawa assistant: a misspelled request is matched to the right patient for confirmation, then the booked appointment is shown with type, host, location, date and time" loading="lazy" />
+  <figcaption>Booking by typing, with a check that it found the right patient.</figcaption>
+</figure>
+
+<div class="draft-note"><p>Add: what you learned about designing AI features for people at work. For example, why staff check the AI's answer rather than trusting it, and how you made checking quick.</p></div>
+
+## Where it falls short
+
+AI is fast at what it can measure, but it can't read people: what someone is worried about, or what they mean but don't say. That's the core of design. AI does its best work when someone who understands people is guiding it.
+
+It isn't always the right tool either. Building [Grand Theft Medway](/personal/street-map/), I tried an AI image-to-3D generator for the houses. It got a house's overall shape in seconds, but the fine detail melted and the whole house shared one blurry texture. I wanted clean, sharp shapes, so I dropped it. And looking back at Design Mode, I'd keep AI for the cases that really need it, and let simpler changes go straight into the code.
+
+<div class="draft-note"><p>Add: a time AI got something confidently wrong in your design work, and how you caught it.</p></div>
+
+## Outside work
+
+Once AI got good enough to help me build games, I started straight away. That's a whole post of its own: [Why games](/thoughts/why-games/).
+
+<div class="draft-note"><p>Ending: a closing line or two on where you think this is going for designers.</p></div>
+
+<nav class="project-contents post-related" aria-labelledby="related-heading">
+  <h2 id="related-heading" class="highlights-title">In this post</h2>
+  <ol class="project-contents-list">
+    <li><a href="/work/wawa-fertility/">wawa Fertility</a></li>
+    <li><a href="/personal/design-mode/">Design Mode</a></li>
+    <li><a href="/personal/tab-tools/">Tab Tools</a></li>
+    <li><a href="/personal/street-map/">Grand Theft Medway</a></li>
+    <li><a href="/thoughts/why-games/">Why games</a></li>
+  </ol>
+</nav>
