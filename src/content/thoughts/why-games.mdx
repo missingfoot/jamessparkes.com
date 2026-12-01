@@ -11,6 +11,11 @@ import gamePlayPoster from '../../assets/images/game-play-poster.jpg';
 import texturingPoster from '../../assets/images/texturing-poster.jpg';
 import commuteCabPoster from '../../assets/images/commute-to-work-cab-poster.jpg';
 import bmpIngamePoster from '../../assets/images/bmp-shared-music-ingame-poster.jpg';
+import { Image } from 'astro:assets';
+import rvRemote from '../../assets/images/rv-there-yet-remote.jpg';
+import rvWheel from '../../assets/images/rv-there-yet-wheel.jpg';
+import rvWinch from '../../assets/images/rv-there-yet-winch.jpg';
+import rvManual from '../../assets/images/rv-there-yet-manual.jpg';
 import deadSpaceTalk from '../../assets/images/yt-dead-space-ui.jpg';
 
 I've spent over ten years designing websites, apps and software. I know that world well, and the thing about it is that most problems already have a conventional answer. Someone is here, they want to get there, and there's a well-worn pattern for getting them across. Forms, tables, navigation, onboarding, settings. The patterns get refined, but fundamentally not much has changed in years.
@@ -56,6 +61,14 @@ So when I had the idea to turn my commute into [a small browser game](https://co
 In practice that meant a power and brake handle you drag, labelled switches, and screens on the desk built around one question: what do I need to do soon? Even checking tickets means taking a handheld machine off its dock and walking the carriages.
 
 [RV There Yet?](https://store.steampowered.com/app/3949040/RV_There_Yet/) was another inspiration, an indie game I saw as aspirational. It's very diegetic, low poly and pretty simple, but very fun, especially because it's co-op. I think co-op is what sets games apart from any other software. Getting to collaborate on something is really nice, and outside games you only ever see it in [Figma](https://www.figma.com), the defunct [Google Wave](https://en.wikipedia.org/wiki/Google_Wave), and maybe Google Docs to a certain degree.
+
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={rvRemote} alt="RV There Yet?: holding the winch's Remote Commander, with Front and Rear and In and Out buttons, while the RV is pulled up a canyon slope" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={rvWheel} alt="RV There Yet?: fixing a wheel with a hand-held wrench, the wheel nuts sticking out of the hub" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={rvWinch} alt="RV There Yet?: carrying the winch hook from the RV's front winch to attach it somewhere" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={rvManual} alt="RV There Yet?: reading a paper manual in the RV that explains the winch in drawings" loading="lazy" /></div>
+</div>
+<p class="gallery-caption">RV There Yet?: a remote for the winch, a wrench for the wheels, the hook you carry yourself, and a paper manual instead of a tutorial.</p>
 
 [Train Simulator](https://store.steampowered.com/app/24010/) was a reference, but also a warning. It's a deep sim with a lot of UI layered on top, and it gets confusing fast. [BeamNG.drive](https://store.steampowered.com/app/284160/) was a better influence, with the way you can click buttons and controls on the vehicles themselves.
 
