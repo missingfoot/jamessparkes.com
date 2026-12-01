@@ -33,7 +33,7 @@ const projects = (await getCollection('projects', ({ data }) => data.visible)).s
 );
 const timelineGroups = [
   { label: 'Work', category: 'work' },
-  { label: 'Personal', category: 'personal' },
+  { label: 'Side projects', category: 'personal' },
 ].map((group) => ({
   ...group,
   projects: projects.filter((project) => project.data.category === group.category),
