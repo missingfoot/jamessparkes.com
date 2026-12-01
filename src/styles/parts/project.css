@@ -425,33 +425,25 @@
     margin-right: auto;
 }
 
-/* Headed points: a list whose items open with a bold lead-in (- **Heading** text) reads as numbered points,
-   like the contents list: 01, 02… in grey, a clear heading, then the rest in grey under it.
+/* Headed points: a list where each item opens with a bold lead-in (- **Heading** text) reads like the about
+   page's points and What I achieved: the lead-in as a short heading, the rest in grey under it, no dashes.
    Only top-level lists; a list nested inside a point keeps its dashes. */
 .project-case-study > ul:has(> li > strong:first-child) {
     display: grid;
-    gap: 1.5rem;
+    gap: 1.25rem;
     margin-bottom: 1.75rem;
-    counter-reset: point;
 }
 .project-case-study > ul:has(> li > strong:first-child) > li {
-    padding-left: 2.5rem;
+    padding-left: 0;
     margin: 0;
     color: var(--text-dim);
-    counter-increment: point;
 }
-.project-case-study > ul:has(> li > strong:first-child) > li::before {
-    content: counter(point, decimal-leading-zero);
-    top: 0.15em;   /* lines up with the heading's first line */
-    font-size: 14px;
-    color: var(--text-dim);
-}
+.project-case-study > ul:has(> li > strong:first-child) > li::before { content: none; }
 .project-case-study > ul:has(> li > strong:first-child) > li > strong:first-child {
     display: block;
-    margin-bottom: 0.35rem;
-    font-size: 17px;
-    font-weight: 500;
-    line-height: 1.4;
+    margin-bottom: 0.25rem;
+    font-size: 15px;
+    line-height: 1.45;
     color: var(--text);
 }
 .project-case-study > ul:has(> li > strong:first-child) > li > ul { margin-top: 0.5rem; }
