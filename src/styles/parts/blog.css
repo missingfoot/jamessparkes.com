@@ -148,18 +148,25 @@
 .blog-cats {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
     margin-top: 1rem;
 }
 
+/* Pill-shaped filter chips. Mono capitals sit high in their line box (room is kept for descenders),
+   so 1px more padding on top than below centres the letters by eye. */
 .blog-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-size: 12px;
-    line-height: 1.3;
+    line-height: 1;
     color: var(--text-dim);
     border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 4px 8px;
+    border-radius: 999px;
+    padding: 9px 14px 7px;
 }
+
+.blog-cat .timeline-tab-count { margin-left: 0; }
 
 .blog-cat:hover { color: var(--text); border-color: var(--text-dim); }
 
