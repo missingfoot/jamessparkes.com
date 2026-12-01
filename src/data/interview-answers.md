@@ -25,6 +25,16 @@ For a fuller answer, draw on the projects where these interests turn into real w
 - Older computers and operating systems: Mi Gaming Box (reverse-engineering a laptop's control app for Linux), Desktop Helpers, Travel Mode and the NAS Dashboard, small tools that fix everyday friction on his own machines.
 - Urban planning and architecture: Grand Theft Medway, his real neighbourhood rebuilt from open map data and a house-by-house survey.
 - Physical product design and woodworking: the furniture design at QD Design, his first job.
+- Film making and metalworking: hobbies with no project on the site yet, so mention them only as interests.
+
+**What did you do between The Collective and Kuula TV (June 2020 to January 2021)?**
+Covid hit, and I left The Collective in June 2020. I took a break, then used the time for side projects and learning, before starting freelance work with Kuula TV in January 2021.
+
+**Why are there a few short roles on your CV?**
+TMW Unlimited and Maxus in 2016 were agency placements, which are short by nature. Kuula TV and AMBIO-N were freelance work for startups that were raising funding during Covid, which is why I designed their pitch decks. As lockdown ended, the work wound down, and I moved on to find a permanent role, which became FIXR.
+
+**How did H4 Technologies overlap with FIXR?**
+H4 was freelance work I took on alongside my job at FIXR in early 2025, with FIXR's knowledge.
 
 **What was your role versus the team's?**
 wawa was a small, flat team, so on my features I was the designer and the project manager, working directly with the CEO. I prototyped everything in React, and I built some of it into the production code myself: the clinic onboarding that shipped (the pared-down version), the full redesign of the settings section, a lot of the design system, and a number of smaller features like the navigation redesign and the health information and patient information page redesigns. The rest was built by engineers working alongside me. The wawa case study has the detail for each project.
@@ -35,12 +45,18 @@ wawa was a small, flat team, so on my features I was the designer and the projec
 I talk to the people doing the work first. Then I map the current workflow, find where it breaks, and prototype quickly, often in code, so people can react to something real.
 
 **How do you measure success?**
-Adoption, and whether people stop working around the product. At wawa there were no product analytics, so results came from clinic feedback, beta testing and reviews after release.
+Adoption, and whether people stop working around the product. At wawa there were no product analytics, so results came from clinic feedback, beta testing and reviews after release. The FIXR figures (Timed Entry a deciding factor for 30% of high-revenue prospects, add-ons raising average order value by 15%) come from FIXR's internal reporting, shared in company all-hands meetings.
 
 **How do you handle accessibility?**
 I know the standards, WCAG and the accessibility rules behind it, and I design to them by default. How far past the baseline I go depends on the context and who's using it. At wawa, every text colour in the patient app met the strictest (AAA) contrast level. And Breezie, an accessible tablet for older and disabled people, is the project where accessibility was the whole brief.
 
+**What are your weaknesses?**
+A few I'm working on. I tend to make the case for an idea one conversation at a time; I've learned that a single, company-wide pitch with the business case laid out gets things moving much faster, and that's how I'd do it now. I also take on a lot outside my role, like project management and front-end work, so I have to watch my capacity. And while I've project-managed all my own features at wawa, and plenty of freelance and personal projects, I'm not a trained project manager and wouldn't claim to beat a dedicated one. What I do is lean on AI to keep the planning, tracking and documentation to a high standard, so I can run a project properly and still spend most of my time designing.
+
 ### Collaboration
+
+**Have you managed or mentored other designers?**
+Not as a line manager yet. I've led design as the sole or senior designer, at The Collective and at wawa, and mentored informally: at wawa I brought the other two designers, who'd only worked in Figma, onto designing in code with AI.
 
 **How do you take and give critique?**
 I'd rather hear it early. A rough prototype that gets torn apart on day two is cheaper than a polished one that's wrong.
@@ -60,6 +76,9 @@ One of my first projects at wawa was bolting scheduling controls onto the old ca
 A few didn't go the way I planned. Design Mode, a Figma-style editor for real code, stayed an experiment: the team moved to designing directly in the codebase with Claude Code, which made a separate editor less necessary. My AI booking assistant stayed a prototype when Intercom released Fin, which answered help questions without any integration work, though mine was about doing things in the platform rather than explaining them. And clinic onboarding had its scope reset midway when the business shifted to self-service; looking back, I'd have made the case earlier for adapting the existing work rather than starting again, since most of it already fitted. (wawa case study and the Design Mode case study.)
 
 ### Systems and technical
+
+**How good are you with Figma?**
+Expert. I was a huge advocate for Figma when it first came out: at The Collective I was the one getting everyone on board, because I knew it was going to change the design industry, the same way I later brought designing with AI to wawa. I always try to be ahead of the curve. I've used it daily for years since, with auto layout, components, variables, prototyping and full design systems, and I maintained Figma design systems in earlier roles. I can work Figma-first if that's how a team works. I now prefer designing in code because it removes the gap between the design and what ships, but Figma is still a tool I'm fully at home in.
 
 **How much do you code, and where do you draw the line?**
 React, Next.js and Astro, and older PHP and WordPress work; I built a bespoke CMS for The Collective. I code to prototype and to ship front end, but I'm a designer first.
