@@ -133,7 +133,7 @@
 
 .cv-skill-items {
     font-family: var(--font-text);
-    font-size: 13px;
+    font-size: 14px;
     color: var(--text);
     line-height: 1.6;
 }
@@ -146,7 +146,7 @@
 
 .cv-edu-inst {
     font-family: var(--font-text);
-    font-size: 13px;
+    font-size: 14px;
     color: var(--text);
 }
 
