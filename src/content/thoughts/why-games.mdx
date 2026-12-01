@@ -30,7 +30,11 @@ I began small, with simple 2D games in [LÖVE](https://love2d.org) using [Box2D]
 
 <InlineVideo src="/videos/game-play.mp4" poster={gamePlayPoster} alt="Playing through Magnet Escape, pushing and pulling metal objects with the magnet" caption="Magnet Escape: a first-person escape room built around a magnet that pushes and pulls." />
 
-The whole game is one idea: a magnet that pushes and pulls anything metal, and a room you can only get out of by using it well. It started as a Half-Life-style gravity gun before I settled on the magnet.
+At the time I didn't have many ideas for a game. I just wanted to make one, and I knew I wanted real physics. I want all my games to use realistic physics, because that's what keeps me interested in any game at all. If it has good physics, it's fun, and it always hits different.
+
+But physics gives you more problems to solve, because things can be unpredictable: just watch any montage of glitchy game videos. Box3D was something new, a deterministic 3D physics engine. With no random noise added, everything plays out the same way every time, which solves one of the big issues with physics-based gameplay. You can build a complicated physics system and it will keep working as you set it up, unless something messes with it or changes it, just like real life. So you get repeatability and fewer soft locks, but still fun, interesting physics the player can interact with.
+
+My later games, like [Space Sim](/personal/space-sim/) and [Physical Body Study](/personal/physical-body-study/), use Godot with [Jolt](https://github.com/jrouwe/JoltPhysics), a similar physics engine.
 
 It was basic, but it taught me the fundamentals: picking a good engine to build on, then lighting, texturing, modelling, scripting and putting a gameplay loop together. And it was fun.
 
