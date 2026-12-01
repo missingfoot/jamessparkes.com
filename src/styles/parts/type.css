@@ -1,0 +1,23 @@
+/* styles/parts/type.css: Body text in Switzer. Imported last, so it wins over the older per-component
+   sizes (which were set for the monospace) without raising specificity. */
+
+/* ─── Body text ─────────────────────────────────────────────
+   Running text is set in Switzer, a bit larger than the mono so it reads at the same size; the page's
+   headings, point headings, labels, captions and interface stay in JetBrains Mono for the site's character. */
+.project-description,
+.project-case-study p,
+.project-case-study li,
+.project-case-study dd,
+.highlight-label,
+.about-bio p,
+.about-strengths dd,
+.project-cta-text,
+.timeline-summary {
+    font-family: 'Switzer', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+}
+/* Point headings inside lists keep the mono */
+.project-case-study li > strong:first-child {
+    font-family: 'JetBrains Mono', monospace;
+}
