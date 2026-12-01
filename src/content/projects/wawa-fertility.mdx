@@ -236,6 +236,51 @@ The clinic side shipped and helped sign all three clinics. Standard templates co
   <figcaption>Treatment types, protocols and their templates, and the pre-treatment checks each plan pulls in.</figcaption>
 </figure>
 
+## Donors and cryo storage
+
+Donors, family limits and frozen eggs, sperm and embryos, handled safely and within the law in every state and country a clinic works in.
+
+### Why
+
+- **Bolted on, one fix at a time** The donor features had grown out of a list of client issues rather than a workflow. Reservations were so confusing that one major clinic didn't use them, no clinic used nominations, and two views were stitched together with auto-scrolling.
+- **Easy to make a mistake** A tiny outline was the only sign that something was reserved. In donor work, a wrong reservation or thaw means eggs, sperm or embryos going to the wrong patient.
+- **Family limits with no home** Most jurisdictions limit how many families one donor can help create, but the product had nowhere to track it.
+- **Stock no one could count** An egg bank holding millions of pounds of frozen eggs couldn't get a reliable count or valuation, and had fallen back on spreadsheets.
+
+### What I did
+
+- **The real workflow first** I walked through the whole current flow step by step, joined calls with clinics and an egg bank on how they really work, and cross-checked the regulator's donor fields, to see what people actually do rather than collect feature requests.
+- **The law, traced to its source** I researched family limits for each jurisdiction, from 10 families in the UK to between 5 and 10 across Australian states, US state laws and European limits on children rather than families, and traced every rule to its legislation.
+- **Law apart from clinic policy** The settings I inherited mixed the two in one list. Splitting them caught a real error: a rule counting same-sex couples as two families in Victoria, where the law was amended in 2021 to stop exactly that. Most settings turned out to be clinic policy, so they became configurable.
+- **Rules for every location** Australian clinics run sites across states with different laws. Inspired by policy systems like AWS's and Cloudflare's, I designed and prototyped three tiers: each state's law with its source, the clinic's own defaults, and each location's overrides where the law allows, plus a view of the rules that finally apply.
+- **A home for donors** A donors section in cryo storage, and a donor dashboard bringing together family limits, spot allocations, storage, consents and holds.
+- **Hard to get wrong** Clear reservation states and approval instead of the tiny outline, and thawing as a popup listing only that patient's available gametes, with family limit warnings and two-person witnessing.
+- **Stock you can count** Inventory moved into the project, with each sample's use status, reserved for someone or donated to the bank, driving stock valuation for insurance and finance.
+- **Phased to ship** I split the work into three phases for engineering, so compliance work like the regulator's donor fields could ship ahead of the full redesign.
+
+### Result
+
+It was a big part of signing wawa's Australian clinics, and of bringing London Women's Clinic and London Egg Bank on board.
+
+<figure class="project-figure">
+  <Image src={patientDonors} alt="A patient's overview page with encounters, referrals and notes, and the donors table in cryo storage with family limits shown as filled dots" loading="lazy" />
+  <figcaption>Donors get their own section in cryo storage, with family limits at a glance.</figcaption>
+</figure>
+
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={donorSummary} alt="A donor's summary page: family spots used, oocytes stored, fertilisation and blast rates, an outcomes table against the clinic average, and the jurisdiction rules for Victoria, Australia" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={donorAllocations} alt="A donor's family spot allocations: recipients with spots locked by a confirmed live birth, pending, or held with an option to release" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={cryoSample} alt="A stored sperm sample broken down into five straws, each with its tank, canister, cane and position, and a status such as reserved, approved or nominated" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={donorsList} alt="The donors list in cryo storage: each donor's type, status, family spots used as a row of coloured squares, samples stored and locations" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={donorStorage} alt="A donor's cryo storage tab listing their oocytes, embryos and sperm with count, status, clinic location and frozen date" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={donorConsents} alt="A donor's consent records for treatment, storage, donation and research use, with status, who signed and expiry dates" loading="lazy" /></div>
+</div>
+
+<figure class="project-figure">
+  <Image src={cryoThaw} alt="The thaw form for a cryo sample, with reason, cycle, thawed-by and a required two-person witness verification step" loading="lazy" />
+  <figcaption>Thawing needs two witnesses to verify before it can be saved.</figcaption>
+</figure>
+
 ## Patient health information
 
 A replacement for every clinic's patient surveys, where answers flow straight into the patient record. I started it on my own initiative and designed it end to end.
@@ -305,8 +350,6 @@ Smaller redesigns of the tools staff use all day.
 
 - **Stim sheets** Extending a medication took seven or more clicks and a page reload, around five minutes each, which added up to an hour or two for staff doing it for many patients. I made it a single spreadsheet-style drag.
 - **Task inbox** Clinical tasks work like an email inbox: auto-advance to the next item, keyboard shortcuts, and overdue and today filters. It became a page type reused across the platform.
-- **Donors** A dedicated donors section in cryo storage, with family limits at a glance, replacing a workflow built up from one-off fixes.
-- **Cryo safety** Two-person witnessing for high-risk actions like thawing, with status for each witness.
 - **Lab sheets** Instead of printing sheets to fill in by hand and type up again, a QR code on the sample opens its live digital sheet.
 
 <InlineVideo src="/videos/wawa-stim-extend.mp4" poster={stimPoster} alt="A stim sheet: clicking the last day of Cetrotide, then dragging its blue handle three days to the right, filling in the dose for each day and listing them in the side panel" class="stage" caption="Extending a medication on the stim sheet: one drag, instead of seven clicks and a page reload for every change." />
@@ -318,25 +361,6 @@ All of these shipped. Extending a medication went from about five minutes to one
 <figure class="project-figure">
   <Image src={inboxTasks} alt="The clinical inbox showing a patient's laboratory and imaging results, and the inbox-style task list for signing consents with the document alongside" loading="lazy" />
   <figcaption>The task inbox: open an item, act on it, and it moves on to the next.</figcaption>
-</figure>
-
-<figure class="project-figure">
-  <Image src={patientDonors} alt="A patient's overview page with encounters, referrals and notes, and the donors table in cryo storage with family limits shown as filled dots" loading="lazy" />
-  <figcaption>Donors get their own section in cryo storage, with family limits at a glance.</figcaption>
-</figure>
-
-<div class="project-images project-images-inline">
-  <div class="project-thumb"><Image src={donorSummary} alt="A donor's summary page: family spots used, oocytes stored, fertilisation and blast rates, an outcomes table against the clinic average, and the jurisdiction rules for Victoria, Australia" loading="lazy" /></div>
-  <div class="project-thumb"><Image src={donorAllocations} alt="A donor's family spot allocations: recipients with spots locked by a confirmed live birth, pending, or held with an option to release" loading="lazy" /></div>
-  <div class="project-thumb"><Image src={cryoSample} alt="A stored sperm sample broken down into five straws, each with its tank, canister, cane and position, and a status such as reserved, approved or nominated" loading="lazy" /></div>
-  <div class="project-thumb"><Image src={donorsList} alt="The donors list in cryo storage: each donor's type, status, family spots used as a row of coloured squares, samples stored and locations" loading="lazy" /></div>
-  <div class="project-thumb"><Image src={donorStorage} alt="A donor's cryo storage tab listing their oocytes, embryos and sperm with count, status, clinic location and frozen date" loading="lazy" /></div>
-  <div class="project-thumb"><Image src={donorConsents} alt="A donor's consent records for treatment, storage, donation and research use, with status, who signed and expiry dates" loading="lazy" /></div>
-</div>
-
-<figure class="project-figure">
-  <Image src={cryoThaw} alt="The thaw form for a cryo sample, with reason, cycle, thawed-by and a required two-person witness verification step" loading="lazy" />
-  <figcaption>Thawing needs two witnesses to verify before it can be saved.</figcaption>
 </figure>
 
 ## Scheduler v2
