@@ -41,6 +41,11 @@ import kuulaMobileLibrary from '../../assets/images/kuula-02.jpg';
 import kuulaDecks from '../../assets/images/kuula-03.jpg';
 import kuulaCourses from '../../assets/images/kuula-04.jpg';
 import kuulaPartner from '../../assets/images/kuula-05.jpg';
+import kuulaEdit from '../../assets/images/kuula-video-edit.jpg';
+import kuulaThumb from '../../assets/images/kuula-video-thumbnail.jpg';
+import kuulaReorder from '../../assets/images/kuula-collection-reorder.jpg';
+import kuulaChannel from '../../assets/images/kuula-channel.jpg';
+import kuulaSchedule from '../../assets/images/kuula-schedule.jpg';
 
 ## Overview
 
@@ -84,7 +89,9 @@ The team built the brand and app on the style I set, and partner sites could be 
 - **Clear content types** Strong visual distinctions between courses, collections and individual files, so teachers always knew what they were looking at.
 - **Sorting and filtering** Tools to keep large libraries under control.
 - **Mobile-first uploads** A streamlined upload flow with clear progress, designed for uploading from a phone, so a new upload lands at the top of its collection ready for its details.
-- **Quick edits in place** Basic video editing, like trimming, inside the platform, so teachers didn't need other software.
+- **Editing without leaving Kuula** Teachers trim a video, pick its thumbnail from any frame or upload their own, swap in a new version, and rename it in place, all on the video's own page. No other software needed.
+- **Everything about a video in one place** Its description, category and tags, price or free access, a Spotify playlist to play alongside it, and gifting free access to particular students.
+- **Arrange by dragging** Teachers drag videos into order in a collection, and the same order shows on their channel.
 - **Tested with teachers** I refined the design through usability sessions with teachers, and kept improving it from their feedback.
 
 <figure class="project-figure">
@@ -97,11 +104,17 @@ The team built the brand and app on the style I set, and partner sites could be 
   <figcaption>Students browse classes by type, level and length; teachers upload and organise theirs in the content library.</figcaption>
 </figure>
 
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={kuulaEdit} alt="A video's page in the teacher's content library: Grounding Earth Mandala being renamed in place, with Trim video, Set thumbnail and Replace video over the player, and its upload date, length, price, views and comments" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={kuulaThumb} alt="Setting a thumbnail: scrubbing the video to choose a frame, with the option to upload a custom image instead" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={kuulaReorder} alt="The 45 Minute Flows collection as a grid of videos, with one being dragged to a new position and a tip that the order carries over to the channel page" loading="lazy" /></div>
+</div>
+
 ### Result
 
 Teachers liked the redesign, started uploading far more from their phones, and needed much less help to upload and organise their classes.
 
-## Courses
+## Courses and channels
 
 ### Why
 
@@ -111,11 +124,18 @@ Teachers wanted to sell more than single classes: whole courses with videos, dow
 
 - **Course pages** Everything a course contains in one place: its videos, PDFs and podcasts, an introduction, and the classes in order with sorting and filters.
 - **Buy it, or subscribe** Students can buy a single course, or subscribe to the teacher's whole channel for everything they publish, with the choice laid out side by side.
+- **A channel for every teacher** Each teacher's home on Kuula: their feed, class schedule, videos and profile, with a featured course up top and every course, collection and video filterable by class type and level.
+- **A class schedule to book from** Upcoming live classes by day, with what's starting soon first, filters for time, type, level, length and language, and booking straight from the list.
 
 <figure class="project-figure">
   <Image src={kuulaCourses} alt="Yoga for Beginners, a course on mobile: its videos, PDF and podcasts, the class list with sorting and filters, and buying the course or subscribing to the teacher's channel" loading="lazy" />
   <figcaption>A course as students see it: its classes, downloads and the choice to buy it or subscribe to the teacher's channel.</figcaption>
 </figure>
+
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={kuulaChannel} alt="A teacher's channel, Mindful Sonder: cover photo, profile and subscribers, tabs for feed, class schedule, videos and profile, a featured Yoga for Beginners course, and the video library filtered by class type" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={kuulaSchedule} alt="The class schedule: live stream classes grouped by day under Starting soon, a strip of dates, and the filter panel open with time of day, class type, level, duration and language" loading="lazy" /></div>
+</div>
 
 ## Pitch decks
 
