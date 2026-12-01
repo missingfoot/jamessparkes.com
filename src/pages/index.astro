@@ -42,8 +42,8 @@ const timelineGroups = [
   const list = projects.filter((project) => project.data.category === group.category);
   return { ...group, projects: group.category === 'personal' ? [...list].sort(byDate) : list };
 });
-const monthYear = (d: string) =>
-  new Date(`${d}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const monthYear = (d: string) => `${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
 // The Games / Mods / Tools filter above the side projects, with a count for each
 const sideProjects = timelineGroups.find((g) => g.category === 'personal')!.projects;
 const kindFilters = (['Game', 'Mod', 'Tool'] as const)
