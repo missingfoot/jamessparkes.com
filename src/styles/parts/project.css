@@ -700,7 +700,7 @@
 
 /* Quote credits: the name on one line, who they are on the next */
 .quote-name, .quote-role { display: block; }
-.quote-name { color: var(--text); }
+.quote-name { color: var(--text); font-size: var(--text-body); font-weight: 500; }
 
 /* Plain numbered lists in a case study: the numbers in the mono, the text in Switzer */
 .project-case-study ol li::marker { font-family: var(--font-mono); color: var(--accent); }
