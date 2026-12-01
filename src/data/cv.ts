@@ -53,9 +53,9 @@ export const jobs: Job[] = [
     "company": "H4 Technologies",
     "location": "Saudi Arabia / Remote &middot; Freelance",
     "points": [
-      "<strong>Redesigned the core dashboard for an AI-powered ad platform.</strong> It uses computer vision to track real-world campaign performance.",
+      "<strong>Redesigned the core dashboard for an AI-powered connected screen advertising platform.</strong> It uses computer vision to track how ads on screens in everyday venues perform.",
       "<strong>Found and fixed the key friction points.</strong> Ran UX audits and stakeholder interviews, then reworked the dashboard&rsquo;s task structure and visual hierarchy.",
-      "<strong>Shaped a regionally targeted platform.</strong> Researched user behaviour in the local market and outdoor advertising space."
+      "<strong>Shaped a regionally targeted platform.</strong> Researched user behaviour in the local market and connected screen advertising."
     ]
   },
   {
