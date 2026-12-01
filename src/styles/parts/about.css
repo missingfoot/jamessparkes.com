@@ -120,6 +120,7 @@ html.breaker-playing * {
 }
 .about-strengths dt {
     font-size: 15px;
+    line-height: 1.45;
     color: var(--text);
     margin-bottom: 0.25rem;
 }

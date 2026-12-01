@@ -170,26 +170,21 @@
     font-size: 14px;
 }
 
+/* Sections are set apart by space alone, no dividing rule */
 .project-case-study h1,
 .project-case-study h2 {
-    margin-top: 4.5rem;
-    padding-top: 2.5rem;
+    margin-top: 6rem;
     margin-bottom: 0.75rem;
-    border-top: 1px solid var(--border);
 }
 
 .project-case-study h1:first-child,
 .project-case-study h2:first-child {
     margin-top: 0;
-    padding-top: 0;
-    border-top: none;
 }
 
 .project-case-study img + h1,
 .project-case-study img + h2 {
-    margin-top: 2rem;
-    padding-top: 0;
-    border-top: none;
+    margin-top: 5rem;
 }
 
 .project-case-study h3,
@@ -425,6 +420,66 @@
     margin-right: auto;
 }
 
+/* Headed points: a list where each item opens with a bold lead-in (- **Heading** text) reads like the about
+   page's points and What I achieved: the lead-in as a short heading, the rest in grey under it, no dashes.
+   Only top-level lists; a list nested inside a point keeps its dashes. */
+.project-case-study > ul:has(> li > strong:first-child) {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
+}
+/* A little room under Why / What I did, so the first point's heading doesn't crowd it */
+.project-case-study > h3 + ul:has(> li > strong:first-child),
+.project-case-study > p + ul:has(> li > strong:first-child) { margin-top: 1.25rem; }
+.project-case-study > ul:has(> li > strong:first-child) > li {
+    padding-left: 0;
+    margin: 0;
+    color: var(--text-dim);
+}
+.project-case-study > ul:has(> li > strong:first-child) > li::before { content: none; }
+.project-case-study > ul:has(> li > strong:first-child) > li > strong:first-child {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--text);
+}
+/* An ordered list of steps, inside a point (like Discovery, Scope… in wawa's Owning the whole cycle) or on its own:
+   numbered 01, 02… in grey, like the contents list, each step's name a heading with its text under it */
+.project-case-study > ul:has(> li > strong:first-child) > li > ol,
+.project-case-study > ol:has(> li > strong:first-child) {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-left: 0;
+    list-style: none;
+    counter-reset: step;
+}
+.project-case-study > ul:has(> li > strong:first-child) > li > ol > li,
+.project-case-study > ol:has(> li > strong:first-child) > li {
+    position: relative;
+    padding-left: 2.5rem;
+    margin: 0;
+    counter-increment: step;
+    color: var(--text-dim);   /* grey text under each step's heading, as in the headed points */
+}
+.project-case-study > ul:has(> li > strong:first-child) > li > ol > li::before,
+.project-case-study > ol:has(> li > strong:first-child) > li::before {
+    content: counter(step, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 0.1em;
+    font-size: 14px;
+    color: var(--text-dim);
+}
+.project-case-study > ul:has(> li > strong:first-child) > li > ol > li > strong:first-child,
+.project-case-study > ol:has(> li > strong:first-child) > li > strong:first-child {
+    display: block;
+    margin-bottom: 0.2rem;
+    font-weight: 500;
+    color: var(--text);
+}
+
 /* No bold in body text; a lead-in like "Discovery:" is enough on its own */
 .project-case-study strong {
     font-weight: inherit;
@@ -508,45 +563,30 @@
 }
 /* Same look as the case study's own section headings (plain h2) */
 .highlights-title {
-    margin: 0 0 0.75rem;
+    margin: 0 0 1rem;
 }
 
-/* Each highlight reads as one sentence with a bold opening, e.g. "Pioneered designing in code…" */
+/* Each highlight: a short heading, then a line or two in grey under it (same look as the about page's
+   Read more points, .about-strengths in about.css) */
 .highlights-grid {
     list-style: none;
     margin: 0;
     padding: 0;
-}
-.highlight {
-    display: block;
-    padding: 0.75rem 0;
-    font-size: 14px;
-    line-height: 1.6;
-    color: color-mix(in srgb, var(--text) 78%, var(--bg));
+    display: grid;
+    gap: 1.25rem;
 }
 .highlight-value {
+    display: block;
+    font-size: 15px;
+    line-height: 1.45;   /* headings that wrap on phones stay one block */
     color: var(--text);
+    margin-bottom: 0.25rem;
 }
-/* Rules only between rows, not above the first or below the last */
-.highlight + .highlight {
-    border-top: 1px solid var(--border);
-}
-.highlight:first-child { padding-top: 0; }
-.highlight:last-child { padding-bottom: 0; }
-.highlight-category {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    margin-bottom: 0.2rem;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+.highlight-label {
+    display: block;
+    font-size: 14px;
+    line-height: 1.6;
     color: var(--text-dim);
-}
-.highlight-icon {
-    flex: none;
-    width: 14px;
-    height: 14px;
 }
 
 /* Phones */
