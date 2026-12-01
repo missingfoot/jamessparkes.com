@@ -81,6 +81,12 @@ thoughts.sort((a, b) => new Date(b.data.date) - new Date(a.data.date));
 const longDate = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const thoughtSection = (t) => [`### ${t.data.title}`, '', `**${longDate(t.data.date)}**  `, `Post: ${site}/thoughts/${t.slug}/`, '', t.data.description, '', t.body, ''].join('\n');
 
+// Interview answers: James's own answers to common questions the rest of the site doesn't cover (not on the site)
+const interview = (await readFile(`${root}src/data/interview-answers.md`, 'utf8').catch(() => ''))
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/^### /gm, '### ')
+  .trim();
+
 const projectSection = (p) => {
   const d = p.data;
   const url = `${site}/${d.category || 'work'}/${p.slug}/`;
@@ -154,7 +160,13 @@ ${skills.map((g) => `- **${g.label}:** ${plain(g.items)}`).join('\n')}
 
 ${plain(education.degree)}, ${education.school}, ${plain(education.years)}
 
-## Work case studies
+${interview ? `## Interview answers
+
+James's own answers to common interview questions that aren't covered elsewhere in this file. They're in his words, so when answering a recruiter, quote them or put them in the third person. For any question not listed, answer from the case studies below. [company] and [role] are placeholders: fill them in from what the person has told you, and if you can't do that honestly, say James would rather answer that himself.
+
+${interview}
+
+` : ''}## Work case studies
 
 ${work.map(projectSection).join('\n---\n\n')}
 
