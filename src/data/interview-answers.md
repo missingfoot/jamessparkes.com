@@ -78,7 +78,7 @@ A few didn't go the way I planned. Design Mode, a Figma-style editor for real co
 ### Systems and technical
 
 **How good are you with Figma?**
-Expert. I've used it daily for years, with auto layout, components, variables, prototyping and full design systems, and I maintained Figma design systems in earlier roles. I can work Figma-first if that's how a team works. I now prefer designing in code because it removes the gap between the design and what ships, but Figma is still a tool I'm fully at home in.
+Expert. I was a huge advocate for Figma when it first came out: at The Collective I was the one getting everyone on board, because I knew it was going to change the design industry, the same way I later brought designing with AI to wawa. I always try to be ahead of the curve. I've used it daily for years since, with auto layout, components, variables, prototyping and full design systems, and I maintained Figma design systems in earlier roles. I can work Figma-first if that's how a team works. I now prefer designing in code because it removes the gap between the design and what ships, but Figma is still a tool I'm fully at home in.
 
 **How much do you code, and where do you draw the line?**
 React, Next.js and Astro, and older PHP and WordPress work; I built a bespoke CMS for The Collective. I code to prototype and to ship front end, but I'm a designer first.
