@@ -72,6 +72,7 @@ import surveyAnalytics from '../../assets/images/wawa-survey-analytics.jpg';
 import inboxTasks from '../../assets/images/wawa-platform-03.jpg';
 import patientDonors from '../../assets/images/wawa-platform-02.jpg';
 import cryoThaw from '../../assets/images/wawa-cryo-thaw.jpg';
+import cryoFilters from '../../assets/images/wawa-cryo-filters.jpg';
 import donorSummary from '../../assets/images/wawa-donor-summary.jpg';
 import donorAllocations from '../../assets/images/wawa-donor-allocations.jpg';
 import cryoSample from '../../assets/images/wawa-cryo-sample.jpg';
@@ -249,7 +250,7 @@ Donors, family limits and frozen eggs, sperm and embryos, handled safely and wit
 - **Bolted on, one fix at a time** The donor features had grown out of a list of client issues rather than a workflow. Reservations were so confusing that one major clinic didn't use them, no clinic used nominations, and two views were stitched together with auto-scrolling.
 - **Easy to make a mistake** A tiny outline was the only sign that something was reserved. In donor work, a wrong reservation or thaw means eggs, sperm or embryos going to the wrong patient.
 - **Family limits with no home** Most jurisdictions limit how many families one donor can help create, but the product had nowhere to track it.
-- **Stock no one could count** An egg bank holding millions of pounds of frozen eggs couldn't get a reliable count or valuation, and had fallen back on spreadsheets.
+- **Stock no one could find or count** Filtering the cryo list was broken, so staff couldn't pull out a donor's eggs or sperm, or separate donated stock from patients' own. An egg bank holding millions of pounds of frozen eggs couldn't get a reliable count or valuation, and had fallen back on spreadsheets.
 
 ### What I did
 
@@ -259,6 +260,7 @@ Donors, family limits and frozen eggs, sperm and embryos, handled safely and wit
 - **Rules for every location** Australian clinics run sites across states with different laws. Inspired by policy systems like AWS's and Cloudflare's, I designed and prototyped three tiers: each state's law with its source, the clinic's own defaults, and each location's overrides where the law allows, plus a view of the rules that finally apply.
 - **A home for donors** A donors section in cryo storage, and a donor dashboard bringing together family limits, spot allocations, storage, consents and holds.
 - **Hard to get wrong** Clear reservation states and approval instead of the tiny outline, and thawing as a popup listing only that patient's available gametes, with family limit warnings and two-person witnessing.
+- **Filtering that works** I redesigned filtering on the cryo page, so staff can narrow thousands of samples to exactly what they need: donor or patient, sample type, use status, donor, clinic, tank, freeze date and more.
 - **Stock you can count** Inventory moved into the project, with each sample's use status, reserved for someone or donated to the bank, driving stock valuation for insurance and finance.
 - **Phased to ship** I split the work into three phases for engineering, so compliance work like the regulator's donor fields could ship ahead of the full redesign.
 
@@ -276,6 +278,7 @@ For these clinics it wasn't a nice extra: they couldn't run or stay compliant wi
 <div class="project-images project-images-inline">
   <div class="project-thumb"><Image src={donorSummary} alt="A donor's summary page: family spots used, oocytes stored, fertilisation and blast rates, an outcomes table against the clinic average, and the jurisdiction rules for Victoria, Australia" loading="lazy" /></div>
   <div class="project-thumb"><Image src={donorAllocations} alt="A donor's family spot allocations: recipients with spots locked by a confirmed live birth, pending, or held with an option to release" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={cryoFilters} alt="The cryo storage list with its filters open: date, clinic, patient or donor, sample type, grading, PGT, status, use status, donor, tank, canister and more, with Patient type set to choose between patient and donor" loading="lazy" /></div>
   <div class="project-thumb"><Image src={cryoSample} alt="A stored sperm sample broken down into five straws, each with its tank, canister, cane and position, and a status such as reserved, approved or nominated" loading="lazy" /></div>
   <div class="project-thumb"><Image src={donorsList} alt="The donors list in cryo storage: each donor's type, status, family spots used as a row of coloured squares, samples stored and locations" loading="lazy" /></div>
   <div class="project-thumb"><Image src={donorStorage} alt="A donor's cryo storage tab listing their oocytes, embryos and sperm with count, status, clinic location and frozen date" loading="lazy" /></div>
