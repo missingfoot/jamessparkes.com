@@ -91,22 +91,22 @@ html.breaker-playing * {
 
 .about-bio {
     margin-top: 3rem;
-    font-size: 14px;
 }
 
 .about-bio p {
     margin-bottom: 1rem;
 }
 
-.about-intro {
-    font-size: 17px;
-    line-height: 1.55;
+/* The intro and Read more text: running text */
+.about-bio p {
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
 }
 
 @media (max-width: 640px) {
     .about-avatar { width: 80px; height: 80px; margin-bottom: 0; }
     .about-bio { margin-top: 1.5rem; }
-    .about-intro { font-size: 15px; }
     /* No timeline rail on phones: just the cards */
     .about-view .timeline { padding-left: 0; border-left: 0; }
     .about-view .timeline-item::before { display: none; }
@@ -119,14 +119,18 @@ html.breaker-playing * {
     gap: 1.25rem;
 }
 .about-strengths dt {
-    font-size: 15px;
-    line-height: 1.45;
+    font-family: var(--font-text);
+    font-size: var(--text-point);
+    font-weight: 500;
+    line-height: var(--leading-point);
     color: var(--text);
     margin-bottom: 0.25rem;
 }
 .about-strengths dd {
+    font-family: var(--font-text);
+    font-size: var(--text-body);
     margin: 0;
-    line-height: 1.6;
+    line-height: var(--leading-body);
     color: var(--text-dim);
 }
 
@@ -310,8 +314,9 @@ html.breaker-playing * {
 
 .timeline-summary {
     margin: -0.35rem 0 0;
-    font-size: 13px;
-    line-height: 1.5;
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     color: var(--text);
 }
 
@@ -353,7 +358,7 @@ html.breaker-playing * {
     position: relative;
     max-width: 330px;
     padding: 0.6rem 0.9rem;
-    font-family: 'Switzer', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family: var(--font-text);
     font-size: 15px;
     letter-spacing: -0.005em;
     line-height: 1.45;

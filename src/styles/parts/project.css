@@ -139,8 +139,8 @@
 /* Subtle boxed tags, sentence case (project pages and homepage listing) */
 .tag-chip {
     display: inline-block;
-    font-family: 'Switzer', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    font-size: 13px;
+    font-family: var(--font-text);
+    font-size: var(--text-small);
     line-height: 1.3;
     /* A faint, quiet pill: no border, gradient or strong colour */
     color: color-mix(in srgb, var(--text) 80%, transparent);
@@ -159,8 +159,9 @@
 }
 
 .project-description {
-    font-size: 14px;
-    line-height: 1.6;
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     color: var(--text);
     margin-bottom: 2.5rem;
 }
@@ -169,6 +170,12 @@
     margin-top: 3rem;
     color: var(--text);
     font-size: 14px;
+}
+/* Running text in a case study: paragraphs, list items and definitions */
+.project-case-study :is(p, li, dd) {
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
 }
 
 /* Sections are set apart by space alone, no dividing rule */
@@ -441,6 +448,9 @@
 .project-case-study > ul:has(> li > strong:first-child) > li > strong:first-child {
     display: block;
     margin-bottom: 0.25rem;
+    font-size: var(--text-point);
+    font-weight: 500;
+    line-height: var(--leading-point);
     color: var(--text);
 }
 /* An ordered list of steps, inside a point (like Discovery, Scope… in wawa's Owning the whole cycle) or on its own:
@@ -475,7 +485,9 @@
 .project-case-study > ol:has(> li > strong:first-child) > li > strong:first-child {
     display: block;
     margin-bottom: 0.2rem;
+    font-size: var(--text-point);
     font-weight: 500;
+    line-height: var(--leading-point);
     color: var(--text);
 }
 
@@ -597,7 +609,7 @@
     clip-path: polygon(0 0, 100% 100%, 0 100%);
 }
 .about-quote p {
-    font-family: 'Switzer', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family: var(--font-text);
     font-size: 15px;
     letter-spacing: -0.005em;
     line-height: 1.5;
@@ -626,15 +638,18 @@
 }
 .highlight-value {
     display: block;
-    font-size: 15px;
-    line-height: 1.45;   /* headings that wrap on phones stay one block */
+    font-family: var(--font-text);
+    font-size: var(--text-point);
+    font-weight: 500;
+    line-height: var(--leading-point);
     color: var(--text);
     margin-bottom: 0.25rem;
 }
 .highlight-label {
     display: block;
-    font-size: 14px;
-    line-height: 1.6;
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     color: var(--text-dim);
 }
 
@@ -658,8 +673,9 @@
     margin-bottom: 0.75rem;
 }
 .project-cta-text {
-    font-size: 14px;
-    line-height: 1.7;
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     color: var(--text-dim);
 }
 .project-cta-text a {

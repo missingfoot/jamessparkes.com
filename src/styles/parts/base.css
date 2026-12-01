@@ -85,7 +85,7 @@ html {
 }
 
 body {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 15px;
     line-height: 1.8;
     color: var(--text);

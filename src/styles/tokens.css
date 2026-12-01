@@ -42,4 +42,13 @@
     --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
     --ease-gentle: cubic-bezier(0.25, 0.1, 0.25, 1);
     --ease-exit: cubic-bezier(0.4, 0, 0.6, 1);
+    /* Type. JetBrains Mono for structure (names, titles, section headings, labels, captions, the interface);
+       Switzer for anything you read. Body text and point headings share one size so the scale stays calm. */
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-text: 'Switzer', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --text-body: 16px;       /* paragraphs, point text, summaries, card descriptions */
+    --leading-body: 1.6;
+    --text-point: 16px;      /* the heading over a point or step: medium weight, same size as the text under it */
+    --leading-point: 1.4;
+    --text-small: 13px;      /* tags */
 }
