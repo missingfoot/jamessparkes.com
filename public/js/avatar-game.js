@@ -450,7 +450,7 @@
         var pointerX = null, pointerY = null;
         var pointerHeld = false, spaceHeld = false; // for lvl 3 laser hold-to-fire
         var locked = false; // pointer-lock active (mouse captured)
-        var CV_URL = '/james-sparkes-cv.pdf';
+        var WORK_URL = '/#work';
         var debug = false;  // backtick toggles: number keys apply power-ups
         var DEBUG_KEYS = '1234567890-=';
         var timers = {};
@@ -926,8 +926,16 @@
             ctx.fillText(label, b.x + b.w / 2, b.y + b.h / 2 + 1);
             return hover;
         }
-        function downloadCV() {
-            try { window.open(CV_URL, '_blank', 'noopener'); } catch (e) {}
+        // The prize: close the game and glide down to the Work / Side projects tabs on this page
+        function seeWork() {
+            exit();
+            var tabs = document.querySelector('.timeline-tabs:not([hidden])') || document.querySelector('.timeline-group');
+            if (!tabs) { location.href = WORK_URL; return; }
+            var bar = document.querySelector('.nav-mobile-bar');
+            var barH = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().bottom : 0;
+            var top = tabs.getBoundingClientRect().top + window.scrollY - barH - 24;
+            var smooth = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            window.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
         }
         // the "quit" hint text top-right doubles as a tap target (touch has no Esc)
         function hitClose(e) {
@@ -956,18 +964,16 @@
             document.body.appendChild(quitButtonEl);
             placeQuitButton();
         }
-        // The gold CV prize is drawn on the canvas, with a real, invisible link laid exactly over it.
-        // Opening a tab from the canvas's press was blocked by iPhone Safari (pop-ups need a real tap on
-        // a link or a click); a real link always works, and screen readers can reach it.
+        // The gold prize is drawn on the canvas, with a real, invisible link laid exactly over it,
+        // so a tap always lands and screen readers can reach it.
         var cvLinkEl = null;
         function syncCvLink(show) {
             if (!show) { if (cvLinkEl && cvLinkEl.parentNode) cvLinkEl.parentNode.removeChild(cvLinkEl); cvLinkEl = null; return; }
             if (!cvLinkEl) {
                 cvLinkEl = document.createElement('a');
-                cvLinkEl.href = CV_URL;
-                cvLinkEl.target = '_blank';
-                cvLinkEl.rel = 'noopener';
-                cvLinkEl.setAttribute('aria-label', 'Download my CV (PDF)');
+                cvLinkEl.href = WORK_URL;
+                cvLinkEl.setAttribute('aria-label', 'See my work');
+                cvLinkEl.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); seeWork(); });
                 cvLinkEl.style.cssText = 'position:fixed;z-index:100000;border-radius:12px;-webkit-tap-highlight-color:transparent;';
                 document.body.appendChild(cvLinkEl);
             }
@@ -1025,7 +1031,7 @@
             if (state === 'won') {
                 var b = winButton();
                 if (pointerX >= b.x && pointerX <= b.x + b.w && pointerY >= b.y && pointerY <= b.y + b.h) {
-                    downloadCV();
+                    seeWork();
                 } else {
                     nextBoard(); // CONTINUE (or a tap anywhere else): keep the score, next board is a bit harder
                 }
@@ -2122,9 +2128,9 @@
                 ctx.font = '700 16px "JetBrains Mono", ui-monospace, monospace';
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.fillStyle = 'rgba(255,240,190,0.55)';
-                ctx.fillText('DOWNLOAD MY CV (PDF)', b.x + b.w / 2, b.y + b.h / 2 + 2);
+                ctx.fillText('SEE MY WORK', b.x + b.w / 2, b.y + b.h / 2 + 2);
                 ctx.fillStyle = '#2e1c02';
-                ctx.fillText('DOWNLOAD MY CV (PDF)', b.x + b.w / 2, b.y + b.h / 2 + 1);
+                ctx.fillText('SEE MY WORK', b.x + b.w / 2, b.y + b.h / 2 + 1);
 
                 var cont = drawEndButton(continueButton(), 'CONTINUE', fg, bg, true);
                 var quit = drawEndButton(quitButton(), 'QUIT GAME', fg, bg, false);
