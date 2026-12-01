@@ -36,9 +36,13 @@ I began small, with simple 2D games in [LÖVE](https://love2d.org) using [Box2D]
 
 <InlineVideo src="/videos/game-play.mp4" poster={gamePlayPoster} alt="Playing through Magnet Escape, pushing and pulling metal objects with the magnet" caption="Magnet Escape: a first-person escape room built around a magnet that pushes and pulls." />
 
-At the time I didn't have many ideas for a game. I just wanted to make one, so Magnet Escape was mostly me recreating physics and concepts from [Portal](https://store.steampowered.com/app/400/) and [Half-Life](https://store.steampowered.com/app/220/). What I did know was that I wanted real physics. I want all my games to use realistic physics, because that's what keeps me interested in any game at all. If it has good physics, it's fun, and it always hits different.
+At the time I didn't have many ideas for a game. I just wanted to make one, so Magnet Escape was mostly me recreating physics and concepts from [Portal](https://store.steampowered.com/app/400/) and [Half-Life](https://store.steampowered.com/app/220/).
 
-But physics gives you more problems to solve, because things can be unpredictable: just watch any montage of glitchy game videos. Box3D was something new, a deterministic 3D physics engine. With no random noise added, everything plays out the same way every time, which solves one of the big issues with physics-based gameplay. You can build a complicated physics system and it will keep working as you set it up, unless something messes with it or changes it, just like real life. So you get repeatability and fewer soft locks, but still fun, interesting physics the player can interact with.
+What I did know was that I wanted real physics. I want all my games to use realistic physics, because that's what keeps me interested in any game at all. If it has good physics, it's fun, and it always hits different.
+
+But physics gives you more problems to solve, because things can be unpredictable: just watch any montage of glitchy game videos. Box3D was something new, a deterministic 3D physics engine. With no random noise added, everything plays out the same way every time, which solves one of the big issues with physics-based gameplay.
+
+You can build a complicated physics system and it will keep working as you set it up, unless something messes with it or changes it, just like real life. So you get repeatability and fewer soft locks, but still fun, interesting physics the player can interact with.
 
 My later games, like [Space Sim](/personal/space-sim/) and [Physical Body Study](/personal/physical-body-study/), use Godot with [Jolt](https://github.com/jrouwe/JoltPhysics), a similar physics engine.
 
@@ -48,7 +52,9 @@ It was basic, but it taught me the fundamentals: picking a good engine to build 
 
 ## Everything in the world
 
-Next I wanted to make something I'd always wanted to see. I've always loved diegetic UI, interfaces that exist inside the game world rather than sitting on top of it. [Dead Space](https://store.steampowered.com/app/17470/) puts your health on Isaac's spine and your ammo count on the gun. [Metro](https://store.steampowered.com/app/286690/) has you checking a wristwatch and a paper map on a clipboard. [Far Cry 2](https://store.steampowered.com/app/19900/) makes you hold up a real map while the world carries on around you. [Alien: Isolation](https://store.steampowered.com/app/214490/)'s motion tracker is a device you have to look down at. [Half-Life: Alyx](https://store.steampowered.com/app/546560/) has you reading ammo off the gun in your hand.
+Next I wanted to make something I'd always wanted to see. I've always loved diegetic UI, interfaces that exist inside the game world rather than sitting on top of it.
+
+[Dead Space](https://store.steampowered.com/app/17470/) puts your health on Isaac's spine and your ammo count on the gun. [Metro](https://store.steampowered.com/app/286690/) has you checking a wristwatch and a paper map on a clipboard. [Far Cry 2](https://store.steampowered.com/app/19900/) makes you hold up a real map while the world carries on around you. [Alien: Isolation](https://store.steampowered.com/app/214490/)'s motion tracker is a device you have to look down at. [Half-Life: Alyx](https://store.steampowered.com/app/546560/) has you reading ammo off the gun in your hand.
 
 <YouTube id="pXGWJRV1Zoc" title="Crafting Destruction: The Evolution of the Dead Space User Interface" poster={deadSpaceTalk} caption="A GDC talk by Dino Ignacio of Visceral Games, the studio behind Dead Space, on how its interface evolved." />
 
@@ -74,7 +80,11 @@ In practice that meant a power and brake handle you drag, labelled switches, and
 
 <InlineVideo src="/videos/bmp-shared-music-ingame.mp4" poster={bmpIngamePoster} alt="In BeamNG, a phone on the car's air vent playing a song from the shared list, then driving along the highway" caption="My Shared Music mod for BeamNG: the music player is a phone on the car's air vent." />
 
-I've since made a few BeamNG mods of my own. In [Shared Music](/personal/bmp-shared-music/), the music player is a phone in the car that everyone picks songs from. There's some irony in that: after all this about getting away from flat app screens, I ended up designing a phone app. But it's a phone app that lives inside the car, held on the air vent, so even an everyday phone screen becomes part of the world. The game had no way to click on a screen inside the world, so I worked out where the mouse points in 3D and clicked the page at that spot.
+I've since made a few BeamNG mods of my own. In [Shared Music](/personal/bmp-shared-music/), the music player is a phone in the car that everyone picks songs from.
+
+There's some irony in that: after all this about getting away from flat app screens, I ended up designing a phone app. But it's a phone app that lives inside the car, held on the air vent, so even an everyday phone screen becomes part of the world.
+
+The game had no way to click on a screen inside the world, so I worked out where the mouse points in 3D and clicked the page at that spot.
 
 ## Games are software
 
