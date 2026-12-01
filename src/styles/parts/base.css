@@ -186,7 +186,8 @@ html { scroll-behavior: smooth; }
 .highlight-label,
 .about-bio p,
 .about-strengths dd,
-.project-cta-text {
+.project-cta-text,
+.timeline-summary {
     font-family: 'Switzer', system-ui, -apple-system, 'Segoe UI', sans-serif;
     font-size: 16px;
     line-height: 1.6;
@@ -195,3 +196,5 @@ html { scroll-behavior: smooth; }
 .project-case-study li > strong:first-child {
     font-family: 'JetBrains Mono', monospace;
 }
+/* Project cards on the about page: a little smaller than running text */
+.timeline-summary { font-size: 15px; line-height: 1.5; }
