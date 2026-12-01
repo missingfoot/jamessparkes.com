@@ -75,9 +75,9 @@ export const jobs: Job[] = [
     "company": "Kuula TV",
     "location": "London &middot; Contract",
     "points": [
-      "<strong>Defined the brand and a white-label design system.</strong> For an online teaching platform and its partner sites.",
-      "<strong>5x more uploads, 80% from phones, and 40% more daily active use.</strong> Redesigned teachers&rsquo; uploads mobile-first for the relaunch.",
-      "<strong>Helped the platform grow 300%.</strong> Designed the partnership pitch decks."
+      "<strong>Laid the groundwork for the brand and design system.</strong> For an online teaching platform and its white-label partner sites.",
+      "<strong>Teachers uploading from their phones.</strong> Redesigned uploads and the content library mobile-first, tested with teachers.",
+      "<strong>Pitch decks that won partners.</strong> Used to bring partners on board and to raise money."
     ]
   },
   {
