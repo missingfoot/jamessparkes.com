@@ -32,13 +32,23 @@ const jsonLd = {
 const projects = (await getCollection('projects', ({ data }) => data.visible)).sort(
   (a, b) => a.data.order - b.data.order
 );
+// Side projects read as a log: newest first by date; any without a date yet keep their hand-set order, after the dated ones.
+const byDate = (a: (typeof projects)[number], b: (typeof projects)[number]) =>
+  (b.data.date ?? '').localeCompare(a.data.date ?? '') || a.data.order - b.data.order;
 const timelineGroups = [
   { label: 'Work', category: 'work' },
   { label: 'Side projects', category: 'personal' },
-].map((group) => ({
-  ...group,
-  projects: projects.filter((project) => project.data.category === group.category),
-}));
+].map((group) => {
+  const list = projects.filter((project) => project.data.category === group.category);
+  return { ...group, projects: group.category === 'personal' ? [...list].sort(byDate) : list };
+});
+const monthYear = (d: string) =>
+  new Date(`${d}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+// The Games / Mods / Tools filter above the side projects, with a count for each
+const sideProjects = timelineGroups.find((g) => g.category === 'personal')!.projects;
+const kindFilters = (['Game', 'Mod', 'Tool'] as const)
+  .map((kind) => ({ kind, label: `${kind}s`, count: sideProjects.filter((p) => p.data.kind === kind).length }))
+  .filter((f) => f.count > 0);
 ---
 <BaseLayout
   title="James Sparkes — Senior Product Designer, London"
@@ -146,15 +156,25 @@ const timelineGroups = [
     {timelineGroups.map((group) => (
       <section class="timeline-group" id={`panel-${group.category}`} role="tabpanel" aria-labelledby={`tab-${group.category}`} data-panel={group.category}>
         <h2 class="timeline-header">{group.label}</h2>
+        {group.category === 'personal' && (
+          <div class="blog-cats timeline-filter" role="group" aria-label="Filter side projects" hidden>
+            <button type="button" class="blog-cat" data-kind="" aria-pressed="true">All <span class="timeline-tab-count">{sideProjects.length}</span></button>
+            {kindFilters.map((f) => (
+              <button type="button" class="blog-cat" data-kind={f.kind} aria-pressed="false">{f.label} <span class="timeline-tab-count">{f.count}</span></button>
+            ))}
+          </div>
+        )}
         <ol class="timeline">
           {group.projects.map((project) => {
             const cover = project.data.cover ?? project.data.images[0]?.src;
             return (
-              <li class="timeline-item">
+              <li class="timeline-item" data-kind={project.data.kind}>
                 <a class="timeline-link" href={`/${project.data.category}/${project.id}/`}>
                   <div class="timeline-head">
                     {project.data.years && <div class="timeline-years">{project.data.years}</div>}
-                    {project.data.kind && <div class="timeline-kind"><span class={`kind-tag kind-${project.data.kind.toLowerCase()}`}>{project.data.kind}</span></div>}
+                    {project.data.kind && (
+                      <div class="timeline-years">{[project.data.date && monthYear(project.data.date), project.data.kind].filter(Boolean).join(' · ')}</div>
+                    )}
                     <h3 class="timeline-title">{project.data.title}</h3>
                   </div>
                   {project.data.summary && <p class="timeline-summary">{project.data.summary}</p>}
@@ -245,6 +265,19 @@ const timelineGroups = [
     if (!location.hash) { try { start = sessionStorage.getItem('home-tab') || start; } catch {} }
     show(start, false);
     buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab!)));
+
+    // Side projects: filter by Games / Mods / Tools. Without JS the filter stays hidden and everything shows.
+    const filter = document.querySelector<HTMLElement>('.timeline-filter');
+    if (filter) {
+      const chips = [...filter.querySelectorAll<HTMLButtonElement>('.blog-cat')];
+      const items = [...document.querySelectorAll<HTMLElement>('[data-panel="personal"] .timeline-item')];
+      filter.hidden = false;
+      chips.forEach((chip) => chip.addEventListener('click', () => {
+        const kind = chip.dataset.kind;
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        items.forEach((item) => (item.hidden = !!kind && item.dataset.kind !== kind));
+      }));
+    }
     tabs.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       const i = buttons.findIndex((b) => b.getAttribute('aria-selected') === 'true');

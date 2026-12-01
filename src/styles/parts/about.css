@@ -267,8 +267,7 @@ html.breaker-playing * {
     transition: background 0.15s, border-color 0.15s;
 }
 
-.timeline-item:has(.timeline-years)::before,
-.timeline-item:has(.timeline-kind)::before {
+.timeline-item:has(.timeline-years)::before {
     top: 2.1rem;
 }
 
@@ -326,10 +325,9 @@ html.breaker-playing * {
     margin-bottom: 0.2rem;
 }
 
-.timeline-kind {
-    display: flex;
-    margin-bottom: 0.35rem;
-}
+/* Side projects: the Games / Mods / Tools filter (blog chip style) sits between the tabs and the list */
+.timeline-filter { margin: 0 0 2rem; }
+.timeline-filter[hidden], .timeline-item[hidden] { display: none; }
 
 .timeline-tags {
     display: flex;
