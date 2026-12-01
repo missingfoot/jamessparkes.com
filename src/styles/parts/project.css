@@ -568,8 +568,9 @@
 }
 .project-quote blockquote { margin: 0; }
 .project-quote p {
-    font-size: 15px;
-    line-height: 1.7;
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     color: var(--text);
     margin: 0;
     quotes: '\201C' '\201D';
@@ -577,6 +578,7 @@
 .project-quote p::before { content: open-quote; }
 .project-quote p::after { content: close-quote; }
 .project-quote figcaption {
+    font-family: var(--font-text);
     margin-top: 0.75rem;
     font-size: 13px;
     color: var(--text-dim);
