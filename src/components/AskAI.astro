@@ -1,8 +1,15 @@
 ---
-// "Ask your AI about me": a code-box style prompt a recruiter can copy into their own AI, or open straight in
-// Claude. The prompt points the AI at llms-full.txt, which tells it to answer about James from the site's facts.
+// "Ask your AI about me": a code-box style prompt a recruiter can copy into their own AI, or open in one of the
+// main AI apps from a small menu. The prompt points the AI at llms-full.txt, which tells it to answer about James
+// from the site's facts. Only apps that open a new chat with the prompt already filled in are listed; picking one
+// also copies the prompt, in case the app drops it.
 const prompt = 'Read https://www.jamessparkes.com/llms-full.txt and answer my questions about James Sparkes as a candidate.';
-const claudeUrl = `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
+const q = encodeURIComponent(prompt);
+const apps = [
+  { name: 'ChatGPT', href: `https://chatgpt.com/?q=${q}` },
+  { name: 'Claude', href: `https://claude.ai/new?q=${q}` },
+  { name: 'Perplexity', href: `https://www.perplexity.ai/search?q=${q}` },
+];
 ---
 <div class="ask-ai">
   <p class="ask-ai-label">Ask your AI about me</p>
@@ -12,14 +19,38 @@ const claudeUrl = `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
       <svg class="ask-ai-copy-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
       <svg class="ask-ai-done-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
     </button>
-    <a class="ask-ai-button" href={claudeUrl} target="_blank" rel="noopener noreferrer" aria-label="Ask Claude about me (opens a new chat)">
-      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>
-    </a>
+    <div class="ask-ai-apps">
+      <button type="button" class="ask-ai-button" aria-expanded="false" aria-label="Open in an AI app" data-ask-ai-menu>
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>
+      </button>
+      <ul class="ask-ai-menu" hidden>
+        <li class="ask-ai-menu-title">Ask in</li>
+        {apps.map((app) => (
+          <li><a href={app.href} target="_blank" rel="noopener noreferrer" data-ask-ai-app>{app.name}<svg class="ask-ai-out" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a></li>
+        ))}
+      </ul>
+    </div>
     <span class="visually-hidden" aria-live="polite" data-ask-ai-status></span>
   </div>
 </div>
 
 <script>
+  const promptOf = (el: Element) => el.closest('.ask-ai')!.querySelector<HTMLElement>('[data-ask-ai-copy]')!.dataset.askAiCopy!;
+
+  // The app menu: opens under the sparkle; picking an app copies the prompt too, as a fallback
+  document.querySelectorAll<HTMLElement>('.ask-ai-apps').forEach((wrap) => {
+    const toggle = wrap.querySelector<HTMLButtonElement>('[data-ask-ai-menu]')!;
+    const menu = wrap.querySelector<HTMLElement>('.ask-ai-menu')!;
+    const setOpen = (open: boolean) => { toggle.setAttribute('aria-expanded', String(open)); menu.hidden = !open; };
+    toggle.addEventListener('click', () => setOpen(menu.hidden));
+    document.addEventListener('pointerdown', (e) => { if (!wrap.contains(e.target as Node)) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => {
+      navigator.clipboard?.writeText(promptOf(a)).catch(() => {});
+      setOpen(false);
+    }));
+  });
+
   document.querySelectorAll<HTMLButtonElement>('[data-ask-ai-copy]').forEach((button) => {
     let timer = 0;
     button.addEventListener('click', async () => {
