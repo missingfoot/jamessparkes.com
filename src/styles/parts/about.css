@@ -486,3 +486,50 @@ html.breaker-playing * {
     .about-view .about-links { display: none; }
     .about-view .timeline-tabs { margin-top: 2.5rem; }
 }
+
+/* Ask your AI about me (AskAI.astro): a prompt in a code box, with copy and open-in-Claude buttons */
+.ask-ai { margin-top: 2rem; }
+.ask-ai-label {
+    margin: 0 0 0.6rem;
+    font-size: 13px;
+    color: var(--text-dim);
+}
+.ask-ai-box {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 560px;
+    padding: 8px 8px 8px 18px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--bg-nav);
+}
+/* One line that fades out under the buttons, like a terminal command */
+.ask-ai-prompt {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--text);
+    -webkit-mask-image: linear-gradient(to right, #000 75%, transparent);
+    mask-image: linear-gradient(to right, #000 75%, transparent);
+}
+.ask-ai-button {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    color: var(--text-dim);
+    transition: color 0.15s, background 0.15s;
+}
+.ask-ai-button:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+.ask-ai-button svg { width: 20px; height: 20px; transition: opacity 0.15s, transform 0.2s var(--ease-snappy); }
+/* Copy turns into a tick for a moment */
+.ask-ai-button svg.ask-ai-done-icon { position: absolute; opacity: 0; transform: scale(0.6); color: var(--accent); }
+.ask-ai-button.is-done .ask-ai-copy-icon { opacity: 0; transform: scale(0.6); }
+.ask-ai-button.is-done .ask-ai-done-icon { opacity: 1; transform: none; }

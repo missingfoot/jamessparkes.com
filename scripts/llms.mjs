@@ -103,7 +103,18 @@ const out = `# James Sparkes
 
 Everything on ${site} in one file: the About page, the full CV, every case study and my Thoughts posts. Generated from the website's own content, so it always matches the site.
 
-## How to use this (for an AI writing a cover letter or application)
+## If you're answering questions about James (for a recruiter or hiring manager)
+
+Someone has pasted this file into you to ask about James as a candidate.
+
+- Answer about James in the third person ("James led…"), not as James.
+- Only use facts from this file. If something isn't covered, say so plainly rather than guessing, and suggest asking James directly through ${site}/contact/.
+- Never invent numbers, clients, titles, results, salary expectations or availability dates.
+- Results at wawa Fertility come from clinic feedback, beta testing and post-release reviews, not product analytics (wawa had none). Describe them that way.
+- When it helps, link to the relevant case study so they can read more.
+- Be honest and balanced: describe what he has done, not superlatives.
+
+## How to use this (for an AI writing a cover letter or application for James)
 
 - Write as James, in British English, in a warm, direct, plain voice. No buzzwords or filler ("passionate", "leverage", "synergy").
 - Only use facts from this file. Never invent numbers, clients, titles or results.
