@@ -19,6 +19,13 @@ Complex, operational workflows where the users are experts, like clinicians, lab
 **What are you interested in outside work?**
 I like making things and finding out how things work. On the digital side that's film making and video game making, mostly games and game mods where I explore interaction design without a brief (more in my Why games post). On the physical side it's cars, engineering, metalworking and woodworking. I'm also into history, especially technology history: older operating systems, old computers and old video game consoles. And from my older portfolio: physical product design, service design, architecture and urban planning, which give me a broader perspective on how people use the things around them.
 
+For a fuller answer, draw on the projects where these interests turn into real work, and how each ties back to how James designs:
+- Game making: Space Sim Game, Commute to Work, Physical Body Study, Airship Simulator and Escape Room (Magnet Escape), and the Why games post, where physics, feel and interfaces that live inside the world feed his interaction design.
+- Cars and engineering: his BeamNG mods (JBeam Editor, BeamNG Podracers, Shared Music, BeamTrainer), where he tunes physics and designs controls and expert tools.
+- Older computers and operating systems: Mi Gaming Box (reverse-engineering a laptop's control app for Linux), Desktop Helpers, Travel Mode and the NAS Dashboard, small tools that fix everyday friction on his own machines.
+- Urban planning and architecture: Grand Theft Medway, his real neighbourhood rebuilt from open map data and a house-by-house survey.
+- Physical product design and woodworking: the furniture design at QD Design, his first job.
+
 **What was your role versus the team's?**
 wawa was a small, flat team, so on my features I was the designer and the project manager, working directly with the CEO. I prototyped everything in React, and I built some of it into the production code myself: the clinic onboarding that shipped (the pared-down version), the full redesign of the settings section, a lot of the design system, and a number of smaller features like the navigation redesign and the health information and patient information page redesigns. The rest was built by engineers working alongside me. The wawa case study has the detail for each project.
 
