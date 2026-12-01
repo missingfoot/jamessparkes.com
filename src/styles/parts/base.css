@@ -17,24 +17,24 @@
     font-display: swap;
 }
 
-/* Supreme (Fontshare, ITF Free Font License): the body text. Headings, labels and the interface stay in JetBrains Mono */
+/* Switzer (Fontshare, ITF Free Font License): the body text. Headings, labels and the interface stay in JetBrains Mono */
 @font-face {
-    font-family: 'Supreme';
-    src: url('/fonts/Supreme-400.woff2') format('woff2');
+    font-family: 'Switzer';
+    src: url('/fonts/Switzer-400.woff2') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
 }
 @font-face {
-    font-family: 'Supreme';
-    src: url('/fonts/Supreme-500.woff2') format('woff2');
+    font-family: 'Switzer';
+    src: url('/fonts/Switzer-500.woff2') format('woff2');
     font-weight: 500;
     font-style: normal;
     font-display: swap;
 }
 @font-face {
-    font-family: 'Supreme';
-    src: url('/fonts/Supreme-700.woff2') format('woff2');
+    font-family: 'Switzer';
+    src: url('/fonts/Switzer-700.woff2') format('woff2');
     font-weight: 700;
     font-style: normal;
     font-display: swap;
@@ -186,7 +186,7 @@ html { scroll-behavior: smooth; }
 }
 
 /* ─── Body text ─────────────────────────────────────────────
-   Running text is set in Supreme, a bit larger than the mono so it reads at the same size; the page's
+   Running text is set in Switzer, a bit larger than the mono so it reads at the same size; the page's
    headings, point headings, labels, captions and interface stay in JetBrains Mono for the site's character. */
 .project-description,
 .project-case-study p,
@@ -196,7 +196,7 @@ html { scroll-behavior: smooth; }
 .about-bio p,
 .about-strengths dd,
 .project-cta-text {
-    font-family: 'Supreme', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family: 'Switzer', system-ui, -apple-system, 'Segoe UI', sans-serif;
     font-size: 16px;
     line-height: 1.6;
 }
