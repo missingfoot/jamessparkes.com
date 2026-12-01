@@ -396,14 +396,3 @@ html.breaker-playing * {
     transition: text-decoration-color 0.15s;
 }
 .about-quote figcaption a:hover { text-decoration-color: currentColor; }
-
-/* No quote marks on the about page: the bubble already says someone else is speaking */
-.about-view .about-quote p::before, .about-view .about-quote p::after { content: none; }
-.about-quote .quote-full:focus { outline: none; }
-/* Read more inside the quote bubble, straight after the text, like a chat app's, in the bubble's own colours */
-.quote-read-more {
-    font: inherit;
-    font-size: 0.87em;
-    color: var(--text-dim);
-    cursor: pointer;
-}

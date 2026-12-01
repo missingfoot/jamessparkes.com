@@ -121,11 +121,7 @@ const timelineGroups = [
 
     {/* The heart of a client's recommendation; the whole of it is on the H4 case study */}
     <figure class="about-quote">
-      <blockquote>
-        {/* The snippet, and like WhatsApp, a "Read more" right after it that reveals the whole
-            recommendation in place (script below; without it, the snippet stands on its own) */}
-        <p data-quote><span class="quote-text">His design sensibility, attention to detail, and ability to understand both user needs and business goals made him a valuable partner.</span><span class="quote-full" hidden>James worked with us at H4 on adhub and made a significant impact in a short time. He led a complete revamp of our UI and branding, bringing a modern, cohesive, and user-focused approach that truly elevated the product. His design sensibility, attention to detail, and ability to understand both user needs and business goals made him a valuable partner. James was a pleasure to work with.</span> <button type="button" class="quote-read-more" aria-label="Read the whole recommendation" hidden>Read more</button></p>
-      </blockquote>
+      <blockquote><p>His design sensibility, attention to detail, and ability to understand both user needs and business goals made him a valuable partner.</p></blockquote>
       <figcaption>Hani Altwaijry, former Senior Computer Vision/ML Engineer at Apple, <a href="/work/h4-adhub/">H4 Technologies</a></figcaption>
     </figure>
 
@@ -215,23 +211,6 @@ const timelineGroups = [
     })();
   </script>
 </BaseLayout>
-
-<script>
-  // Quote bubble: Read more swaps the snippet for the whole recommendation, then goes away, like WhatsApp
-  const quote = document.querySelector<HTMLElement>('[data-quote]');
-  const quoteMore = quote?.querySelector<HTMLButtonElement>('.quote-read-more');
-  if (quote && quoteMore) {
-    quoteMore.hidden = false;
-    quoteMore.addEventListener('click', () => {
-      quote.querySelector<HTMLElement>('.quote-text')!.hidden = true;
-      const full = quote.querySelector<HTMLElement>('.quote-full')!;
-      full.hidden = false;
-      quoteMore.remove();
-      full.setAttribute('tabindex', '-1');
-      full.focus({ preventScroll: true });
-    });
-  }
-</script>
 
 <script>
   // Say less: closing the points shrinks the page above you, which left you looking at the middle of the
