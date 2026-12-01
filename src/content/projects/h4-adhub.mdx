@@ -1,10 +1,10 @@
 ---
-# Live without screenshots for now: add images below when you have them, and fill in the TODOs. Everything here comes from the CV and Hani's recommendation.
+# Screenshots from James's archive (cropped and staged). Text from the CV, Hani's recommendation and the screens.
 title: "H4 adhub"
-seoTitle: "AI-powered outdoor advertising dashboard redesign"
-description: "At H4 Technologies I led a revamp of adhub's UI and branding: the dashboard of an AI-powered advertising platform that uses computer vision to track how real-world campaigns perform, designed for the Saudi market."
-summary: "Led a complete revamp of the UI and branding for an AI-powered outdoor advertising platform, starting from UX audits and stakeholder interviews."
-tags: ["UX design", "UI design", "Branding", "Dashboard design", "UX audits", "Stakeholder interviews", "User research"]
+seoTitle: "AI-powered connected screen advertising dashboard redesign"
+description: "At H4 Technologies I led a revamp of adhub's UI and branding: the dashboard of an AI-powered connected screen advertising platform that uses computer vision to track how ads on screens in everyday venues perform, designed for the Saudi market."
+summary: "Led a complete revamp of the UI and branding for an AI-powered connected screen advertising platform, starting from UX audits and stakeholder interviews."
+tags: ["UX design", "UI design", "Branding", "Logo design", "Dashboard design", "UX audits", "Stakeholder interviews", "User research"]
 industry: "Adtech"
 order: 0.5
 years: "2025"
@@ -25,19 +25,43 @@ highlights:
   - category: "Market"
     icon: "presentation"
     value: "Designed for the region."
-    label: "Researched how people in the local market and outdoor advertising space work, and shaped the platform around it."
+    label: "Researched how people in the local market and connected screen advertising work, and shaped the platform around it."
 quote:
-  text: "James worked with us at H4 on adhub and made a significant impact in a short time. He led a complete revamp of our UI and branding, bringing a modern, cohesive, and user-focused approach that truly elevated the product. His design sensibility, attention to detail, and ability to understand both user needs and business goals made him a valuable partner. James was a pleasure to work with — professional, collaborative, and always delivering high-quality work."
+  text: "James worked with us at H4 on adhub and made a significant impact in a short time. He led a complete revamp of our UI and branding, bringing a modern, cohesive, and user-focused approach that truly elevated the product. His design sensibility, attention to detail, and ability to understand both user needs and business goals made him a valuable partner. James was a pleasure to work with."
   by: "Hani Altwaijry, former Senior Computer Vision & Machine Learning Engineer at Apple, H4 Technologies"
 visible: true
-images: []
+images:
+  - src: "../../assets/images/adhub-mobile.jpg"
+    alt: "adhub on phones: the dashboard with campaign charts, the campaign location step with a map, and the marketing site's Power your ads with Advertising Intelligence page"
+  - src: "../../assets/images/adhub-campaign.jpg"
+    alt: "adhub's campaign page for Males with beard: audience viewed, impressions and eye retention, an impressions heatmap over Riyadh, and charts of reach by gender, age and body type"
+  - src: "../../assets/images/adhub-ads.jpg"
+    alt: "adhub's ads library: cards for each ad with its category and Approved or Rejected status, an edit and archive menu, and grid and list views"
+  - src: "../../assets/images/adhub-campaign-setup.jpg"
+    alt: "Setting up a campaign: choosing auction or direct buy, then drawing areas on a map of Riyadh, with screen size and venue filters and the number of available screens"
+  - src: "../../assets/images/adhub-arabic.jpg"
+    alt: "adhub in Arabic, laid out right to left: the ads table with status, content type, duration and format"
+cover: "../../assets/images/adhub-mobile.jpg"
 ---
 
-{/* TODO: add screenshots to images: above (and a cover:), then inline ones in the sections below. */}
+import { Image } from 'astro:assets';
+import adhubAds from '../../assets/images/adhub-ads.jpg';
+import adhubCampaign from '../../assets/images/adhub-campaign.jpg';
+import adhubSetup from '../../assets/images/adhub-campaign-setup.jpg';
+import adhubArabic from '../../assets/images/adhub-arabic.jpg';
+import adhubMobile from '../../assets/images/adhub-mobile.jpg';
+import h4Logo from '../../assets/images/h4-logo.jpg';
+import adhubLogo from '../../assets/images/adhub-logo.jpg';
+import adhubHomepage from '../../assets/images/adhub-homepage.jpg';
+import h4LogoExplorations from '../../assets/images/h4-logo-explorations.jpg';
 
 ## Overview
 
-adhub, by H4 Technologies, is an advertising platform that uses computer vision to measure how real-world campaigns, like billboards and outdoor ads, actually perform. I joined as a freelance product designer for a few months in 2025, working remotely with the team in Saudi Arabia, and led a revamp of the product's UI and branding.
+[H4 Technologies](https://h4.com.sa/) is a Saudi technology company, backed by the investor Shorooq, that builds products with artificial intelligence and computer vision.
+
+adhub is its flagship product: a platform for connected digital screens in everyday venues, like cafés, that pairs the ads on screen with computer vision to measure how they actually perform. Advertisers book screens, run campaigns and see who watched.
+
+I joined as a freelance product designer in 2025, working remotely with the team in Saudi Arabia, and led a revamp of the product's UI and branding.
 
 ## Finding the friction
 
@@ -51,13 +75,11 @@ adhub, by H4 Technologies, is an advertising platform that uses computer vision 
 
 - **UX audits** Of the existing product, to find the key friction points.
 - **Stakeholder interviews** To understand the business goals behind the dashboard.
-- **Market research** Into how people in the local market and the outdoor advertising space work.
+- **Market research** Into how people in the local market and connected screen advertising work.
 
 ## Redesigning the dashboard
 
 ### Why
-
-{/* TODO: the main jobs people came to the dashboard for. */}
 
 The dashboard is where advertisers check how their campaigns are performing, so it has to make that clear at a glance.
 
@@ -66,15 +88,82 @@ The dashboard is where advertisers check how their campaigns are performing, so 
 - **Built around tasks** I reworked the dashboard's structure around what people come to do.
 - **Clearer hierarchy** What matters most stands out.
 
-{/* TODO: before / after screenshots. */}
+- **Campaign results at a glance** Each campaign opens on its headline numbers, from audience viewed to average eye retention, then a heatmap of where impressions happened and who saw the ad, by gender, age and body type.
+- **Charts you can take away** Every chart can be opened full screen, printed, or downloaded as an image, PDF or SVG for reports.
+- **An ads library** Every ad as a card with its category and whether it was approved or rejected, in a grid or a list.
+
+<figure class="project-figure">
+  <Image src={adhubCampaign} alt="A campaign page for Males with beard: audience viewed, impressions and eye retention, an impressions heatmap over Riyadh, and charts of reach by gender, age and body type" loading="lazy" />
+  <figcaption>A campaign's results: headline numbers, where impressions happened, and who saw the ad.</figcaption>
+</figure>
+
+<figure class="project-figure">
+  <Image src={adhubAds} alt="The ads library: cards for each ad with its category and Approved or Rejected status, an edit and archive menu, and grid and list views" loading="lazy" />
+  <figcaption>The ads library, with each ad's approval status.</figcaption>
+</figure>
+
+## Setting up a campaign
+
+### Why
+
+Booking screens in the real world is complicated: how you pay, where the ad shows, and on what kind of screen. Advertisers needed to set it up without getting lost.
+
+### What I did
+
+- **One step at a time** Campaign setup became a short numbered flow, so each decision has its own screen and you can see how far along you are.
+- **Plain-language choices** Auction and direct buy are explained in a sentence each, so advertisers know what they're picking.
+- **Pick places, or draw them** Choose a country, cities and neighbourhoods, or tap and drag on the map to draw the exact areas you want.
+- **Narrow it down** Limit by screen size, or leave out venue types like banks or universities.
+- **No dead ends** The number of screens that match your filters updates as you go, so you never build a campaign nothing can show.
+
+<figure class="project-figure">
+  <Image src={adhubSetup} alt="Setting up a campaign: step one choosing auction or direct buy, and the location step with areas drawn on a map of Riyadh, screen size and venue filters, and the number of available screens" loading="lazy" />
+  <figcaption>Setting up a campaign: how to pay, then where, with the matching screens counted as you go.</figcaption>
+</figure>
 
 ## A new look for adhub
 
 ### What I did
 
-A complete revamp of the UI and the branding, so the product looks and works as one.
+- **One look** A complete revamp of the UI and the branding, so the product looks and works as one.
+- **A new adhub logo** I replaced the old triangle-and-stencil logo with a simple, confident wordmark in adhub's deep green, which carries through the whole product.
 
-{/* TODO: brand and UI screenshots. */}
+<figure class="project-figure">
+  <Image src={adhubLogo} alt="The old adhub logo, a red triangle standing in for the A beside condensed dark grey letters, next to the new logo: adhub as a bold lowercase wordmark in deep green" loading="lazy" />
+  <figcaption>The old adhub logo, and the wordmark I replaced it with.</figcaption>
+</figure>
+
+- **The homepage** I designed adhub's homepage too: one clear promise, "Power your ads with Advertising Intelligence", the real dashboard right under it, then what makes it different, like placing ads by location, time and audience.
+
+<figure class="project-figure">
+  <Image src={adhubHomepage} alt="adhub's homepage: Power your ads with Advertising Intelligence, sign up and explore buttons, the dashboard shown underneath, and a Dynamic Ad Placement section with city, neighbourhood and audience targeting on a map" loading="lazy" />
+  <figcaption>adhub's homepage: the promise, the product, then what sets it apart.</figcaption>
+</figure>
+
+- **The H4 logo** I designed the company's logo too: an H and a 4 locked together in a hexagon, built on an isometric grid so every angle and stroke lines up.
+
+<figure class="project-figure">
+  <Image src={h4LogoExplorations} alt="Six early explorations for the H4 logo: a lowercase h4 wordmark, an H and 4 built from blocks, an H4 Labs badge, and three H-and-4 monograms, upright and slanted" loading="lazy" />
+  <figcaption>Getting there: wordmarks and monograms I tried before the final mark.</figcaption>
+</figure>
+
+<figure class="project-figure">
+  <Image src={h4Logo} alt="The H4 Technologies logo: on the left its construction on an isometric grid, in red with the gaps marked in green; on the right the finished black mark, an H and a 4 interlocked inside a hexagon" loading="lazy" />
+  <figcaption>The H4 logo: built on an isometric grid, then the finished mark.</figcaption>
+</figure>
+
+- **Arabic, right to left** The whole product works in Arabic as well as English, with every screen mirrored right to left, as it should be for the Saudi market.
+- **On phones too** The dashboard, campaign setup and the marketing site all work on a phone.
+
+<figure class="project-figure">
+  <Image src={adhubArabic} alt="adhub in Arabic, laid out right to left: the ads table with status, content type, duration and format" loading="lazy" />
+  <figcaption>The ads table in Arabic, mirrored right to left.</figcaption>
+</figure>
+
+<figure class="project-figure">
+  <Image src={adhubMobile} alt="adhub on phones: the dashboard with campaign charts, the campaign location step with a map, and the marketing site's Power your ads with Advertising Intelligence page" loading="lazy" />
+  <figcaption>On phones: the dashboard, campaign setup and the marketing site.</figcaption>
+</figure>
 
 ## Result
 

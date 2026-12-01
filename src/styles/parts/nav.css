@@ -226,13 +226,44 @@ a.nav-identity {
         margin-bottom: 0;
     }
 
-    /* CV pill in the top bar: .btn .btn--solid at 38px */
+    /* Links pill in the top bar: .btn .btn--solid at 38px (the game's Quit button reuses this size) */
     .nav-mobile-cv {
         --btn-icon: 22px;
         --btn-py: 8px;
         --btn-gap: 6px;
         font-size: 14px;
     }
+
+    /* Links menu: drops down under the pill, above the jump list button */
+    .nav-links { position: relative; }
+    .nav-links-menu {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        z-index: 12;
+        width: max-content;
+        min-width: 210px;
+        margin: 8px 0 0;
+        padding: 6px;
+        list-style: none;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--bg);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    }
+    .nav-links-menu[hidden] { display: none; }
+    .nav-links-menu a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 12px;
+        border-radius: 10px;
+        font-size: 15px;
+        color: var(--text);
+        text-decoration: none;
+    }
+    .nav-links-menu a:active { background: color-mix(in srgb, var(--text) 8%, transparent); }
+    .nav-links-menu svg { flex: none; width: 18px; height: 18px; }
 
 
     .nav-mobile-panel {
