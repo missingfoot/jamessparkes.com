@@ -425,6 +425,29 @@
     margin-right: auto;
 }
 
+/* Headed points: a list where each item opens with a bold lead-in (- **Heading** text) reads like the about
+   page's points and What I achieved: the lead-in as a short heading, the rest in grey under it, no dashes.
+   Only top-level lists; a list nested inside a point keeps its dashes. */
+.project-case-study > ul:has(> li > strong:first-child) {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
+}
+.project-case-study > ul:has(> li > strong:first-child) > li {
+    padding-left: 0;
+    margin: 0;
+    color: var(--text-dim);
+}
+.project-case-study > ul:has(> li > strong:first-child) > li::before { content: none; }
+.project-case-study > ul:has(> li > strong:first-child) > li > strong:first-child {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--text);
+}
+.project-case-study > ul:has(> li > strong:first-child) > li > ul { margin-top: 0.5rem; }
+
 /* No bold in body text; a lead-in like "Discovery:" is enough on its own */
 .project-case-study strong {
     font-weight: inherit;

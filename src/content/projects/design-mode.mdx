@@ -38,11 +38,11 @@ It came before the team moved to designing with AI. I wasn't yet sure it was rea
 
 Turn on Design Mode from the prototype's feature flags and every registered component gets a purple outline on hover, labelled with its source file, like `Card.jsx`. Click the label and the component opens in a dark editor, isolated from the page:
 
-- **Layers:** the component's real DOM as a tree, including nested components like the `StatRow.jsx` rows inside a card. It stays in sync with the live markup as you edit.
-- **Canvas:** a live preview on a dark, light, grey or transparent grid background, to check contrast and edges.
-- **Props:** the component's own options as switches, dropdowns, sliders and text fields, defined once in a component registry. Options can appear only when they apply, like an icon picker that shows up when the icon switch is on.
-- **Classes:** a visual editor for the component's Tailwind classes, grouped the way designers think: display, flexbox, sizing, spacing, colours, borders, typography and effects.
-- **Code:** the final class string, ready to copy.
+- **Layers** the component's real DOM as a tree, including nested components like the `StatRow.jsx` rows inside a card. It stays in sync with the live markup as you edit.
+- **Canvas** a live preview on a dark, light, grey or transparent grid background, to check contrast and edges.
+- **Props** the component's own options as switches, dropdowns, sliders and text fields, defined once in a component registry. Options can appear only when they apply, like an icon picker that shows up when the icon switch is on.
+- **Classes** a visual editor for the component's Tailwind classes, grouped the way designers think: display, flexbox, sizing, spacing, colours, borders, typography and effects.
+- **Code** the final class string, ready to copy.
 
 <figure class="project-figure">
   <Image src={classes} alt="Design Mode's Classes tab: a searchable list of every Tailwind property to add, and a colour picker showing the full Tailwind palette" loading="lazy" />
@@ -53,11 +53,11 @@ Turn on Design Mode from the prototype's feature flags and every registered comp
 
 The hard part was making Tailwind feel like a design tool without hiding what it really is.
 
-- **Parsed, not typed:** the editor reads a component's class string and turns each class into a labelled control (Padding Top `pt-4`, Border Color `gray-200`). Changing a control rewrites the class, so the output is always valid Tailwind.
-- **States you can see:** hover, focus, active and disabled are one click away. Selecting one forces that state on in the preview, so you can design a hover style without trying to hold your mouse over a button.
-- **Nested edits that stay consistent:** select a layer inside a nested component and your change applies to every matching instance, so all three stat rows in a card update together.
+- **Parsed, not typed** the editor reads a component's class string and turns each class into a labelled control (Padding Top `pt-4`, Border Color `gray-200`). Changing a control rewrites the class, so the output is always valid Tailwind.
+- **States you can see** hover, focus, active and disabled are one click away. Selecting one forces that state on in the preview, so you can design a hover style without trying to hold your mouse over a button.
+- **Nested edits that stay consistent** select a layer inside a nested component and your change applies to every matching instance, so all three stat rows in a card update together.
 - **Undo and redo** with the usual keyboard shortcuts, and a reset back to the original.
-- **Saved as overrides:** changes are kept separately from the original, so the real component is never damaged, and each one can be reset.
+- **Saved as overrides** changes are kept separately from the original, so the real component is never damaged, and each one can be reset.
 
 <figure class="project-figure">
   <Image src={nested} alt="Editing a StatRow nested inside a card, and previewing the card's hover state on a light canvas" loading="lazy" />
@@ -79,10 +79,10 @@ That would have let designers make precise visual changes to production code wit
 
 Looking back, AI is best kept for the cases that really need it. I'd route each change by how far it reaches:
 
-- **System changes edit the system:** changing "card shadow" or "secondary button" should update a design token or component variant that the code reads, not one component's classes. One change, applied consistently everywhere, and it maps cleanly onto the Ruby gems wawa's design system ships as.
-- **Simple edits go straight to the file:** tag every element with its source file and line at build time, and Design Mode can rewrite that exact class itself: instant, predictable and free.
-- **AI handles the complex cases:** conditional classes and unusual markup are where an AI applying a rule set really earns its place.
-- **Everything arrives as a pull request:** each change opens a pull request with before-and-after screenshots, so engineers review visual changes the way they already review code.
+- **System changes edit the system** changing "card shadow" or "secondary button" should update a design token or component variant that the code reads, not one component's classes. One change, applied consistently everywhere, and it maps cleanly onto the Ruby gems wawa's design system ships as.
+- **Simple edits go straight to the file** tag every element with its source file and line at build time, and Design Mode can rewrite that exact class itself: instant, predictable and free.
+- **AI handles the complex cases** conditional classes and unusual markup are where an AI applying a rule set really earns its place.
+- **Everything arrives as a pull request** each change opens a pull request with before-and-after screenshots, so engineers review visual changes the way they already review code.
 
 ## Where it ended up
 
