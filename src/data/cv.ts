@@ -179,9 +179,9 @@ export const skillTags: { label: string; tags: string[] }[] = [
   { label: "Product", tags: ["Product management", "MVP definition", "Beta testing", "Project management", "B2B SaaS"] },
   { label: "Brand and print", tags: ["Branding", "Logo design", "Presentation design", "Web design", "Print", "Packaging", "Product photography"] },
   { label: "Engineering", tags: ["React", "Next.js", "TypeScript", "JavaScript", "Node.js", "HTML", "CSS", "Tailwind", "Three.js", "Ruby on Rails", "WordPress", "Database design", "Python", "Qt", "Rust", "C++", "Lua", "Open source"] },
-  { label: "Games and 3D", tags: ["Game design", "Godot", "Physics", "Simulation", "Procedural generation", "Shaders", "Game modding"] },
+  { label: "Games and 3D", tags: ["Game design", "Godot", "Physics", "Simulation", "Procedural generation", "Shaders", "Game modding", "Blender"] },
   { label: "Data", tags: ["Data cleaning", "Data analysis", "Spreadsheet modelling"] },
-  { label: "Tools", tags: ["Figma", "Linear", "GitHub", "Git", "Claude Code", "Blender", "FFmpeg", "Linux"] },
+  { label: "Tools", tags: ["Figma", "Linear", "GitHub", "Git", "Claude Code", "FFmpeg", "Linux"] },
 ];
 
 export const education = {
