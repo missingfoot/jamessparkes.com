@@ -36,7 +36,7 @@ I build it into the design system, with contrast, focus states and semantic HTML
 I'd rather hear it early. A rough prototype that gets torn apart on day two is cheaper than a polished one that's wrong.
 
 **Tell me about a time you disagreed with a stakeholder.**
-The design system at wawa: everyone wanted a Figma design system quickly, and I pushed back to build it in code instead, taking a lot of flak until the team adopted it and loved it. The full story is in the wawa case study, under Design system.
+The design system at wawa. Everyone wanted one, and the quick way was to build it in Figma. I pushed back, because I'd lived the alternative: in earlier roles I'd kept a Figma design system alongside the real component library, and however hard everyone worked, the two never stayed aligned. A Figma system always has to be ported into code, so it can never be the single source of truth. I took a lot of flak for it, because from the outside it looked like I was holding the design system up, and it meant months without one. In the meantime I got engineers using a ready-made Rails component library, set up a design check before release, and kept making the case for developer time. When it was built in code, the same people who'd pushed for Figma adopted it straight away and loved it. (wawa case study, Design system.)
 
 ### Tradeoffs and pressure
 
@@ -44,10 +44,10 @@ The design system at wawa: everyone wanted a Figma design system quickly, and I 
 Whatever's blocking clinics, or whoever the users are, from doing their job comes first, then whatever unblocks engineering, then polish.
 
 **Tell me about a time you shipped something you weren't happy with.**
-The scheduling controls bolted onto wawa's old calendar shipped under go-live pressure and never flowed, which fed into the Scheduler v2 rebuild. It's in the wawa case study, under Scheduler v2.
+One of my first projects at wawa was bolting scheduling controls onto the old calendar: blocking out lunch, and limiting which appointments could be booked when. It shipped under go-live pressure, but sitting apart from the calendar it never flowed. The calendar itself copied Google and Outlook, built for someone looking at their own week rather than a receptionist booking patients across many clinicians, rooms and sites, and clinics said so bluntly: one called it "the worst designed calendar I've ever seen". The patch showed the whole thing needed rebuilding, so I started the discovery and redesign for Scheduler v2 myself: sessions with four clinics, a working prototype, and about 80% of the design, which shipped and was very well received. (wawa case study, Scheduler v2.)
 
 **Describe a project that failed.**
-Point to the honest ones on the site: Design Mode stayed an experiment, the AI booking assistant lost out to Intercom's Fin, and clinic onboarding had its scope reset midway. Each case study says what James would do differently.
+A few didn't go the way I planned. Design Mode, a Figma-style editor for real code, stayed an experiment: the team moved to designing directly in the codebase with Claude Code, which made a separate editor less necessary. My AI booking assistant stayed a prototype when Intercom released Fin, which answered help questions without any integration work, though mine was about doing things in the platform rather than explaining them. And clinic onboarding had its scope reset midway when the business shifted to self-service; looking back, I'd have made the case earlier for adapting the existing work rather than starting again, since most of it already fitted. (wawa case study and the Design Mode case study.)
 
 ### Systems and technical
 
