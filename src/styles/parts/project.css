@@ -496,9 +496,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
-    margin-top: 4rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
+    margin-top: 3rem;
 }
 
 .pager-link {
@@ -530,9 +528,10 @@
     line-height: 1.4;
 }
 
+/* Phones: still side by side, with long titles wrapping onto a second line */
 @media (max-width: 640px) {
-    .project-pager { grid-template-columns: 1fr; }
-    .project-pager > span:empty { display: none; }
+    .pager-link { padding: 10px 12px; }
+    .pager-title { font-size: 14px; }
 }
 
 /* Work case studies: headline results at the top */
