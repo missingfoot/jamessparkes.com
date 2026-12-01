@@ -533,35 +533,3 @@ html.breaker-playing * {
 .ask-ai-button svg.ask-ai-done-icon { position: absolute; opacity: 0; transform: scale(0.6); color: var(--accent); }
 .ask-ai-button.is-done .ask-ai-copy-icon { opacity: 0; transform: scale(0.6); }
 .ask-ai-button.is-done .ask-ai-done-icon { opacity: 1; transform: none; }
-
-/* The AI app menu under the sparkle (same look as the side projects filter menu) */
-.ask-ai-apps { position: relative; flex: none; }
-.ask-ai-menu {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: -8px;
-    z-index: 20;
-    width: 220px;
-    list-style: none;
-    margin: 0;
-    padding: 6px;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    background: var(--bg);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
-}
-.ask-ai-menu[hidden] { display: none; }
-.ask-ai-menu-title { padding: 6px 10px 4px; font-size: 12px; color: var(--text-dim); }
-.ask-ai-menu a {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px;
-    border-radius: 10px;
-    font-size: 14px;
-    color: var(--text);
-    text-decoration: none;
-    border: 0;
-}
-.ask-ai-menu a:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
-.ask-ai-out { margin-left: auto; width: 14px; height: 14px; color: var(--text-dim); }
