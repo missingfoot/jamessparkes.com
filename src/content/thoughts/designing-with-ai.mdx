@@ -15,7 +15,7 @@ import aiBooking from '../../assets/images/wawa-ai-booking.jpg';
 
 At wawa I swapped Figma for AI and code while it was still niche, as soon as Claude Code was good enough for real work. It changed how I design more than any tool before it. Not because it does the design for me, but because it lets me design in the material software is actually made of.
 
-<div class="draft-note"><p>Intro: say in your own words why you wanted to write this. Maybe that the about page only had room for a line or two, or that people assume "designing with AI" means typing one prompt and taking what comes out.</p></div>
+People tend to think designing with AI means typing one prompt and taking whatever comes out. That isn't how it works for me. I want to show what it actually looks like, for anyone hiring a designer, and for designers still working only in Figma, because you can do this too.
 
 ## Why I left Figma
 
@@ -23,15 +23,21 @@ When I joined wawa, the two designers worked entirely in Figma. The product was 
 
 So in my first weeks I started designing with Claude Code, when it had only just become good enough for real work and almost nobody designed this way. I rebuilt nearly the whole platform in React, with realistic data based on cleaned-up wawa data, and used it as my design tool.
 
-<div class="draft-note"><p>Add: what made you try it in the first place, and what the first week of working that way felt like compared with Figma.</p></div>
-
 ## Small steps, not one big prompt
 
 I work with AI the way a design lead works with a very capable engineer: I bring the vision and the judgement, and it makes far more of it real. I build up in small, deliberate steps from a blank canvas, never one big prompt, all the way to my own pull requests in production.
 
 The side projects taught me a lot of this. On [Tab Tools](/personal/tab-tools/) I drove the whole thing from problem definition to release, using AI to generate early concepts and prototypes, and keeping a readme and roadmap so I could pick the project back up between AI sessions without losing context. It showed me how much AI-assisted development rewards clear documentation and requirements, much like good teamwork, and it's a workflow I've since carried back into professional projects.
 
-<div class="draft-note"><p>Add: what a typical session looks like. How you start, how big each step is, how you check what it made, and when you step in and change things by hand. One real example would make this section.</p></div>
+How a project starts depends on the project. Sometimes it's a written brief, a sketch or a screenshot, sometimes existing code, and sometimes I talk the problem through first.
+
+At wawa, one thing I'd do to get going fast was gather everything I had on a project: transcripts of the meetings where people discussed it, what people said it should be like and who to talk to, transcripts and notes from my interviews with clinics and stakeholders, my own ideas, and screenshots of other systems. I'd turn all of that into one big prompt for Claude Code.
+
+What came back was only my sketch. It's how I think: visually, by clicking around, until I can say "okay, this is what's needed, something like this". I kept it somewhere separate from the real design work, as something to poke at for more discovery and research.
+
+Then I'd start the project properly, much more meticulously, inside the main React design environment. That's where I form opinions about what it should really look like in the platform, and how it connects to everything else. I ask Claude for slow, careful changes: adding a page and spelling out how it connects to the rest, how the data should be modelled, and how the existing design system should build something like the sketch.
+
+Some designs did build straight off that first sketch, but it was always only the very first step. Then came hours, days, sometimes weeks of iterating on top. It gets you 90% of the way there very fast, but you still go through all the testing, validating and refining, with the added security that everything is more cohesive and connected to the wider picture.
 
 ## Better designs, not just faster ones
 
@@ -41,15 +47,17 @@ The prototypes were things anyone could open. A link was all it took, and feedba
 
 It changed the handover too. Once design moved into the production codebase, developer time on smaller features dropped from one or two days to about an hour.
 
-<div class="draft-note"><p>Add: one design that came out better because it was real rather than a mock-up. Something you only noticed because you were clicking through it with real data.</p></div>
+The health question bank is the clearest example. I was building the actual bank, which I'd never dream of doing in Figma: there it would have been a few example questions, with the real bank somewhere else, disconnected. Working with the real thing, I could test it in many ways, as many types of patient, and pick up on a myriad of issues I'd never have considered without using it for real: long, messy lists, questions that show or hide depending on earlier answers, and clinics that each need something different. Clinics used it with live data, and their feedback changed the design.
+
+It also made a strong case for why we needed it, and got clinics excited, because I could show them I was solving their problems with a real thing they could see and give feedback on.
 
 ## Bringing the team along
 
-It took a lot of convincing, but the results did it. With the lead developer's support I started making small edits in the real codebase (Ruby on Rails, Phlex and Tailwind), months before design officially moved there. wawa then moved design into production code, and I got the other two designers, who had only worked in Figma, designing with AI too.
+With the lead developer's support, I started making small edits in the real codebase (Ruby on Rails, Phlex and Tailwind), months before design officially moved there.
+
+The rest happened quicker than I expected. The other two designers were sceptics, but after a few weeks of seeing my React design environment they were interested, then enthusiastic. They started experimenting with Claude's artifacts, and I convinced them to try Claude Code properly. With three of us designers asking to design directly on the main platform, the developers' buy-in came with it: a couple of engineers set up Claude Code design agents and rule sets, and an easy-to-install Docker setup that pulled in everything the platform code needed.
 
 Before that, I wasn't sure it was realistic to put every designer in a code environment. So I built [Design Mode](/personal/design-mode/), a Figma-style editor for real, running components, to test whether designers could change real code without writing it. The plan was for it to hand each change to an AI to apply to the codebase. It stayed an experiment, because soon after, the team moved to designing directly in the codebase with Claude Code.
-
-<div class="draft-note"><p>Add: what convinced people in the end, and how the two designers found the switch. Keep it anonymous (no names).</p></div>
 
 ## Designing AI into the product
 
@@ -74,13 +82,17 @@ AI is fast at what it can measure, but it can't read people: what someone is wor
 
 It isn't always the right tool either. Building [Grand Theft Medway](/personal/street-map/), I tried an AI image-to-3D generator for the houses. It got a house's overall shape in seconds, but the fine detail melted and the whole house shared one blurry texture. I wanted clean, sharp shapes, so I dropped it. And looking back at Design Mode, I'd keep AI for the cases that really need it, and let simpler changes go straight into the code.
 
-<div class="draft-note"><p>Add: a time AI got something confidently wrong in your design work, and how you caught it.</p></div>
+And it does get things wrong. Sometimes something looked right but worked wrong, which I caught by clicking through it. Sometimes it drifted from the design system and invented its own styles, or built far more than I asked for, so I had to strip it back. But it also caught things I'd have got wrong myself, so it evened out.
+
+Because this was design work, problems got spotted and fixed before development, and the odd thing that was wrong could be put right far faster than the days it used to take. Bugs still happen, just as they do with Figma designs, but with the right feedback and information they're much quicker to fix.
 
 ## Outside work
 
 Once AI got good enough to help me build games, I started straight away. That's a whole post of its own: [Why games](/thoughts/why-games/).
 
-<div class="draft-note"><p>Ending: a closing line or two on where you think this is going for designers.</p></div>
+## Where it's heading
+
+I think designers will work in the real product, not in a separate design file that someone else has to rebuild. That's how I've worked since wawa.
 
 <nav class="project-contents post-related" aria-labelledby="related-heading">
   <h2 id="related-heading" class="highlights-title">In this post</h2>
