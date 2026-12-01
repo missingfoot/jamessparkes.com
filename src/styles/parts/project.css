@@ -575,7 +575,13 @@
     margin: 0;
     quotes: '\201C' '\201D';
 }
-.project-quote p::before { content: open-quote; }
+.project-quote p::before {
+    content: open-quote;
+    /* Hang the opening quote mark in the margin, so every line of the text starts at the same edge */
+    display: inline-block;
+    width: 0.42em;
+    margin-left: -0.42em;
+}
 .project-quote p::after { content: close-quote; }
 .project-quote figcaption {
     font-family: var(--font-text);
