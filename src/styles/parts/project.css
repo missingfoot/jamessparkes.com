@@ -170,26 +170,21 @@
     font-size: 14px;
 }
 
+/* Sections are set apart by space alone, no dividing rule */
 .project-case-study h1,
 .project-case-study h2 {
-    margin-top: 4.5rem;
-    padding-top: 2.5rem;
+    margin-top: 6rem;
     margin-bottom: 0.75rem;
-    border-top: 1px solid var(--border);
 }
 
 .project-case-study h1:first-child,
 .project-case-study h2:first-child {
     margin-top: 0;
-    padding-top: 0;
-    border-top: none;
 }
 
 .project-case-study img + h1,
 .project-case-study img + h2 {
-    margin-top: 2rem;
-    padding-top: 0;
-    border-top: none;
+    margin-top: 5rem;
 }
 
 .project-case-study h3,
