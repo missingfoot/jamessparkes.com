@@ -393,6 +393,7 @@
 }
 .project-case-study .project-note p {
     margin: 0;
+    font-family: var(--font-mono);   /* an aside about the page, not part of the story */
     font-size: 13px;
     line-height: 1.6;
     color: inherit;
