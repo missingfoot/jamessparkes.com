@@ -171,6 +171,19 @@ export const skills: { label: string; items: string }[] = [
   }
 ];
 
+// The web CV's skills as tags: everything above, split into single skills, plus the tags from every case
+// study and side project. The PDFs keep the shorter `skills` lists above.
+export const skillTags: { label: string; tags: string[] }[] = [
+  { label: "Design", tags: ["Product design", "UX design", "UI design", "Interaction design", "Design systems", "Prototyping", "Workflow design", "Data visualisation", "Mobile-first design", "Accessibility", "Service design", "AI-assisted design"] },
+  { label: "Research", tags: ["User research", "Discovery", "Stakeholder interviews", "Usability testing", "UX audits"] },
+  { label: "Product", tags: ["Product management", "MVP definition", "Beta testing", "Project management", "B2B SaaS"] },
+  { label: "Brand and print", tags: ["Branding", "Logo design", "Presentation design", "Web design", "Print", "Packaging", "Product photography"] },
+  { label: "Engineering", tags: ["React", "Next.js", "TypeScript", "JavaScript", "Node.js", "HTML", "CSS", "Tailwind", "Three.js", "Ruby on Rails", "WordPress", "Database design", "Python", "Qt", "Rust", "C++", "Lua", "Open source"] },
+  { label: "Games and 3D", tags: ["Game design", "Godot", "Physics", "Simulation", "Procedural generation", "Shaders", "Game modding", "Blender"] },
+  { label: "Data", tags: ["Data cleaning", "Data analysis", "Spreadsheet modelling"] },
+  { label: "Tools", tags: ["Figma", "Linear", "GitHub", "Git", "Claude Code", "FFmpeg", "Linux"] },
+];
+
 export const education = {
   "degree": "BA (Hons) Graphic Design &mdash; First Class",
   "school": "Canterbury Christ Church University",

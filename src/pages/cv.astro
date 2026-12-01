@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BackButton from '../components/BackButton.astro';
 import { yearsExperience } from '../data/career';
 // All CV text lives in src/data/cv.ts, shared with the PDF (/cv-print/).
-import { contact, summary, jobs, recentJobs, skills, education } from '../data/cv';
+import { contact, summary, jobs, recentJobs, skillTags, education } from '../data/cv';
 const recent = jobs.slice(0, recentJobs);
 const earlier = jobs.slice(recentJobs);
 ---
@@ -65,10 +65,10 @@ const earlier = jobs.slice(recentJobs);
       <div class="cv-side">
         <div class="cv-side-block">
           <div class="cv-sec-head">Skills</div>
-          {skills.map((group) => (
+          {skillTags.map((group) => (
             <div class="cv-skill-group">
               <div class="cv-skill-label">{group.label}</div>
-              <div class="cv-skill-items" set:html={group.items} />
+              <div class="cv-skill-items">{group.tags.map((tag) => <span class="tag-chip">{tag}</span>)}</div>
             </div>
           ))}
         </div>

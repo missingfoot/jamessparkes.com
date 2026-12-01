@@ -139,7 +139,8 @@
 /* Subtle boxed tags, sentence case (project pages and homepage listing) */
 .tag-chip {
     display: inline-block;
-    font-size: 12px;
+    font-family: var(--font-text);
+    font-size: var(--text-small);
     line-height: 1.3;
     /* A faint, quiet pill: no border, gradient or strong colour */
     color: color-mix(in srgb, var(--text) 80%, transparent);
@@ -158,8 +159,9 @@
 }
 
 .project-description {
-    font-size: 14px;
-    line-height: 1.6;
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     color: var(--text);
     margin-bottom: 2.5rem;
 }
@@ -168,6 +170,12 @@
     margin-top: 3rem;
     color: var(--text);
     font-size: 14px;
+}
+/* Running text in a case study: paragraphs, list items and definitions */
+.project-case-study :is(p, li, dd) {
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
 }
 
 /* Sections are set apart by space alone, no dividing rule */
@@ -200,7 +208,7 @@
     padding-top: 0;
     border-top: none;
 }
-.project-case-study h2.as-h3 { font-size: 18px; line-height: 1.4; }
+.project-case-study h2.as-h3 { font-size: var(--text-h3); line-height: 1.4; }
 .project-case-study h3.as-h4 { font-size: 1em; font-weight: bold; line-height: inherit; }
 /* On pages split into sections (h2), subheadings inside a section (Why / What I did / Result)
    sit closer together, and one straight after the section heading sits right under it */
@@ -385,6 +393,7 @@
 }
 .project-case-study .project-note p {
     margin: 0;
+    font-family: var(--font-mono);   /* an aside about the page, not part of the story */
     font-size: 13px;
     line-height: 1.6;
     color: inherit;
@@ -440,8 +449,9 @@
 .project-case-study > ul:has(> li > strong:first-child) > li > strong:first-child {
     display: block;
     margin-bottom: 0.25rem;
-    font-size: 15px;
-    line-height: 1.45;
+    font-size: var(--text-point);
+    font-weight: 500;
+    line-height: var(--leading-point);
     color: var(--text);
 }
 /* An ordered list of steps, inside a point (like Discovery, Scope… in wawa's Owning the whole cycle) or on its own:
@@ -466,17 +476,20 @@
 .project-case-study > ul:has(> li > strong:first-child) > li > ol > li::before,
 .project-case-study > ol:has(> li > strong:first-child) > li::before {
     content: counter(step, decimal-leading-zero);
+    font-family: var(--font-mono);   /* numbers stay in the mono, like the contents list */
     position: absolute;
     left: 0;
     top: 0.1em;
     font-size: 14px;
-    color: var(--text-dim);
+    color: var(--accent);   /* orange, like the dashes on bullet lists */
 }
 .project-case-study > ul:has(> li > strong:first-child) > li > ol > li > strong:first-child,
 .project-case-study > ol:has(> li > strong:first-child) > li > strong:first-child {
     display: block;
     margin-bottom: 0.2rem;
+    font-size: var(--text-point);
     font-weight: 500;
+    line-height: var(--leading-point);
     color: var(--text);
 }
 
@@ -555,15 +568,23 @@
 }
 .project-quote blockquote { margin: 0; }
 .project-quote p {
-    font-size: 15px;
-    line-height: 1.7;
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     color: var(--text);
     margin: 0;
     quotes: '\201C' '\201D';
 }
-.project-quote p::before { content: open-quote; }
+.project-quote p::before {
+    content: open-quote;
+    /* Hang the opening quote mark in the margin, so every line of the text starts at the same edge */
+    display: inline-block;
+    width: 0.42em;
+    margin-left: -0.42em;
+}
 .project-quote p::after { content: close-quote; }
 .project-quote figcaption {
+    font-family: var(--font-text);
     margin-top: 0.75rem;
     font-size: 13px;
     color: var(--text-dim);
@@ -598,7 +619,7 @@
     clip-path: polygon(0 0, 100% 100%, 0 100%);
 }
 .about-quote p {
-    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family: var(--font-text);
     font-size: 15px;
     letter-spacing: -0.005em;
     line-height: 1.5;
@@ -606,6 +627,7 @@
     margin: 0;
 }
 .about-quote figcaption {
+    font-family: var(--font-text);
     margin-top: 0.6rem;
     text-align: right;
     font-size: 13px;
@@ -627,15 +649,18 @@
 }
 .highlight-value {
     display: block;
-    font-size: 15px;
-    line-height: 1.45;   /* headings that wrap on phones stay one block */
+    font-family: var(--font-text);
+    font-size: var(--text-point);
+    font-weight: 500;
+    line-height: var(--leading-point);
     color: var(--text);
     margin-bottom: 0.25rem;
 }
 .highlight-label {
     display: block;
-    font-size: 14px;
-    line-height: 1.6;
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     color: var(--text-dim);
 }
 
@@ -659,8 +684,9 @@
     margin-bottom: 0.75rem;
 }
 .project-cta-text {
-    font-size: 14px;
-    line-height: 1.7;
+    font-family: var(--font-text);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     color: var(--text-dim);
 }
 .project-cta-text a {
@@ -674,4 +700,8 @@
 
 /* Quote credits: the name on one line, who they are on the next */
 .quote-name, .quote-role { display: block; }
-.quote-name { color: var(--text); }
+.quote-name { color: var(--text); font-size: var(--text-body); font-weight: 500; }
+.about-quote .quote-name { font-size: 14px; }
+
+/* Plain numbered lists in a case study: the numbers in the mono, the text in Switzer */
+.project-case-study ol li::marker { font-family: var(--font-mono); color: var(--accent); }
