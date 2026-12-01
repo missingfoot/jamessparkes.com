@@ -31,7 +31,7 @@ images:
   - src: "../../assets/images/collective-01.jpg"
     alt: "The Collective member app: a community feed, an event page with RSVP and who's going, and a room booking summary"
   - src: "../../assets/images/collective-02.jpg"
-    alt: "The Collective staff platform: the events list with publish status, and the form for creating a new event"
+    alt: "The resident app's CMS: the events list with publish status, and the form for creating a new event"
   - src: "../../assets/images/collective-03.jpg"
     alt: "The Collective member onboarding: an upload checklist for ID and proof of address, and capturing a document with the camera"
   - src: "../../assets/images/collective-04.jpg"
@@ -54,6 +54,11 @@ import { Image } from 'astro:assets';
 import revisitedMoveIn from '../../assets/images/collective-revisited-01.jpg';
 import revisitedDocuments from '../../assets/images/collective-revisited-02.jpg';
 import revisitedRoom from '../../assets/images/collective-revisited-03.jpg';
+import colabToday from '../../assets/images/collective-08.jpg';
+import colabRooms from '../../assets/images/collective-10.jpg';
+import appCms from '../../assets/images/collective-02.jpg';
+import appOnboarding from '../../assets/images/collective-03.jpg';
+import acquireMap from '../../assets/images/collective-09.jpg';
 import InlineVideo from '../../components/InlineVideo.astro';
 import websitePoster from '../../assets/images/collective-website-poster.jpg';
 import portalPoster from '../../assets/images/collective-portal-poster.jpg';
@@ -70,7 +75,7 @@ I designed the internal platform staff used to run the buildings, the app reside
 - **Mobile first, like the best consumer apps** Monzo was growing fast at the time, and we wanted to be the Monzo of co-living: modern, mobile first, and simple enough that nobody needed instructions.
 - **Prototypes to agree, specs to build** I tested ideas early with stakeholders and residents in wireframes and interactive prototypes, then handed over detailed specs and worked alongside engineers until it shipped.
 
-## The internal operations platform
+## Colab, the operations platform
 
 ### Why
 
@@ -80,13 +85,18 @@ I designed the internal platform staff used to run the buildings, the app reside
 
 ### What I did
 
-I redesigned the back-office into one platform, which grew into Colab, a property management system built for co-living.
+Colab was where staff ran everything about the buildings. As the only designer, I fully redesigned it and designed every feature added to it, as it grew into a property management system built for co-living.
 
 - **Today at a glance** Arrivals, departures and room moves for each building, with check-in status, so the front desk starts the day knowing what's coming.
 - **Check-in in one place** A member's booking, payments and ID checks together, with documents captured and verified at the desk.
 - **Room allocation** A grid of every room over time, so lettings can see gaps and allocate stays without spreadsheets.
 - **Occupancy and pricing** Real-time occupancy reporting across buildings, with dynamic room pricing.
 - **Simpler workflows** Complex tasks broken into clear steps, with smart defaults, so new staff could learn them quickly.
+
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={colabToday} alt="Colab: today's arrivals and departures across buildings, and a member's booking with validation, KYC checks and payments" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={colabRooms} alt="Colab: a room allocation grid, an occupancy overview chart, and checking in a member with their ID" loading="lazy" /></div>
+</div>
 
 ### Result
 
@@ -107,8 +117,13 @@ I designed the app with residents, starting with a group of about 20 testers and
 - **Community** A feed, interest groups and messaging to help people meet their neighbours.
 - **Events** Browse events, RSVP and see who's going.
 - **Support** Raise and follow requests with the team, instead of queuing at reception.
-- **Onboarding** A checklist for uploading ID and proof of address before moving in, with documents captured using the phone's camera.
-- **A CMS for staff** A lightweight tool for the community team to publish events and content in the app.
+- **Onboarding, step by step** All the tedious tenancy admin, from ID and proof of address to signing the contract and setting up rent, laid out as one checklist in the order it happens, with documents like a passport captured with the phone's camera.
+- **A CMS I built in React** A lightweight tool for the community team to publish events and content in the app. I designed it and built it myself in React, with a developer setting up the environment, when React was still new. Long before AI, this is where I started building in code.
+
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={appOnboarding} alt="The resident app's move-in checklist: uploading ID, proof of address and income, then signing the contract and setting up rent, with a document captured using the camera" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={appCms} alt="The CMS I built in React for the resident app: the events list with publish status, and the form for creating a new event" loading="lazy" /></div>
+</div>
 
 ### Result
 
@@ -179,7 +194,15 @@ To keep growing, The Collective needed to find and assess new sites quickly, and
 
 ### What I did
 
-- **Acquire** A land acquisition tool that tracks real estate activity worldwide on a map, combining financial, market and planning data, with filters and automated workflows for the team assessing sites.
+- **Acquire** A tool for the team finding new sites to buy and build on. It searched land registry and real estate data and showed it on a map, combining financial, market and planning data.
+- **Scored at a glance** Sites were scored in an easy-to-read way, so the team could filter them and build shortlists quickly.
+- **A workflow for the whole team** Shortlists led into a shared workflow where the team collaborated on each site, a bit like Linear or Jira, but for property.
+
+<figure class="project-figure">
+  <Image src={acquireMap} alt="Acquire: a map of London with potential sites, filtered by status and priority, and a site's score and address" loading="lazy" />
+  <figcaption>Acquire: potential sites on a map, filtered by status, priority and points of interest.</figcaption>
+</figure>
+
 - **Keys and occupancy** With the Innovation Lab, I designed a lightweight key management interface with Salto, the key card provider, and dashboards showing building capacity and room occupancy patterns, drawing on data from sensors and computer vision.
 
 ### Result
