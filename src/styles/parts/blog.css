@@ -438,3 +438,6 @@
     .blog-filter-toggle:not([hidden]) { width: var(--btn-h); justify-content: center; }
     .blog-filter-toggle .btn-icon { margin: 0; }
 }
+
+/* Each post's date in the accent orange, so you can scan down the posts by date */
+.blog-post-meta time { color: var(--accent); }
