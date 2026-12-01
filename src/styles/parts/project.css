@@ -598,7 +598,7 @@
     clip-path: polygon(0 0, 100% 100%, 0 100%);
 }
 .about-quote p {
-    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family: 'Switzer', system-ui, -apple-system, 'Segoe UI', sans-serif;
     font-size: 15px;
     letter-spacing: -0.005em;
     line-height: 1.5;
