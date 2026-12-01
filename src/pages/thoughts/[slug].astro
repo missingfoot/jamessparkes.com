@@ -4,7 +4,8 @@ import { getCollection, render } from 'astro:content';
 import ProjectLayout from '../../components/ProjectLayout.astro';
 
 export async function getStaticPaths() {
-  const thoughts = await getCollection('thoughts', ({ data }) => data.visible);
+  // Every post gets a page; drafts (visible: false) aren't listed anywhere or indexed, so they can be reviewed by URL
+  const thoughts = await getCollection('thoughts');
   return thoughts.map((thought) => ({ params: { slug: thought.id }, props: { thought } }));
 }
 
@@ -21,6 +22,8 @@ const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', y
   images={[]}
   path={`/thoughts/${thought.id}`}
   years={date}
+  noindex={!thought.data.visible}
 >
+  {!thought.data.visible && <div class="draft-note"><p>Draft: not listed on the site or in search yet. Notes like this one are for review and come out before it goes live.</p></div>}
   <Content />
 </ProjectLayout>
