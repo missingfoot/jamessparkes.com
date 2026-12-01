@@ -182,3 +182,29 @@
         gap: 0.5rem;
     }
 }
+
+/* Download the PDF: floats bottom right of the screen (cv.astro) */
+.cv-download {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 15;
+    box-shadow: var(--shadow-float);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+.cv-download:hover,
+.cv-download:focus-visible { transform: translateY(-2px); }
+/* Phones: a round icon button level with the Main menu pill, where back to top sits on case studies */
+@media (max-width: 767px) {
+    .cv-download {
+        right: 1rem;
+        bottom: 1.25rem;
+        --btn-icon: 20px;
+        --btn-py: 15px;
+    }
+    .cv-download .btn-label { display: none; }
+    /* with the label gone, the icon is the first child too: same room on both sides, a perfect circle */
+    .cv-download .btn-icon { margin-inline-start: var(--btn-py); }
+}
+html:has(.nav-mobile.open) .cv-download { opacity: 0; visibility: hidden; pointer-events: none; }
+@media print { .cv-download { display: none; } }
