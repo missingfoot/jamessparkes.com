@@ -85,7 +85,7 @@ html {
 }
 
 body {
-    font-family: var(--font-text);
+    font-family: var(--font-mono);
     font-size: 15px;
     line-height: 1.8;
     color: var(--text);
@@ -174,25 +174,4 @@ html { scroll-behavior: smooth; }
     .content > .blog-view {
         padding: 0 1rem;
     }
-}
-
-/* ─── Where the mono stays ───────────────────────────────────
-   Text is Switzer at 16px and below. JetBrains Mono is for things that aren't really reading: anything
-   bigger (titles and headings), numbers (dates, years, counts, numbered steps), button labels and tabs,
-   the small labels (menu tags, section labels) and the name and role at the top. */
-h1, h2, h3, h4,
-.contact-sent-title,
-.nav-identity,
-.btn, .btn-label,
-.timeline-tab, .timeline-tab-count, .blog-cat,
-.about-more summary,
-.pager-label,
-.kind-tag,
-.nav-group-header, .cv-sec-head, .cv-skill-label,
-.timeline-years, .project-role, .cv-job-dates, .cv-edu-yr, .blog-post-meta time,
-.project-contents-list li::before,
-.contents-picker-menu a::before,
-.project-case-study > ul:has(> li > strong:first-child) > li > ol > li::before,
-.project-case-study > ol:has(> li > strong:first-child) > li::before {
-    font-family: var(--font-mono);
 }
