@@ -671,3 +671,7 @@
 }
 .project-cta-text a:hover { text-decoration-color: currentColor; }
 .project-cta-links { margin-top: 1.25rem; }
+
+/* Quote credits: the name on one line, who they are on the next */
+.quote-name, .quote-role { display: block; }
+.quote-name { color: var(--text); }
