@@ -85,7 +85,7 @@ html.breaker-playing * {
 }
 /* Narrow phones: a touch smaller so all four stay on one row */
 @media (max-width: 380px) {
-    .about-links { gap: 0.75rem 0.9rem; font-size: 14.5px; }
+    .about-links { gap: 0.75rem 0.9rem; font-size: 14px; }
     .about-links a { gap: 0.35rem; }
 }
 
@@ -387,7 +387,7 @@ html.breaker-playing * {
 
 @media (max-width: 640px) {
     .about-hero { gap: 1.1rem; align-items: center; }
-    .about-bubble { font-size: 14.5px; }
+    .about-bubble { font-size: 14px; }
 }
 
 /* The client quote between the bio and the links (shared look: .about-quote in project.css) */
