@@ -26,7 +26,7 @@
 
 .cv-summary {
     font-family: var(--font-text);
-    font-size: var(--text-body);
+    font-size: 15px;
     color: var(--text);
     line-height: var(--leading-body);
     margin-bottom: 2rem;
@@ -98,7 +98,7 @@
     position: relative;
     padding-left: 1.25rem;
     font-family: var(--font-text);
-    font-size: var(--text-body);
+    font-size: 15px;
     color: var(--text);
     margin-bottom: 1rem;
     line-height: var(--leading-body);
@@ -133,7 +133,7 @@
 
 .cv-skill-items {
     font-family: var(--font-text);
-    font-size: 15px;
+    font-size: 14px;
     color: var(--text);
     line-height: 1.6;
 }
@@ -141,12 +141,12 @@
 .cv-edu-deg {
     font-family: var(--font-text);
     font-weight: 500;
-    font-size: var(--text-point);
+    font-size: 15px;
 }
 
 .cv-edu-inst {
     font-family: var(--font-text);
-    font-size: 15px;
+    font-size: 14px;
     color: var(--text);
 }
 
