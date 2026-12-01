@@ -83,8 +83,8 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
 
 <script>
   import { ease, reducedMotion, scrollBehavior } from '../scripts/ui';
-  // Side projects filter: a round button (styled like the case studies' chapters button) floats in while the
-  // Side projects list is on screen, and opens a menu of All / Games / Mods / Tools.
+  // Side projects filter: a round button (styled like the case studies' chapters button) that sits below the
+  // tabs and sticks at the top while the list scrolls past (CSS), and opens a menu of All / Games / Mods / Tools.
   const picker = document.querySelector<HTMLElement>('[data-filter-picker]');
   const panel = document.querySelector<HTMLElement>('[data-panel="personal"]');
   const tabs = document.querySelector<HTMLElement>('.timeline-tabs');
@@ -118,36 +118,7 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
       }
     };
 
-    // Showing replays the CSS drop-in; hiding lifts it away and fades it out first
-    let leaving: Animation | null = null;
-    const showPicker = (show: boolean) => {
-      if (show) {
-        if (leaving) { leaving.onfinish = null; leaving.cancel(); leaving = null; }
-        picker.hidden = false;
-        return;
-      }
-      setOpen(false);
-      if (picker.hidden || leaving) return;
-      if (reducedMotion() || !picker.animate) { picker.hidden = true; return; }
-      leaving = picker.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -10px' }], { duration: 220, easing: ease('exit'), fill: 'forwards' });
-      leaving.onfinish = () => { picker.hidden = true; leaving?.cancel(); leaving = null; };
-    };
-
-    // Shown while the Side projects list fills the screen: from when its top passes 40% of the way up the
-    // screen until its end does (so it stays after a filter jumps back to the top of the list)
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const r = list.getBoundingClientRect();
-      const line = window.innerHeight * 0.4;
-      showPicker(!panel.hidden && r.top < line && r.bottom > line);
-    };
-    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    // Switching tabs changes which list shows
-    tabs?.addEventListener('click', () => requestAnimationFrame(update));
-    update();
+    picker.hidden = false;
 
     options.forEach((option) => option.addEventListener('click', () => {
       const kind = option.dataset.kind;
@@ -244,6 +215,27 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
     {timelineGroups.map((group) => (
       <section class="timeline-group" id={`panel-${group.category}`} role="tabpanel" aria-labelledby={`tab-${group.category}`} data-panel={group.category}>
         <h2 class="timeline-header">{group.label}</h2>
+        {group.category === 'personal' && (
+          <>
+            {/* Side projects: a round filter button, like the chapters button on case studies. It sits just below the
+              tabs, then sticks at the top as the list scrolls past, and opens a menu of All / Games / Mods / Tools.
+              Without JS it stays hidden. */}
+            <div class="filter-picker" data-filter-picker hidden>
+              <button type="button" class="filter-picker-button" aria-expanded="false" aria-controls="filter-picker-menu">
+                <svg class="filter-picker-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"/></svg>
+                <svg class="filter-picker-close" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                <span class="filter-picker-dot" aria-hidden="true"></span>
+                <span class="visually-hidden">Filter side projects, showing: </span><span class="visually-hidden" data-filter-current>All</span>
+              </button>
+              <ul class="filter-picker-menu" id="filter-picker-menu" hidden>
+                <li><button type="button" data-kind="" data-label="All" aria-pressed="true">All <span class="filter-picker-count">{sideProjects.length}</span></button></li>
+                {kindFilters.map((f) => (
+                  <li><button type="button" data-kind={f.kind} data-label={f.label} aria-pressed="false">{f.label} <span class="filter-picker-count">{f.count}</span></button></li>
+                ))}
+              </ul>
+            </div>
+          </>
+        )}
         <ol class="timeline">
           {group.projects.map((project) => {
             const cover = project.data.cover ?? project.data.images[0]?.src;
@@ -269,23 +261,6 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
         </ol>
       </section>
     ))}
-  </div>
-
-  {/* Side projects: a round filter button, like the chapters button on case studies. It floats in once
-      you've scrolled into the list and opens a menu of All / Games / Mods / Tools. Without JS it stays hidden. */}
-  <div class="filter-picker" data-filter-picker hidden>
-    <button type="button" class="filter-picker-button" aria-expanded="false" aria-controls="filter-picker-menu">
-      <svg class="filter-picker-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"/></svg>
-      <svg class="filter-picker-close" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-      <span class="filter-picker-dot" aria-hidden="true"></span>
-      <span class="visually-hidden">Filter side projects, showing: </span><span class="visually-hidden" data-filter-current>All</span>
-    </button>
-    <ul class="filter-picker-menu" id="filter-picker-menu" hidden>
-      <li><button type="button" data-kind="" data-label="All" aria-pressed="true">All <span class="filter-picker-count">{sideProjects.length}</span></button></li>
-      {kindFilters.map((f) => (
-        <li><button type="button" data-kind={f.kind} data-label={f.label} aria-pressed="false">{f.label} <span class="filter-picker-count">{f.count}</span></button></li>
-      ))}
-    </ul>
   </div>
 
   {/* The avatar game (/js/avatar-game.js, about 110 KB) is an easter egg, so it never competes with the page:

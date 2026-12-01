@@ -325,18 +325,19 @@ html.breaker-playing * {
     margin-bottom: 0.2rem;
 }
 
-/* Side projects filter (index.astro): a round button like the case studies' chapters button (contents.css),
-   fixed top right, that floats in while the list is on screen and opens a small menu */
+/* Side projects filter (index.astro): a round button like the case studies' chapters button (contents.css).
+   It sits at the right just below the tabs, then sticks where the chapters button floats as the list scrolls
+   past, and leaves with the end of the list. It takes no height, so the list doesn't move down for it. */
 .timeline-item[hidden] { display: none; }
 .filter-picker[hidden] { display: none; }
 .filter-picker {
-    position: fixed;
+    position: sticky;
     top: 1rem;
-    right: 1rem;
     z-index: 9;
-    animation: contents-in 0.32s var(--ease-gentle);
+    height: 0;
+    display: flex;
+    justify-content: flex-end;
 }
-@keyframes contents-in { from { opacity: 0; translate: 0 -10px; } }
 @media (max-width: 767px) {
     /* just below the fixed phone top bar */
     .filter-picker { top: calc(5rem + 0.25rem); }
@@ -383,7 +384,7 @@ html.breaker-playing * {
 .filter-picker.is-filtered .filter-picker-dot { opacity: 1; transform: none; }
 .filter-picker-menu {
     position: absolute;
-    top: 100%;
+    top: 44px;
     right: 0;
     width: 200px;
     list-style: none;
