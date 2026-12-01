@@ -174,14 +174,14 @@ export const skills: { label: string; items: string }[] = [
 // The web CV's skills as tags: everything above, split into single skills, plus the tags from every case
 // study and side project. The PDFs keep the shorter `skills` lists above.
 export const skillTags: { label: string; tags: string[] }[] = [
-  { label: "Design", tags: ["Product design", "UX design", "UI design", "Interaction design", "Design systems", "Prototyping", "Rapid prototyping", "Workflow design", "Dashboard design", "Data visualisation", "Information design", "Mobile-first design", "Touch UI", "Accessibility", "Checkout design", "Marketplace design", "Search and filtering", "Service design", "White-label", "AI-assisted design", "AI-assisted features"] },
-  { label: "Research", tags: ["User research", "Discovery", "Customer discovery", "Site visits", "Stakeholder interviews", "Usability testing", "UX audits"] },
-  { label: "Product", tags: ["Product management", "Feature ownership", "Scoping", "MVP definition", "Beta testing", "Release and rollout", "Project management", "B2B SaaS", "Regulated software"] },
-  { label: "Brand and print", tags: ["Branding", "Logo design", "Presentation design", "Campaign design", "Web design", "Print", "Packaging", "Email marketing", "Product photography", "Video", "Furniture design"] },
-  { label: "Engineering", tags: ["React", "Next.js", "TypeScript", "JavaScript", "Node.js", "HTML", "CSS", "Tailwind", "Three.js", "WebSockets", "Web Audio", "Ruby on Rails", "Phlex", "WordPress", "InstantDB", "Database design", "Python", "Qt", "PySide6", "PyQt6", "GTK4", "Rust", "C++", "Lua", "Chrome extensions", "Desktop apps", "CLI", "Open source"] },
-  { label: "Games and 3D", tags: ["Game design", "Godot", "GDScript", "Physics", "Simulation", "Procedural generation", "Shaders", "Character animation", "Multiplayer", "Game modding", "Reverse engineering"] },
-  { label: "Data", tags: ["Data cleaning", "Data wrangling", "Regex", "Spreadsheet modelling", "Analysis", "Charting"] },
-  { label: "Tools", tags: ["Figma", "Linear", "GitHub", "Git", "Claude Code", "Blender", "FFmpeg", "ImageMagick", "Linux", "KDE Plasma", "Self-hosting"] },
+  { label: "Design", tags: ["Product design", "UX design", "UI design", "Interaction design", "Design systems", "Prototyping", "Workflow design", "Data visualisation", "Mobile-first design", "Accessibility", "Service design", "AI-assisted design"] },
+  { label: "Research", tags: ["User research", "Discovery", "Stakeholder interviews", "Usability testing", "UX audits"] },
+  { label: "Product", tags: ["Product management", "MVP definition", "Beta testing", "Project management", "B2B SaaS"] },
+  { label: "Brand and print", tags: ["Branding", "Logo design", "Presentation design", "Web design", "Print", "Packaging", "Product photography"] },
+  { label: "Engineering", tags: ["React", "Next.js", "TypeScript", "JavaScript", "Node.js", "HTML", "CSS", "Tailwind", "Three.js", "Ruby on Rails", "WordPress", "Database design", "Python", "Qt", "Rust", "C++", "Lua", "Open source"] },
+  { label: "Games and 3D", tags: ["Game design", "Godot", "Physics", "Simulation", "Procedural generation", "Shaders", "Game modding"] },
+  { label: "Data", tags: ["Data cleaning", "Data analysis", "Spreadsheet modelling"] },
+  { label: "Tools", tags: ["Figma", "Linear", "GitHub", "Git", "Claude Code", "Blender", "FFmpeg", "Linux"] },
 ];
 
 export const education = {
