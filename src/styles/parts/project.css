@@ -519,9 +519,16 @@
 .pager-next { text-align: right; }
 
 .pager-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     font-size: 12px;
     color: var(--text-dim);
 }
+.pager-next .pager-label { justify-content: flex-end; }
+.pager-arrow { flex: none; width: 14px; height: 14px; transition: transform 0.15s; }
+.pager-prev:hover .pager-arrow { transform: translateX(-2px); }
+.pager-next:hover .pager-arrow { transform: translateX(2px); }
 
 .pager-title {
     font-size: 15px;
