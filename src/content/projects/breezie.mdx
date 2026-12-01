@@ -1,7 +1,7 @@
 ---
 title: "Breezie"
 seoTitle: "accessible tablet design for older and disabled people"
-description: "At Breezie I co-led the redesign of a simplified Android tablet for older and disabled people, many of whom had given up on technology: a home screen that grows with their confidence, a family control panel, a care home dashboard, and packaging and guides that made it feel safe from the first moment."
+description: "At Breezie I co-led the redesign of a simplified Android tablet for older and disabled people, many of whom had given up on technology: a home screen that grows with their confidence, a family control panel, software for US retirement communities, and packaging and guides that made it feel safe from the first moment."
 summary: "Co-led the redesign of an accessible Android tablet for older and disabled people: 90% of test users preferred it to a standard tablet, and packaging, guides and press helped grow sales 4x."
 tags: ["UX design", "UI design", "Accessibility", "User research", "Usability testing", "Design systems", "Packaging", "Print"]
 industry: "Assistive tech"
@@ -32,7 +32,7 @@ images:
   - src: "../../assets/images/breezie-02.jpg"
     alt: "Breezie interests screen on a tablet: big, labelled favourites like Google, Facebook, YouTube and BBC iPlayer"
   - src: "../../assets/images/breezie-10.jpg"
-    alt: "Breezie SmartThings dashboard for care homes on two laptops: room rules and a floor plan with sensor alerts"
+    alt: "Breezie staff dashboard for US retirement communities on two laptops: room rules and a floor plan with sensor alerts"
   - src: "../../assets/images/breezie-04.jpg"
     alt: "Breezie welcome booklet, The Internet made easy, open to a spread showing a person using the tablet"
   - src: "../../assets/images/breezie-05.jpg"
@@ -49,13 +49,27 @@ images:
     alt: "Breezie smart home screen on a tablet, with room tiles and quick actions like I'm going to sleep now"
 ---
 
+import { Image } from 'astro:assets';
+import breezie01 from '../../assets/images/breezie-01.jpg';
+import breezie02 from '../../assets/images/breezie-02.jpg';
+import breezie04 from '../../assets/images/breezie-04.jpg';
+import breezie05 from '../../assets/images/breezie-05.jpg';
+import breezie06 from '../../assets/images/breezie-06.jpg';
+import breezie07 from '../../assets/images/breezie-07.jpg';
+import breezie03 from '../../assets/images/breezie-03.jpg';
+import breezie08 from '../../assets/images/breezie-08.jpg';
+import breezie09 from '../../assets/images/breezie-09.jpg';
+import breezie10 from '../../assets/images/breezie-10.jpg';
+
 ## Overview
 
 Breezie was a simplified version of Android for tablets, made for older and disabled people. In 2013, 6.1 million UK adults over 55 had never used the internet, and many more had tried a tablet and given up.
 
-Breezie gave them a calm, clear interface that their family could set up for them, and that grew as they became more confident.
+Breezie gave them a calm, clear interface that their family could set up for them, and that grew as they became more confident. The tablet was sold mainly in the UK, in partnership with Age UK, and I visited their offices a few times to work with their team.
 
-I co-led the redesign of the whole product with another designer. We worked side by side on everything: the research, the tablet interface, the online control panel for families, a dashboard for care homes, and the packaging and printed guides.
+Breezie later pivoted towards the US, becoming a software company for large retirement community operators. With Samsung, it kitted out whole communities with smart home devices, all run from Breezie's own management software, and I designed that side too.
+
+I co-led the redesign of the whole product with another designer. We worked side by side on the research, the tablet interface, the online control panel for families and the US retirement community software. The packaging and printed guides were mine alone.
 
 ## Designing for people who'd given up
 
@@ -66,12 +80,16 @@ I co-led the redesign of the whole product with another designer. We worked side
 
 ### What I did
 
-We ran hands-on, task-based sessions with more than 100 older and disabled people and their families, including people who had avoided technology for years. Watching them use real devices showed us exactly where things broke down:
+- **Listening to support calls** Every support call was recorded. I went through them to understand how older users thought as they tried to get around, then grouped the problems by how similar and how frequent they were and ranked them, so we knew what to fix first.
+- **Watching people use it** Alongside the calls, we ran hands-on, task-based sessions with more than 100 older and disabled people and their families, including people who had avoided technology for years. The calls told us what went wrong; watching people showed us why.
+
+Between them, they showed exactly where things broke down:
 
 - **Fear of breaking it** People were scared a wrong tap would break something or cost money, so they wouldn't explore.
 - **Invisible gestures** Swipes, long presses and hidden menus meant nothing to them.
 - **Alarming interruptions** Notifications, permission prompts and update messages caused panic, or left them somewhere they didn't recognise.
 - **Too small** Tiny text, icons and tap targets were a barrier for eyesight and dexterity.
+- **Scrolling and dragging** Many people struggled to scroll or drag at all, which most apps take for granted.
 
 The less obvious finding was that plenty of older people were perfectly comfortable with technology. What they shared with everyone else was how easily they got lost. Abrupt screen changes and quick animations left them unsure where they were or how they got there.
 
@@ -89,29 +107,49 @@ A tablet simple enough for a complete beginner frustrates someone more confident
 
 - **A frame that never moves** Every screen sits inside the same consistent frame, with the way back always in the same place. Moving around feels like staying in one place, not jumping between apps.
 - **Slower, deliberate transitions** Animations are slowed right down and every change of screen is methodical, so people can see where they've come from and where they're going.
+- **Buttons instead of swipes** Instead of scrolling or dragging, lists move with a bar of big arrow buttons, a step at a time, so nobody has to master a gesture.
 - **Tiles, not icons** The home screen is made of large tiles, a bit like the widgets on today's phones. The default tiles are simple and always open one thing; more capable tiles, like contacts with options to call, message or video call, can be added when someone is ready.
 - **Grows at their pace** New tiles can be added by the person themselves, or by their family from the online control panel.
+- **A control panel for families** An online CMS where relatives can add and remove tiles, apps and features, and set the tablet up around the person, without the person having to understand settings. A relative changing things unexpectedly can be as confusing as a stranger, so changes are deliberate and visible.
+- **A smart home that's easy to run** Lights and rooms from the same tablet, set up in advance like Apple Home, with one-tap actions like "I'm going to sleep now" instead of settings.
 - **Nothing to fear** Big labelled buttons, clear text, high contrast, plain supportive language, and no hidden gestures.
+
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={breezie01} alt="Breezie's home screen on a Samsung tablet: Good afternoon, Lena, with big tiles for interests, the address book and a video call to Laura, and help always top right" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={breezie02} alt="Breezie's interests screen: big, labelled favourites like Search Google, Read The Guardian, Watch YouTube and Watch the BBC, with a back button and the same frame as every screen" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={breezie03} alt="Breezie's smart home screen on a tablet: room tiles for the living room, bedroom, kitchen and bathroom, and quick actions like I'm going to sleep now and I'm waking up now" loading="lazy" /></div>
+</div>
+<p class="gallery-caption">Home, interests and smart home: every screen sits in the same frame, with big labelled tiles and help always top right.</p>
 
 ### Result
 
-90% of test users preferred Breezie to a standard Android tablet, and they reported a 60% increase in ease of use over the old system. People who had avoided tablets for years were using them with confidence.
+90% of test users preferred Breezie to a standard Android tablet, and they reported a 60% increase in ease of use over the old system. People who had avoided tablets for years were using them with confidence, and families could support them without taking over.
 
-## Family and care homes
+## Retirement communities in the US
 
 ### Why
 
-- **Help that confuses** Older people often rely on family to set up technology, but a relative changing things unexpectedly can be as confusing as a stranger.
-- **Many devices, one building** Care homes had a different problem: managing many devices across a building.
+- **A new market** Breezie shifted from selling tablets to families in the UK to selling software to big US retirement community operators, partnering with Samsung to fit their communities with smart home devices.
+- **Many devices, one building** Staff needed to manage hundreds of devices across a building, and to know straight away when a resident needed help.
 
 ### What I did
 
-- **A control panel for families** An online CMS where relatives can add and remove tiles, apps and features, and set the tablet up around the person, without the person having to understand settings.
-- **A care home dashboard** A Samsung SmartThings portal for staff to monitor rooms and devices across a building, with simple rules for what should happen when a room sensor is triggered.
+- **A watch that looks out for them** Smartwatch designs, which were piloted, for fall detection that asks "Do you need help?" before alerting staff, medication reminders and heart rate.
+- **A dashboard for staff** Breezie's management software, integrated with Samsung SmartThings, for staff to monitor rooms and devices across a community, with simple rules for what should happen when a room sensor is triggered.
+
+<figure class="project-figure">
+  <Image src={breezie10} alt="The staff dashboard for retirement communities on two laptops: a list of rules for room sensors, and a floor plan of the building with alerts for each room" loading="lazy" />
+  <figcaption>The staff dashboard: rules for what happens when a sensor is triggered, and alerts on a floor plan of the building.</figcaption>
+</figure>
+
+<figure class="project-figure">
+  <Image src={breezie08} alt="Breezie smartwatch designs: a fall alert telling staff Gerald has fallen over in room 34, a fall detection prompt asking Do you need help?, a medication reminder and heart rate" loading="lazy" />
+  <figcaption>The watch: fall detection that checks in first, medication reminders and heart rate.</figcaption>
+</figure>
 
 ### Result
 
-Families could support someone without taking over, and in a pilot with CA Masonic Outreach engagement doubled. Care homes could manage hundreds of devices without extra tools.
+In a pilot with CA Masonic Outreach, engagement doubled. Communities could manage hundreds of devices from one place, and the watch was piloted to keep residents safe.
 
 ## From the box to the home screen
 
@@ -121,7 +159,33 @@ For someone nervous about technology, the first impression starts before the tab
 
 ### What I did
 
-We designed the packaging, the welcome booklet and the quick start guide in the same calm, clear language as the interface, and matched the in-product walkthrough to the printed guide, so every step looked familiar.
+- **The box, twice** I designed the packaging myself and project managed it through two versions: modelling it in SketchUp, working out costs, and working with the print house on the best quality for the price.
+- **Version 1** An Apple-style box, with the lid lifting off a separate base and the contents stacked inside. It was the cheapest we could make with that supplier. In testing it was okay but not great: older people didn't like the lid sliding off under its own weight, even though it opened more smoothly than a traditional Apple box.
+- **Version 2** A simple drawer-style box: pull the tab and the tray slides out. It always stays flat on the table, there's no lid to lift, and everything inside is laid out side by side so you can see it all at once. Much better for older hands.
+
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={breezie06} alt="Version 1 of the Breezie box: a lid that lifts off a separate base, printed with The internet made easy" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={breezie07} alt="Version 2 of the Breezie box: a drawer-style box that slides open with a pull tab, with The internet made easy printed inside the lid" loading="lazy" /></div>
+</div>
+<p class="gallery-caption">Version 1, with a lid that lifts off, and version 2, a drawer that slides open with a tab, with everything laid out at once.</p>
+
+- **The guides** I wrote and designed the welcome booklet and the quick start guide myself in InDesign, and matched the in-product walkthrough to them, so every step looked familiar.
+- **Words anyone can follow** I wrote them carefully in calm, everyday language with no jargon, explaining things by comparing them to familiar, real-life ideas.
+- **Nothing left to chance** Every step follows logically from the last, with screenshots labelled and arrowed, and illustrations I drew and vectorised, so nothing is left to guesswork.
+- **Checked by the people it's for** Every guide was read and reviewed by someone the same age as our users, to make sure it made sense to them.
+
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={breezie04} alt="The welcome booklet, The Internet made easy, open to a spread showing someone using the tablet" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={breezie05} alt="The quick start guide, opened to its setup steps" loading="lazy" /></div>
+</div>
+<p class="gallery-caption">The welcome booklet and the quick start guide.</p>
+
+- **The website** The marketing website carried the same promise as the box: the internet made easy.
+
+<figure class="project-figure">
+  <Image src={breezie09} alt="Breezie's marketing website: The internet made easy, with the tablet, what people think of Breezie, and photos of people using it at home" loading="lazy" />
+  <figcaption>The marketing website: the same promise as the box, The internet made easy, with real people using it.</figcaption>
+</figure>
 
 ### Result
 

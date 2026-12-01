@@ -396,3 +396,9 @@ html.breaker-playing * {
     transition: text-decoration-color 0.15s;
 }
 .about-quote figcaption a:hover { text-decoration-color: currentColor; }
+
+/* Phones: the top bar's Links menu has these, so skip the row and bring the projects up */
+@media (max-width: 767px) {
+    .about-links { display: none; }
+    .about-view .timeline-tabs { margin-top: 2.5rem; }
+}

@@ -117,7 +117,7 @@ export const jobs: Job[] = [
     "location": "London &middot; Full-time",
     "points": [
       "<strong>90% of testers preferred it to a standard tablet.</strong> Co-led the redesign of an accessible Android tablet for older and disabled people, tested with 100+ participants; reported ease of use rose 60%.",
-      "<strong>Helped grow sales 4x.</strong> Designed the family control panel, a Samsung SmartThings dashboard for care homes, and the packaging and guides."
+      "<strong>Helped grow sales 4x.</strong> Designed the family control panel, software for US retirement communities with Samsung SmartThings, and the packaging and guides."
     ]
   },
   {

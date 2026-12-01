@@ -32,7 +32,7 @@ const isActive = (href: string) => (currentPath === (href.replace(/\/$/, '') || 
     ))}
   </div>
   <div class="nav-group">
-    <div class="nav-group-header">Personal</div>
+    <div class="nav-group-header">Side projects</div>
     {personalProjects.map((project) => (
       <a class={`nav-item nav-item-kind${isActive(`/personal/${project.id}/`)}`} href={`/personal/${project.id}/`}>
         <span class="nav-item-title">{project.data.title}</span>
