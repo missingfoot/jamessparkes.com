@@ -32,6 +32,7 @@ const mdxToMarkdown = (body) => body
   .split('\n')
   .filter((l) => !/^import\s/.test(l))
   .join('\n')
+  .replace(/\{yearsExperience\}/g, yearsExperience)
   .replace(/<figure[\s\S]*?<\/figure>/g, '')
   .replace(/<InlineVideo[^>]*\/>/g, '')
   .replace(/<Image[^>]*\/>/g, '')
