@@ -58,7 +58,7 @@ import colabToday from '../../assets/images/collective-08.jpg';
 import colabRooms from '../../assets/images/collective-10.jpg';
 import appCms from '../../assets/images/collective-02.jpg';
 import appOnboarding from '../../assets/images/collective-03.jpg';
-import acquireMap from '../../assets/images/collective-09.jpg';
+import acquireMap from '../../assets/images/collective-acquire-map.jpg';
 import InlineVideo from '../../components/InlineVideo.astro';
 import websitePoster from '../../assets/images/collective-website-poster.jpg';
 import portalPoster from '../../assets/images/collective-portal-poster.jpg';
@@ -85,11 +85,11 @@ I designed the internal platform staff used to run the buildings, the app reside
 
 ### What I did
 
-Colab was where staff ran everything about the buildings. As the only designer, I fully redesigned it and designed every feature added to it, as it grew into a property management system built for co-living.
+Colab was where staff ran everything about the buildings. As the only designer, I fully redesigned it and designed every feature added to it, as it grew into a property management system designed and built uniquely for co-living: API-driven so it could be extended, and integrated with third-party services.
 
 - **Today at a glance** Arrivals, departures and room moves for each building, with check-in status, so the front desk starts the day knowing what's coming.
 - **Check-in in one place** A member's booking, payments and ID checks together, with documents captured and verified at the desk.
-- **Room allocation** A grid of every room over time, so lettings can see gaps and allocate stays without spreadsheets.
+- **Intelligent room allocation** A timeline of every room's bookings, so lettings can see gaps and allocate stays without spreadsheets.
 - **Occupancy and pricing** Real-time occupancy reporting across buildings, with dynamic room pricing.
 - **Simpler workflows** Complex tasks broken into clear steps, with smart defaults, so new staff could learn them quickly.
 
@@ -194,13 +194,14 @@ To keep growing, The Collective needed to find and assess new sites quickly, and
 
 ### What I did
 
-- **Acquire** A tool for the team finding new sites to buy and build on. It searched land registry and real estate data and showed it on a map, combining financial, market and planning data.
+- **Acquire** A data-driven land acquisition platform for the team finding new sites to buy and build on. It tracked real estate market activity around the world, from land registries and market data, on a map, integrated with The Collective's own operational and financial data.
 - **Scored at a glance** Sites were scored in an easy-to-read way, so the team could filter them and build shortlists quickly.
-- **A workflow for the whole team** Shortlists led into a shared workflow where the team collaborated on each site, a bit like Linear or Jira, but for property.
+- **A workflow for the whole team** Shortlists led into a shared workflow where the team collaborated on each site, a bit like Linear or Jira, but for property: deal flow tracked inside and outside the company, automated workflows and relationship management.
+- **Feasibility before buying** Advanced land-use feasibility modelling, to see what a site could become before committing to it.
 
 <figure class="project-figure">
-  <Image src={acquireMap} alt="Acquire: a map of London with potential sites, filtered by status and priority, and a site's score and address" loading="lazy" />
-  <figcaption>Acquire: potential sites on a map, filtered by status, priority and points of interest.</figcaption>
+  <Image src={acquireMap} alt="Acquire: a map of central London with potential sites as coloured pins, filtered by location, status, priority and points of interest, with a Bloomsbury site's 45% score and address" loading="lazy" />
+  <figcaption>Acquire: sites on a map of London, filtered by status, priority and points of interest, with each site's score.</figcaption>
 </figure>
 
 - **Keys and occupancy** With the Innovation Lab, I designed a lightweight key management interface with Salto, the key card provider, and dashboards showing building capacity and room occupancy patterns, drawing on data from sensors and computer vision.
