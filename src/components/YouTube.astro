@@ -1,0 +1,37 @@
+---
+// src/components/YouTube.astro
+// A YouTube video that costs nothing until it's played: a local thumbnail with a play button, swapped for
+// the real player (youtube-nocookie, so no tracking cookies) only when someone taps it.
+import { Image } from 'astro:assets';
+
+export interface Props {
+  id: string;
+  title: string;
+  poster: ImageMetadata;
+  caption?: string;
+}
+const { id, title, poster, caption } = Astro.props;
+---
+<figure class="project-figure youtube">
+  <div class="youtube-frame" data-youtube={id} data-title={title}>
+    <Image src={poster} alt="" width={1200} widths={[600, 900, 1200]} sizes="(max-width: 640px) 100vw, 700px" loading="lazy" />
+    <button type="button" class="video-play youtube-play" aria-label={`Play video: ${title}`}>
+      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 21.7232L22.0156 12L5 2.27685L5 21.7232Z"></path></svg>
+    </button>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-youtube]').forEach((frame) => {
+    frame.querySelector('button')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${frame.dataset.youtube}?autoplay=1&rel=0`;
+      iframe.title = frame.dataset.title || 'YouTube video';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      frame.replaceChildren(iframe);
+      iframe.focus();
+    });
+  });
+</script>

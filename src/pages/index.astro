@@ -41,6 +41,9 @@ const timelineGroups = [
   ...group,
   projects: projects.filter((project) => project.data.category === group.category),
 }));
+// Thoughts: opinion pieces, newest first, under their own tab
+const thoughts = (await getCollection('thoughts', ({ data }) => data.visible)).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const tabList = [...timelineGroups.map(({ label, category }) => ({ label, category })), ...(thoughts.length ? [{ label: 'Thoughts', category: 'thoughts' }] : [])];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthYear = (d: string) => `${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
 // The Games / Mods / Tools filter above the side projects, with a count for each
@@ -80,66 +83,6 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
         new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       })();
     </script>
-
-<script>
-  import { ease, reducedMotion, scrollBehavior } from '../scripts/ui';
-  // Side projects filter: a round button (styled like the case studies' chapters button) that sits below the
-  // tabs and sticks at the top while the list scrolls past (CSS), and opens a menu of All / Games / Mods / Tools.
-  const picker = document.querySelector<HTMLElement>('[data-filter-picker]');
-  const panel = document.querySelector<HTMLElement>('[data-panel="personal"]');
-  const tabs = document.querySelector<HTMLElement>('.timeline-tabs');
-  if (picker && panel) {
-    const button = picker.querySelector<HTMLButtonElement>('.filter-picker-button')!;
-    const menu = picker.querySelector<HTMLElement>('.filter-picker-menu')!;
-    const current = picker.querySelector<HTMLElement>('[data-filter-current]')!;
-    const options = [...menu.querySelectorAll<HTMLButtonElement>('button')];
-    const list = panel.querySelector<HTMLElement>('.timeline')!;
-    const items = [...list.querySelectorAll<HTMLElement>('.timeline-item')];
-
-    // Opening unrolls the menu down from the button and fades it in; closing rolls it back up
-    let growing: Animation | null = null;
-    const shutClip = () => `inset(-60px -60px ${menu.getBoundingClientRect().height}px -60px)`;
-    const openClip = 'inset(-60px -60px -60px -60px)';
-    const setOpen = (open: boolean) => {
-      if (open === (button.getAttribute('aria-expanded') === 'true')) return;
-      growing?.cancel(); growing = null;
-      button.setAttribute('aria-expanded', String(open));
-      picker.classList.toggle('is-open', open);
-      const animate = !reducedMotion() && !picker.hidden && !!menu.animate;
-      if (open) {
-        menu.hidden = false;
-        if (animate) growing = menu.animate([{ clipPath: shutClip(), opacity: 0 }, { clipPath: openClip, opacity: 1 }], { duration: 320, easing: ease('gentle') });
-      } else if (animate && !menu.hidden) {
-        const anim = menu.animate([{ clipPath: openClip, opacity: 1 }, { clipPath: shutClip(), opacity: 0 }], { duration: 240, easing: ease('exit'), fill: 'forwards' });
-        growing = anim;
-        anim.onfinish = () => { menu.hidden = true; anim.cancel(); if (growing === anim) growing = null; };
-      } else {
-        menu.hidden = true;
-      }
-    };
-
-    picker.hidden = false;
-
-    options.forEach((option) => option.addEventListener('click', () => {
-      const kind = option.dataset.kind;
-      options.forEach((o) => o.setAttribute('aria-pressed', String(o === option)));
-      items.forEach((item) => (item.hidden = !!kind && item.dataset.kind !== kind));
-      picker.classList.toggle('is-filtered', !!kind);
-      current.textContent = option.dataset.label!;
-      setOpen(false);
-      // Back to the top of the list, so the first match is in view
-      const bar = document.querySelector<HTMLElement>('.nav-mobile-bar');
-      const barH = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().bottom : 0;
-      const target = (tabs && !tabs.hidden ? tabs : list).getBoundingClientRect().top + window.scrollY - barH - 24;
-      window.scrollTo({ top: Math.max(0, target), behavior: scrollBehavior() });
-    }));
-
-    button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
-    // pointerdown, not click: iPhone Safari sends no click for a tap on plain text or images
-    document.addEventListener('pointerdown', (e) => { if (!picker.contains(e.target as Node)) setOpen(false); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
-  }
-</script>
     </div>
 
     {/* Availability, as a chat bubble coming from the avatar */}
@@ -175,7 +118,7 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
           </div>
           <div>
             <dt>Learning from games</dt>
-            <dd>Games turn real-world actions into input and feedback more directly than anything, and I love diegetic interfaces, where the UI lives inside the world itself. I build small games from scratch to learn that, and bring it to every interface I design.</dd>
+            <dd>Games turn real-world actions into input and feedback more directly than anything, and I love diegetic interfaces, where the UI lives inside the world itself. I build small games from scratch to learn that, and bring it to every interface I design. <a href="/thoughts/why-games/">More on why games</a>.</dd>
           </div>
           <div>
             <dt>A perfectionist, at the right scale</dt>
@@ -205,7 +148,7 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
 
 
     <div class="timeline-tabs" role="tablist" aria-label="Projects" hidden>
-      {timelineGroups.map((group, i) => (
+      {tabList.map((group, i) => (
         <button type="button" class="timeline-tab" role="tab" id={`tab-${group.category}`} aria-controls={`panel-${group.category}`} aria-selected={i === 0 ? 'true' : 'false'} data-tab={group.category}>
           {group.label}
         </button>
@@ -261,6 +204,33 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
         </ol>
       </section>
     ))}
+
+    {thoughts.length > 0 && (
+      <section class="timeline-group" id="panel-thoughts" role="tabpanel" aria-labelledby="tab-thoughts" data-panel="thoughts">
+        <h2 class="timeline-header">Thoughts</h2>
+        <ol class="timeline">
+          {thoughts.map((thought) => {
+            const d = thought.data.date;
+            return (
+              <li class="timeline-item">
+                <a class="timeline-link" href={`/thoughts/${thought.id}/`}>
+                  <div class="timeline-head">
+                    <div class="timeline-years">{`${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`}</div>
+                    <h3 class="timeline-title">{thought.data.title}</h3>
+                  </div>
+                  <p class="timeline-summary">{thought.data.description}</p>
+                  {thought.data.cover && (
+                    <div class="timeline-thumb">
+                      <Image src={thought.data.cover} alt="" width={1200} widths={[600, 900, 1200, 1600]} sizes="(max-width: 640px) 100vw, 700px" loading="lazy" />
+                    </div>
+                  )}
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    )}
   </div>
 
   {/* The avatar game (/js/avatar-game.js, about 110 KB) is an easter egg, so it never competes with the page:
@@ -321,7 +291,7 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
     });
   }
 
-  // Work / Personal tabs. Without JS both lists simply show one after the other.
+  // Work / Side projects / Thoughts tabs. Without JS both lists simply show one after the other.
   const tabs = document.querySelector<HTMLElement>('.timeline-tabs');
   if (tabs) {
     const buttons = [...tabs.querySelectorAll<HTMLButtonElement>('.timeline-tab')];
@@ -333,7 +303,8 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
     };
     tabs.hidden = false;
     document.documentElement.classList.add('has-tabs');
-    let start = location.hash === '#personal' ? 'personal' : 'work';
+    const fromHash = location.hash.slice(1);
+    let start = buttons.some((b) => b.dataset.tab === fromHash) ? fromHash : 'work';
     if (!location.hash) { try { start = sessionStorage.getItem('home-tab') || start; } catch {} }
     show(start, false);
     buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab!)));
@@ -344,5 +315,65 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
       const next = buttons[(i + (e.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length];
       next.focus(); show(next.dataset.tab!);
     });
+  }
+</script>
+
+<script>
+  import { ease, reducedMotion, scrollBehavior } from '../scripts/ui';
+  // Side projects filter: a round button (styled like the case studies' chapters button) that sits below the
+  // tabs and sticks at the top while the list scrolls past (CSS), and opens a menu of All / Games / Mods / Tools.
+  const picker = document.querySelector<HTMLElement>('[data-filter-picker]');
+  const panel = document.querySelector<HTMLElement>('[data-panel="personal"]');
+  const tabs = document.querySelector<HTMLElement>('.timeline-tabs');
+  if (picker && panel) {
+    const button = picker.querySelector<HTMLButtonElement>('.filter-picker-button')!;
+    const menu = picker.querySelector<HTMLElement>('.filter-picker-menu')!;
+    const current = picker.querySelector<HTMLElement>('[data-filter-current]')!;
+    const options = [...menu.querySelectorAll<HTMLButtonElement>('button')];
+    const list = panel.querySelector<HTMLElement>('.timeline')!;
+    const items = [...list.querySelectorAll<HTMLElement>('.timeline-item')];
+
+    // Opening unrolls the menu down from the button and fades it in; closing rolls it back up
+    let growing: Animation | null = null;
+    const shutClip = () => `inset(-60px -60px ${menu.getBoundingClientRect().height}px -60px)`;
+    const openClip = 'inset(-60px -60px -60px -60px)';
+    const setOpen = (open: boolean) => {
+      if (open === (button.getAttribute('aria-expanded') === 'true')) return;
+      growing?.cancel(); growing = null;
+      button.setAttribute('aria-expanded', String(open));
+      picker.classList.toggle('is-open', open);
+      const animate = !reducedMotion() && !picker.hidden && !!menu.animate;
+      if (open) {
+        menu.hidden = false;
+        if (animate) growing = menu.animate([{ clipPath: shutClip(), opacity: 0 }, { clipPath: openClip, opacity: 1 }], { duration: 320, easing: ease('gentle') });
+      } else if (animate && !menu.hidden) {
+        const anim = menu.animate([{ clipPath: openClip, opacity: 1 }, { clipPath: shutClip(), opacity: 0 }], { duration: 240, easing: ease('exit'), fill: 'forwards' });
+        growing = anim;
+        anim.onfinish = () => { menu.hidden = true; anim.cancel(); if (growing === anim) growing = null; };
+      } else {
+        menu.hidden = true;
+      }
+    };
+
+    picker.hidden = false;
+
+    options.forEach((option) => option.addEventListener('click', () => {
+      const kind = option.dataset.kind;
+      options.forEach((o) => o.setAttribute('aria-pressed', String(o === option)));
+      items.forEach((item) => (item.hidden = !!kind && item.dataset.kind !== kind));
+      picker.classList.toggle('is-filtered', !!kind);
+      current.textContent = option.dataset.label!;
+      setOpen(false);
+      // Back to the top of the list, so the first match is in view
+      const bar = document.querySelector<HTMLElement>('.nav-mobile-bar');
+      const barH = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().bottom : 0;
+      const target = (tabs && !tabs.hidden ? tabs : list).getBoundingClientRect().top + window.scrollY - barH - 24;
+      window.scrollTo({ top: Math.max(0, target), behavior: scrollBehavior() });
+    }));
+
+    button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+    // pointerdown, not click: iPhone Safari sends no click for a tap on plain text or images
+    document.addEventListener('pointerdown', (e) => { if (!picker.contains(e.target as Node)) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
   }
 </script>

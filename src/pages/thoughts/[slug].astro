@@ -1,0 +1,26 @@
+---
+// Thoughts: opinion pieces, laid out like a case study (same type and ending), with the date under the title
+import { getCollection, render } from 'astro:content';
+import ProjectLayout from '../../components/ProjectLayout.astro';
+
+export async function getStaticPaths() {
+  const thoughts = await getCollection('thoughts', ({ data }) => data.visible);
+  return thoughts.map((thought) => ({ params: { slug: thought.id }, props: { thought } }));
+}
+
+const { thought } = Astro.props;
+const { Content, headings } = await render(thought);
+const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(thought.data.date);
+---
+<ProjectLayout
+  headings={headings}
+  title={thought.data.title}
+  cover={thought.data.cover}
+  description={thought.data.description}
+  tags={[]}
+  images={[]}
+  path={`/thoughts/${thought.id}`}
+  years={date}
+>
+  <Content />
+</ProjectLayout>

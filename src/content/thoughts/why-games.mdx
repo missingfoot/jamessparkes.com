@@ -1,0 +1,62 @@
+---
+title: "Why games"
+description: "Why I make games on the side: they're where the most interesting interaction problems are still being worked out, and they're closer to everyday software than they look."
+date: 2026-12-01
+cover: "../../assets/images/commute-to-work-cab-poster.jpg"
+---
+
+import InlineVideo from '../../components/InlineVideo.astro';
+import YouTube from '../../components/YouTube.astro';
+import gamePlayPoster from '../../assets/images/game-play-poster.jpg';
+import commuteCabPoster from '../../assets/images/commute-to-work-cab-poster.jpg';
+import bmpIngamePoster from '../../assets/images/bmp-shared-music-ingame-poster.jpg';
+import deadSpaceTalk from '../../assets/images/yt-dead-space-ui.jpg';
+
+I've spent over ten years designing websites, apps and software. I know that world well, and the thing about it is that most problems already have a conventional answer. Someone is here, they want to get there, and there's a well-worn pattern for getting them across. Forms, tables, navigation, onboarding, settings. The patterns get refined, but fundamentally not much has changed in years.
+
+## Where it started
+
+Then I started watching game dev vlogs. Tutorials, devlogs, long-form videos of someone trying to optimise their game or get one system working. They kept running into problems I'd never come across, and solving them in ways I'd never heard of.
+
+I started picking up the principles behind it. How you keep things efficient when there are thousands of objects in a scene. How you manage the complexity of scenes and state. How a gameplay loop is put together so it stays interesting. To me these were really interesting design problems, and far more open than "where does the save button go".
+
+It got me thinking: why isn't there a game that does this? I started coming up with concepts of my own, and remembering moments over the years when I'd wished a certain game existed.
+
+## Making things
+
+Once AI got good enough to help me build games, I started straight away.
+
+I began small, with simple 2D games in [LÖVE](https://love2d.org) using [Box2D](https://box2d.org) for physics. Then I did a UI project for a friend's [Godot](https://godotengine.org) game, and seeing the engine up close made me realise how nice it is to work in. When [Box3D](https://github.com/erincatto/box3d) came out, the new 3D physics engine from the creator of Box2D, I tried it with Godot. That became [Magnet Escape](/personal/game-development/).
+
+<InlineVideo src="/videos/game-play.mp4" poster={gamePlayPoster} alt="Playing through Magnet Escape, pushing and pulling metal objects with the magnet" caption="Magnet Escape: a first-person escape room built around a magnet that pushes and pulls." />
+
+It was basic, but it taught me the fundamentals: picking a good engine to build on, then lighting, texturing, modelling, scripting and putting a gameplay loop together. And it was fun.
+
+## Everything in the world
+
+Next I wanted to make something I'd always wanted to see. I've always loved diegetic UI, interfaces that exist inside the game world rather than sitting on top of it. [Dead Space](https://store.steampowered.com/app/17470/) puts your health on Isaac's spine and your ammo count on the gun. [Metro](https://store.steampowered.com/app/286690/) has you checking a wristwatch and a paper map on a clipboard. [Far Cry 2](https://store.steampowered.com/app/19900/) makes you hold up a real map while the world carries on around you. [Alien: Isolation](https://store.steampowered.com/app/214490/)'s motion tracker is a device you have to look down at. [Half-Life: Alyx](https://store.steampowered.com/app/546560/) has you reading ammo off the gun in your hand.
+
+<YouTube id="pXGWJRV1Zoc" title="Crafting Destruction: The Evolution of the Dead Space User Interface" poster={deadSpaceTalk} caption="A GDC talk by Dino Ignacio of Visceral Games, the studio behind Dead Space, on how its interface evolved." />
+
+So when I had the idea to turn my commute into [a small browser game](https://commute-to-work.fly.dev) in [three.js](https://threejs.org), I set one rule: every interaction happens in the world. All the train controls and gameplay are things you physically interact with, [the levers, the buttons, the dashboard in the cab](/personal/commute-to-work/). No overlays.
+
+<InlineVideo src="/videos/commute-to-work-cab.mp4" poster={commuteCabPoster} alt="Taking the driver's seat in Commute to Work and working the cab desk: the power and brake handle, the speed and next-up screens, and the door cameras" caption="Commute to Work: no HUD, everything is on the cab desk." />
+
+[Train Simulator](https://store.steampowered.com/app/24010/) was a reference, but also a warning. It's a deep sim with a lot of UI layered on top, and it gets confusing fast. [BeamNG.drive](https://store.steampowered.com/app/284160/) was a better influence, with the way you can click buttons and controls on the vehicles themselves.
+
+<InlineVideo src="/videos/bmp-shared-music-ingame.mp4" poster={bmpIngamePoster} alt="In BeamNG, a phone on the car's air vent playing a song from the shared list, then driving along the highway" caption="My Shared Music mod for BeamNG: the music player is a phone on the car's air vent." />
+
+## Games are software
+
+The other thing that pulls me in is that games aren't as far from my day job as they look. In a game the player is always interacting with a computer and manipulating it to get something done. That's what software is. The fundamentals are the same: input, feedback, state, clarity, flow.
+
+The difference is that games get to explore far more interesting ways of doing it. A flat app has a narrow set of patterns it's expected to use. A game can have you pull a lever, read a gauge or check a map in your hand, and when it's done well it feels completely natural.
+
+That's why games. It's where the interaction problems I find most interesting are still being worked out.
+
+## In this post
+
+- [Magnet Escape](/personal/game-development/): the escape room built on Box3D and Godot.
+- [Commute to Work](/personal/commute-to-work/): the co-op train game where everything happens in the world.
+- [Shared Music](/personal/bmp-shared-music/): a BeamNG mod where the music player is a phone in the car.
+- [Side projects](/#personal): everything else I've made, newest first.

@@ -12,6 +12,7 @@ const projects = (await getCollection('projects', ({ data }) => data.visible)).s
 );
 const workProjects = projects.filter((project) => project.data.category === 'work');
 const personalProjects = projects.filter((project) => project.data.category === 'personal');
+const thoughts = (await getCollection('thoughts', ({ data }) => data.visible)).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 // hrefs carry a trailing slash (what Netlify serves); currentPath has it stripped
 const isActive = (href: string) => (currentPath === (href.replace(/\/$/, '') || '/') ? ' active' : '');
 ---
@@ -40,4 +41,12 @@ const isActive = (href: string) => (currentPath === (href.replace(/\/$/, '') || 
       </a>
     ))}
   </div>
+  {thoughts.length > 0 && (
+    <div class="nav-group">
+      <div class="nav-group-header">Thoughts</div>
+      {thoughts.map((thought) => (
+        <a class={`nav-item${isActive(`/thoughts/${thought.id}/`)}`} href={`/thoughts/${thought.id}/`}>{thought.data.title}</a>
+      ))}
+    </div>
+  )}
 </nav>

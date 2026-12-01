@@ -234,3 +234,13 @@
     line-height: 1.8;
     color: var(--text-dim);
 }
+
+/* YouTube videos (YouTube.astro): a local thumbnail with the same play button, swapped for the player on tap */
+.youtube-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--media-radius);
+    overflow: hidden;
+    background: #000;
+}
+.youtube-frame img, .youtube-frame iframe { display: block; width: 100%; height: 100%; object-fit: cover; border: 0; }

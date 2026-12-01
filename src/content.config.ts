@@ -56,4 +56,19 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { projects, blog };
+// Thoughts: opinion pieces, listed under the Thoughts tab on the homepage
+const thoughts = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/thoughts' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      // The card summary on the homepage, and the description in search results and link previews
+      description: z.string(),
+      date: z.coerce.date(),
+      // Homepage card image and link preview
+      cover: image().optional(),
+      visible: z.boolean().default(true),
+    }),
+});
+
+export const collections = { projects, blog, thoughts };
