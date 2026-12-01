@@ -51,4 +51,7 @@
     --text-point: 16px;      /* the heading over a point or step: medium weight, same size as the text under it */
     --leading-point: 1.4;
     --text-small: 13px;      /* tags */
+    /* Headings in JetBrains Mono, kept clearly above the 16px text */
+    --text-h2: 24px;         /* section headings: Timed Entry, What I achieved */
+    --text-h3: 20px;         /* subheadings: Why, What I did, Result */
 }

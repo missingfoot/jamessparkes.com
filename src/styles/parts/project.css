@@ -208,7 +208,7 @@
     padding-top: 0;
     border-top: none;
 }
-.project-case-study h2.as-h3 { font-size: 18px; line-height: 1.4; }
+.project-case-study h2.as-h3 { font-size: var(--text-h3); line-height: 1.4; }
 .project-case-study h3.as-h4 { font-size: 1em; font-weight: bold; line-height: inherit; }
 /* On pages split into sections (h2), subheadings inside a section (Why / What I did / Result)
    sit closer together, and one straight after the section heading sits right under it */
