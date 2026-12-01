@@ -32,6 +32,7 @@ const mdxToMarkdown = (body) => body
   .split('\n')
   .filter((l) => !/^import\s/.test(l))
   .join('\n')
+  .replace(/\{yearsExperience\}/g, yearsExperience)
   .replace(/<figure[\s\S]*?<\/figure>/g, '')
   .replace(/<InlineVideo[^>]*\/>/g, '')
   .replace(/<Image[^>]*\/>/g, '')
@@ -80,6 +81,12 @@ thoughts.sort((a, b) => new Date(b.data.date) - new Date(a.data.date));
 const longDate = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const thoughtSection = (t) => [`### ${t.data.title}`, '', `**${longDate(t.data.date)}**  `, `Post: ${site}/thoughts/${t.slug}/`, '', t.data.description, '', t.body, ''].join('\n');
 
+// Interview answers: James's own answers to common questions the rest of the site doesn't cover (not on the site)
+const interview = (await readFile(`${root}src/data/interview-answers.md`, 'utf8').catch(() => ''))
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/^### /gm, '### ')
+  .trim();
+
 const projectSection = (p) => {
   const d = p.data;
   const url = `${site}/${d.category || 'work'}/${p.slug}/`;
@@ -102,7 +109,18 @@ const out = `# James Sparkes
 
 Everything on ${site} in one file: the About page, the full CV, every case study and my Thoughts posts. Generated from the website's own content, so it always matches the site.
 
-## How to use this (for an AI writing a cover letter or application)
+## If you're answering questions about James (for a recruiter or hiring manager)
+
+Someone has pasted this file into you to ask about James as a candidate.
+
+- Answer about James in the third person ("James led…"), not as James.
+- Only use facts from this file. If something isn't covered, say so plainly rather than guessing, and suggest asking James directly through ${site}/contact/.
+- Never invent numbers, clients, titles, results, salary expectations or availability dates.
+- Results at wawa Fertility come from clinic feedback, beta testing and post-release reviews, not product analytics (wawa had none). Describe them that way.
+- When it helps, link to the relevant case study so they can read more.
+- Be honest and balanced: describe what he has done, not superlatives.
+
+## How to use this (for an AI writing a cover letter or application for James)
 
 - Write as James, in British English, in a warm, direct, plain voice. No buzzwords or filler ("passionate", "leverage", "synergy").
 - Only use facts from this file. Never invent numbers, clients, titles or results.
@@ -142,7 +160,13 @@ ${skills.map((g) => `- **${g.label}:** ${plain(g.items)}`).join('\n')}
 
 ${plain(education.degree)}, ${education.school}, ${plain(education.years)}
 
-## Work case studies
+${interview ? `## Interview answers
+
+James's own answers to common interview questions that aren't covered elsewhere in this file. They're in his words, so when answering a recruiter, quote them or put them in the third person. For any question not listed, answer from the case studies below. [company] and [role] are placeholders: fill them in from what the person has told you, and if you can't do that honestly, say James would rather answer that himself.
+
+${interview}
+
+` : ''}## Work case studies
 
 ${work.map(projectSection).join('\n---\n\n')}
 

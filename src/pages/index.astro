@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BackButton from '../components/BackButton.astro';
 import ContactLinks from '../components/ContactLinks.astro';
+import AskAI from '../components/AskAI.astro';
 import { getCollection } from 'astro:content';
 import { getImage, Image } from 'astro:assets';
 import portraitDark from '../assets/images/james-sparkes-dark.jpg';
@@ -141,6 +142,8 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
     <div class="about-links">
       <ContactLinks />
     </div>
+
+    <AskAI />
 
 
     <div class="timeline-tabs" role="tablist" aria-label="Projects" hidden>
