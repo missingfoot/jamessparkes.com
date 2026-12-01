@@ -10,6 +10,7 @@ import YouTube from '../../components/YouTube.astro';
 import gamePlayPoster from '../../assets/images/game-play-poster.jpg';
 import commuteCabPoster from '../../assets/images/commute-to-work-cab-poster.jpg';
 import bmpIngamePoster from '../../assets/images/bmp-shared-music-ingame-poster.jpg';
+import airshipControlCarPoster from '../../assets/images/airship-concept-control-car-poster.jpg';
 import deadSpaceTalk from '../../assets/images/yt-dead-space-ui.jpg';
 
 I've spent over ten years designing websites, apps and software. I know that world well, and the thing about it is that most problems already have a conventional answer. Someone is here, they want to get there, and there's a well-worn pattern for getting them across. Forms, tables, navigation, onboarding, settings. The patterns get refined, but fundamentally not much has changed in years.
@@ -30,6 +31,8 @@ I began small, with simple 2D games in [LÖVE](https://love2d.org) using [Box2D]
 
 <InlineVideo src="/videos/game-play.mp4" poster={gamePlayPoster} alt="Playing through Magnet Escape, pushing and pulling metal objects with the magnet" caption="Magnet Escape: a first-person escape room built around a magnet that pushes and pulls." />
 
+The whole game is one idea: a magnet that pushes and pulls anything metal, and a room you can only get out of by using it well. It started as a Half-Life-style gravity gun before I settled on the magnet.
+
 It was basic, but it taught me the fundamentals: picking a good engine to build on, then lighting, texturing, modelling, scripting and putting a gameplay loop together. And it was fun.
 
 ## Everything in the world
@@ -38,13 +41,23 @@ Next I wanted to make something I'd always wanted to see. I've always loved dieg
 
 <YouTube id="pXGWJRV1Zoc" title="Crafting Destruction: The Evolution of the Dead Space User Interface" poster={deadSpaceTalk} caption="A GDC talk by Dino Ignacio of Visceral Games, the studio behind Dead Space, on how its interface evolved." />
 
+Dead Space is the one people point to first, and this talk from the studio behind it shows how much work goes into making an interface feel like part of the world.
+
 So when I had the idea to turn my commute into [a small browser game](https://commute-to-work.fly.dev) in [three.js](https://threejs.org), I set one rule: every interaction happens in the world. All the train controls and gameplay are things you physically interact with, [the levers, the buttons, the dashboard in the cab](/personal/commute-to-work/). No overlays.
 
 <InlineVideo src="/videos/commute-to-work-cab.mp4" poster={commuteCabPoster} alt="Taking the driver's seat in Commute to Work and working the cab desk: the power and brake handle, the speed and next-up screens, and the door cameras" caption="Commute to Work: no HUD, everything is on the cab desk." />
 
+In practice that meant a power and brake handle you drag, labelled switches, and screens on the desk built around one question: what do I need to do soon? Even checking tickets means taking a handheld machine off its dock and walking the carriages.
+
 [Train Simulator](https://store.steampowered.com/app/24010/) was a reference, but also a warning. It's a deep sim with a lot of UI layered on top, and it gets confusing fast. [BeamNG.drive](https://store.steampowered.com/app/284160/) was a better influence, with the way you can click buttons and controls on the vehicles themselves.
 
 <InlineVideo src="/videos/bmp-shared-music-ingame.mp4" poster={bmpIngamePoster} alt="In BeamNG, a phone on the car's air vent playing a song from the shared list, then driving along the highway" caption="My Shared Music mod for BeamNG: the music player is a phone on the car's air vent." />
+
+I've since made a few BeamNG mods of my own. In [Shared Music](/personal/bmp-shared-music/), the music player is a phone in the car that everyone picks songs from. The game had no way to click on a screen inside the world, so I worked out where the mouse points in 3D and clicked the page at that spot.
+
+The same rule carried into [Airship Simulator](/personal/airship-concept/). You start standing in the control car, walk up and take the helm in person, and even the help text sits in the readout, so learning the controls never means leaving the ship.
+
+<InlineVideo src="/videos/airship-concept-control-car.mp4" poster={airshipControlCarPoster} alt="Walking around the airship's control car, with windows all round looking out over the valley" caption="Airship Simulator: you fly the ship from its own control car." />
 
 ## Games are software
 
@@ -59,4 +72,5 @@ That's why games. It's where the interaction problems I find most interesting ar
 - [Magnet Escape](/personal/game-development/): the escape room built on Box3D and Godot.
 - [Commute to Work](/personal/commute-to-work/): the co-op train game where everything happens in the world.
 - [Shared Music](/personal/bmp-shared-music/): a BeamNG mod where the music player is a phone in the car.
+- [Airship Simulator](/personal/airship-concept/): a zeppelin you fly from its own control car.
 - [Side projects](/#personal): everything else I've made, newest first.
