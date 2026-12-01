@@ -441,8 +441,6 @@
 .project-case-study > ul:has(> li > strong:first-child) > li > strong:first-child {
     display: block;
     margin-bottom: 0.25rem;
-    font-size: 15px;
-    line-height: 1.45;
     color: var(--text);
 }
 /* An ordered list of steps, inside a point (like Discovery, Scope… in wawa's Owning the whole cycle) or on its own:

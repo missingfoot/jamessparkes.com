@@ -17,7 +17,13 @@
     font-size: 16px;
     line-height: 1.6;
 }
-/* Point headings inside lists keep the mono */
-.project-case-study li > strong:first-child {
-    font-family: 'JetBrains Mono', monospace;
+/* Small headings over a point or step ("Designing with AI from week one", What I achieved, the about page
+   Read more points): Switzer at medium weight. Section and page headings stay in JetBrains Mono. */
+.project-case-study li > strong:first-child,
+.highlight-value,
+.about-strengths dt {
+    font-family: 'Switzer', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.4;
 }
