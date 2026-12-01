@@ -81,17 +81,18 @@ I designed the internal platform staff used to run the buildings, the app reside
 
 - **Part hotel, part landlord** Running a co-living building means arrivals and departures, room allocation, payments, ID checks, maintenance and events.
 - **Tools that fought staff** The old internal tools were incomplete and hard to use, and property, finance and room management were spread across separate systems.
-- **Harder with every building** Every new building meant more staff to train on those tools.
+- **Built for one building** The platform had been made for The Collective's first building, and didn't scale as more opened. Every new building meant more staff to train on tools that didn't fit.
 
 ### What I did
 
-Colab was where staff ran everything about the buildings. As the only designer, I fully redesigned it and designed every feature added to it, as it grew into a property management system designed and built uniquely for co-living: API-driven so it could be extended, and integrated with third-party services.
+Colab was where staff ran everything about the buildings, used every day by the front desk, lettings, finance, and the community and operations teams in every building. As the only designer, I fully redesigned it and designed every feature added to it, as it grew into a property management system designed and built uniquely for co-living: API-driven so it could be extended, and integrated with third-party services.
 
+- **Built for many buildings** I redesigned it around multiple buildings, with a proper hierarchy and user permissions, so each person saw what they needed, sensitive details stayed hidden, and admins had the extra powers to manage it all.
 - **Today at a glance** Arrivals, departures and room moves for each building, with check-in status, so the front desk starts the day knowing what's coming.
-- **Check-in in one place** A member's booking, payments and ID checks together, with documents captured and verified at the desk.
+- **Check-in in one place** A member's booking, payments and ID checks (KYC) together, with documents captured and verified at the desk. It's the part I'm proudest of, and the one staff loved most.
 - **Intelligent room allocation** A timeline of every room's bookings, so lettings can see gaps and allocate stays without spreadsheets.
-- **Occupancy and pricing** Real-time occupancy reporting across buildings, with dynamic room pricing.
-- **Simpler workflows** Complex tasks broken into clear steps, with smart defaults, so new staff could learn them quickly.
+- **Occupancy, pricing and reports** Real-time occupancy reporting across buildings, dynamic room pricing, and new stats and reports.
+- **Fewer clicks, clearer screens** I replaced a lot of confusing design conventions and cut the clicks and steps out of everyday tasks, with smart defaults, so new staff could learn them quickly.
 
 <div class="project-images project-images-inline">
   <div class="project-thumb"><Image src={colabToday} alt="Colab: today's arrivals and departures across buildings, and a member's booking with validation, KYC checks and payments" loading="lazy" /></div>
@@ -100,7 +101,7 @@ Colab was where staff ran everything about the buildings. As the only designer, 
 
 ### Result
 
-New staff got up to speed 40% faster on the new platform, and the same tools scaled as The Collective opened new buildings.
+Colab ran every building, in-house. New staff got up to speed 40% faster on the new platform, and the same tools scaled as The Collective opened new buildings.
 
 ## The resident app
 
@@ -117,8 +118,8 @@ I designed the app with residents, starting with a group of about 20 testers and
 - **Community** A feed, interest groups and messaging to help people meet their neighbours.
 - **Events** Browse events, RSVP and see who's going.
 - **Support** Raise and follow requests with the team, instead of queuing at reception.
-- **Onboarding, step by step** All the tedious tenancy admin, from ID and proof of address to signing the contract and setting up rent, laid out as one checklist in the order it happens, with documents like a passport captured with the phone's camera.
-- **A CMS I built in React** A lightweight tool for the community team to publish events and content in the app. I designed it and built it myself in React, with a developer setting up the environment, when React was still new. Long before AI, this is where I started building in code.
+- **Onboarding, step by step** All the tedious tenancy admin, from ID and proof of address to signing the contract and setting up rent, laid out as one checklist in the order it happens, with documents like a passport captured with the phone's camera. It meant less work for the front desk, and people ready to move in sooner.
+- **A CMS I built in React** A tool for the community team to run the app's content. It started in my second year as an MVP for events and announcements, then grew into perks, polls and more until it could replace the Facebook group entirely. I designed it and built it myself in React, with a developer setting up the environment, when React was still new. Long before AI, this is where I started building in code.
 
 <div class="project-images project-images-inline">
   <div class="project-thumb"><Image src={appOnboarding} alt="The resident app's move-in checklist: uploading ID, proof of address and income, then signing the contract and setting up rent, with a document captured using the camera" loading="lazy" /></div>
@@ -194,7 +195,7 @@ To keep growing, The Collective needed to find and assess new sites quickly, and
 
 ### What I did
 
-- **Acquire** A data-driven land acquisition platform for the team finding new sites to buy and build on. It tracked real estate market activity around the world, from land registries and market data, on a map, integrated with The Collective's own operational and financial data.
+- **Acquire** A data-driven land acquisition platform, built for the acquisitions team finding new sites to buy and build on. It tracked real estate market activity around the world, from land registries and market data, on a map, integrated with The Collective's own operational and financial data.
 - **Scored at a glance** Sites were scored in an easy-to-read way, so the team could filter them and build shortlists quickly.
 - **A workflow for the whole team** Shortlists led into a shared workflow where the team collaborated on each site, a bit like Linear or Jira, but for property: deal flow tracked inside and outside the company, automated workflows and relationship management.
 - **Feasibility before buying** Advanced land-use feasibility modelling, to see what a site could become before committing to it.
@@ -208,7 +209,7 @@ To keep growing, The Collective needed to find and assess new sites quickly, and
 
 ### Result
 
-The acquisitions team could assess sites in one place, and the community and service design teams could see how spaces were used and plan around it.
+Acquire was built and used by the acquisitions team to find and assess sites in one place, and the community and service design teams could see how spaces were used and plan around it.
 
 ## What I took away
 
