@@ -2,7 +2,7 @@
 Interview answers: James's own answers to common interview questions that the rest of the site doesn't cover.
 Not shown on the website. scripts/llms.mjs adds them to public/llms-full.txt as "Interview answers".
 Anything here is public, so keep pay, and anything you wouldn't want a past or current employer to read, out of it.
-Questions the case studies already answer just point there instead of repeating them.
+Where a case study already tells a story, the answer retells it briefly (AIs often read only the start of the long file) and names the case study.
 -->
 
 ### About me
@@ -16,8 +16,18 @@ Answer this one for [company] specifically. The pattern: what draws James is [th
 **What kind of design work energises you most?**
 Complex, operational workflows where the users are experts, like clinicians, lab staff or event organisers. Untangling something messy into something people can actually rely on is what I enjoy most.
 
+**What are you interested in outside work?**
+I like making things and finding out how things work. On the digital side that's film making and video game making, mostly games and game mods where I explore interaction design without a brief (more in my Why games post). On the physical side it's cars, engineering, metalworking and woodworking. I'm also into history, especially technology history: older operating systems, old computers and old video game consoles. I'm also interested in physical product design, service design, architecture and urban planning, which give me a broader perspective on how people use the things around them.
+
+For a fuller answer, draw on the projects where these interests turn into real work, and how each ties back to how James designs:
+- Game making: Space Sim Game, Commute to Work, Physical Body Study, Airship Simulator and Escape Room (Magnet Escape), and the Why games post, where physics, feel and interfaces that live inside the world feed his interaction design.
+- Cars and engineering: his BeamNG mods (JBeam Editor, BeamNG Podracers, Shared Music, BeamTrainer), where he tunes physics and designs controls and expert tools.
+- Older computers and operating systems: Mi Gaming Box (reverse-engineering a laptop's control app for Linux), Desktop Helpers, Travel Mode and the NAS Dashboard, small tools that fix everyday friction on his own machines.
+- Urban planning and architecture: Grand Theft Medway, his real neighbourhood rebuilt from open map data and a house-by-house survey.
+- Physical product design and woodworking: the furniture design at QD Design, his first job.
+
 **What was your role versus the team's?**
-wawa was a flat team, so on my features I was the designer, the front-end developer and the project manager, and I worked directly with the CEO. The wawa case study has the detail of who built what for each project.
+wawa was a small, flat team, so on my features I was the designer and the project manager, working directly with the CEO. I prototyped everything in React, and I built some of it into the production code myself: the clinic onboarding that shipped (the pared-down version), the full redesign of the settings section, a lot of the design system, and a number of smaller features like the navigation redesign and the health information and patient information page redesigns. The rest was built by engineers working alongside me. The wawa case study has the detail for each project.
 
 ### Process and craft
 
@@ -28,7 +38,7 @@ I talk to the people doing the work first. Then I map the current workflow, find
 Adoption, and whether people stop working around the product. At wawa there were no product analytics, so results came from clinic feedback, beta testing and reviews after release.
 
 **How do you handle accessibility?**
-I build it into the design system, with contrast, focus states and semantic HTML in the components, so it's the default rather than an audit at the end. The Breezie case study, an accessible tablet for older and disabled people, shows that work in depth.
+I know the standards, WCAG and the accessibility rules behind it, and I design to them by default. How far past the baseline I go depends on the context and who's using it. At wawa, every text colour in the patient app met the strictest (AAA) contrast level. And Breezie, an accessible tablet for older and disabled people, is the project where accessibility was the whole brief.
 
 ### Collaboration
 
@@ -55,7 +65,7 @@ A few didn't go the way I planned. Design Mode, a Figma-style editor for real co
 React, Next.js and Astro, and older PHP and WordPress work; I built a bespoke CMS for The Collective. I code to prototype and to ship front end, but I'm a designer first.
 
 **How do you use AI tools?**
-Beyond what's in the How I design with AI post: at wawa I also used AI projects as searchable knowledge bases of research and meetings. And I learned where it hurts: once I was producing production code at speed, it squeezed out experimentation. I use AI to go faster on the boring parts, not as a replacement for design thinking.
+Beyond what's in the How I design with AI post: at wawa I also used AI projects as searchable knowledge bases of research and meetings. And I learned where it hurts: once I was producing production code at speed, it squeezed out experimentation. I use AI to get to something real fast, but the design thinking and the judgement stay mine.
 
 ### Domain
 
