@@ -16,6 +16,9 @@ const projects = defineCollection({
       category: z.enum(['work', 'personal']).default('work'),
       // Personal projects only: a small label in the sidebar and homepage listing.
       kind: z.enum(['Game', 'Mod', 'Tool']).optional(),
+      // Personal projects only: the month it was made, e.g. "2026-03", shown as "Mar 2026" on the homepage
+      // card. Keep `order` newest first to match, so the list reads as a log of progress.
+      date: z.string().regex(/^\d{4}-\d{2}$/).optional(),
       // Work projects only: the industry, a small label beside the name in the sidebar, e.g. "Healthtech".
       industry: z.string().optional(),
       // Work projects only: shown above the title on the homepage, e.g. "2022 – 2025".
@@ -53,4 +56,19 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { projects, blog };
+// Thoughts: opinion pieces, listed under the Thoughts tab on the homepage
+const thoughts = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/thoughts' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      // The card summary on the homepage, and the description in search results and link previews
+      description: z.string(),
+      date: z.coerce.date(),
+      // Link preview image (the homepage cards are text only)
+      cover: image().optional(),
+      visible: z.boolean().default(true),
+    }),
+});
+
+export const collections = { projects, blog, thoughts };

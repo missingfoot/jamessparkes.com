@@ -1,0 +1,96 @@
+---
+title: "Why games"
+description: "Why I make games on the side: they're where the most interesting interaction problems are still being worked out, and they're closer to everyday software than they look."
+date: 2026-12-01
+cover: "../../assets/images/commute-to-work-cab-poster.jpg"
+---
+
+import InlineVideo from '../../components/InlineVideo.astro';
+import YouTube from '../../components/YouTube.astro';
+import gamePlayPoster from '../../assets/images/game-play-poster.jpg';
+import texturingPoster from '../../assets/images/texturing-poster.jpg';
+import commuteCabPoster from '../../assets/images/commute-to-work-cab-poster.jpg';
+import bmpIngamePoster from '../../assets/images/bmp-shared-music-ingame-poster.jpg';
+import { Image } from 'astro:assets';
+import rvRemote from '../../assets/images/rv-there-yet-remote.jpg';
+import rvWheel from '../../assets/images/rv-there-yet-wheel.jpg';
+import rvWinch from '../../assets/images/rv-there-yet-winch.jpg';
+import rvManual from '../../assets/images/rv-there-yet-manual.jpg';
+import deadSpaceTalk from '../../assets/images/yt-dead-space-ui.jpg';
+
+I've spent over ten years designing websites, apps and software. I know that world well, and the thing about it is that most problems already have a conventional answer. Someone is here, they want to get there, and there's a well-worn pattern for getting them across. Forms, tables, navigation, onboarding, settings. The patterns get refined, but fundamentally not much has changed in years.
+
+## Where it started
+
+Then I started watching game dev vlogs. Tutorials, devlogs, long-form videos of someone trying to optimise their game or get one system working. They kept running into problems I'd never come across, and solving them in ways I'd never heard of.
+
+I started picking up the principles behind it. How you keep things efficient when there are thousands of objects in a scene. How you manage the complexity of scenes and state. How a gameplay loop is put together so it stays interesting. To me these were really interesting design problems, and far more open than "where does the save button go".
+
+It got me thinking: why isn't there an *x* game that does *x*? I started coming up with concepts of my own, and remembering moments over the years when I'd wished a certain game existed.
+
+## Making things
+
+Once AI got good enough to help me build games, I started straight away.
+
+I began small, with simple 2D games in [LÖVE](https://love2d.org) using [Box2D](https://box2d.org/documentation/) for physics. Then I did a UI project for a friend's [Godot](https://godotengine.org) game, and seeing the engine up close made me realise how nice it is to work in. When [Box3D](https://box2d.org/documentation3d/) came out, the new 3D physics engine from the creator of Box2D, I tried it with Godot. That became [Magnet Escape](/personal/game-development/).
+
+<InlineVideo src="/videos/game-play.mp4" poster={gamePlayPoster} alt="Playing through Magnet Escape, pushing and pulling metal objects with the magnet" caption="Magnet Escape: a first-person escape room built around a magnet that pushes and pulls." />
+
+At the time I didn't have many ideas for a game. I just wanted to make one, so Magnet Escape was mostly me recreating physics and concepts from [Portal](https://store.steampowered.com/app/400/) and [Half-Life](https://store.steampowered.com/app/220/). What I did know was that I wanted real physics. I want all my games to use realistic physics, because that's what keeps me interested in any game at all. If it has good physics, it's fun, and it always hits different.
+
+But physics gives you more problems to solve, because things can be unpredictable: just watch any montage of glitchy game videos. Box3D was something new, a deterministic 3D physics engine. With no random noise added, everything plays out the same way every time, which solves one of the big issues with physics-based gameplay. You can build a complicated physics system and it will keep working as you set it up, unless something messes with it or changes it, just like real life. So you get repeatability and fewer soft locks, but still fun, interesting physics the player can interact with.
+
+My later games, like [Space Sim](/personal/space-sim/) and [Physical Body Study](/personal/physical-body-study/), use Godot with [Jolt](https://github.com/jrouwe/JoltPhysics), a similar physics engine.
+
+It was basic, but it taught me the fundamentals: picking a good engine to build on, then lighting, texturing, modelling, scripting and putting a gameplay loop together. And it was fun.
+
+<InlineVideo src="/videos/texturing.mp4" poster={texturingPoster} alt="Adding materials and textures to Magnet Escape in the Godot editor" caption="Later on: adding materials and textures to Magnet Escape in Godot." />
+
+## Everything in the world
+
+Next I wanted to make something I'd always wanted to see. I've always loved diegetic UI, interfaces that exist inside the game world rather than sitting on top of it. [Dead Space](https://store.steampowered.com/app/17470/) puts your health on Isaac's spine and your ammo count on the gun. [Metro](https://store.steampowered.com/app/286690/) has you checking a wristwatch and a paper map on a clipboard. [Far Cry 2](https://store.steampowered.com/app/19900/) makes you hold up a real map while the world carries on around you. [Alien: Isolation](https://store.steampowered.com/app/214490/)'s motion tracker is a device you have to look down at. [Half-Life: Alyx](https://store.steampowered.com/app/546560/) has you reading ammo off the gun in your hand.
+
+<YouTube id="pXGWJRV1Zoc" title="Crafting Destruction: The Evolution of the Dead Space User Interface" poster={deadSpaceTalk} caption="A GDC talk by Dino Ignacio of Visceral Games, the studio behind Dead Space, on how its interface evolved." />
+
+Dead Space is the one people point to first, and this talk from the studio behind it shows how much work goes into making an interface feel like part of the world.
+
+So when I had the idea to turn my commute into [a small browser game](https://commute-to-work.fly.dev) in [three.js](https://threejs.org), I set one rule: every interaction happens in the world. All the train controls and gameplay are things you physically interact with, [the levers, the buttons, the dashboard in the cab](/personal/commute-to-work/). No overlays.
+
+<InlineVideo src="/videos/commute-to-work-cab.mp4" poster={commuteCabPoster} alt="Taking the driver's seat in Commute to Work and working the cab desk: the power and brake handle, the speed and next-up screens, and the door cameras" caption="Commute to Work: no HUD, everything is on the cab desk." />
+
+In practice that meant a power and brake handle you drag, labelled switches, and screens on the desk built around one question: what do I need to do soon? Even checking tickets means taking a handheld machine off its dock and walking the carriages.
+
+[RV There Yet?](https://store.steampowered.com/app/3949040/RV_There_Yet/) was another inspiration, an indie game I saw as aspirational. It's very diegetic, low poly and pretty simple, but very fun, especially because it's co-op. I think co-op is what sets games apart from any other software. Getting to collaborate on something is really nice, and outside games you only ever see it in [Figma](https://www.figma.com), the defunct [Google Wave](https://en.wikipedia.org/wiki/Google_Wave), and maybe Google Docs to a certain degree.
+
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={rvRemote} alt="RV There Yet?: holding the winch's Remote Commander, with Front and Rear and In and Out buttons, while the RV is pulled up a canyon slope" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={rvWheel} alt="RV There Yet?: fixing a wheel with a hand-held wrench, the wheel nuts sticking out of the hub" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={rvWinch} alt="RV There Yet?: carrying the winch hook from the RV's front winch to attach it somewhere" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={rvManual} alt="RV There Yet?: reading a paper manual in the RV that explains the winch in drawings" loading="lazy" /></div>
+</div>
+<p class="gallery-caption">RV There Yet?: a remote for the winch, a wrench for the wheels, the hook you carry yourself, and a paper manual instead of a tutorial.</p>
+
+[Train Simulator](https://store.steampowered.com/app/24010/) was a reference, but also a warning. It's a deep sim with a lot of UI layered on top, and it gets confusing fast. [BeamNG.drive](https://store.steampowered.com/app/284160/) was a better influence, with the way you can click buttons and controls on the vehicles themselves.
+
+<InlineVideo src="/videos/bmp-shared-music-ingame.mp4" poster={bmpIngamePoster} alt="In BeamNG, a phone on the car's air vent playing a song from the shared list, then driving along the highway" caption="My Shared Music mod for BeamNG: the music player is a phone on the car's air vent." />
+
+I've since made a few BeamNG mods of my own. In [Shared Music](/personal/bmp-shared-music/), the music player is a phone in the car that everyone picks songs from. There's some irony in that: after all this about getting away from flat app screens, I ended up designing a phone app. But it's a phone app that lives inside the car, held on the air vent, so even an everyday phone screen becomes part of the world. The game had no way to click on a screen inside the world, so I worked out where the mouse points in 3D and clicked the page at that spot.
+
+## Games are software
+
+The other thing that pulls me in is that games aren't as far from my day job as they look. In a game the player is always interacting with a computer and manipulating it to get something done. That's what software is. The fundamentals are the same: input, feedback, state, clarity, flow.
+
+The difference is that games get to explore far more interesting ways of doing it. A flat app has a narrow set of patterns it's expected to use. A game can have you pull a lever, read a gauge or check a map in your hand, and when it's done well it feels completely natural.
+
+That's why games. It's where the interaction problems I find most interesting are still being worked out.
+
+<nav class="project-contents post-related" aria-labelledby="related-heading">
+  <h2 id="related-heading" class="highlights-title">In this post</h2>
+  <ol class="project-contents-list">
+    <li><a href="/personal/game-development/">Magnet Escape</a></li>
+    <li><a href="/personal/commute-to-work/">Commute to Work</a></li>
+    <li><a href="/personal/bmp-shared-music/">Shared Music</a></li>
+    <li><a href="/personal/space-sim/">Space Sim</a></li>
+    <li><a href="/personal/physical-body-study/">Physical Body Study</a></li>
+  </ol>
+</nav>

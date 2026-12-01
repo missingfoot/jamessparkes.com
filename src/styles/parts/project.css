@@ -680,6 +680,11 @@
 .project-cta {
     margin-top: 6rem;
 }
+/* With no previous / next links after it (Thoughts posts), it ends the page: leave the same breathing room
+   below as the pager does, plus the pager's own height */
+.project-view > .project-cta:last-child {
+    margin-bottom: 9rem;
+}
 .project-cta-title {
     margin-bottom: 0.75rem;
 }

@@ -15,6 +15,8 @@ A small page of the products, games and people that shaped how I design.
 
 ## Other open items
 
+- **Side project dates:** twelve are placeholders that only fit the list order, each marked `# placeholder` in its file (`grep -l placeholder src/content/projects`). Swap in the real month from the project's files, and keep `order` newest first to match.
+
 - **H4 adhub:** anything more that happened after launch.
 - **Onboarding wording:** reword wawa's onboarding "What I'd do differently" so it doesn't read as not proactive, like the health information one.
 - **wawa engineer:** ask the engineer from wawa whether he's happy to be named and linked in the health information "What I'd do differently", and ideally for a LinkedIn recommendation to use as a second quote.
