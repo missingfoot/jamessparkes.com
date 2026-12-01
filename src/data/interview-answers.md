@@ -16,6 +16,9 @@ Answer this one for [company] specifically. The pattern: what draws James is [th
 **What kind of design work energises you most?**
 Complex, operational workflows where the users are experts, like clinicians, lab staff or event organisers. Untangling something messy into something people can actually rely on is what I enjoy most.
 
+**What are you interested in outside work?**
+I like making things and finding out how things work. On the digital side that's film making and video game making, mostly games and game mods where I explore interaction design without a brief (more in my Why games post). On the physical side it's cars, engineering, metalworking and woodworking. I'm also into history, especially technology history: older operating systems, old computers and old video game consoles. And from my older portfolio: physical product design, service design, architecture and urban planning, which give me a broader perspective on how people use the things around them.
+
 **What was your role versus the team's?**
 wawa was a small, flat team, so on my features I was the designer and the project manager, working directly with the CEO. I prototyped everything in React, and I built some of it into the production code myself: the clinic onboarding that shipped (the pared-down version), the full redesign of the settings section, a lot of the design system, and a number of smaller features like the navigation redesign and the health information and patient information page redesigns. The rest was built by engineers working alongside me. The wawa case study has the detail for each project.
 
