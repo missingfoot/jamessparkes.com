@@ -622,3 +622,24 @@
         row-gap: 0.25rem;
     }
 }
+
+/* After the case study: a short note and the contact links (ProjectLayout), before the pager */
+.project-cta {
+    margin-top: 6rem;
+}
+.project-cta-title {
+    margin-bottom: 0.75rem;
+}
+.project-cta-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-dim);
+}
+.project-cta-text a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-underline-offset: 3px;
+}
+.project-cta-text a:hover { text-decoration-color: currentColor; }
+.project-cta-links { margin-top: 1.25rem; }

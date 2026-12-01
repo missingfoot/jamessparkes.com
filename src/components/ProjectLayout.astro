@@ -2,6 +2,7 @@
 // src/components/ProjectLayout.astro
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BackButton from './BackButton.astro';
+import ContactLinks from './ContactLinks.astro';
 import { Image, getImage } from 'astro:assets';
 import { getCollection } from 'astro:content';
 
@@ -120,6 +121,13 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     <div class="project-case-study" style={stageStyle}>
       <slot />
     </div>
+
+    {/* After the story: an easy next step for anyone it convinced */}
+    <section class="project-cta" aria-labelledby="project-cta-heading">
+      <h2 id="project-cta-heading" class="project-cta-title">Like what you see?</h2>
+      <p class="project-cta-text">I'm open to senior product design roles and contracts in London, hybrid or remote. <a href="/contact/">Get in touch</a>, or find me here:</p>
+      <div class="about-links project-cta-links"><ContactLinks /></div>
+    </section>
 
     {(prev || next) && (
       <nav class="project-pager" aria-label="More projects">
