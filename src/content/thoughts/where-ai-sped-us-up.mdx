@@ -26,6 +26,8 @@ What it gave engineers was a design they could actually use. They could open it,
 
 The other fast part was the design system, built directly in the production front end. The changes were small and front-end only, so review was quick and the risk was low. Smaller features went from one or two days of developer time to about an hour, and the design system got better for it, because designers could fix things themselves.
 
+Every push also ran automated checks: linting against the team's coding rules, and regression tests to catch anything the change had broken. If one failed, it didn't deploy, so I'd fix it and run them again. They took a while, but they caught mistakes before a person ever had to look, which made changes safe as well as fast.
+
 ## Where it wasn't
 
 Things went wrong with whole features built by designers straight into production, with AI, in big pull requests.
