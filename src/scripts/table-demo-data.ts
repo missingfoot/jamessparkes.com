@@ -42,6 +42,7 @@ function referrals(): TableConfig {
     noun: ['referral', 'referrals'],
     title: 'name',
     avatar: 'circle',
+    layout: 'rows',
     rows,
     columns: [
       { key: 'name', label: 'Patient' },
@@ -131,7 +132,9 @@ function games(): TableConfig {
   return {
     noun: ['game', 'games'],
     title: 'title',
-    avatar: 'square',
+    // Each game's vertical cover art from Steam, shrunk and kept on this site (public/images/games)
+    avatar: 'cover',
+    image: (x) => `/images/games/${String(x.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.webp`,
     rows,
     columns: [
       { key: 'title', label: 'Game' },

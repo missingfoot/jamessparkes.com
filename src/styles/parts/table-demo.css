@@ -697,3 +697,12 @@
 /* Things rather than people (like games) get rounded squares instead of circles */
 .dt[data-avatar="square"] .dt-avatar { border-radius: 6px; }
 .dt[data-avatar="square"] .dt-list .dt-avatar { border-radius: 9px; }
+
+/* Cover art (like game covers): small portrait pictures in rows, taller beside a card's three lines */
+.dt img.dt-avatar { display: block; max-width: none; margin: 0; object-fit: cover; background: var(--bg-nav); }   /* not the case studies' image margins */
+.dt[data-avatar="cover"] .dt-avatar { width: 24px; height: 36px; border-radius: 4px; }
+.dt[data-avatar="cover"] .dt-list .dt-avatar { width: 48px; height: 72px; border-radius: 6px; }
+.dt[data-avatar="cover"] .dt-list li { grid-template-areas: "check avatar top more" ".     avatar sub sub" ".     avatar badges badges"; }
+.dt[data-avatar="cover"][data-density="compact"] .dt-list li { grid-template-areas: "check top more" ".     sub sub" ".     badges badges"; }
+.dt[data-density="compact"] img.dt-avatar { display: none; }
+.dt[data-avatar="cover"] .dt-list-badges { margin-left: 0; }
