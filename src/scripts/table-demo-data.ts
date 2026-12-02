@@ -242,6 +242,7 @@ function cars(): TableConfig {
     ],
     filters: [
       { key: 'make', label: 'Make', options: sorted(2) },
+      { key: 'year', label: 'Year', options: sorted(3).reverse() },
       { key: 'fuel', label: 'Fuel', options: ['Petrol', 'Diesel', 'Hybrid', 'Electric'], dots: true },
       { key: 'gearbox', label: 'Gearbox', options: ['Manual', 'Auto'] },
       { key: 'body', label: 'Body', options: sorted(7) },
