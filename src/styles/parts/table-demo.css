@@ -652,3 +652,8 @@
 .dt-menu-search .dt-search-x { position: absolute; right: 8px; top: 50%; transform: translateY(calc(-50% - 1px)); margin: 0; }
 .dt-menu-search input { padding-right: 32px; }
 .dt-list-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Badges are padded pills, so their text sits 8px in from their edge. Pull them back by that much where they start
+   a line, so the text lines up with the header label above (rows) or the practice line above (cards) */
+.dt-table td > .dt-badge:first-child { margin-left: -8px; }
+.dt-list-badges { margin-left: -8px; }
