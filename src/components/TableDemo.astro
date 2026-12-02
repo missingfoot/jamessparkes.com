@@ -447,6 +447,7 @@
         <div class="dt-seg" role="group" aria-label="Layout">
           ${(['rows', 'cards'] as const).map((l) => `<button type="button" data-dt-layout="${l}" aria-pressed="${layoutNow() === l}">${l === 'rows' ? 'Rows' : 'Cards'}</button>`).join('')}
         </div>
+        <button type="button" class="dt-opt" data-dt-freeze-menu><span>Freeze columns</span><span class="dt-opt-note">${state.frozen.length || 'None'}</span>${icon.right}</button>
         <div class="dt-menu-rule"></div>
         <p class="dt-menu-heading">Columns</p>
         <div class="dt-menu-list">${columns.map((c, i) => {
@@ -459,9 +460,7 @@
         <p class="dt-menu-heading">Density</p>
         <div class="dt-seg" role="group" aria-label="Density">
           ${(['comfortable', 'compact'] as const).map((d) => `<button type="button" data-dt-density="${d}" aria-pressed="${state.density === d}">${d === 'comfortable' ? 'Comfortable' : 'Compact'}</button>`).join('')}
-        </div>
-        <div class="dt-menu-rule"></div>
-        <button type="button" class="dt-opt" data-dt-freeze-menu><span>Freeze columns</span><span class="dt-opt-note">${state.frozen.length || 'None'}</span>${icon.right}</button>`;
+        </div>`;
     }
 
     function assignMenu(withBack: boolean) {
