@@ -2,12 +2,21 @@
 // A working table, with made-up data: the one I designed at wawa (and started at FIXR). `data` picks which
 // dataset (scripts/table-demo-data.ts); the engine that fills in this markup is scripts/table-demo.ts.
 // Used in the "Tables, perfected" thoughts post.
+type Data = 'referrals' | 'games' | 'cars';
 interface Props {
-  data: 'referrals' | 'games';
+  /** One dataset, or several to switch between with tabs above the table */
+  data: Data | Data[];
 }
 const { data } = Astro.props;
+const sets = Array.isArray(data) ? data : [data];
+const names: Record<Data, string> = { referrals: 'Referrals', games: 'Games', cars: 'Cars' };
 ---
-<div class="dt" data-table-demo={data}>
+{sets.length > 1 && (
+  <div class="dt-switch" role="group" aria-label="Show this data" data-dt-switch>
+    {sets.map((d, i) => <button type="button" data-dt-set={d} aria-pressed={i === 0 ? 'true' : 'false'}>{names[d]}</button>)}
+  </div>
+)}
+<div class="dt" data-table-demo={sets[0]}>
   <div class="dt-bar">
     <label class="dt-search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
@@ -52,8 +61,24 @@ const { data } = Astro.props;
   import { mountTable } from '../scripts/table-demo';
   import { tables } from '../scripts/table-demo-data';
 
-  document.querySelectorAll<HTMLElement>('[data-table-demo]').forEach((root) => {
-    const make = tables[root.dataset.tableDemo ?? ''];
-    if (make) mountTable(root, make());
+  document.querySelectorAll<HTMLElement>('[data-table-demo]').forEach((first) => {
+    // Kept unfilled, so switching data starts each table from fresh markup
+    const blank = first.cloneNode(true) as HTMLElement;
+    let root = first;
+    let stop = mountTable(root, tables[root.dataset.tableDemo!]());
+
+    // Tabs above the table swap in another dataset
+    const tabs = root.previousElementSibling?.matches('[data-dt-switch]') ? root.previousElementSibling : null;
+    tabs?.addEventListener('click', (e) => {
+      const tab = (e.target as HTMLElement).closest<HTMLElement>('[data-dt-set]');
+      if (!tab || tab.getAttribute('aria-pressed') === 'true') return;
+      tabs.querySelectorAll('[data-dt-set]').forEach((b) => b.setAttribute('aria-pressed', String(b === tab)));
+      stop();
+      const next = blank.cloneNode(true) as HTMLElement;
+      next.dataset.tableDemo = tab.dataset.dtSet;
+      root.replaceWith(next);
+      root = next;
+      stop = mountTable(root, tables[tab.dataset.dtSet!]());
+    });
   });
 </script>

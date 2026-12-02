@@ -46,6 +46,8 @@ export type TableConfig = {
   title: string;
   /** Initials on a circle (people) or a rounded square (things), or a picture like cover art */
   avatar: 'circle' | 'square' | 'cover';
+  /** The letters on an avatar, if not the title's initials */
+  initials?: (r: Row) => string;
   /** The picture for each row, when avatar is 'cover' */
   image?: (r: Row) => string;
   /** How the table starts: rows, cards, or rows when wide and cards when narrow (the default) */
@@ -53,8 +55,8 @@ export type TableConfig = {
   rows: Row[];
   columns: Column[];
   filters: Filter[];
-  /** The date column, filtered with presets or a custom range up to `today` */
-  date: { key: string; label: string; today: number; earliest: number };
+  /** The date column, if there is one, filtered with presets or a custom range up to `today` */
+  date?: { key: string; label: string; today: number; earliest: number };
   /** Badge and dot colours by value: blue, green, yellow, orange, red, purple or grey */
   tone: Record<string, string>;
   /** Sort orders for columns that aren't alphabetical, like urgency */
@@ -63,7 +65,8 @@ export type TableConfig = {
   search: string[];
   sort: { key: string; dir: 1 | -1 };
   views: ViewPreset[];
-  card: { sub: (r: Row) => string; badges: (r: Row) => string[] };
+  /** A card's second line and badges, and what goes top right (the date, unless this says otherwise) */
+  card: { sub: (r: Row) => string; badges: (r: Row) => string[]; corner?: (r: Row) => string };
   actions: Action[];
 };
 
@@ -109,10 +112,13 @@ export const icon = {
 };
 const clearX = `<button type="button" class="dt-search-x" data-dt-search-x aria-label="Clear search">${icon.x}</button>`;
 
-export function mountTable(root: HTMLElement, config: TableConfig) {
+/** Fills in a table and wires it up. Returns a function that stops it listening to the page, for when it's replaced */
+export function mountTable(root: HTMLElement, config: TableConfig): () => void {
+  const stop = new AbortController();
+  const { signal } = stop;
   const { noun, title, columns, filters: filterDefs, tone, actions: actionDefs } = config;
-  const dateKey = config.date.key;
-  const today = config.date.today;
+  const dateKey = config.date?.key ?? '';
+  const today = config.date?.today ?? 0;
   let rows = config.rows;
 
   // Date presets, as [start, end] days, both included
@@ -186,9 +192,11 @@ export function mountTable(root: HTMLElement, config: TableConfig) {
   const avatar = (r: Row) => {
     if (config.image) return `<img class="dt-avatar" src="${esc(config.image(r))}" alt="" loading="lazy" decoding="async" width="48" height="72" />`;
     const name = nameOf(r);
-    const initials = name.replace(/[^\p{L}\p{N} ]/gu, '').split(' ').filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-    const t = avatarTones[[...name].reduce((n, ch) => n + ch.charCodeAt(0), 0) % avatarTones.length];
-    return `<span class="dt-avatar" data-tone="${t}" aria-hidden="true">${esc(initials)}</span>`;
+    const initials = config.initials ? config.initials(r) : name.replace(/[^\p{L}\p{N} ]/gu, '').split(' ').filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+    // Coloured by the letters when they're given (so every car of one make matches), else by the name
+    const key = config.initials ? initials : name;
+    const t = avatarTones[[...key].reduce((n, ch) => n + ch.charCodeAt(0), 0) % avatarTones.length];
+    return `<span class="dt-avatar" data-tone="${t}"${initials.length > 2 ? ' data-long' : ''} aria-hidden="true">${esc(initials)}</span>`;
   };
   const box = (r: Row) => `<input type="checkbox" class="dt-check" data-dt-select="${r.id}" aria-label="Select ${esc(nameOf(r))}"${selected.has(r.id) ? ' checked' : ''} />`;
   const rowButton = (r: Row) => `<button type="button" class="dt-more" data-dt-row="${r.id}" aria-haspopup="true" aria-expanded="false" aria-label="Actions for ${esc(nameOf(r))}">${icon.more}</button>`;
@@ -222,7 +230,7 @@ export function mountTable(root: HTMLElement, config: TableConfig) {
     const dr = dateRange(state.dates);
     const out = rows.filter((r) => {
       if (q && !config.search.map((k) => r[k]).join(' ').toLowerCase().includes(q)) return false;
-      if (dr && ((r[dateKey] as number) < dr[0] || (r[dateKey] as number) > dr[1])) return false;
+      if (dr && dateKey && ((r[dateKey] as number) < dr[0] || (r[dateKey] as number) > dr[1])) return false;
       return filterDefs.every((f) => !state.filters[f.key].length || state.filters[f.key].includes(String(r[f.key])));
     });
     const { key, dir } = state.sort;
@@ -230,7 +238,7 @@ export function mountTable(root: HTMLElement, config: TableConfig) {
     const val = (r: Row) => (rank ? rank[String(r[key])] ?? 99 : r[key]);
     return out.sort((a, b) => {
       const x = val(a), y = val(b);
-      return (x < y ? -1 : x > y ? 1 : 0) * dir || (b[dateKey] as number) - (a[dateKey] as number);
+      return (x < y ? -1 : x > y ? 1 : 0) * dir || (dateKey ? (b[dateKey] as number) - (a[dateKey] as number) : a.id - b.id);
     });
   }
 
@@ -281,7 +289,7 @@ export function mountTable(root: HTMLElement, config: TableConfig) {
       <li${selected.has(r.id) ? ' class="is-selected"' : ''}>
         ${box(r)}
         ${avatar(r)}
-        <div class="dt-list-top"><span class="dt-list-name">${esc(nameOf(r))}</span><span class="dt-list-date">${fmt(r[dateKey] as number)}</span></div>
+        <div class="dt-list-top"><span class="dt-list-name">${esc(nameOf(r))}</span><span class="dt-list-date">${esc(config.card.corner ? config.card.corner(r) : fmt(r[dateKey] as number))}</span></div>
         ${rowButton(r)}
         <div class="dt-list-sub">${esc(config.card.sub(r))}</div>
         <div class="dt-list-badges">${config.card.badges(r).map(badge).join('')}</div>
@@ -297,7 +305,7 @@ export function mountTable(root: HTMLElement, config: TableConfig) {
     const active = filterDefs
       .filter((f) => state.filters[f.key].length)
       .map((f) => ({ key: f.key, label: f.label, value: state.filters[f.key].join(', ') }));
-    if (dateRange(state.dates)) active.push({ key: dateKey, label: config.date.label, value: dateLabel(state.dates) });
+    if (config.date && dateRange(state.dates)) active.push({ key: dateKey, label: config.date.label, value: dateLabel(state.dates) });
     chips.hidden = active.length === 0;
     chips.innerHTML = active.map((f) => `
       <span class="dt-chip">
@@ -402,7 +410,7 @@ export function mountTable(root: HTMLElement, config: TableConfig) {
 
   function filtersRoot(q = '') {
     const term = q.trim().toLowerCase();
-    const cats = [...filterDefs.map((f) => ({ key: f.key, label: f.label, n: state.filters[f.key].length })), { key: dateKey, label: config.date.label, n: dateRange(state.dates) ? 1 : 0 }]
+    const cats = [...filterDefs.map((f) => ({ key: f.key, label: f.label, n: state.filters[f.key].length })), ...(config.date ? [{ key: dateKey, label: config.date.label, n: dateRange(state.dates) ? 1 : 0 }] : [])]
       .filter((c) => !term || c.label.toLowerCase().includes(term));
     const opts = term ? filterDefs.flatMap((f) => f.options.filter((o) => o.toLowerCase().includes(term)).map((o) => ({ f, o }))) : [];
     return `${searchBox('data-dt-filter-search', 'Search filters', q)}
@@ -430,14 +438,15 @@ export function mountTable(root: HTMLElement, config: TableConfig) {
 
   // Date fields have no placeholder of their own (and iPhones show them blank), so an empty one gets a "Pick a date" overlay
   const dateField = (name: string, label: string, value: string) => `<label><span>${label}</span><span class="dt-date-field">
-      <input type="date" name="${name}" min="${iso(config.date.earliest)}" max="${iso(today)}" value="${value}"${value ? '' : ' data-empty'} />
+      <input type="date" name="${name}" min="${iso(config.date!.earliest)}" max="${iso(today)}" value="${value}"${value ? '' : ' data-empty'} />
       <span class="dt-date-ph" aria-hidden="true">Pick a date</span></span></label>`;
 
   function dateSub(fromChip: boolean) {
     const d = state.dates;
     const custom = d.preset === 'custom';
     const dr = dateRange(d);
-    return `${fromChip ? `<p class="dt-menu-heading">${config.date.label}</p>` : back(config.date.label)}
+    const label = config.date!.label;
+    return `${fromChip ? `<p class="dt-menu-heading">${label}</p>` : back(label)}
       <div class="dt-menu-list">
         ${presets.map((p) => {
           const on = d.preset === p.id;
@@ -846,8 +855,8 @@ export function mountTable(root: HTMLElement, config: TableConfig) {
   // Tapping outside closes a menu (or cancels naming a view), but only a tap: a press that moves, like scrolling
   // the page or the table, leaves it open. (On phones, tapping Save doesn't focus it, so this can't use focus.)
   let press: { x: number; y: number; target: Node } | null = null;
-  document.addEventListener('pointerdown', (e) => { press = { x: e.clientX, y: e.clientY, target: e.target as Node }; });
-  document.addEventListener('pointercancel', () => { press = null; });
+  document.addEventListener('pointerdown', (e) => { press = { x: e.clientX, y: e.clientY, target: e.target as Node }; }, { signal });
+  document.addEventListener('pointercancel', () => { press = null; }, { signal });
   document.addEventListener('pointerup', (e) => {
     const p = press;
     press = null;
@@ -855,15 +864,16 @@ export function mountTable(root: HTMLElement, config: TableConfig) {
     const form = root.querySelector('[data-dt-view-form]');
     if (naming !== false && form && !form.contains(p.target)) { naming = false; render(); }
     if (!menu.hidden && !menu.contains(p.target) && !(opener && opener.contains(p.target))) closeMenu();
-  });
+  }, { signal });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (!menu.hidden) { const o = opener; closeMenu(); o?.focus(); }
     else if (naming !== false) { naming = false; render(); }
-  });
+  }, { signal });
   // Scrolling the table keeps an open menu attached to whatever opened it
   scroll.addEventListener('scroll', () => { if (!menu.hidden && opener && scroll.contains(opener)) place(opener); }, { passive: true });
-  window.addEventListener('resize', () => { freezeColumns(visible()); if (!menu.hidden && opener) place(opener); });
+  window.addEventListener('resize', () => { freezeColumns(visible()); if (!menu.hidden && opener) place(opener); }, { signal });
 
   render();
+  return () => stop.abort();
 }
