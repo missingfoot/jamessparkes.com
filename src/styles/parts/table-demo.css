@@ -1,4 +1,4 @@
-/* styles/parts/table-demo.css: the working table in the "The table I keep refining" post (TableDemo.astro).
+/* styles/parts/table-demo.css: the working table in the "Tables, perfected" post (TableDemo.astro).
    A framed box in the site's colours: a bar (search, Filters, View), filter chips, the table and a footer
    (saved views and paging). Under 560px wide it switches to an inbox-style list, like the phone view at FIXR. */
 
