@@ -565,7 +565,10 @@
 @container (max-width: 559px) {
     .dt[data-layout="auto"] .dt-table { display: none; }
     .dt[data-layout="auto"] .dt-list { display: block; }
-    .dt-range { display: none; }
+    /* Two footer rows on a phone: the saved views, then the count and the paging */
+    .dt-foot { flex-direction: column; align-items: stretch; }
+    .dt-pager { margin-left: 0; }
+    .dt-range { margin-right: auto; }
     .dt-view-add { width: 30px; padding: 0; justify-content: center; }
     .dt-view-add-label { display: none; }
     /* Bulk actions stay on one line and scroll sideways if there are more than fit */
