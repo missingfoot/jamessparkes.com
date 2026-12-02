@@ -346,23 +346,39 @@
 /* Cards, for narrow screens */
 .dt-list { display: none; margin: 0; padding: 0; list-style: none; }
 .dt .dt-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
+    /* A grid, so the checkbox and the actions button line up with the name's line, whatever the font does,
+       and the avatar sits beside the name and practice lines */
+    display: grid;
+    grid-template-columns: 16px auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        "check avatar top more"
+        ".     avatar sub sub"
+        ".     .      badges badges";
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 2px;
     margin: 0;
     padding: 12px 6px 12px 12px;
     border-bottom: 1px solid var(--border);
 }
-.dt .dt-list li.is-selected { background: color-mix(in srgb, var(--text) 6%, var(--bg)); }
-.dt-list .dt-check { margin-top: 3px; }
-.dt-list-main { flex: 1; min-width: 0; }
-.dt-list .dt-more { margin-top: -5px; }
+.dt[data-density="compact"] .dt-list li {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    grid-template-areas:
+        "check top more"
+        ".     sub sub"
+        ".     badges badges";
+}
+.dt-list .dt-check { grid-area: check; }
+.dt-list .dt-avatar { grid-area: avatar; }
+.dt-list-top { grid-area: top; }
+.dt-list .dt-more { grid-area: more; }
+.dt-list-sub { grid-area: sub; }
+.dt-list-badges { grid-area: badges; }
 .dt .dt-list li::before { content: none; }
 .dt .dt-list li:last-child { border-bottom: 0; }
-.dt-list-top { display: flex; justify-content: space-between; gap: 12px; }
+.dt-list-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
 .dt-list-name { font-weight: 500; }
 .dt-list-date, .dt-list-sub { font-size: 13px; color: var(--text-dim); }
-.dt-list-sub { margin-top: 2px; }
 .dt-list-badges { display: flex; gap: 6px; margin-top: 8px; }
 .dt[data-density="compact"] .dt-list li { padding-block: 8px; }
 .dt[data-density="compact"] .dt-list-badges { margin-top: 4px; }
