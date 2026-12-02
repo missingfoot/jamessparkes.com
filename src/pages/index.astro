@@ -313,7 +313,7 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
 </script>
 
 <script>
-  import { ease, reducedMotion, scrollBehavior } from '../scripts/ui';
+  import { menuIn, menuOut, reducedMotion, scrollBehavior } from '../scripts/ui';
   // Side projects filter: a round button (styled like the case studies' chapters button) that sits below the
   // tabs and sticks at the top while the list scrolls past (CSS), and opens a menu of All / Games / Mods / Tools.
   const picker = document.querySelector<HTMLElement>('[data-filter-picker]');
@@ -327,10 +327,8 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
     const list = panel.querySelector<HTMLElement>('.timeline')!;
     const items = [...list.querySelectorAll<HTMLElement>('.timeline-item')];
 
-    // Opening unrolls the menu down from the button and fades it in; closing rolls it back up
+    // Opening grows and fades the menu in from under the button; closing shrinks it slightly as it fades
     let growing: Animation | null = null;
-    const shutClip = () => `inset(-60px -60px ${menu.getBoundingClientRect().height}px -60px)`;
-    const openClip = 'inset(-60px -60px -60px -60px)';
     const setOpen = (open: boolean) => {
       if (open === (button.getAttribute('aria-expanded') === 'true')) return;
       growing?.cancel(); growing = null;
@@ -339,11 +337,10 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
       const animate = !reducedMotion() && !picker.hidden && !!menu.animate;
       if (open) {
         menu.hidden = false;
-        if (animate) growing = menu.animate([{ clipPath: shutClip(), opacity: 0 }, { clipPath: openClip, opacity: 1 }], { duration: 320, easing: ease('gentle') });
+        if (animate) growing = menuIn(menu);
       } else if (animate && !menu.hidden) {
-        const anim = menu.animate([{ clipPath: openClip, opacity: 1 }, { clipPath: shutClip(), opacity: 0 }], { duration: 240, easing: ease('exit'), fill: 'forwards' });
+        const anim = menuOut(menu, () => { menu.hidden = true; if (growing === anim) growing = null; });
         growing = anim;
-        anim.onfinish = () => { menu.hidden = true; anim.cancel(); if (growing === anim) growing = null; };
       } else {
         menu.hidden = true;
       }

@@ -89,6 +89,7 @@
     .contents-picker.is-open .contents-picker-icon { opacity: 0; transform: rotate(90deg) scale(0.6); }
     .contents-picker.is-open .contents-picker-close { opacity: 1; transform: none; }
     .contents-picker-menu {
+        transform-origin: top right;   /* grows from under its button (scripts/ui.ts menuIn) */
         position: absolute;
         top: 100%;
         right: 0;

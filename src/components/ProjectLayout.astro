@@ -195,7 +195,7 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
 </script>
 
 <script>
-  import { ease, reducedMotion } from '../scripts/ui';
+  import { ease, menuIn, menuOut, reducedMotion } from '../scripts/ui';
   // Long case studies: a floating menu shows the section you're reading. On wide screens it's a list in the
   // empty space left of the content; otherwise a pill at the top that opens the list.
   const picker = document.querySelector<HTMLElement>('[data-contents-picker]');
@@ -210,12 +210,8 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
     const rail = document.querySelector<HTMLElement>('[data-contents-rail]');
     const railLinks = rail ? [...rail.querySelectorAll<HTMLAnchorElement>('a')] : [];
 
-    // Opening unrolls the list downwards from under the pill and fades it in; closing rolls it back up
+    // Opening grows and fades the list in from under the button; closing shrinks it slightly as it fades
     let growing: Animation | null = null;
-    // The clip reaches 60px past the list's sides and bottom so its shadow unrolls with it (clipping
-    // tight to the box hid the shadow until the end, when it popped in)
-    const pillClip = () => `inset(-60px -60px ${menu.getBoundingClientRect().height}px -60px)`;
-    const openClip = 'inset(-60px -60px -60px -60px)';
     const setOpen = (open: boolean) => {
       const isOpen = button.getAttribute('aria-expanded') === 'true';
       if (open === isOpen) return;
@@ -226,17 +222,10 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
       if (open) {
         menu.hidden = false;
         menu.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView({ block: 'center' });
-        if (animate) {
-          growing = menu.animate(
-            [{ clipPath: pillClip(), opacity: 0 }, { clipPath: openClip, opacity: 1 }],
-            { duration: 320, easing: ease('gentle') });
-        }
+        if (animate) growing = menuIn(menu);
       } else if (animate && !menu.hidden) {
-        const anim = menu.animate(
-          [{ clipPath: openClip, opacity: 1 }, { clipPath: pillClip(), opacity: 0 }],
-          { duration: 240, easing: ease('exit'), fill: 'forwards' });
+        const anim = menuOut(menu, () => { menu.hidden = true; if (growing === anim) growing = null; });
         growing = anim;
-        anim.onfinish = () => { menu.hidden = true; anim.cancel(); if (growing === anim) growing = null; };
       } else {
         menu.hidden = true;
       }

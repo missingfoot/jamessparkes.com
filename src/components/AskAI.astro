@@ -39,7 +39,7 @@ const q = encodeURIComponent(prompt);
 </div>
 
 <script>
-  import { isPhone } from '../scripts/ui';
+  import { isPhone, menuIn, menuOut, reducedMotion } from '../scripts/ui';
 
   document.querySelectorAll<HTMLElement>('.ask-ai').forEach((box) => {
     const toggle = box.querySelector<HTMLButtonElement>('[data-ask-ai-menu]')!;
@@ -49,18 +49,27 @@ const q = encodeURIComponent(prompt);
     const status = box.querySelector<HTMLElement>('[data-ask-ai-status]')!;
     // Opens below the button, or above it when there isn't room below on screen. On phones the floating
     // buttons along the bottom (back, main menu, top) cover about the last 110px, so that counts as no room.
+    let anim: Animation | null = null;
     const setOpen = (open: boolean) => {
+      if (open === (toggle.getAttribute('aria-expanded') === 'true')) return;
+      anim?.cancel(); anim = null;
       toggle.setAttribute('aria-expanded', String(open));
-      menu.hidden = !open;
-      if (!open) return;
+      const animate = !reducedMotion() && !!menu.animate;
+      if (!open) {
+        if (animate && !menu.hidden) { const a = menuOut(menu, () => { menu.hidden = true; if (anim === a) anim = null; }); anim = a; }
+        else menu.hidden = true;
+        return;
+      }
+      menu.hidden = false;
       menu.classList.remove('is-up');
       const reserve = isPhone() ? 110 : 16;
       const below = window.innerHeight - toggle.getBoundingClientRect().bottom - reserve;
       const above = toggle.getBoundingClientRect().top;
       if (menu.offsetHeight + 8 > below && above > below) menu.classList.add('is-up');
+      if (animate) anim = menuIn(menu);
     };
 
-    toggle.addEventListener('click', () => setOpen(menu.hidden));
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
     // pointerdown, not click: iPhone Safari sends no click for a tap on plain text or images
     document.addEventListener('pointerdown', (e) => { if (!box.contains(e.target as Node)) setOpen(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });

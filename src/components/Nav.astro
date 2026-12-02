@@ -69,14 +69,12 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 <script>
   // Phone Links menu: the button top right opens a small list of CV and contact links. It unrolls
   // downwards like the jump list, closes on a second tap, a tap elsewhere, Escape, or picking a link.
-  import { ease as easeLinks, reducedMotion as reducedLinks } from '../scripts/ui';
+  import { menuIn, menuOut, reducedMotion as reducedLinks } from '../scripts/ui';
   const links = document.querySelector<HTMLElement>('[data-nav-links]');
   const linksButton = links?.querySelector<HTMLButtonElement>('button');
   const linksMenu = links?.querySelector<HTMLElement>('.nav-links-menu');
   if (links && linksButton && linksMenu) {
     let anim: Animation | null = null;
-    const shut = () => `inset(-60px -60px ${linksMenu.getBoundingClientRect().height}px -60px)`;
-    const open = 'inset(-60px -60px -60px -60px)';
     const setOpen = (show: boolean) => {
       if ((linksButton.getAttribute('aria-expanded') === 'true') === show) return;
       anim?.cancel(); anim = null;
@@ -85,11 +83,10 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
       const animate = !reducedLinks() && !!linksMenu.animate;
       if (show) {
         linksMenu.hidden = false;
-        if (animate) anim = linksMenu.animate([{ clipPath: shut(), opacity: 0 }, { clipPath: open, opacity: 1 }], { duration: 280, easing: easeLinks('gentle') });
+        if (animate) anim = menuIn(linksMenu);
       } else if (animate && !linksMenu.hidden) {
-        const a = linksMenu.animate([{ clipPath: open, opacity: 1 }, { clipPath: shut(), opacity: 0 }], { duration: 200, easing: easeLinks('exit'), fill: 'forwards' });
+        const a = menuOut(linksMenu, () => { linksMenu.hidden = true; if (anim === a) anim = null; });
         anim = a;
-        a.onfinish = () => { linksMenu.hidden = true; a.cancel(); if (anim === a) anim = null; };
       } else {
         linksMenu.hidden = true;
       }

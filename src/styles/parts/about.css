@@ -383,6 +383,7 @@ html.breaker-playing * {
 }
 .filter-picker.is-filtered .filter-picker-dot { opacity: 1; transform: none; }
 .filter-picker-menu {
+    transform-origin: top right;   /* grows from under its button (scripts/ui.ts menuIn) */
     position: absolute;
     top: 44px;
     right: 0;
@@ -530,6 +531,7 @@ html.breaker-playing * {
 }
 /* The menu (same look as the side projects filter menu) */
 .ask-ai-menu {
+    transform-origin: top right;   /* grows from under its button (scripts/ui.ts menuIn) */
     position: absolute;
     top: calc(100% + 8px);
     right: -8px;
@@ -545,7 +547,7 @@ html.breaker-playing * {
 }
 .ask-ai-menu[hidden] { display: none; }
 /* Not enough room below on screen: open upwards instead (AskAI.astro decides) */
-.ask-ai-menu.is-up { top: auto; bottom: calc(100% + 8px); }
+.ask-ai-menu.is-up { top: auto; bottom: calc(100% + 8px); transform-origin: bottom right; }
 .ask-ai-menu :is(a, button) {
     display: flex;
     align-items: center;
