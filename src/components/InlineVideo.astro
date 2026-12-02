@@ -7,8 +7,11 @@ export interface Props {
   class?: string;
   // Optional caption under the video, styled like image captions
   caption?: string;
+  // The page's first video: its poster goes straight into the HTML, since it's often the main thing on screen.
+  // Every other poster waits until its video nears the screen (script below).
+  eager?: boolean;
 }
-const { src, poster, alt, class: extraClass, caption } = Astro.props;
+const { src, poster, alt, class: extraClass, caption, eager = false } = Astro.props;
 const Wrapper = caption ? 'figure' : 'div';
 const className = extraClass ? `project-inline-video ${extraClass}` : 'project-inline-video';
 const posterSrc = poster.src;
@@ -19,8 +22,10 @@ const posterSrc = poster.src;
   <div class="video-frame">
     {/* No autoplay attribute and preload="none": nothing downloads until the video nears the screen (script below).
         Width, height and aspect-ratio come from the poster (the same size as the video), so the box is the right
-        shape before the video loads. Otherwise Safari sizes it from defaults and it jumps when it starts. */}
-    <video data-autoplay loop muted playsinline preload="none" poster={posterSrc} aria-label={alt} width={poster.width} height={poster.height} style={`aspect-ratio: ${poster.width} / ${poster.height}`}>
+        shape before the video loads. Otherwise Safari sizes it from defaults and it jumps when it starts.
+        The poster itself is set by the script below as the video nears the screen: browsers fetch every poster
+        on page load otherwise, however far down the page, which on video-heavy pages was hundreds of KB. */}
+    <video data-autoplay loop muted playsinline preload="none" poster={eager ? posterSrc : undefined} data-poster={posterSrc} aria-label={alt} width={poster.width} height={poster.height} style={`aspect-ratio: ${poster.width} / ${poster.height}`}>
       <source src={src} type="video/mp4" />
     </video>
     {/* Shown when the video isn't playing on its own (blocked autoplay, data saver, Reduce Motion).
@@ -93,9 +98,21 @@ const posterSrc = poster.src;
     sync(v);
   });
 
+  // Posters: set each one well before its video reaches the screen (it's in data-poster until then)
+  const showPoster = (v: HTMLVideoElement) => { if (v.dataset.poster && !v.poster) v.poster = v.dataset.poster; };
+
   if (!('IntersectionObserver' in window)) {
-    videos.forEach((v) => { v.preload = 'auto'; autoplay(v); });
+    videos.forEach((v) => { showPoster(v); v.preload = 'auto'; autoplay(v); });
   } else {
+    const posters = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        showPoster(target as HTMLVideoElement);
+        posters.unobserve(target);
+      }
+    }, { rootMargin: '1200px 0px' });
+    videos.forEach((v) => posters.observe(v));
+
     const io = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
         const v = target as HTMLVideoElement;
