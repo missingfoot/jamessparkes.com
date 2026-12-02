@@ -380,10 +380,12 @@
 }
 .dt-seg button[aria-pressed="true"] { background: var(--bg); color: var(--text) !important; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
 
-/* Narrow: the inbox-style list replaces the table */
+/* Cards: the inbox-style list replaces the table. Automatic on a narrow table, or picked in the View menu */
+.dt[data-layout="cards"] .dt-table { display: none; }
+.dt[data-layout="cards"] .dt-list { display: block; }
 @container (max-width: 559px) {
-    .dt-table { display: none; }
-    .dt-list { display: block; }
+    .dt[data-layout="auto"] .dt-table { display: none; }
+    .dt[data-layout="auto"] .dt-list { display: block; }
     .dt-range { display: none; }
     .dt-btn { padding: 0 10px; }
 }
