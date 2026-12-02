@@ -14,6 +14,10 @@
     --dt-row: 44px;
     position: relative;
     container-type: inline-size;
+    /* A fixed height: filter chips or the selection bar take room from the rows, so the box never jumps */
+    display: flex;
+    flex-direction: column;
+    height: 600px;
     margin: 2rem 0;
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -152,8 +156,9 @@
 
 /* The table: scrolls sideways inside the box, the first column can stay frozen */
 .dt-scroll {
-    overflow: auto;
-    max-height: 480px;   /* the header sticks while the rows scroll under it */
+    flex: 1;
+    min-height: 0;
+    overflow: auto;   /* the header sticks while the rows scroll under it */
     overscroll-behavior: contain;
     border-top: 1px solid var(--border);
 }
