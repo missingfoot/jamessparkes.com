@@ -85,7 +85,9 @@ type State = {
 const day = 86400000;
 const pageSize = 25;
 const esc = (s: Value) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-const fmt = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+// One formatter, made once: building a new one for every cell is slow
+const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const fmt = (t: number) => dayMonth.format(t);
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
 const parse = (s: string) => (s ? Date.parse(`${s}T00:00:00Z`) : NaN);
 const copy = <T,>(s: T): T => JSON.parse(JSON.stringify(s));
@@ -251,17 +253,19 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
     const ths = [...head.querySelectorAll<HTMLElement>('th')];
     let left = 0;
     const offsets = cols.map((_, i) => { const o = left; left += ths[i]?.offsetWidth ?? 0; return o; });
+    // The rows are freshly drawn each time, so only the frozen cells need touching
     root.querySelectorAll<HTMLTableRowElement>('.dt-table tr').forEach((tr) => {
-      cols.forEach((_, i) => {
+      for (let i = 0; i <= last; i++) {
         const td = tr.children[i] as HTMLElement | undefined;
-        if (!td) return;
-        const on = i <= last;
-        td.classList.toggle('is-frozen', on);
-        td.classList.toggle('is-frozen-last', on && i === last);
-        td.style.left = on ? `${offsets[i]}px` : '';
-      });
+        if (!td) continue;
+        td.classList.add('is-frozen');
+        if (i === last) td.classList.add('is-frozen-last');
+        td.style.left = `${offsets[i]}px`;
+      }
     });
   }
+
+  let shownLayout = '';
 
   function render() {
     const all = results();
@@ -284,8 +288,10 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
     const selAll = head.querySelector<HTMLInputElement>('[data-dt-select-all]');
     if (selAll) selAll.indeterminate = onPage > 0 && onPage < shown.length;
 
-    body.innerHTML = shown.map((r) => `<tr${selected.has(r.id) ? ' class="is-selected"' : ''}>${cols.map((c) => `<td>${cell(r, c)}</td>`).join('')}<td class="dt-actions">${rowButton(r)}</td></tr>`).join('');
-    list.innerHTML = shown.map((r) => `
+    // Only the layout on show is drawn: rows or cards, not both
+    shownLayout = layoutNow();
+    body.innerHTML = shownLayout === 'cards' ? '' : shown.map((r) => `<tr${selected.has(r.id) ? ' class="is-selected"' : ''}>${cols.map((c) => `<td>${cell(r, c)}</td>`).join('')}<td class="dt-actions">${rowButton(r)}</td></tr>`).join('');
+    list.innerHTML = shownLayout === 'rows' ? '' : shown.map((r) => `
       <li${selected.has(r.id) ? ' class="is-selected"' : ''}>
         ${box(r)}
         ${avatar(r)}
@@ -336,7 +342,7 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
         : !dirty ? ''
         : `<button type="button" class="dt-view-add" data-dt-add-view aria-label="Add view">${icon.plus}<span class="dt-view-add-label">Add view</span></button>`);
     if (naming !== false) { const n = viewsEl.querySelector<HTMLInputElement>('[data-dt-view-name]')!; n.focus(); n.select(); }
-    freezeColumns(cols);
+    if (shownLayout === 'rows') freezeColumns(cols);
   }
 
   // A short message at the bottom of the table
@@ -878,7 +884,12 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
   }, { signal });
   // Scrolling the table keeps an open menu attached to whatever opened it
   scroll.addEventListener('scroll', () => { if (!menu.hidden && opener && scroll.contains(opener)) place(opener); }, { passive: true });
-  window.addEventListener('resize', () => { freezeColumns(visible()); if (!menu.hidden && opener) place(opener); }, { signal });
+  window.addEventListener('resize', () => {
+    // Crossing the narrow width switches an automatic layout between rows and cards
+    if (layoutNow() !== shownLayout) render();
+    else if (shownLayout === 'rows') freezeColumns(visible());
+    if (!menu.hidden && opener) place(opener);
+  }, { signal });
 
   render();
   return () => stop.abort();

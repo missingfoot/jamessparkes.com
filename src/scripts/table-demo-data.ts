@@ -5,6 +5,9 @@ import type { Row, TableConfig } from './table-demo';
 import { lots } from './table-demo-cars';
 
 const day = 86400000;
+// Formatters made once and reused: building one per cell is slow
+const pounds = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
+const monthYear = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const today = Date.UTC(2026, 11, 2);
 
 // A small seeded random number generator, so the made-up data is the same on every load
@@ -233,11 +236,11 @@ function cars(): TableConfig {
       { key: 'miles', label: 'Mileage', empty: unknown, format: (v) => `${Math.round(Number(v) / 1000)}k` },
       { key: 'fuel', label: 'Fuel', type: 'badge' },
       { key: 'sale', label: 'Sale', type: 'badge' },
-      { key: 'price', label: 'Buy now', empty: 0, format: (v) => `£${Number(v).toLocaleString('en-GB')}` },
+      { key: 'price', label: 'Buy now', empty: 0, format: (v) => pounds.format(Number(v)) },
       { key: 'gearbox', label: 'Gearbox' },
       { key: 'body', label: 'Body' },
       { key: 'colour', label: 'Colour' },
-      { key: 'mot', label: 'MOT until', format: (v) => (v ? new Date(Number(v)).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : 'Expired') },
+      { key: 'mot', label: 'MOT until', format: (v) => (v ? monthYear.format(Number(v)) : 'Expired') },
       { key: 'watch', label: 'Watching', type: 'badge', empty: '' },
     ],
     filters: [
@@ -259,7 +262,7 @@ function cars(): TableConfig {
       { name: 'Lowest miles', sort: { key: 'miles', dir: 1 } },
     ],
     card: {
-      sub: (x) => [x.year, x.miles !== unknown ? `${Math.round(Number(x.miles) / 1000)}k miles` : '', x.gearbox, x.price ? `Buy now £${Number(x.price).toLocaleString('en-GB')}` : ''].filter(Boolean).join(' · '),
+      sub: (x) => [x.year, x.miles !== unknown ? `${Math.round(Number(x.miles) / 1000)}k miles` : '', x.gearbox, x.price ? `Buy now ${pounds.format(Number(x.price))}` : ''].filter(Boolean).join(' · '),
       badges: (x) => [String(x.fuel), String(x.sale), ...(x.watch ? ['Watching'] : [])],
       corner: (x) => `Lot ${x.lot}`,
     },
