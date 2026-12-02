@@ -522,14 +522,12 @@ html.breaker-playing * {
     align-items: center;
     gap: 6px;
     height: 40px;
-    padding: 0 12px 0 16px;
+    padding: 0 16px;
     border-radius: 10px;
     background: var(--active-bg);
     color: var(--active-text);
     font-size: 14px;
 }
-.ask-ai-ask svg { transition: transform 0.2s var(--ease-snappy); }
-.ask-ai-ask[aria-expanded="true"] svg { transform: rotate(180deg); }
 /* The menu (same look as the side projects filter menu) */
 .ask-ai-menu {
     position: absolute;
