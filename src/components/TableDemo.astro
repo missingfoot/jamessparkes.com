@@ -737,10 +737,16 @@
       items[next]?.focus();
     });
 
-    document.addEventListener('pointerdown', (e) => {
-      const t = e.target as Node;
-      // Naming a new view: tapping anywhere outside the name box and Save cancels it
-      // (on phones, tapping Save doesn't focus it, so this can't wait for the input to lose focus)
+    // Tapping outside closes a menu (or cancels naming a view), but only a tap: a press that moves, like scrolling
+    // the page or the table, leaves it open. (On phones, tapping Save doesn't focus it, so this can't use focus.)
+    let press: { x: number; y: number; target: Node } | null = null;
+    document.addEventListener('pointerdown', (e) => { press = { x: e.clientX, y: e.clientY, target: e.target as Node }; });
+    document.addEventListener('pointercancel', () => { press = null; });
+    document.addEventListener('pointerup', (e) => {
+      const p = press;
+      press = null;
+      if (!p || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) return;
+      const t = p.target;
       const form = root.querySelector('[data-dt-view-form]');
       if (naming && form && !form.contains(t)) { naming = false; render(); }
       if (!menu.hidden && !menu.contains(t) && !(opener && opener.contains(t))) closeMenu();
@@ -750,7 +756,8 @@
       if (!menu.hidden) { const o = opener; closeMenu(); o?.focus(); }
       else if (naming) { naming = false; render(); }
     });
-    scroll.addEventListener('scroll', () => { if (!menu.hidden && opener && scroll.contains(opener)) closeMenu(); }, { passive: true });
+    // Scrolling the table keeps an open menu attached to whatever opened it
+    scroll.addEventListener('scroll', () => { if (!menu.hidden && opener && scroll.contains(opener)) place(opener); }, { passive: true });
     window.addEventListener('resize', () => { freezeColumns(visible()); if (!menu.hidden && opener) place(opener); });
 
     render();
