@@ -368,10 +368,12 @@
 }
 .dt-menu .dt-menu-none { margin: 0; padding: 8px; color: var(--text-dim); }
 .dt-menu-rule { height: 1px; margin: 4px 0; background: var(--border); }
-.dt-seg { display: flex; gap: 2px; margin: 2px 4px 4px; padding: 2px; border-radius: 8px; background: var(--bg-nav); }
+.dt-seg { display: flex; gap: 2px; margin: 2px 4px 4px; padding: 3px; border-radius: 8px; background: var(--bg-nav); }
 .dt-seg button {
     flex: 1;
-    height: 28px;
+    height: 30px;
+    padding: 0 12px;
+    text-align: center;
     border: 0;
     border-radius: 6px;
     background: none;
