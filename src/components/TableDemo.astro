@@ -280,11 +280,12 @@
         <button type="button" class="dt-bulk-btn" data-dt-bulk-export>${icon.export}Export</button>
         <button type="button" class="dt-bulk-clear" data-dt-deselect>Clear</button>` : '';
 
-      // Saved views
+      // Saved views: Add view only appears once the table differs from the current view, since there's nothing new to save until then
       const dirty = JSON.stringify(state) !== JSON.stringify(views[activeView]?.state);
       viewsEl.innerHTML = views.map((v, i) => `<button type="button" class="dt-view${i === activeView ? ' is-active' : ''}" data-dt-view="${i}" aria-pressed="${i === activeView}">${esc(v.name)}${i === activeView && dirty ? '<span class="dt-view-dot" title="Changed"></span>' : ''}</button>`).join('') +
         (naming
           ? '<form class="dt-view-form" data-dt-view-form><input type="text" maxlength="24" placeholder="View name" aria-label="View name" data-dt-view-name /><button type="submit">Save</button></form>'
+          : !dirty ? ''
           : `<button type="button" class="dt-view-add" data-dt-add-view aria-label="Add view">${icon.plus}<span class="dt-view-add-label">Add view</span></button>`);
       if (naming) viewsEl.querySelector<HTMLInputElement>('[data-dt-view-name]')!.focus();
     }
