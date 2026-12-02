@@ -59,7 +59,7 @@
     sort: { key: keyof Row; dir: 1 | -1 };
     hidden: string[];
     density: 'comfortable' | 'compact';
-    freeze: string;   // the last frozen column: it and every column before it stay put when scrolling sideways ('' for none)
+    frozen: string[];   // frozen columns move to the front, in the order they were frozen, and stay put when scrolling sideways
     layout: 'auto' | 'rows' | 'cards';
   };
 
@@ -127,7 +127,7 @@
     sort: { key: 'received', dir: -1 },
     hidden: [],
     density: 'comfortable',
-    freeze: 'name',
+    frozen: ['name'],
     layout: 'auto',
   });
   const copy = (s: State): State => JSON.parse(JSON.stringify(s));
@@ -177,7 +177,12 @@
     let activeView = 0;
     let naming = false;
 
-    const visible = () => columns.filter((c) => !state.hidden.includes(c.key));
+    // Shown columns, frozen ones first
+    const visible = () => {
+      const shown = columns.filter((c) => !state.hidden.includes(c.key));
+      const frozen = state.frozen.map((k) => shown.find((c) => c.key === k)).filter((c): c is (typeof columns)[number] => !!c);
+      return [...frozen, ...shown.filter((c) => !state.frozen.includes(c.key))];
+    };
     const badge = (v: string) => `<span class="dt-badge" data-tone="${tone[v] ?? 'grey'}">${esc(v)}</span>`;
     // Avatars: initials on a soft colour picked from the name, so the same person always gets the same colour
     const avatarTones = ['blue', 'green', 'yellow', 'orange', 'purple'];
@@ -232,7 +237,7 @@
 
     // Frozen columns: each one sticks at the combined width of the frozen columns before it
     function freezeColumns(cols: typeof columns) {
-      const last = cols.findIndex((c) => c.key === state.freeze);
+      const last = cols.filter((c) => state.frozen.includes(c.key)).length - 1;
       const ths = [...head.querySelectorAll<HTMLElement>('th')];
       let left = 0;
       const offsets = cols.map((_, i) => { const o = left; left += ths[i]?.offsetWidth ?? 0; return o; });
@@ -263,7 +268,7 @@
       const onPage = shown.filter((r) => selected.has(r.id)).length;
       head.innerHTML = `<tr>${cols.map((c, i) => {
         const on = state.sort.key === c.key;
-        const all = i === 0 ? `<input type="checkbox" class="dt-check" data-dt-select-all aria-label="Select all on this page"${onPage && onPage === shown.length ? ' checked' : ''} />` : '';
+        const all = c.key === 'name' ? `<input type="checkbox" class="dt-check" data-dt-select-all aria-label="Select all on this page"${onPage && onPage === shown.length ? ' checked' : ''} />` : '';
         return `<th scope="col" aria-sort="${on ? (state.sort.dir === 1 ? 'ascending' : 'descending') : 'none'}"><span class="dt-name">${all}<button type="button" data-dt-sort="${c.key}">${c.label}${on ? (state.sort.dir === 1 ? icon.up : icon.down) : ''}</button></span></th>`;
       }).join('')}<th class="dt-actions"><span class="visually-hidden">Actions</span></th></tr>`;
       const selAll = head.querySelector<HTMLInputElement>('[data-dt-select-all]');
@@ -449,7 +454,7 @@
           ${(['comfortable', 'compact'] as const).map((d) => `<button type="button" data-dt-density="${d}" aria-pressed="${state.density === d}">${d === 'comfortable' ? 'Comfortable' : 'Compact'}</button>`).join('')}
         </div>
         <div class="dt-menu-rule"></div>
-        <button type="button" class="dt-opt" data-dt-freeze-menu><span>Freeze columns</span><span class="dt-opt-note">${state.freeze ? `Up to ${esc(columns.find((c) => c.key === state.freeze)?.label ?? '')}` : 'None'}</span>${icon.right}</button>`;
+        <button type="button" class="dt-opt" data-dt-freeze-menu><span>Freeze columns</span><span class="dt-opt-note">${state.frozen.length || 'None'}</span>${icon.right}</button>`;
     }
 
     function assignMenu(withBack: boolean) {
@@ -457,13 +462,12 @@
         <div class="dt-menu-list">${assignees.map((a) => `<button type="button" class="dt-opt" data-dt-assign="${esc(a)}"><span>${esc(a)}</span></button>`).join('')}</div>`;
     }
 
-    // Freeze columns: pick the last column to keep in place; everything before it stays too
+    // Freeze columns: tick any column and it moves to the front and stays put
     function freezeMenu() {
-      const opts = [{ key: '', label: 'None' }, ...visible().slice(0, 4).map((c, i) => ({ key: c.key as string, label: i === 0 ? c.label : `Up to ${c.label}` }))];
       return `${back('Freeze columns')}
-        <div class="dt-menu-list">${opts.map((o) => {
-          const on = state.freeze === o.key;
-          return `<button type="button" class="dt-opt${on ? ' is-on' : ''}" data-dt-freeze="${o.key}" aria-pressed="${on}"><span>${o.label}</span>${on ? icon.check : ''}</button>`;
+        <div class="dt-menu-list">${columns.filter((c) => !state.hidden.includes(c.key)).map((c) => {
+          const on = state.frozen.includes(c.key);
+          return `<button type="button" class="dt-opt${on ? ' is-on' : ''}" data-dt-freeze="${c.key}" aria-pressed="${on}"><span>${c.label}</span>${on ? icon.check : ''}</button>`;
         }).join('')}</div>`;
     }
 
@@ -595,7 +599,8 @@
         current = { kind: 'freeze' };
         draw();
       } else if ((el = hit('[data-dt-freeze]'))) {
-        change(() => { state.freeze = el!.dataset.dtFreeze!; });
+        const key = el.dataset.dtFreeze!;
+        change(() => { state.frozen = state.frozen.includes(key) ? state.frozen.filter((k) => k !== key) : [...state.frozen, key]; });
       } else if ((el = hit('[data-dt-page]'))) {
         page += el.dataset.dtPage === 'next' ? 1 : -1;
         render();
