@@ -550,11 +550,20 @@
     border-radius: 8px;
     background: var(--bg);
     font: inherit;
-    font-size: 13px;
+    font-size: 14px;
+    line-height: 34px;
     color: var(--text);
     color-scheme: light;
 }
 [data-theme="dark"] .dt-dates input { color-scheme: dark; }
+/* iOS draws the date in its own inner box: centred, at its own size and sitting high. Line it up like the other fields */
+.dt-dates input::-webkit-date-and-time-value {
+    margin: 0;
+    text-align: left;
+    font-size: 14px;
+    line-height: 34px;
+}
+.dt-dates input::-webkit-datetime-edit { padding: 0; line-height: 34px; }
 .dt-dates button {
     grid-column: 1 / -1;
     text-align: center;
