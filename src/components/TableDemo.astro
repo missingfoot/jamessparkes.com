@@ -39,7 +39,7 @@
     <div class="dt-pager">
       <span class="dt-range" data-dt-range></span>
       <button type="button" class="dt-page" data-dt-page="prev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
-      <span class="dt-page-label" data-dt-page-label></span>
+      <button type="button" class="dt-page-label" data-dt-page-label aria-haspopup="true" aria-expanded="false"></button>
       <button type="button" class="dt-page" data-dt-page="next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
     </div>
   </div>
@@ -165,6 +165,7 @@
     const empty = $('[data-dt-empty]');
     const range = $('[data-dt-range]');
     const pageLabel = $('[data-dt-page-label]');
+    let pageCount = 1;
     const viewsEl = $('[data-dt-views]');
     const toast = $('[data-dt-toast]');
     const menu = $('[data-dt-menu]');
@@ -290,6 +291,7 @@
       empty.hidden = all.length > 0;
       range.textContent = all.length ? `${page * pageSize + 1}–${page * pageSize + shown.length} of ${all.length}` : '0 results';
       pageLabel.textContent = `Page ${page + 1} of ${pages}`;
+      pageCount = pages;
       $<HTMLButtonElement>('[data-dt-page="prev"]').disabled = page === 0;
       $<HTMLButtonElement>('[data-dt-page="next"]').disabled = page >= pages - 1;
 
@@ -356,11 +358,13 @@
     function place(anchor: HTMLElement) {
       const r = anchor.getBoundingClientRect();
       const b = root.getBoundingClientRect();
-      menu.style.top = `${r.bottom - b.top + 6}px`;
+      // Menus in the footer open upwards, into the table
+      const up = !!anchor.closest('.dt-foot');
+      menu.style.top = up ? `${r.top - b.top - menu.offsetHeight - 6}px` : `${r.bottom - b.top + 6}px`;
       const alignRight = anchor.matches('.dt-more, .dt-btn-export');
       const left = alignRight ? r.right - b.left - menu.offsetWidth : r.left - b.left;
       menu.style.left = `${Math.max(8, Math.min(left, b.width - menu.offsetWidth - 8))}px`;
-      menu.style.transformOrigin = alignRight ? 'top right' : 'top left';
+      menu.style.transformOrigin = `${up ? 'bottom' : 'top'} ${alignRight ? 'right' : 'left'}`;
     }
 
     function openMenu(anchor: HTMLElement) {
@@ -479,6 +483,12 @@
         }).join('')}</div>`;
     }
 
+    // Pages: jump straight to any page
+    function pagesMenu() {
+      return `<p class="dt-menu-heading">Go to page</p>
+        <div class="dt-menu-list">${Array.from({ length: pageCount }, (_, i) => `<button type="button" class="dt-opt${i === page ? ' is-on' : ''}" data-dt-goto="${i}" aria-current="${i === page}"><span>Page ${i + 1}</span>${i === page ? icon.check : ''}</button>`).join('')}</div>`;
+    }
+
     // Export: everything, what the current filters show, or just the selected rows
     function exportMenu() {
       const inView = results().length;
@@ -509,7 +519,8 @@
       | { kind: 'row'; id: number }
       | { kind: 'assign'; ids: number[]; back?: number }
       | { kind: 'export' }
-      | { kind: 'freeze' };
+      | { kind: 'freeze' }
+      | { kind: 'pages' };
     let current: Menu | null = null;
 
     function draw() {
@@ -523,6 +534,7 @@
         : c.kind === 'row' ? rowMenu(c.id)
         : c.kind === 'export' ? exportMenu()
         : c.kind === 'freeze' ? freezeMenu()
+        : c.kind === 'pages' ? pagesMenu()
         : assignMenu(c.back !== undefined);
       if (opener) place(opener);
     }
@@ -628,6 +640,13 @@
       } else if ((el = hit('[data-dt-freeze]'))) {
         const key = el.dataset.dtFreeze!;
         change(() => { state.frozen = state.frozen.includes(key) ? state.frozen.filter((k) => k !== key) : [...state.frozen, key]; });
+      } else if ((el = hit('[data-dt-page-label]'))) {
+        show(el, { kind: 'pages' }, keyboard);
+      } else if ((el = hit('[data-dt-goto]'))) {
+        page = Number(el.dataset.dtGoto);
+        closeMenu();
+        render();
+        scroll.scrollTop = 0;
       } else if ((el = hit('[data-dt-page]'))) {
         page += el.dataset.dtPage === 'next' ? 1 : -1;
         render();

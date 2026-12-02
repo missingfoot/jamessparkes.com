@@ -455,7 +455,17 @@
 }
 .dt-page:hover:not(:disabled) { background: var(--bg-nav); }
 .dt-page:disabled { opacity: 0.4; cursor: default; }
-.dt-page-label { padding: 0 6px; }
+.dt-page-label {
+    height: 30px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font-size: 13px;
+    color: var(--text-dim) !important;
+    cursor: pointer;
+}
+.dt-page-label:hover, .dt-page-label[aria-expanded="true"] { background: var(--bg-nav); color: var(--text) !important; }
 
 /* The menu: Filters (with nested values), a chip's values, or View */
 .dt-menu {
