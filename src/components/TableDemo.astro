@@ -150,6 +150,9 @@
     done: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>',
     archive: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="4" rx="1"/><path d="M6 9v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9M10 13h4"/></svg>',
     export: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg>',
+    undo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+    pencil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/></svg>',
   };
 
   const clearX = `<button type="button" class="dt-search-x" data-dt-search-x aria-label="Clear search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>`;
@@ -179,7 +182,7 @@
       { name: 'Urgent', state: { ...fresh(), filters: { status: [], urgency: ['Critical', 'High'], practice: [], assigned: [] } } },
     ];
     let activeView = 0;
-    let naming = false;
+    let naming: false | 'new' | number = false;   // naming a new view, or renaming the view at this index
 
     // Shown columns, frozen ones first
     const visible = () => {
@@ -325,12 +328,14 @@
 
       // Saved views: Add view only appears once the table differs from the current view, since there's nothing new to save until then
       const dirty = JSON.stringify(state) !== JSON.stringify(views[activeView]?.state);
-      viewsEl.innerHTML = views.map((v, i) => `<button type="button" class="dt-view${i === activeView ? ' is-active' : ''}" data-dt-view="${i}" aria-pressed="${i === activeView}">${esc(v.name)}${i === activeView && dirty ? '<span class="dt-view-dot" title="Changed"></span>' : ''}</button>`).join('') +
-        (naming
-          ? '<form class="dt-view-form" data-dt-view-form><input type="text" maxlength="24" placeholder="View name" aria-label="View name" data-dt-view-name /><button type="submit">Save</button></form>'
+      const nameForm = (value = '') => `<form class="dt-view-form" data-dt-view-form><input type="text" maxlength="24" placeholder="View name" aria-label="View name" data-dt-view-name value="${esc(value)}" /><button type="submit">Save</button></form>`;
+      viewsEl.innerHTML = views.map((v, i) => naming === i ? nameForm(v.name)
+        : `<button type="button" class="dt-view${i === activeView ? ' is-active' : ''}" data-dt-view="${i}" aria-pressed="${i === activeView}"${i === activeView ? ' aria-haspopup="true" aria-expanded="false"' : ''}>${esc(v.name)}${i === activeView && dirty ? '<span class="dt-view-dot" title="Changed"></span>' : ''}</button>`).join('') +
+        (naming === 'new'
+          ? nameForm()
           : !dirty ? ''
           : `<button type="button" class="dt-view-add" data-dt-add-view aria-label="Add view">${icon.plus}<span class="dt-view-add-label">Add view</span></button>`);
-      if (naming) viewsEl.querySelector<HTMLInputElement>('[data-dt-view-name]')!.focus();
+      if (naming !== false) { const n = viewsEl.querySelector<HTMLInputElement>('[data-dt-view-name]')!; n.focus(); n.select(); }
       freezeColumns(cols);
     }
 
@@ -493,6 +498,20 @@
         }).join('')}</div>`;
     }
 
+    // The menu for the view you're on. All is the default, so it can't be renamed, deleted or overwritten,
+    // only reset; it has no menu at all until something's changed
+    function viewOptions() {
+      const dirty = JSON.stringify(state) !== JSON.stringify(views[activeView].state);
+      const fixed = activeView === 0;
+      const items = [
+        dirty && !fixed ? `<button type="button" class="dt-opt" data-dt-view-save>${icon.check}<span>Save changes</span></button>` : '',
+        dirty ? `<button type="button" class="dt-opt" data-dt-view-discard>${icon.undo}<span>Discard changes</span></button>` : '',
+        !fixed ? `<button type="button" class="dt-opt" data-dt-view-rename>${icon.pencil}<span>Rename</span></button>` : '',
+        !fixed ? `<div class="dt-menu-rule"></div><button type="button" class="dt-opt" data-dt-view-delete>${icon.trash}<span>Delete view</span></button>` : '',
+      ].join('');
+      return items ? `<p class="dt-menu-heading">${esc(views[activeView].name)}</p>${items}` : '';
+    }
+
     // Pages: jump straight to any page
     function pagesMenu() {
       return `<p class="dt-menu-heading">Go to page</p>
@@ -530,7 +549,8 @@
       | { kind: 'assign'; ids: number[]; back?: number }
       | { kind: 'export' }
       | { kind: 'freeze' }
-      | { kind: 'pages' };
+      | { kind: 'pages' }
+      | { kind: 'viewopts' };
     let current: Menu | null = null;
 
     function draw() {
@@ -545,6 +565,7 @@
         : c.kind === 'export' ? exportMenu()
         : c.kind === 'freeze' ? freezeMenu()
         : c.kind === 'pages' ? pagesMenu()
+        : c.kind === 'viewopts' ? viewOptions()
         : assignMenu(c.back !== undefined);
       if (opener) place(opener);
     }
@@ -710,6 +731,33 @@
       } else if (hit('[data-dt-deselect]')) {
         selected.clear();
         render();
+      } else if ((el = hit('[data-dt-view]')) && Number(el.dataset.dtView) === activeView) {
+        // The view you're on: a menu to save or discard changes, rename or delete it
+        if (viewOptions()) show(el, { kind: 'viewopts' }, keyboard);
+      } else if (hit('[data-dt-view-save]')) {
+        views[activeView].state = copy(state);
+        say(`${views[activeView].name} saved`);
+        closeMenu();
+        render();
+      } else if (hit('[data-dt-view-discard]')) {
+        state = copy(views[activeView].state);
+        search.value = state.q;
+        page = 0;
+        closeMenu();
+        render();
+      } else if (hit('[data-dt-view-rename]')) {
+        closeMenu();
+        naming = activeView;
+        render();
+      } else if (hit('[data-dt-view-delete]')) {
+        const gone = views.splice(activeView, 1)[0];
+        activeView = 0;
+        state = copy(views[0].state);
+        search.value = state.q;
+        page = 0;
+        say(`${gone.name} deleted`);
+        closeMenu();
+        render();
       } else if ((el = hit('[data-dt-view]'))) {
         activeView = Number(el.dataset.dtView);
         state = copy(views[activeView].state);
@@ -718,7 +766,7 @@
         closeMenu();
         render();
       } else if (hit('[data-dt-add-view]')) {
-        naming = true;
+        naming = 'new';
         render();
       }
     });
@@ -749,10 +797,13 @@
         return;
       }
       const name = root.querySelector<HTMLInputElement>('[data-dt-view-name]')?.value.trim();
+      const was = naming;
       naming = false;
-      if (name) {
+      if (name && was === 'new') {
         views.push({ name, state: copy(state) });
         activeView = views.length - 1;
+      } else if (name && typeof was === 'number') {
+        views[was].name = name;
       }
       render();
     });
