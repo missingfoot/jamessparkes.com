@@ -30,3 +30,14 @@ export function onChange(query: MediaQueryList, fn: () => void) {
   if (query.addEventListener) query.addEventListener('change', fn);
   else query.addListener(fn);
 }
+
+/** Dropdown menus (Links, chapters, side projects filter, Ask): grow and fade in from the corner they hang
+ *  from (set with transform-origin in the CSS), and shrink slightly as they fade out. */
+export function menuIn(el: HTMLElement): Animation {
+  return el.animate([{ opacity: 0, transform: 'scale(0.94)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: ease('snappy') });
+}
+export function menuOut(el: HTMLElement, done: () => void): Animation {
+  const a = el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.97)' }], { duration: 140, easing: ease('exit'), fill: 'forwards' });
+  a.onfinish = () => { done(); a.cancel(); };
+  return a;
+}

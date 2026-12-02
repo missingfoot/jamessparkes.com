@@ -237,6 +237,7 @@ a.nav-identity {
     /* Links menu: drops down under the pill, above the jump list button */
     .nav-links { position: relative; }
     .nav-links-menu {
+        transform-origin: top right;   /* grows from under its button (scripts/ui.ts menuIn) */
         position: absolute;
         top: 100%;
         right: 0;
