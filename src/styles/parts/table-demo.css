@@ -561,9 +561,7 @@
     .dt-bulk-count { flex-basis: 100%; }
     .dt-view-add { width: 30px; padding: 0; justify-content: center; }
     .dt-view-add-label { display: none; }
-    /* Rows on a phone: keep the frozen column narrow so there's room to scroll the rest. Long names are cut short,
-       and the avatar drops out here (cards keep it) */
-    .dt-table .dt-avatar { display: none; }
+    /* Rows on a phone: keep the frozen column narrow so there's room to scroll the rest, by cutting long names short */
     .dt-table td .dt-name > span:last-child { max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
     .dt-table th, .dt-table td { padding-right: 12px; }
     .dt-bulk-btn svg:first-child { display: none; }
