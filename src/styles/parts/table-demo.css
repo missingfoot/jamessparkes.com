@@ -537,9 +537,9 @@
     .dt-table th, .dt-table td { padding-right: 12px; }
     .dt-bulk-btn svg:first-child { display: none; }
     .dt-btn { padding: 0 10px; }
-    /* Two rows on a phone: search on its own line, then Filters, View and Export */
-    .dt-bar { flex-wrap: wrap; }
-    .dt-search { flex-basis: 100%; }
+    /* One line on a phone: the bar's buttons become icons */
+    .dt-btn { width: 36px; padding: 0; justify-content: center; }
+    .dt-btn-label, .dt .dt-btn-chevron { display: none; }
 }
 
 /* The date filter: presets, then a custom range */
