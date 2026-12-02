@@ -503,6 +503,8 @@
     .dt[data-layout="auto"] .dt-list { display: block; }
     .dt-range { display: none; }
     .dt-bulk-count { flex-basis: 100%; }
+    .dt-view-add { width: 30px; padding: 0; justify-content: center; }
+    .dt-view-add-label { display: none; }
     .dt-bulk-btn svg:first-child { display: none; }
     .dt-btn { padding: 0 10px; }
 }

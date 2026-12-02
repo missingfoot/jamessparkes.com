@@ -285,7 +285,7 @@
       viewsEl.innerHTML = views.map((v, i) => `<button type="button" class="dt-view${i === activeView ? ' is-active' : ''}" data-dt-view="${i}" aria-pressed="${i === activeView}">${esc(v.name)}${i === activeView && dirty ? '<span class="dt-view-dot" title="Changed"></span>' : ''}</button>`).join('') +
         (naming
           ? '<form class="dt-view-form" data-dt-view-form><input type="text" maxlength="24" placeholder="View name" aria-label="View name" data-dt-view-name /><button type="submit">Save</button></form>'
-          : `<button type="button" class="dt-view-add" data-dt-add-view>${icon.plus}Add view</button>`);
+          : `<button type="button" class="dt-view-add" data-dt-add-view aria-label="Add view">${icon.plus}<span class="dt-view-add-label">Add view</span></button>`);
       if (naming) viewsEl.querySelector<HTMLInputElement>('[data-dt-view-name]')!.focus();
     }
 
