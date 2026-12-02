@@ -148,7 +148,9 @@
 
 /* The table: scrolls sideways inside the box, the first column can stay frozen */
 .dt-scroll {
-    overflow-x: auto;
+    overflow: auto;
+    max-height: 480px;   /* the header sticks while the rows scroll under it */
+    overscroll-behavior: contain;
     border-top: 1px solid var(--border);
 }
 .dt-table {
@@ -167,6 +169,10 @@
     background: var(--bg);
 }
 .dt-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-shadow: inset 0 -1px 0 var(--border);
     height: 34px;
     font-weight: 400;
     font-size: 13px;
@@ -193,6 +199,104 @@
     z-index: 1;
     box-shadow: inset -1px 0 0 var(--border);
 }
+.dt.is-frozen .dt-table th:first-child { z-index: 3; box-shadow: inset -1px -1px 0 var(--border); }
+
+/* The checkbox sits in the first column, with the name or the header label */
+.dt-name { display: inline-flex; align-items: center; gap: 10px; }
+.dt-check {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    flex: none;
+    accent-color: var(--text);
+    cursor: pointer;
+}
+.dt-table tbody tr.is-selected td { background: color-mix(in srgb, var(--text) 6%, var(--bg)); }
+
+/* Row actions: a "…" button in a column that stays on the right */
+.dt-table .dt-actions {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    width: 44px;
+    padding: 0 6px;
+    text-align: center;
+    box-shadow: inset 1px 0 0 var(--border);
+}
+.dt-table th.dt-actions { z-index: 3; box-shadow: inset 1px -1px 0 var(--border); }
+.dt-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-dim) !important;
+    cursor: pointer;
+}
+.dt-more:hover, .dt-more[aria-expanded="true"] { background: var(--bg-nav); color: var(--text) !important; }
+.dt-more svg { fill: currentColor; stroke-width: 1.5; }
+
+/* Bulk actions: a bar that appears above the rows when any are selected */
+.dt-bulk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-nav);
+}
+.dt-bulk[hidden] { display: none; }
+.dt-bulk-count { margin-right: 6px; font-weight: 500; }
+.dt-bulk-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    cursor: pointer;
+}
+.dt-bulk-btn:hover, .dt-bulk-btn[aria-expanded="true"] { border-color: var(--field-border); }
+.dt-bulk-btn svg { width: 15px; height: 15px; }
+.dt-bulk-clear {
+    margin-left: auto;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: var(--text-dim) !important;
+    cursor: pointer;
+}
+.dt-bulk-clear:hover { color: var(--text) !important; text-decoration: underline; }
+
+/* A short message after an action */
+.dt .dt-toast {
+    position: absolute;
+    left: 50%;
+    bottom: 62px;
+    z-index: 25;
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--active-bg);
+    color: var(--active-text);
+    font-size: 13px;
+    white-space: nowrap;
+    max-width: calc(100% - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transform: translate(-50%, 8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s var(--ease-gentle), transform 0.2s var(--ease-snappy);
+}
+.dt .dt-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 .dt-dim { color: var(--text-dim); }
 
 .dt-badge {
@@ -213,10 +317,17 @@
 /* The inbox-style list, for narrow screens */
 .dt-list { display: none; margin: 0; padding: 0; list-style: none; }
 .dt .dt-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
     margin: 0;
-    padding: 12px;
+    padding: 12px 6px 12px 12px;
     border-bottom: 1px solid var(--border);
 }
+.dt .dt-list li.is-selected { background: color-mix(in srgb, var(--text) 6%, var(--bg)); }
+.dt-list .dt-check { margin-top: 3px; }
+.dt-list-main { flex: 1; min-width: 0; }
+.dt-list .dt-more { margin-top: -5px; }
 .dt .dt-list li::before { content: none; }
 .dt .dt-list li:last-child { border-bottom: 0; }
 .dt-list-top { display: flex; justify-content: space-between; gap: 12px; }
@@ -389,5 +500,35 @@
     .dt[data-layout="auto"] .dt-table { display: none; }
     .dt[data-layout="auto"] .dt-list { display: block; }
     .dt-range { display: none; }
+    .dt-bulk-count { flex-basis: 100%; }
+    .dt-bulk-btn svg:first-child { display: none; }
     .dt-btn { padding: 0 10px; }
 }
+
+/* The date filter: presets, then a custom range */
+.dt-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 2px 4px 4px; }
+.dt-dates label { display: grid; gap: 2px; font-size: 12px; color: var(--text-dim); }
+.dt-dates input {
+    width: 100%;
+    height: 32px;
+    padding: 0 6px;
+    border: 1px solid var(--field-border);
+    border-radius: 8px;
+    background: var(--bg);
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    color-scheme: light;
+}
+[data-theme="dark"] .dt-dates input { color-scheme: dark; }
+.dt-dates button {
+    grid-column: 1 / -1;
+    text-align: center;
+    height: 32px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--active-bg);
+    color: var(--active-text) !important;
+    cursor: pointer;
+}
+.dt-opt-note { font-size: 12px; color: var(--text-dim); }

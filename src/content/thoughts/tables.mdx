@@ -8,7 +8,7 @@ import TableDemo from '../../components/TableDemo.astro';
 
 Most of the software I've designed comes down to tables. Event organisers at FIXR checking orders and guest lists, clinic staff at wawa working through referrals, cryo storage and reports. It's where expert users spend their working day, so it's where design matters most.
 
-I'm opinionated about them. Over the years I've refined one table design, and I still haven't found a library that beats it. Here it is, working, with made-up data. Try searching, filtering, sorting, changing the view and saving one.
+I'm opinionated about them. Over the years I've refined one table design, and I still haven't found a library that beats it. Here it is, working, with made-up data. Try filtering by date, selecting a few rows and assigning them, switching between rows and cards, and saving a view.
 
 <TableDemo />
 
@@ -23,16 +23,18 @@ None of it is one big feature. It's the whole picture working together.
 ## What makes it work
 
 - One bar for finding things: search, Filters and View, always in the same place.
-- Filters you can see. Every active filter is a chip showing what it filters and by what. Click it to change it in place, or remove it, without opening a panel. Clear all is always one click away.
-- A filter menu that scales. You can search it, and each filter opens into its own list of values, so it stays short however many filters a table has.
-- One table for many roles. People choose which columns to show, freeze the first one while they scroll sideways, and pick a denser layout when they want more on screen.
-- Saved views. Any mix of filters, sorting and columns can be saved and named, so a receptionist and a lab manager can each open the same table and see their own work.
+- Filters you can see. Every active filter is a chip showing what it filters and by what. Most tables hide active filters in a panel, or show a vague "2 filters" badge. Chips answer the most important question a filtered table has to answer: why am I seeing these rows? Click one to change it in place, or remove it. Clear all is always one click away.
+- A filter menu that scales. You can search it, and each filter opens into its own list of values, so it stays short whether a table has ten filters or forty.
+- Dates done properly. Quick presets like "Last 7 days" or "Last month", or a custom range, shown as a chip like any other filter. Date filtering is one of the hardest parts of a table to get right, and one of the most used.
+- Work on many rows at once. Select rows, or a whole page, and a bar appears with what you can do to all of them: assign, mark as booked, export. Each row also has its own actions menu at the end, which stays in view while you scroll sideways.
+- One table for many roles. People choose which columns to show, freeze the first one while they scroll sideways, and pick a denser layout when they want more on screen. The header stays put as the rows scroll under it.
+- Saved views. Any mix of filters, sorting, columns and layout can be saved and named, so a receptionist and a lab manager can each open the same table and see their own work. A small dot shows when you've changed a view since opening it, so you always know whether what you're seeing is the saved version.
 - A footer that answers "how much is there?": how many results, and where you are in them.
-- Calm and dense. A lot of data at a glance without noise: light lines, quiet headers, and colour only where it means something, like status and urgency.
+- Calm and dense. A lot of data at a glance without noise: light lines, quiet headers, and colour only where it means something, like status and urgency. Dense without being tiring is the hardest balance to strike.
 
 ## Built for a phone first
 
-It started at [FIXR](/work/fixr/), where the organiser platform was mobile first. Organisers were busy and on the move, so tables had to be dense but still usable on a phone. That's where the thin, inbox-style list came from: on a small screen each row becomes a compact item with what matters most at a glance. It was basically the phone version of the same table. Make this page narrower, or open it on a phone, and the table above does the same.
+It started at [FIXR](/work/fixr/), where the organiser platform was mobile first. Organisers were busy and on the move, so tables had to be dense but still usable on a phone. That's where the thin, inbox-style list came from: on a small screen each row becomes a compact item with what matters most at a glance. It was basically the phone version of the same table. Open this page on a phone and the table above does the same: it starts as cards, and the View menu switches it to the full table, which scrolls sideways with the patient column frozen. Almost nobody gets both views right on a phone.
 
 ## A continuous evolution
 

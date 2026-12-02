@@ -1,7 +1,8 @@
 ---
 // A working recreation of the table I designed at wawa (and started at FIXR), with made-up data:
-// search, a nested filter menu, filter chips you can edit in place, a View menu (columns, freeze, density),
-// sortable headers, saved views and a footer with paging. On a narrow container it becomes an inbox-style list.
+// search, a nested filter menu (including date ranges), filter chips you can edit in place, a View menu
+// (layout, columns, density, freeze), sortable sticky headers, row selection with bulk actions, row actions,
+// saved views and a footer with paging. On a narrow container it starts as an inbox-style list of cards.
 // Used in the "Tables, perfected" thoughts post. Everything is rendered by the script below.
 ---
 
@@ -20,6 +21,7 @@
     </button>
   </div>
   <div class="dt-chips" data-dt-chips hidden></div>
+  <div class="dt-bulk" data-dt-bulk hidden></div>
   <div class="dt-scroll" data-dt-scroll>
     <table class="dt-table">
       <thead data-dt-head></thead>
@@ -31,12 +33,13 @@
   <div class="dt-foot">
     <div class="dt-views" data-dt-views></div>
     <div class="dt-pager">
-      <span class="dt-range" data-dt-range aria-live="polite"></span>
+      <span class="dt-range" data-dt-range></span>
       <button type="button" class="dt-page" data-dt-page="prev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
       <span class="dt-page-label" data-dt-page-label></span>
       <button type="button" class="dt-page" data-dt-page="next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
     </div>
   </div>
+  <p class="dt-toast" data-dt-toast role="status" aria-live="polite"></p>
   <div class="dt-menu" data-dt-menu hidden role="dialog" aria-label="Table options"></div>
 </div>
 
@@ -45,7 +48,17 @@
 
   type Row = { id: number; name: string; urgency: string; received: number; doctor: string; practice: string; assigned: string; status: string };
   type FilterKey = 'status' | 'urgency' | 'practice' | 'assigned';
-  type State = { q: string; filters: Record<FilterKey, string[]>; sort: { key: keyof Row; dir: 1 | -1 }; hidden: string[]; density: 'comfortable' | 'compact'; freeze: boolean; layout: 'auto' | 'rows' | 'cards' };
+  type Dates = { preset: string; from: string; to: string };
+  type State = {
+    q: string;
+    filters: Record<FilterKey, string[]>;
+    dates: Dates;
+    sort: { key: keyof Row; dir: 1 | -1 };
+    hidden: string[];
+    density: 'comfortable' | 'compact';
+    freeze: boolean;
+    layout: 'auto' | 'rows' | 'cards';
+  };
 
   // Made-up data, the same on every load (a small seeded random number generator)
   let seed = 7;
@@ -58,7 +71,7 @@
   const assignees = ['Unassigned', 'Team Alpha', 'Team Beta', 'Sam Jordan', 'Alex Morgan'];
   const day = 86400000;
   const today = Date.UTC(2026, 11, 2);
-  const rows: Row[] = Array.from({ length: 64 }, (_, i) => {
+  let rows: Row[] = Array.from({ length: 64 }, (_, i) => {
     const assigned = rand() < 0.55 ? 'Unassigned' : pick(assignees.slice(1));
     const status = assigned === 'Unassigned' ? (rand() < 0.6 ? 'Unassigned' : 'Unprocessed') : pick(['In progress', 'Awaiting reply', 'Booked']);
     const u = rand();
@@ -89,17 +102,36 @@
     { key: 'practice', label: 'Referring practice', options: practices },
     { key: 'assigned', label: 'Assigned to', options: assignees },
   ];
+  // Date presets for the Received filter, as [start, end] days, both included
+  const presets: { id: string; label: string; range: () => [number, number] }[] = [
+    { id: 'today', label: 'Today', range: () => [today, today] },
+    { id: '7d', label: 'Last 7 days', range: () => [today - 6 * day, today] },
+    { id: '30d', label: 'Last 30 days', range: () => [today - 29 * day, today] },
+    { id: 'month', label: 'This month', range: () => [Date.UTC(2026, 11, 1), today] },
+    { id: 'lastmonth', label: 'Last month', range: () => [Date.UTC(2026, 10, 1), Date.UTC(2026, 10, 30)] },
+  ];
   const tone: Record<string, string> = {
     Unassigned: 'blue', Unprocessed: 'grey', 'In progress': 'yellow', 'Awaiting reply': 'orange', Booked: 'green',
     Critical: 'red', High: 'orange', Standard: 'grey',
   };
   const urgencyRank: Record<string, number> = { Critical: 0, High: 1, Standard: 2 };
-  const pageSize = 10;
+  const pageSize = 25;
 
-  const fresh = (): State => ({ q: '', filters: { status: [], urgency: [], practice: [], assigned: [] }, sort: { key: 'received', dir: -1 }, hidden: [], density: 'comfortable', freeze: true, layout: 'auto' });
+  const fresh = (): State => ({
+    q: '',
+    filters: { status: [], urgency: [], practice: [], assigned: [] },
+    dates: { preset: '', from: '', to: '' },
+    sort: { key: 'received', dir: -1 },
+    hidden: [],
+    density: 'comfortable',
+    freeze: true,
+    layout: 'auto',
+  });
   const copy = (s: State): State => JSON.parse(JSON.stringify(s));
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
   const fmt = (t: number) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+  const parse = (s: string) => (s ? Date.parse(`${s}T00:00:00Z`) : NaN);
   const icon = {
     check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>',
@@ -108,6 +140,12 @@
     up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-5 5 5-5 5 5"/></svg>',
     down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-5-5 5 5 5-5"/></svg>',
     plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>',
+    person: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.5 3.8-5 7-5s6 1.5 7 5"/></svg>',
+    done: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>',
+    archive: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="4" rx="1"/><path d="M6 9v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9M10 13h4"/></svg>',
+    export: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg>',
   };
 
   document.querySelectorAll<HTMLElement>('[data-table-demo]').forEach((root) => {
@@ -117,15 +155,18 @@
     const body = $('[data-dt-body]');
     const list = $('[data-dt-list]');
     const chips = $('[data-dt-chips]');
+    const bulk = $('[data-dt-bulk]');
     const empty = $('[data-dt-empty]');
     const range = $('[data-dt-range]');
     const pageLabel = $('[data-dt-page-label]');
     const viewsEl = $('[data-dt-views]');
+    const toast = $('[data-dt-toast]');
     const menu = $('[data-dt-menu]');
     const scroll = $('[data-dt-scroll]');
 
     let state = fresh();
     let page = 0;
+    let selected = new Set<number>();
     const views: { name: string; state: State }[] = [
       { name: 'All', state: fresh() },
       { name: 'Urgent', state: { ...fresh(), filters: { status: [], urgency: ['Critical', 'High'], practice: [], assigned: [] } } },
@@ -135,18 +176,38 @@
 
     const visible = () => columns.filter((c) => !state.hidden.includes(c.key));
     const badge = (v: string) => `<span class="dt-badge" data-tone="${tone[v] ?? 'grey'}">${esc(v)}</span>`;
+    const box = (r: Row) => `<input type="checkbox" class="dt-check" data-dt-select="${r.id}" aria-label="Select ${esc(r.name)}"${selected.has(r.id) ? ' checked' : ''} />`;
+    const actions = (r: Row) => `<button type="button" class="dt-more" data-dt-row="${r.id}" aria-haspopup="true" aria-expanded="false" aria-label="Actions for ${esc(r.name)}">${icon.more}</button>`;
     const cell = (r: Row, c: (typeof columns)[number]) => {
       const v = r[c.key];
+      if (c.key === 'name') return `<span class="dt-name">${box(r)}<span>${esc(r.name)}</span></span>`;
       if (c.date) return fmt(v as number);
       if (c.badge) return badge(String(v));
       if (c.key === 'assigned' && v === 'Unassigned') return '<span class="dt-dim">–</span>';
       return esc(String(v));
     };
 
+    function dateRange(d: Dates): [number, number] | null {
+      if (d.preset === 'custom') {
+        const a = parse(d.from), b = parse(d.to);
+        if (isNaN(a) && isNaN(b)) return null;
+        return [isNaN(a) ? -Infinity : a, isNaN(b) ? Infinity : b];
+      }
+      return presets.find((p) => p.id === d.preset)?.range() ?? null;
+    }
+    function dateLabel(d: Dates) {
+      if (d.preset !== 'custom') return presets.find((p) => p.id === d.preset)?.label ?? '';
+      const a = parse(d.from), b = parse(d.to);
+      if (!isNaN(a) && !isNaN(b)) return `${fmt(a)} – ${fmt(b)}`;
+      return !isNaN(a) ? `From ${fmt(a)}` : `Until ${fmt(b)}`;
+    }
+
     function results() {
       const q = state.q.trim().toLowerCase();
+      const dr = dateRange(state.dates);
       const out = rows.filter((r) => {
         if (q && !`${r.name} ${r.practice} ${r.doctor} ${r.assigned}`.toLowerCase().includes(q)) return false;
+        if (dr && (r.received < dr[0] || r.received > dr[1])) return false;
         return (Object.keys(state.filters) as FilterKey[]).every((k) => !state.filters[k].length || state.filters[k].includes(r[k]));
       });
       const { key, dir } = state.sort;
@@ -157,27 +218,40 @@
       });
     }
 
+    let shownIds: number[] = [];
+
     function render() {
       const all = results();
       const pages = Math.max(1, Math.ceil(all.length / pageSize));
       page = Math.min(page, pages - 1);
       const shown = all.slice(page * pageSize, page * pageSize + pageSize);
+      shownIds = shown.map((r) => r.id);
       const cols = visible();
 
       root.dataset.density = state.density;
       root.dataset.layout = state.layout;
       root.classList.toggle('is-frozen', state.freeze);
 
-      head.innerHTML = `<tr>${cols.map((c) => {
+      // Header: a select-all box in the first column, then sortable labels, then the actions column
+      const onPage = shown.filter((r) => selected.has(r.id)).length;
+      head.innerHTML = `<tr>${cols.map((c, i) => {
         const on = state.sort.key === c.key;
-        return `<th scope="col" aria-sort="${on ? (state.sort.dir === 1 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-dt-sort="${c.key}">${c.label}${on ? (state.sort.dir === 1 ? icon.up : icon.down) : ''}</button></th>`;
-      }).join('')}</tr>`;
-      body.innerHTML = shown.map((r) => `<tr>${cols.map((c) => `<td>${cell(r, c)}</td>`).join('')}</tr>`).join('');
+        const all = i === 0 ? `<input type="checkbox" class="dt-check" data-dt-select-all aria-label="Select all on this page"${onPage && onPage === shown.length ? ' checked' : ''} />` : '';
+        return `<th scope="col" aria-sort="${on ? (state.sort.dir === 1 ? 'ascending' : 'descending') : 'none'}"><span class="dt-name">${all}<button type="button" data-dt-sort="${c.key}">${c.label}${on ? (state.sort.dir === 1 ? icon.up : icon.down) : ''}</button></span></th>`;
+      }).join('')}<th class="dt-actions"><span class="visually-hidden">Actions</span></th></tr>`;
+      const selAll = head.querySelector<HTMLInputElement>('[data-dt-select-all]');
+      if (selAll) selAll.indeterminate = onPage > 0 && onPage < shown.length;
+
+      body.innerHTML = shown.map((r) => `<tr${selected.has(r.id) ? ' class="is-selected"' : ''}>${cols.map((c) => `<td>${cell(r, c)}</td>`).join('')}<td class="dt-actions">${actions(r)}</td></tr>`).join('');
       list.innerHTML = shown.map((r) => `
-        <li>
-          <div class="dt-list-top"><span class="dt-list-name">${esc(r.name)}</span><span class="dt-list-date">${fmt(r.received)}</span></div>
-          <div class="dt-list-sub">${esc(r.practice)} · ${esc(r.doctor)}</div>
-          <div class="dt-list-badges">${badge(r.status)}${r.urgency !== 'Standard' ? badge(r.urgency) : ''}</div>
+        <li${selected.has(r.id) ? ' class="is-selected"' : ''}>
+          ${box(r)}
+          <div class="dt-list-main">
+            <div class="dt-list-top"><span class="dt-list-name">${esc(r.name)}</span><span class="dt-list-date">${fmt(r.received)}</span></div>
+            <div class="dt-list-sub">${esc(r.practice)} · ${esc(r.doctor)}</div>
+            <div class="dt-list-badges">${badge(r.status)}${r.urgency !== 'Standard' ? badge(r.urgency) : ''}</div>
+          </div>
+          ${actions(r)}
         </li>`).join('');
       empty.hidden = all.length > 0;
       range.textContent = all.length ? `${page * pageSize + 1}–${page * pageSize + shown.length} of ${all.length}` : '0 results';
@@ -186,13 +260,25 @@
       $<HTMLButtonElement>('[data-dt-page="next"]').disabled = page >= pages - 1;
 
       // Filter chips: label | values | remove, each editable in place
-      const active = filterDefs.filter((f) => state.filters[f.key].length);
+      const active: { key: string; label: string; value: string }[] = filterDefs
+        .filter((f) => state.filters[f.key].length)
+        .map((f) => ({ key: f.key, label: f.label, value: state.filters[f.key].join(', ') }));
+      if (dateRange(state.dates)) active.push({ key: 'received', label: 'Received', value: dateLabel(state.dates) });
       chips.hidden = active.length === 0;
       chips.innerHTML = active.map((f) => `
         <span class="dt-chip">
-          <button type="button" class="dt-chip-main" data-dt-chip="${f.key}" aria-haspopup="true"><span class="dt-chip-label">${f.label}</span><span class="dt-chip-value">${esc(state.filters[f.key].join(', '))}</span></button>
+          <button type="button" class="dt-chip-main" data-dt-chip="${f.key}" aria-haspopup="true" aria-expanded="false"><span class="dt-chip-label">${f.label}</span><span class="dt-chip-value">${esc(f.value)}</span></button>
           <button type="button" class="dt-chip-x" data-dt-unfilter="${f.key}" aria-label="Remove ${f.label} filter">${icon.x}</button>
         </span>`).join('') + (active.length ? '<button type="button" class="dt-chip-clear" data-dt-clear>Clear all</button>' : '');
+
+      // Bulk actions: appear when anything is selected
+      bulk.hidden = selected.size === 0;
+      bulk.innerHTML = selected.size ? `
+        <span class="dt-bulk-count">${selected.size} selected</span>
+        <button type="button" class="dt-bulk-btn" data-dt-bulk-assign aria-haspopup="true" aria-expanded="false">${icon.person}Assign${icon.chevron}</button>
+        <button type="button" class="dt-bulk-btn" data-dt-bulk-booked>${icon.done}Mark booked</button>
+        <button type="button" class="dt-bulk-btn" data-dt-bulk-export>${icon.export}Export</button>
+        <button type="button" class="dt-bulk-clear" data-dt-deselect>Clear</button>` : '';
 
       // Saved views
       const dirty = JSON.stringify(state) !== JSON.stringify(views[activeView]?.state);
@@ -203,31 +289,57 @@
       if (naming) viewsEl.querySelector<HTMLInputElement>('[data-dt-view-name]')!.focus();
     }
 
+    // A short message at the bottom of the table
+    let toastTimer = 0;
+    function say(msg: string) {
+      toast.textContent = msg;
+      toast.classList.add('is-on');
+      clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove('is-on'), 2600);
+    }
+
+    // Changes to the rows themselves
+    const byId = (id: number) => rows.find((r) => r.id === id)!;
+    function assign(ids: number[], who: string) {
+      ids.forEach((id) => {
+        const r = byId(id);
+        r.assigned = who;
+        if (who === 'Unassigned') r.status = 'Unassigned';
+        else if (r.status === 'Unassigned' || r.status === 'Unprocessed') r.status = 'In progress';
+      });
+      say(`${ids.length === 1 ? byId(ids[0]).name : `${ids.length} referrals`} ${who === 'Unassigned' ? 'unassigned' : `assigned to ${who}`}`);
+    }
+    function book(ids: number[]) {
+      ids.forEach((id) => (byId(id).status = 'Booked'));
+      say(`${ids.length === 1 ? byId(ids[0]).name : `${ids.length} referrals`} marked as booked`);
+    }
+
     // Menus: one popover, anchored under whatever opened it
     let opener: HTMLElement | null = null;
     let anim: Animation | null = null;
 
     function place(anchor: HTMLElement) {
       const r = anchor.getBoundingClientRect();
-      const box = root.getBoundingClientRect();
-      menu.style.top = `${r.bottom - box.top + 6}px`;
-      const left = Math.min(r.left - box.left, box.width - menu.offsetWidth - 8);
-      menu.style.left = `${Math.max(8, left)}px`;
+      const b = root.getBoundingClientRect();
+      menu.style.top = `${r.bottom - b.top + 6}px`;
+      const alignRight = anchor.matches('.dt-more');
+      const left = alignRight ? r.right - b.left - menu.offsetWidth : r.left - b.left;
+      menu.style.left = `${Math.max(8, Math.min(left, b.width - menu.offsetWidth - 8))}px`;
+      menu.style.transformOrigin = alignRight ? 'top right' : 'top left';
     }
 
-    function openMenu(anchor: HTMLElement, html: string) {
+    function openMenu(anchor: HTMLElement) {
       if (opener && opener !== anchor) opener.setAttribute('aria-expanded', 'false');
       const wasOpen = !menu.hidden;
       anim?.cancel();
-      menu.innerHTML = html;
       menu.hidden = false;
       opener = anchor;
       anchor.setAttribute('aria-expanded', 'true');
-      place(anchor);
       if (!wasOpen && !reducedMotion()) anim = menuIn(menu);
     }
 
     function closeMenu() {
+      current = null;
       if (menu.hidden) return;
       opener?.setAttribute('aria-expanded', 'false');
       opener = null;
@@ -240,28 +352,49 @@
       return `<button type="button" class="dt-opt${on ? ' is-on' : ''}" data-dt-toggle="${f.key}" data-value="${esc(o)}" aria-pressed="${on}">
         ${f.dots ? `<span class="dt-dot" data-tone="${tone[o]}"></span>` : ''}<span>${esc(o)}</span>${on ? icon.check : ''}</button>`;
     };
+    const back = (label: string) => `<button type="button" class="dt-opt dt-back" data-dt-back>${icon.left}<span>${label}</span></button>`;
+    const removeRow = (key: string) => `<div class="dt-menu-rule"></div><button type="button" class="dt-opt" data-dt-unfilter="${key}">${icon.x}<span>Remove filter</span></button>`;
 
     function filtersRoot(q = '') {
       const term = q.trim().toLowerCase();
-      const cats = filterDefs.filter((f) => !term || f.label.toLowerCase().includes(term));
+      const cats = [...filterDefs.map((f) => ({ key: f.key as string, label: f.label, n: state.filters[f.key].length })), { key: 'received', label: 'Received', n: dateRange(state.dates) ? 1 : 0 }]
+        .filter((c) => !term || c.label.toLowerCase().includes(term));
       const opts = term ? filterDefs.flatMap((f) => f.options.filter((o) => o.toLowerCase().includes(term)).map((o) => ({ f, o }))) : [];
       return `<div class="dt-menu-search"><input type="search" placeholder="Search filters" aria-label="Search filters" data-dt-filter-search value="${esc(q)}" autocomplete="off" /></div>
         <div class="dt-menu-list" data-dt-filter-list>
-          ${cats.map((f) => `<button type="button" class="dt-opt" data-dt-cat="${f.key}"><span>${f.label}</span>${state.filters[f.key].length ? `<span class="dt-count">${state.filters[f.key].length}</span>` : ''}${icon.right}</button>`).join('')}
+          ${cats.map((c) => `<button type="button" class="dt-opt" data-dt-cat="${c.key}"><span>${c.label}</span>${c.n ? `<span class="dt-count">${c.n}</span>` : ''}${icon.right}</button>`).join('')}
           ${opts.length ? `<p class="dt-menu-heading">Values</p>${opts.map(({ f, o }) => optionRow(f, o)).join('')}` : ''}
           ${!cats.length && !opts.length ? '<p class="dt-menu-none">No matching filters</p>' : ''}
         </div>`;
     }
 
-    function filterSub(key: FilterKey, fromChip = false) {
+    function filterSub(key: FilterKey, fromChip: boolean) {
       const f = filterDefs.find((d) => d.key === key)!;
-      return `${fromChip ? `<p class="dt-menu-heading">${f.label}</p>` : `<button type="button" class="dt-opt dt-back" data-dt-back>${icon.left}<span>${f.label}</span></button>`}
+      return `${fromChip ? `<p class="dt-menu-heading">${f.label}</p>` : back(f.label)}
         <div class="dt-menu-list">${f.options.map((o) => optionRow(f, o)).join('')}</div>
-        ${state.filters[key].length ? `<div class="dt-menu-rule"></div><button type="button" class="dt-opt" data-dt-unfilter="${key}">${icon.x}<span>Remove filter</span></button>` : ''}`;
+        ${state.filters[key].length ? removeRow(key) : ''}`;
     }
 
-    // Cards on a narrow table, rows on a wide one, unless the visitor picks
-    const layoutNow = () => (state.layout !== 'auto' ? state.layout : root.clientWidth < 560 ? 'cards' : 'rows');
+    function dateSub(fromChip: boolean) {
+      const d = state.dates;
+      const custom = d.preset === 'custom';
+      const dr = dateRange(d);
+      return `${fromChip ? '<p class="dt-menu-heading">Received</p>' : back('Received')}
+        <div class="dt-menu-list">
+          ${presets.map((p) => {
+            const on = d.preset === p.id;
+            return `<button type="button" class="dt-opt${on ? ' is-on' : ''}" data-dt-preset="${p.id}" aria-pressed="${on}"><span>${p.label}</span>${on ? icon.check : ''}</button>`;
+          }).join('')}
+        </div>
+        <div class="dt-menu-rule"></div>
+        <p class="dt-menu-heading">Custom range</p>
+        <form class="dt-dates" data-dt-dates>
+          <label><span>From</span><input type="date" name="from" min="${iso(today - 40 * day)}" max="${iso(today)}" value="${custom ? d.from : dr ? iso(dr[0]) : ''}" /></label>
+          <label><span>To</span><input type="date" name="to" min="${iso(today - 40 * day)}" max="${iso(today)}" value="${custom ? d.to : dr ? iso(dr[1]) : ''}" /></label>
+          <button type="submit">Apply</button>
+        </form>
+        ${dr ? removeRow('received') : ''}`;
+    }
 
     function viewMenu() {
       return `<p class="dt-menu-heading">Layout</p>
@@ -272,7 +405,9 @@
         <p class="dt-menu-heading">Columns</p>
         <div class="dt-menu-list">${columns.map((c, i) => {
           const on = !state.hidden.includes(c.key);
-          return `<button type="button" class="dt-opt${on ? ' is-on' : ''}" data-dt-col="${c.key}" aria-pressed="${on}"${i === 0 ? ' disabled' : ''}><span>${c.label}</span>${on ? icon.check : ''}</button>`;
+          return i === 0
+            ? `<button type="button" class="dt-opt" disabled><span>${c.label}</span><span class="dt-opt-note">Always shown</span></button>`
+            : `<button type="button" class="dt-opt${on ? ' is-on' : ''}" data-dt-col="${c.key}" aria-pressed="${on}"><span>${c.label}</span>${on ? icon.check : ''}</button>`;
         }).join('')}</div>
         <div class="dt-menu-rule"></div>
         <p class="dt-menu-heading">Density</p>
@@ -283,37 +418,80 @@
         <button type="button" class="dt-opt${state.freeze ? ' is-on' : ''}" data-dt-freeze aria-pressed="${state.freeze}"><span>Freeze first column</span>${state.freeze ? icon.check : ''}</button>`;
     }
 
-    // Which menu is open, so it can be redrawn in place after a change
-    let current: { kind: 'filters'; q: string } | { kind: 'sub'; key: FilterKey; chip: boolean } | { kind: 'view' } | null = null;
-    function redrawMenu() {
-      if (!current || menu.hidden) return;
-      const html = current.kind === 'filters' ? filtersRoot(current.q) : current.kind === 'sub' ? filterSub(current.key, current.chip) : viewMenu();
-      menu.innerHTML = html;
-      if (opener) place(opener);
-    }
-    function show(anchor: HTMLElement, next: NonNullable<typeof current>) {
-      if (opener === anchor && !menu.hidden && current?.kind === next.kind && next.kind !== 'sub') { closeMenu(); current = null; return; }
-      current = next;
-      openMenu(anchor, '');
-      redrawMenu();
-      if (next.kind === 'filters') menu.querySelector<HTMLInputElement>('[data-dt-filter-search]')?.focus();
+    function assignMenu(withBack: boolean) {
+      return `${withBack ? back('Assign to') : '<p class="dt-menu-heading">Assign to</p>'}
+        <div class="dt-menu-list">${assignees.map((a) => `<button type="button" class="dt-opt" data-dt-assign="${esc(a)}"><span>${esc(a)}</span></button>`).join('')}</div>`;
     }
 
-    const change = (fn: () => void) => { fn(); page = 0; render(); redrawMenu(); };
+    function rowMenu(id: number) {
+      const r = byId(id);
+      return `<p class="dt-menu-heading">${esc(r.name)}</p>
+        <button type="button" class="dt-opt" data-dt-row-assign>${icon.person}<span>Assign to</span>${icon.right}</button>
+        <button type="button" class="dt-opt" data-dt-row-booked${r.status === 'Booked' ? ' disabled' : ''}>${icon.done}<span>Mark as booked</span></button>
+        <div class="dt-menu-rule"></div>
+        <button type="button" class="dt-opt" data-dt-row-archive>${icon.archive}<span>Archive</span></button>`;
+    }
+
+    // Cards on a narrow table, rows on a wide one, unless the visitor picks
+    const layoutNow = () => (state.layout !== 'auto' ? state.layout : root.clientWidth < 560 ? 'cards' : 'rows');
+
+    // Which menu is open, so it can be redrawn in place after a change
+    type Menu =
+      | { kind: 'filters'; q: string }
+      | { kind: 'sub'; key: FilterKey; chip: boolean }
+      | { kind: 'dates'; chip: boolean }
+      | { kind: 'view' }
+      | { kind: 'row'; id: number }
+      | { kind: 'assign'; ids: number[]; back?: number };
+    let current: Menu | null = null;
+
+    function draw() {
+      if (!current) return;
+      const c = current;
+      menu.innerHTML =
+        c.kind === 'filters' ? filtersRoot(c.q)
+        : c.kind === 'sub' ? filterSub(c.key, c.chip)
+        : c.kind === 'dates' ? dateSub(c.chip)
+        : c.kind === 'view' ? viewMenu()
+        : c.kind === 'row' ? rowMenu(c.id)
+        : assignMenu(c.back !== undefined);
+      if (opener) place(opener);
+    }
+    function show(anchor: HTMLElement, next: Menu, keyboard = false) {
+      if (opener === anchor && !menu.hidden) { closeMenu(); return; }
+      current = next;
+      openMenu(anchor);
+      draw();
+      if (next.kind === 'filters') menu.querySelector<HTMLInputElement>('[data-dt-filter-search]')?.focus();
+      else if (keyboard) focusable()[0]?.focus();
+    }
+    // After a change re-renders the page, point the open menu back at its (new) anchor
+    function reanchor(selector: string) {
+      const a = root.querySelector<HTMLElement>(selector);
+      if (!a || !current) { closeMenu(); return; }
+      opener = a;
+      a.setAttribute('aria-expanded', 'true');
+      draw();
+    }
+
+    const focusable = () => [...menu.querySelectorAll<HTMLElement>('button:not(:disabled), input')];
+    const change = (fn: () => void) => { fn(); page = 0; render(); draw(); };
 
     root.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
       const hit = <T extends HTMLElement>(s: string) => t.closest<T>(s);
+      const keyboard = (e as MouseEvent).detail === 0;
       let el: HTMLElement | null;
 
       if ((el = hit('[data-dt-open]'))) {
-        show(el, el.dataset.dtOpen === 'filters' ? { kind: 'filters', q: '' } : { kind: 'view' });
+        show(el, el.dataset.dtOpen === 'filters' ? { kind: 'filters', q: '' } : { kind: 'view' }, keyboard);
       } else if ((el = hit('[data-dt-cat]'))) {
-        current = { kind: 'sub', key: el.dataset.dtCat as FilterKey, chip: false };
-        redrawMenu();
+        current = el.dataset.dtCat === 'received' ? { kind: 'dates', chip: false } : { kind: 'sub', key: el.dataset.dtCat as FilterKey, chip: false };
+        draw();
+        if (keyboard) focusable()[1]?.focus();
       } else if (hit('[data-dt-back]')) {
-        current = { kind: 'filters', q: '' };
-        redrawMenu();
+        current = current?.kind === 'assign' && current.back !== undefined ? { kind: 'row', id: current.back } : { kind: 'filters', q: '' };
+        draw();
       } else if ((el = hit('[data-dt-toggle]'))) {
         const key = el.dataset.dtToggle as FilterKey;
         const v = el.dataset.value!;
@@ -321,21 +499,29 @@
           const set = state.filters[key];
           state.filters[key] = set.includes(v) ? set.filter((x) => x !== v) : [...set, v];
         });
-        if (current?.kind === 'sub' && current.chip) {
-          const anchor = root.querySelector<HTMLElement>(`[data-dt-chip="${key}"]`);
-          if (anchor) { opener = anchor; place(anchor); } else closeMenu();
-        }
+        if (current?.kind === 'sub' && current.chip) reanchor(`[data-dt-chip="${key}"]`);
+      } else if ((el = hit('[data-dt-preset]'))) {
+        const id = el.dataset.dtPreset!;
+        change(() => { state.dates = { preset: state.dates.preset === id ? '' : id, from: '', to: '' }; });
+        if (current?.kind === 'dates' && current.chip) reanchor('[data-dt-chip="received"]');
       } else if ((el = hit('[data-dt-chip]'))) {
-        if (opener === el && !menu.hidden) { closeMenu(); current = null; return; }
-        current = { kind: 'sub', key: el.dataset.dtChip as FilterKey, chip: true };
-        openMenu(el, '');
-        redrawMenu();
+        const key = el.dataset.dtChip!;
+        show(el, key === 'received' ? { kind: 'dates', chip: true } : { kind: 'sub', key: key as FilterKey, chip: true }, keyboard);
       } else if ((el = hit('[data-dt-unfilter]'))) {
-        const key = el.dataset.dtUnfilter as FilterKey;
-        change(() => { state.filters[key] = []; });
-        if (menu.contains(el) || current?.kind === 'sub') closeMenu();
+        const key = el.dataset.dtUnfilter!;
+        const inMenu = menu.contains(el);
+        change(() => {
+          if (key === 'received') state.dates = { preset: '', from: '', to: '' };
+          else state.filters[key as FilterKey] = [];
+        });
+        if (inMenu || current?.kind === 'sub' || current?.kind === 'dates') closeMenu();
       } else if (hit('[data-dt-clear]')) {
-        change(() => { state.q = ''; search.value = ''; (Object.keys(state.filters) as FilterKey[]).forEach((k) => (state.filters[k] = [])); });
+        change(() => {
+          state.q = '';
+          search.value = '';
+          state.dates = { preset: '', from: '', to: '' };
+          (Object.keys(state.filters) as FilterKey[]).forEach((k) => (state.filters[k] = []));
+        });
         closeMenu();
       } else if ((el = hit('[data-dt-sort]'))) {
         const key = el.dataset.dtSort as keyof Row;
@@ -353,6 +539,36 @@
         page += el.dataset.dtPage === 'next' ? 1 : -1;
         render();
         scroll.scrollTop = 0;
+      } else if ((el = hit('[data-dt-row]'))) {
+        show(el, { kind: 'row', id: Number(el.dataset.dtRow) }, keyboard);
+      } else if (hit('[data-dt-row-assign]') && current?.kind === 'row') {
+        current = { kind: 'assign', ids: [current.id], back: current.id };
+        draw();
+      } else if (hit('[data-dt-row-booked]') && current?.kind === 'row') {
+        book([current.id]);
+        closeMenu();
+        render();
+      } else if (hit('[data-dt-row-archive]') && current?.kind === 'row') {
+        const r = byId(current.id);
+        rows = rows.filter((x) => x.id !== r.id);
+        selected.delete(r.id);
+        say(`${r.name} archived`);
+        closeMenu();
+        render();
+      } else if ((el = hit('[data-dt-bulk-assign]'))) {
+        show(el, { kind: 'assign', ids: [...selected] }, keyboard);
+      } else if ((el = hit('[data-dt-assign]')) && current?.kind === 'assign') {
+        assign(current.ids, el.dataset.dtAssign!);
+        closeMenu();
+        render();
+      } else if (hit('[data-dt-bulk-booked]')) {
+        book([...selected]);
+        render();
+      } else if (hit('[data-dt-bulk-export]')) {
+        say(`Exported ${selected.size} referral${selected.size === 1 ? '' : 's'} (in a real table, a CSV)`);
+      } else if (hit('[data-dt-deselect]')) {
+        selected.clear();
+        render();
       } else if ((el = hit('[data-dt-view]'))) {
         activeView = Number(el.dataset.dtView);
         state = copy(views[activeView].state);
@@ -366,10 +582,32 @@
       }
     });
 
+    // Selecting rows: one at a time, or everything on the page
+    root.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.matches('[data-dt-select]')) {
+        const id = Number(t.dataset.dtSelect);
+        t.checked ? selected.add(id) : selected.delete(id);
+        render();
+      } else if (t.matches('[data-dt-select-all]')) {
+        shownIds.forEach((id) => (t.checked ? selected.add(id) : selected.delete(id)));
+        render();
+      }
+    });
+
     root.addEventListener('submit', (e) => {
       e.preventDefault();
-      const input = root.querySelector<HTMLInputElement>('[data-dt-view-name]');
-      const name = input?.value.trim();
+      const form = e.target as HTMLFormElement;
+      if (form.matches('[data-dt-dates]')) {
+        const data = new FormData(form);
+        const from = String(data.get('from') || ''), to = String(data.get('to') || '');
+        if (!from && !to) return;
+        const [a, b] = from && to && from > to ? [to, from] : [from, to];
+        change(() => { state.dates = { preset: 'custom', from: a, to: b }; });
+        closeMenu();
+        return;
+      }
+      const name = root.querySelector<HTMLInputElement>('[data-dt-view-name]')?.value.trim();
       naming = false;
       if (name) {
         views.push({ name, state: copy(state) });
@@ -383,10 +621,9 @@
       if (t === search) { state.q = t.value; page = 0; render(); }
       if (t.matches('[data-dt-filter-search]') && current?.kind === 'filters') {
         current.q = t.value;
-        const list = menu.querySelector('[data-dt-filter-list]')!;
         const tmp = document.createElement('div');
         tmp.innerHTML = filtersRoot(t.value);
-        list.replaceWith(tmp.querySelector('[data-dt-filter-list]')!);
+        menu.querySelector('[data-dt-filter-list]')!.replaceWith(tmp.querySelector('[data-dt-filter-list]')!);
       }
     });
 
@@ -397,15 +634,27 @@
       }
     });
 
+    // Arrow keys move through a menu's items
+    menu.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      const items = focusable();
+      const i = items.indexOf(document.activeElement as HTMLElement);
+      if ((e.target as HTMLElement).matches('input[type="date"]')) return;
+      e.preventDefault();
+      const next = e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
+      items[next]?.focus();
+    });
+
     document.addEventListener('pointerdown', (e) => {
       const t = e.target as Node;
-      if (!menu.hidden && !menu.contains(t) && !(opener && opener.contains(t))) { closeMenu(); current = null; }
+      if (!menu.hidden && !menu.contains(t) && !(opener && opener.contains(t))) closeMenu();
     });
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      if (!menu.hidden) { const o = opener; closeMenu(); current = null; o?.focus(); }
+      if (!menu.hidden) { const o = opener; closeMenu(); o?.focus(); }
       else if (naming) { naming = false; render(); }
     });
+    scroll.addEventListener('scroll', () => { if (!menu.hidden && opener && scroll.contains(opener)) closeMenu(); }, { passive: true });
     window.addEventListener('resize', () => { if (!menu.hidden && opener) place(opener); });
 
     render();
