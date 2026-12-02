@@ -388,7 +388,7 @@
     height: 30px;
     padding: 0 10px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: none;
     color: var(--text-dim) !important;
     cursor: pointer;
@@ -403,16 +403,17 @@
     height: 30px;
     padding: 0 10px;
     border: 1px solid var(--field-border);
-    border-radius: 999px;
+    border-radius: 8px;
     background: var(--bg);
     font: inherit;
     color: var(--text);
 }
+.dt-view-form input:focus { outline: 2px solid var(--text); outline-offset: -1px; }
 .dt-view-form button {
     height: 30px;
     padding: 0 12px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: var(--active-bg);
     color: var(--active-text) !important;
     cursor: pointer;

@@ -635,12 +635,6 @@
       }
     });
 
-    root.addEventListener('focusout', (e) => {
-      if ((e.target as HTMLElement).matches('[data-dt-view-name]') && !(e.relatedTarget as HTMLElement | null)?.closest('[data-dt-view-form]')) {
-        naming = false;
-        render();
-      }
-    });
 
     // Arrow keys move through a menu's items
     menu.addEventListener('keydown', (e) => {
@@ -655,6 +649,10 @@
 
     document.addEventListener('pointerdown', (e) => {
       const t = e.target as Node;
+      // Naming a new view: tapping anywhere outside the name box and Save cancels it
+      // (on phones, tapping Save doesn't focus it, so this can't wait for the input to lose focus)
+      const form = root.querySelector('[data-dt-view-form]');
+      if (naming && form && !form.contains(t)) { naming = false; render(); }
       if (!menu.hidden && !menu.contains(t) && !(opener && opener.contains(t))) closeMenu();
     });
     document.addEventListener('keydown', (e) => {
