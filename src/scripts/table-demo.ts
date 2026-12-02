@@ -454,6 +454,7 @@ export function mountTable(root: HTMLElement, config: TableConfig) {
       <div class="dt-seg" role="group" aria-label="Layout">
         ${(['rows', 'cards'] as const).map((l) => `<button type="button" data-dt-layout="${l}" aria-pressed="${layoutNow() === l}">${l === 'rows' ? 'Rows' : 'Cards'}</button>`).join('')}
       </div>
+      <button type="button" class="dt-opt" data-dt-sort-menu><span>Sort</span><span class="dt-opt-note">${esc(columns.find((c) => c.key === state.sort.key)?.label ?? '')} ${state.sort.dir === 1 ? '↑' : '↓'}</span>${icon.right}</button>
       <button type="button" class="dt-opt" data-dt-freeze-menu><span>Freeze columns</span><span class="dt-opt-note">${state.frozen.length || 'None'}</span>${icon.right}</button>
       <div class="dt-menu-rule"></div>
       <p class="dt-menu-heading">Columns</p>
@@ -467,6 +468,19 @@ export function mountTable(root: HTMLElement, config: TableConfig) {
       <p class="dt-menu-heading">Density</p>
       <div class="dt-seg" role="group" aria-label="Density">
         ${(['comfortable', 'compact'] as const).map((d) => `<button type="button" data-dt-density="${d}" aria-pressed="${state.density === d}">${d === 'comfortable' ? 'Comfortable' : 'Compact'}</button>`).join('')}
+      </div>`;
+  }
+
+  // Sort: the column to sort by, and which way. Saved with the view, and where a header's third click goes back to
+  function sortMenu() {
+    return `${back('Sort')}
+      <div class="dt-menu-list">${columns.map((c) => {
+        const on = state.sort.key === c.key;
+        return `<button type="button" class="dt-opt${on ? ' is-on' : ''}" data-dt-sort-by="${c.key}" aria-pressed="${on}"><span>${c.label}</span>${on ? icon.check : ''}</button>`;
+      }).join('')}</div>
+      <div class="dt-menu-rule"></div>
+      <div class="dt-seg" role="group" aria-label="Direction">
+        ${([1, -1] as const).map((d) => `<button type="button" data-dt-sort-dir="${d}" aria-pressed="${state.sort.dir === d}">${d === 1 ? 'Ascending' : 'Descending'}</button>`).join('')}
       </div>`;
   }
 
@@ -528,6 +542,7 @@ export function mountTable(root: HTMLElement, config: TableConfig) {
     | { kind: 'dates'; chip: boolean }
     | { kind: 'view' }
     | { kind: 'freeze' }
+    | { kind: 'sort' }
     | { kind: 'row'; id: number }
     | { kind: 'choices'; action: string; ids: number[]; fromRow?: number }
     | { kind: 'export' }
@@ -545,6 +560,7 @@ export function mountTable(root: HTMLElement, config: TableConfig) {
       : c.kind === 'dates' ? dateSub(c.chip)
       : c.kind === 'view' ? viewMenu()
       : c.kind === 'freeze' ? freezeMenu()
+      : c.kind === 'sort' ? sortMenu()
       : c.kind === 'row' ? rowMenu(c.id)
       : c.kind === 'choices' ? choicesMenu(actionById(c.action), c.fromRow)
       : c.kind === 'export' ? exportMenu()
@@ -617,7 +633,7 @@ export function mountTable(root: HTMLElement, config: TableConfig) {
       else if (current.kind === 'sub') focusSearch();
     } else if (hit('[data-dt-back]')) {
       current = current?.kind === 'choices' && current.fromRow !== undefined ? { kind: 'row', id: current.fromRow }
-        : current?.kind === 'freeze' ? { kind: 'view' }
+        : current?.kind === 'freeze' || current?.kind === 'sort' ? { kind: 'view' }
         : { kind: 'filters', q: '' };
       draw();
     } else if ((el = hit('[data-dt-toggle]'))) {
@@ -651,14 +667,15 @@ export function mountTable(root: HTMLElement, config: TableConfig) {
       change(() => { state.q = ''; search.value = ''; clearFilters(); });
       closeMenu();
 
-    // Sorting: one way, the other way, then back to the table's default
+    // Sorting by a header: one way, the other way, then back to the view's own sort
     } else if ((el = hit('[data-dt-sort]'))) {
       const key = el.dataset.dtSort!;
-      const firstDir = key === config.sort.key ? config.sort.dir : 1;
+      const base = views[activeView].state.sort;
+      const firstDir = key === base.key ? base.dir : 1;
       change(() => {
         state.sort = state.sort.key !== key ? { key, dir: firstDir }
           : state.sort.dir === firstDir ? { key, dir: (-firstDir) as 1 | -1 }
-          : { ...config.sort };
+          : { ...base };
       });
 
     // View
@@ -672,6 +689,15 @@ export function mountTable(root: HTMLElement, config: TableConfig) {
     } else if (hit('[data-dt-freeze-menu]')) {
       current = { kind: 'freeze' };
       draw();
+    } else if (hit('[data-dt-sort-menu]')) {
+      current = { kind: 'sort' };
+      draw();
+    } else if ((el = hit('[data-dt-sort-by]'))) {
+      const key = el.dataset.dtSortBy!;
+      change(() => { state.sort = { key, dir: state.sort.key === key ? state.sort.dir : 1 }; });
+    } else if ((el = hit('[data-dt-sort-dir]'))) {
+      const dir = Number(el.dataset.dtSortDir) as 1 | -1;
+      change(() => { state.sort = { ...state.sort, dir }; });
     } else if ((el = hit('[data-dt-freeze]'))) {
       const key = el.dataset.dtFreeze!;
       change(() => { state.frozen = state.frozen.includes(key) ? state.frozen.filter((k) => k !== key) : [...state.frozen, key]; });
