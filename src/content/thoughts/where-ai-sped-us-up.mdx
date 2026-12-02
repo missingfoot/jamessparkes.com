@@ -30,9 +30,9 @@ The other fast part was the design system, built directly in the production fron
 
 Things went wrong with whole features built by designers straight into production, with AI, in big pull requests.
 
-The settings redesign was the clearest case. A lot of it was already nearly there in my React design environment, and I kept saying it should be designed there first, then built by engineers. The decision was to build it fully in production, so I did.
+The settings redesign was my biggest lesson. A lot of it was already nearly there in my React design environment, and we built it fully in production instead.
 
-The pull request ended up around 20,000 lines. Only the most senior engineers could review something that touched so much of the platform, and nobody wanted to take it on. It never shipped. It was quick to make, and then it sat.
+The pull request ended up around 20,000 lines. Something that touched so much of the platform was too big for anyone but the most senior engineers to review, and it never shipped. It was quick to make, and then it sat.
 
 Splitting it up wouldn't have fixed it. A hundred pull requests of 200 lines are still 20,000 lines for someone to review, and a feature that size is always going to be that big. That much code needs engineers who own it.
 
@@ -51,6 +51,12 @@ For a designer working in code, that means:
 So I match the approach to the codebase. Where I know it well, I build it myself. Where the platform is huge, I hand engineers a working prototype to build from, so the code that ships is code the team can own. AI makes designers far more capable in code, but on a big platform it moves the work into review, so knowing where to stop matters.
 
 That split let me hand over a fast, well-made design without asking anyone to review code that was never meant to ship. It's how I'd want to work again.
+
+## The line will keep moving
+
+This is where the line sits today, not forever. As AI gets better at understanding big codebases, and at reviewing code as well as writing it, the lines between designer and engineer will blur further, and designers will be able to take on more.
+
+What wawa gave me is a real feel for what AI can and can't do in a codebase, and the judgement to move with it as the tools improve. I'll keep pushing where the line is, just with a better sense of the risks.
 
 More on how I work with AI day to day in [How I design with AI](/thoughts/designing-with-ai/).
 
