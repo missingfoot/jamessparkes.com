@@ -19,6 +19,9 @@
     <button type="button" class="dt-btn" data-dt-open="view" aria-expanded="false" aria-haspopup="true">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>View
     </button>
+    <button type="button" class="dt-btn dt-btn-export" data-dt-open="export" aria-expanded="false" aria-haspopup="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg>Export<svg class="dt-btn-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+    </button>
   </div>
   <div class="dt-chips" data-dt-chips hidden></div>
   <div class="dt-bulk" data-dt-bulk hidden></div>
@@ -284,7 +287,6 @@
         <span class="dt-bulk-count">${selected.size} selected</span>
         <button type="button" class="dt-bulk-btn" data-dt-bulk-assign aria-haspopup="true" aria-expanded="false">${icon.person}Assign${icon.chevron}</button>
         <button type="button" class="dt-bulk-btn" data-dt-bulk-booked>${icon.done}Mark booked</button>
-        <button type="button" class="dt-bulk-btn" data-dt-bulk-export>${icon.export}Export</button>
         <button type="button" class="dt-bulk-clear" data-dt-deselect>Clear</button>` : '';
 
       // Saved views: Add view only appears once the table differs from the current view, since there's nothing new to save until then
@@ -330,7 +332,7 @@
       const r = anchor.getBoundingClientRect();
       const b = root.getBoundingClientRect();
       menu.style.top = `${r.bottom - b.top + 6}px`;
-      const alignRight = anchor.matches('.dt-more');
+      const alignRight = anchor.matches('.dt-more, .dt-btn-export');
       const left = alignRight ? r.right - b.left - menu.offsetWidth : r.left - b.left;
       menu.style.left = `${Math.max(8, Math.min(left, b.width - menu.offsetWidth - 8))}px`;
       menu.style.transformOrigin = alignRight ? 'top right' : 'top left';
@@ -437,6 +439,15 @@
         <div class="dt-menu-list">${assignees.map((a) => `<button type="button" class="dt-opt" data-dt-assign="${esc(a)}"><span>${esc(a)}</span></button>`).join('')}</div>`;
     }
 
+    // Export: everything, what the current filters show, or just the selected rows
+    function exportMenu() {
+      const inView = results().length;
+      return `<p class="dt-menu-heading">Export as CSV</p>
+        ${selected.size ? `<button type="button" class="dt-opt" data-dt-export data-count="${selected.size}">${icon.export}<span>Selected rows</span><span class="dt-opt-note">${selected.size}</span></button>` : ''}
+        <button type="button" class="dt-opt" data-dt-export data-count="${inView}">${icon.export}<span>Current view</span><span class="dt-opt-note">${inView}</span></button>
+        <button type="button" class="dt-opt" data-dt-export data-count="${rows.length}">${icon.export}<span>All referrals</span><span class="dt-opt-note">${rows.length}</span></button>`;
+    }
+
     function rowMenu(id: number) {
       const r = byId(id);
       return `<p class="dt-menu-heading">${esc(r.name)}</p>
@@ -456,7 +467,8 @@
       | { kind: 'dates'; chip: boolean }
       | { kind: 'view' }
       | { kind: 'row'; id: number }
-      | { kind: 'assign'; ids: number[]; back?: number };
+      | { kind: 'assign'; ids: number[]; back?: number }
+      | { kind: 'export' };
     let current: Menu | null = null;
 
     function draw() {
@@ -468,6 +480,7 @@
         : c.kind === 'dates' ? dateSub(c.chip)
         : c.kind === 'view' ? viewMenu()
         : c.kind === 'row' ? rowMenu(c.id)
+        : c.kind === 'export' ? exportMenu()
         : assignMenu(c.back !== undefined);
       if (opener) place(opener);
     }
@@ -498,7 +511,8 @@
       let el: HTMLElement | null;
 
       if ((el = hit('[data-dt-open]'))) {
-        show(el, el.dataset.dtOpen === 'filters' ? { kind: 'filters', q: '' } : { kind: 'view' }, keyboard);
+        const kind = el.dataset.dtOpen;
+        show(el, kind === 'filters' ? { kind: 'filters', q: '' } : kind === 'export' ? { kind: 'export' } : { kind: 'view' }, keyboard);
       } else if ((el = hit('[data-dt-cat]'))) {
         current = el.dataset.dtCat === 'received' ? { kind: 'dates', chip: false } : { kind: 'sub', key: el.dataset.dtCat as FilterKey, chip: false };
         draw();
@@ -578,8 +592,10 @@
       } else if (hit('[data-dt-bulk-booked]')) {
         book([...selected]);
         render();
-      } else if (hit('[data-dt-bulk-export]')) {
-        say(`Exported ${selected.size} referral${selected.size === 1 ? '' : 's'} (in a real table, a CSV)`);
+      } else if ((el = hit('[data-dt-export]'))) {
+        const n = Number(el.dataset.count);
+        say(`Exported ${n} referral${n === 1 ? '' : 's'} (in a real table, a CSV)`);
+        closeMenu();
       } else if (hit('[data-dt-deselect]')) {
         selected.clear();
         render();
