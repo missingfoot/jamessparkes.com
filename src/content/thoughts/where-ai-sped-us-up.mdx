@@ -10,7 +10,7 @@ A Harvard working paper on hundreds of companies found AI coding agents meant ar
 
 That matched what I saw at wawa, but only in some places. In others, AI made us much faster, and better too. The difference came down to one thing: how much code someone else had to review.
 
-I'm all for designing with AI. But wawa taught me that designing in code isn't the same as designers becoming engineers, and I don't think we should.
+Designers who code are a huge asset, and I'm one. But wawa taught me that knowing where to stop matters as much as knowing how to build.
 
 ## Where it was fast
 
@@ -28,7 +28,7 @@ The other fast part was the design system, built directly in the production fron
 
 ## Where it wasn't
 
-Things went wrong when the push came for designers to work as engineers: building whole features straight into production, relying on AI and big pull requests, with little engineering oversight.
+Things went wrong when designers were expected to build whole features straight into production, relying on AI and big pull requests, with little engineering oversight.
 
 The settings redesign was the clearest case. A lot of it was already nearly there in my React design environment, and I kept saying it should be designed there first, then built by engineers. The decision was to build it fully in production, so I did.
 
@@ -36,7 +36,7 @@ The pull request ended up around 20,000 lines. Only the most senior engineers co
 
 Splitting it up wouldn't have fixed it. A hundred pull requests of 200 lines are still 20,000 lines for someone to review, and a feature that size is always going to be that big. That much code needs engineers who own it.
 
-The codebase matters too. On something I know well, like this website or a smaller web app, I'm happy building whole features myself. The wawa platform was a huge, sprawling Ruby on Rails app, with years of legacy code and many modules that all depended on each other. A change that size there needs someone who knows where everything connects, and that's an engineer's job, not a designer's with AI.
+The codebase matters too. On something I know well, like this website or a smaller web app, I build whole features myself. The wawa platform was a huge, sprawling Ruby on Rails app, with years of legacy code and many modules that all depended on each other. On a platform like that, the question isn't whether a designer can build a feature with AI. It's whether the team can review it and own it.
 
 ## Where I draw the line now
 
@@ -46,9 +46,9 @@ For a designer working in code, that means:
 
 - Prototypes and design environments, where the code never ships, are where AI is fastest. Go as far as you like.
 - Design system and front-end changes, which are small and quick to review, are still fast, and better done by designers than handed over.
-- Big features should be designed in the prototype and built by engineers. They get a working design with every state and error, and they build it properly.
+- Big features on a big, shared platform are best designed in the prototype and built by engineers. They get a working design with every state and error, and they build it properly.
 
-Designers should design in code, and own the front end and the design system. Engineers should own the features. AI makes both faster, but it doesn't make one into the other.
+So I match the approach to the codebase. Where I know it well, I build it myself. Where the platform is huge, I hand engineers a working prototype to build from, so the code that ships is code the team can own. AI makes designers far more capable in code, but on a big platform it moves the work into review, so knowing where to stop matters.
 
 That split let me hand over a fast, well-made design without asking anyone to review code that was never meant to ship. It's how I'd want to work again.
 
