@@ -609,7 +609,13 @@
         closeMenu();
       } else if ((el = hit('[data-dt-sort]'))) {
         const key = el.dataset.dtSort as keyof Row;
-        change(() => { state.sort = { key, dir: state.sort.key === key ? (state.sort.dir === 1 ? -1 : 1) : key === 'received' ? -1 : 1 }; });
+        // Three clicks: one way, the other way, then back to the table's default (newest first)
+        const firstDir = key === 'received' ? -1 : 1;
+        change(() => {
+          state.sort = state.sort.key !== key ? { key, dir: firstDir }
+            : state.sort.dir === firstDir ? { key, dir: (-firstDir) as 1 | -1 }
+            : fresh().sort;
+        });
       } else if ((el = hit('[data-dt-col]'))) {
         const key = el.dataset.dtCol!;
         change(() => { state.hidden = state.hidden.includes(key) ? state.hidden.filter((k) => k !== key) : [...state.hidden, key]; });
