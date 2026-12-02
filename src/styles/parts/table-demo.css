@@ -193,7 +193,8 @@
 .dt-table th svg { width: 13px; height: 13px; }
 .dt-table tbody tr:last-child td { border-bottom: 0; }
 .dt-table tbody tr:hover td { background: var(--bg-nav); }
-.dt.is-frozen .dt-table :is(th, td):first-child {
+.dt.is-frozen .dt-table th:first-child,
+.dt.is-frozen .dt-table td:first-child {
     position: sticky;
     left: 0;
     z-index: 1;
