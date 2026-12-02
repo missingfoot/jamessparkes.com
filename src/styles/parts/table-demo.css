@@ -172,6 +172,7 @@
     position: sticky;
     top: 0;
     z-index: 2;
+    border-bottom: 0;   /* the line under the header is the shadow, so it moves with it when it sticks */
     box-shadow: inset 0 -1px 0 var(--border);
     height: 34px;
     font-weight: 400;
