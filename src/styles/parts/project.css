@@ -750,10 +750,8 @@
     top: -4px;
     bottom: -4px;
     left: calc(76px + (100% - 172px) / 2);
-    width: 2px;
-    margin-left: -1px;
+    width: 1px;
     background: var(--text);
-    border-radius: 1px;
 }
 .project-case-study .speed-chart-rows li::before { content: none; }
 .project-case-study .speed-chart-rows li {
@@ -775,14 +773,14 @@
     position: absolute;
     top: 2px;
     bottom: 2px;
-    left: calc(50% + 3px);
-    width: calc((var(--v) / 25) * (50% - 3px));
+    left: 50%;
+    width: calc((var(--v) / 25) * 50%);
     background: var(--text-dim);
     border-radius: 0 4px 4px 0;
 }
 .is-slower .speed-chart-bar {
     left: auto;
-    right: calc(50% + 3px);
+    right: 50%;
     background: var(--accent);
     border-radius: 4px 0 0 4px;
 }
