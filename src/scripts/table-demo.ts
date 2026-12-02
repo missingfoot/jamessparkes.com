@@ -44,11 +44,11 @@ export type TableConfig = {
   noun: [string, string];
   /** The main column: it holds the checkbox and avatar, is always shown, and names the row */
   title: string;
-  /** Initials on a circle (people) or a rounded square (things), or a picture like cover art */
-  avatar: 'circle' | 'square' | 'cover';
+  /** Initials on a circle (people) or a rounded square (things), or a picture: portrait cover art or a landscape photo */
+  avatar: 'circle' | 'square' | 'cover' | 'photo';
   /** The letters on an avatar, if not the title's initials */
   initials?: (r: Row) => string;
-  /** The picture for each row, when avatar is 'cover' */
+  /** The picture for each row, when avatar is 'cover' or 'photo' */
   image?: (r: Row) => string;
   /** How the table starts: rows, cards, or rows when wide and cards when narrow (the default) */
   layout?: 'auto' | 'rows' | 'cards';
@@ -190,7 +190,7 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
   // Avatars: initials on a soft colour picked from the name, so the same row always gets the same colour
   const avatarTones = ['blue', 'green', 'yellow', 'orange', 'purple'];
   const avatar = (r: Row) => {
-    if (config.image) return `<img class="dt-avatar" src="${esc(config.image(r))}" alt="" loading="lazy" decoding="async" width="48" height="72" />`;
+    if (config.image) return `<img class="dt-avatar" src="${esc(config.image(r))}" alt="" loading="lazy" decoding="async" width="${config.avatar === 'photo' ? 64 : 48}" height="${config.avatar === 'photo' ? 48 : 72}" />`;
     const name = nameOf(r);
     const initials = config.initials ? config.initials(r) : name.replace(/[^\p{L}\p{N} ]/gu, '').split(' ').filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
     // Coloured by the letters when they're given (so every car of one make matches), else by the name

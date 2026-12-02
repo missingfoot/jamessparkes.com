@@ -717,3 +717,12 @@
 /* Three letters, like BMW, set smaller to fit */
 .dt-avatar[data-long] { font-size: 8.5px; letter-spacing: 0; }
 .dt-list .dt-avatar[data-long] { font-size: 12px; }
+
+/* Photos (like cars): small landscape pictures in rows, bigger beside a card's lines */
+.dt[data-avatar="photo"] .dt-avatar { width: 36px; height: 27px; border-radius: 4px; }
+.dt[data-avatar="photo"] .dt-list .dt-avatar { width: 64px; height: 48px; border-radius: 6px; }
+.dt[data-avatar="photo"] .dt-list-badges { margin-left: 0; }
+
+/* A card's top line stays one line: long names end in "…", and the corner label never wraps */
+.dt-list-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-list-date { flex: none; white-space: nowrap; }

@@ -212,7 +212,9 @@ function cars(): TableConfig {
   return {
     noun: ['car', 'cars'],
     title: 'car',
-    avatar: 'square',
+    // Each lot's first photo from the auction listing, shrunk to a thumbnail (too small to read a number plate)
+    avatar: 'photo',
+    image: (x) => `/images/cars/lot-${String(x.lot).toLowerCase()}.webp`,
     // The make: BMW, MG and SEAT as they are, two-word makes as initials (LR, MB), others as their first two letters
     initials: (x) => {
       const make = String(x.make);

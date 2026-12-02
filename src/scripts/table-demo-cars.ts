@@ -1,6 +1,6 @@
 // Lots from Anglia Car Auctions' modern car sale on Wednesday 2 December 2026 (angliacarauctions.co.uk),
 // as listed: lot, car, make, year, fuel, mileage, gearbox, body, colour, MOT, buy-now price (0 for none), engine cc.
-// Registration numbers and photos are left out.
+// Registration numbers are left out; the photos are thumbnails in public/images/cars, too small to read a plate.
 export const lots: [string, string, string, number, string, number, string, string, string, string, number, number][] = [
   ["1A", "Jaguar XK8 Coupe Auto", "Jaguar", 1999, "Petrol", 103000, "Auto", "Coupe", "Blue", "Expired", 0, 3996],
   ["2", "Vauxhall Corsa SXi A/C", "Vauxhall", 2008, "Petrol", 102000, "Manual", "Hatchback", "Black", "Apr 27", 0, 1229],
