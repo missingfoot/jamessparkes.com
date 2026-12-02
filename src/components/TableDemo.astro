@@ -405,8 +405,10 @@
           ${cats.map((c) => `<button type="button" class="dt-opt" data-dt-cat="${c.key}"><span>${c.label}</span>${c.n ? `<span class="dt-count">${c.n}</span>` : ''}${icon.right}</button>`).join('')}
           ${opts.length ? `<p class="dt-menu-heading">Values</p>${opts.map(({ f, o }) => optionRow(f, o)).join('')}` : ''}
           ${!cats.length && !opts.length ? '<p class="dt-menu-none">No matching filters</p>' : ''}
-        </div>`;
+        </div>
+        ${anyFilter() ? `<div class="dt-menu-rule"></div><button type="button" class="dt-opt" data-dt-remove-filters>${icon.x}<span>Remove all filters</span></button>` : ''}`;
     }
+    const anyFilter = () => !!dateRange(state.dates) || (Object.keys(state.filters) as FilterKey[]).some((k) => state.filters[k].length);
 
     // Each filter's values can be searched too
     const subList = (f: (typeof filterDefs)[number], q: string) => {
@@ -610,6 +612,13 @@
           else state.filters[key as FilterKey] = [];
         });
         if (inMenu || current?.kind === 'sub' || current?.kind === 'dates') closeMenu();
+      } else if (hit('[data-dt-remove-filters]')) {
+        // Every filter, but not the search: that has its own clear button
+        change(() => {
+          state.dates = { preset: '', from: '', to: '' };
+          (Object.keys(state.filters) as FilterKey[]).forEach((k) => (state.filters[k] = []));
+        });
+        closeMenu();
       } else if (hit('[data-dt-clear]')) {
         change(() => {
           state.q = '';
