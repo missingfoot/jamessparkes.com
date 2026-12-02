@@ -710,20 +710,9 @@
 .dt[data-density="compact"] img.dt-avatar { display: none; }
 .dt[data-avatar="cover"] .dt-list-badges { margin-left: 0; }
 
-/* Tabs above a table that switch its data (Games, Cars): the table's segmented control, sitting on the page */
-.dt-switch { display: flex; gap: 2px; width: max-content; max-width: 100%; margin: 2rem 0 -1.25rem; padding: 3px; border-radius: 10px; background: var(--bg-nav); }
-.dt-switch button {
-    height: 32px;
-    padding: 0 14px;
-    border: 0;
-    border-radius: 8px;
-    background: none;
-    font-family: var(--font-text);
-    font-size: 14px;
-    color: var(--text-dim);
-    cursor: pointer;
-}
-.dt-switch button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+/* Tabs above a table that switch its data (Games, Cars): the about page's tabs (.timeline-tabs), closer to the table */
+.dt-tabs { margin: 2.5rem 0 1rem; }
+.dt-tabs + .dt { margin-top: 0; }
 
 /* Three letters, like BMW, set smaller to fit */
 .dt-avatar[data-long] { font-size: 8.5px; letter-spacing: 0; }
