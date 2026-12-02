@@ -312,7 +312,10 @@
       bulk.innerHTML = selected.size ? `
         <div class="dt-bulk-head">
           <span class="dt-bulk-count">${selected.size} selected</span>
-          <button type="button" class="dt-bulk-clear" data-dt-deselect>${icon.x}Clear</button>
+          <span class="dt-bulk-tools">
+            ${layoutNow() === 'cards' && onPage < shown.length ? `<button type="button" class="dt-bulk-clear" data-dt-select-page>${icon.check}Select all</button>` : ''}
+            <button type="button" class="dt-bulk-clear" data-dt-deselect>${icon.x}Clear</button>
+          </span>
         </div>
         <div class="dt-bulk-actions">
           <button type="button" class="dt-bulk-btn" data-dt-bulk-assign aria-haspopup="true" aria-expanded="false">${icon.person}Assign${icon.chevron}</button>
@@ -699,6 +702,10 @@
         rows = rows.filter((r) => !selected.has(r.id));
         selected.clear();
         say(`${n} referral${n === 1 ? '' : 's'} archived`);
+        render();
+      } else if (hit('[data-dt-select-page]')) {
+        // Cards have no header checkbox, so the selection bar offers it: everything on this page
+        shownIds.forEach((id) => selected.add(id));
         render();
       } else if (hit('[data-dt-deselect]')) {
         selected.clear();

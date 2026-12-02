@@ -282,6 +282,7 @@
 /* The count and Clear on their own line, so any number of actions can sit below */
 .dt-bulk-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; }
 .dt-bulk-count { font-weight: 500; }
+.dt-bulk-tools { display: flex; align-items: center; gap: 4px; margin-right: -6px; }
 .dt-bulk-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .dt-bulk-btn {
     display: inline-flex;
@@ -300,7 +301,6 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    margin-right: -6px;
     padding: 2px 6px;
     border: 0;
     border-radius: 6px;
