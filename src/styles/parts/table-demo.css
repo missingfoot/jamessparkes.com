@@ -610,8 +610,8 @@
 .dt-avatar[data-tone="orange"] { background: var(--dt-orange-bg); color: var(--dt-orange); }
 .dt-avatar[data-tone="purple"] { background: var(--dt-purple-bg); color: var(--dt-purple); }
 .dt[data-density="compact"] .dt-avatar { display: none; }
-.dt-list-name { display: inline-flex; align-items: center; gap: 8px; }
-.dt-list-name .dt-avatar { margin-block: -3px; }
+/* In a card the avatar sits beside the name and practice lines, as tall as the two of them */
+.dt-list .dt-avatar { width: 40px; height: 40px; font-size: 14px; }
 
 /* "Pick a date" over an empty date field, with the browser's own empty text (like mm/dd/yyyy) hidden under it */
 .dt-date-field { position: relative; display: block; min-width: 0; }
@@ -651,3 +651,4 @@
 .dt input[type="search"]:not(:placeholder-shown) + .dt-search-x { display: inline-flex; }
 .dt-menu-search .dt-search-x { position: absolute; right: 8px; top: 50%; transform: translateY(calc(-50% - 1px)); margin: 0; }
 .dt-menu-search input { padding-right: 32px; }
+.dt-list-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

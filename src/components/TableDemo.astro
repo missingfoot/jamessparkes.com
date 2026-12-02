@@ -281,8 +281,9 @@
       list.innerHTML = shown.map((r) => `
         <li${selected.has(r.id) ? ' class="is-selected"' : ''}>
           ${box(r)}
+          ${avatar(r)}
           <div class="dt-list-main">
-            <div class="dt-list-top"><span class="dt-list-name">${avatar(r)}${esc(r.name)}</span><span class="dt-list-date">${fmt(r.received)}</span></div>
+            <div class="dt-list-top"><span class="dt-list-name">${esc(r.name)}</span><span class="dt-list-date">${fmt(r.received)}</span></div>
             <div class="dt-list-sub">${esc(r.practice)} · ${esc(r.doctor)}</div>
             <div class="dt-list-badges">${badge(r.status)}${r.urgency !== 'Standard' ? badge(r.urgency) : ''}</div>
           </div>
