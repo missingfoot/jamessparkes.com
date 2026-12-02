@@ -599,3 +599,19 @@
 .dt[data-density="compact"] .dt-avatar { display: none; }
 .dt-list-name { display: inline-flex; align-items: center; gap: 8px; }
 .dt-list-name .dt-avatar { margin-block: -3px; }
+
+/* "Pick a date" over an empty date field, with the browser's own empty text (like mm/dd/yyyy) hidden under it */
+.dt-date-field { position: relative; display: block; min-width: 0; }
+.dt-date-ph {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: var(--text-dim);
+    pointer-events: none;
+    display: none;
+}
+.dt-dates input[data-empty] + .dt-date-ph { display: block; }
+.dt-dates input[data-empty]:not(:focus)::-webkit-datetime-edit { color: transparent; }
+.dt-dates input[data-empty]:focus + .dt-date-ph { display: none; }

@@ -383,6 +383,11 @@
         ${state.filters[key].length ? removeRow(key) : ''}`;
     }
 
+    // Date fields have no placeholder of their own (and iPhones show them blank), so an empty one gets a "Pick a date" overlay
+    const dateField = (name: string, label: string, value: string) => `<label><span>${label}</span><span class="dt-date-field">
+        <input type="date" name="${name}" min="${iso(today - 40 * day)}" max="${iso(today)}" value="${value}"${value ? '' : ' data-empty'} />
+        <span class="dt-date-ph" aria-hidden="true">Pick a date</span></span></label>`;
+
     function dateSub(fromChip: boolean) {
       const d = state.dates;
       const custom = d.preset === 'custom';
@@ -397,8 +402,8 @@
         <div class="dt-menu-rule"></div>
         <p class="dt-menu-heading">Custom range</p>
         <form class="dt-dates" data-dt-dates>
-          <label><span>From</span><input type="date" name="from" min="${iso(today - 40 * day)}" max="${iso(today)}" value="${custom ? d.from : dr ? iso(dr[0]) : ''}" /></label>
-          <label><span>To</span><input type="date" name="to" min="${iso(today - 40 * day)}" max="${iso(today)}" value="${custom ? d.to : dr ? iso(dr[1]) : ''}" /></label>
+          ${dateField('from', 'From', custom ? d.from : dr ? iso(dr[0]) : '')}
+          ${dateField('to', 'To', custom ? d.to : dr ? iso(dr[1]) : '')}
           <button type="submit">Apply</button>
         </form>
         ${dr ? removeRow('received') : ''}`;
@@ -627,6 +632,7 @@
     root.addEventListener('input', (e) => {
       const t = e.target as HTMLInputElement;
       if (t === search) { state.q = t.value; page = 0; render(); }
+      if (t.matches('.dt-dates input')) t.toggleAttribute('data-empty', !t.value);
       if (t.matches('[data-dt-filter-search]') && current?.kind === 'filters') {
         current.q = t.value;
         const tmp = document.createElement('div');
