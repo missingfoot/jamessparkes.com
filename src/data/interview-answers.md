@@ -37,7 +37,7 @@ TMW Unlimited and Maxus in 2016 were agency placements, which are short by natur
 H4 was freelance work I took on alongside my job at FIXR in early 2025, with FIXR's knowledge.
 
 **What was your role versus the team's?**
-wawa was a small, flat team, so on my features I was the designer and the project manager, working directly with the CEO. I prototyped everything in React, and I built some of it into the production code myself: the clinic onboarding that shipped (the pared-down version), the full redesign of the settings section, a lot of the design system, and a number of smaller features like the navigation redesign and the health information and patient information page redesigns. The rest was built by engineers working alongside me. The wawa case study has the detail for each project.
+wawa was a small, flat team, so on my features I was the designer and the project manager, working directly with the CEO. I prototyped everything in React, and I built some of it into the production code myself: the clinic onboarding that shipped (the pared-down version), a lot of the design system, and a number of smaller features like the navigation redesign and the health information and patient information page redesigns. I also built a full redesign of the settings section in production, but at around 20,000 lines the pull request was too big to get through review, and it never shipped; my Where AI actually sped us up post covers what I learned from it. The rest was built by engineers working alongside me. The wawa case study has the detail for each project.
 
 ### Process and craft
 
@@ -84,7 +84,7 @@ Expert. I was a huge advocate for Figma when it first came out: at The Collectiv
 React, Next.js and Astro, and older PHP and WordPress work; I built a bespoke CMS for The Collective. I code to prototype and to ship front end, but I'm a designer first.
 
 **How do you use AI tools?**
-Beyond what's in the How I design with AI post: at wawa I also used AI projects as searchable knowledge bases of research and meetings. And I learned where it hurts: once I was producing production code at speed, it squeezed out experimentation. I use AI to get to something real fast, but the design thinking and the judgement stay mine.
+Beyond what's in the How I design with AI post: at wawa I also used AI projects as searchable knowledge bases of research and meetings. And I learned where it hurts: once I was producing production code at speed, it squeezed out experimentation. And big features built with AI straight into production slow things down, because the time saved writing moves into review (more in the Where AI actually sped us up post). I use AI to get to something real fast, but the design thinking and the judgement stay mine.
 
 ### Domain
 

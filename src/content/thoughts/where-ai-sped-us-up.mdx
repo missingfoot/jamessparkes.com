@@ -1,0 +1,57 @@
+---
+title: "Where AI actually sped us up"
+description: "AI made writing code faster, but not always shipping it. At wawa it was fastest where the code never had to be reviewed, or the changes were small, and slowest on big features built straight into production."
+date: 2026-12-02
+---
+
+The research on AI and coding is catching up with something I saw first-hand. In [METR's study](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/), experienced developers using AI took 19% longer on their tasks, while believing it had made them faster.
+
+A Harvard working paper on hundreds of companies found AI coding agents meant around 30% more code and more pull requests, but no real increase in finished work. The time saved writing code moved into reviewing it: pull requests took about half as long again to get through, and far more of them were sent back for changes.
+
+That matched what I saw at wawa, but only in some places. In others, AI made us much faster, and better too. The difference came down to one thing: how much code someone else had to review.
+
+## Where it was fast
+
+### My React design environment
+
+The biggest speed-up was the React recreation of the platform I designed in. Its code never had to leave it. It was essentially Figma made of code, so it didn't matter if the code was a bit rough underneath. Nobody had to review it, maintain it or ship it.
+
+What it gave engineers was a design they could actually use. They could open it, click through every state and every error, and see exactly what I'd made. They could port parts over if they wanted, then build it properly on the platform, the way they wanted.
+
+[Regulatory reporting](/work/wawa-fertility/#regulatory-reporting) was the best example. I designed it quickly in the prototype, with all its states, errors and edge cases worked out, and an engineer built it cleanly on the platform from that. It went live in the UK, Canada and Australia.
+
+### The design system
+
+The other fast part was the design system, built directly in the production front end. The changes were small and front-end only, so review was quick and the risk was low. Smaller features went from one or two days of developer time to about an hour, and the design system got better for it, because designers could fix things themselves.
+
+## Where it wasn't
+
+Things went wrong when the push came for designers to build whole features straight into production, relying on AI and big pull requests, with little engineering oversight.
+
+The settings redesign was the clearest case. A lot of it was already nearly there in my React design environment, and I kept saying it should be designed there first, then built by engineers. The decision was to build it fully in production, so I did.
+
+The pull request ended up around 20,000 lines. Only the most senior engineers could review something that touched so much of the platform, and nobody wanted to take it on. It never shipped. It was quick to make, and then it sat.
+
+Splitting it up wouldn't have fixed it. A hundred pull requests of 200 lines are still 20,000 lines for someone to review, and a feature that size is always going to be that big. That much code needs engineers who own it.
+
+## Where I draw the line now
+
+AI made writing code almost free, but reviewing it didn't get any cheaper. So the speed-up depends on how much code someone else has to read, and how much it touches.
+
+For a designer working in code, that means:
+
+- Prototypes and design environments, where the code never ships, are where AI is fastest. Go as far as you like.
+- Design system and front-end changes, which are small and quick to review, are still fast, and better done by designers than handed over.
+- Big features should be designed in the prototype and built by engineers. They get a working design with every state and error, and they build it properly.
+
+That split let me hand over a fast, well-made design without asking anyone to review code that was never meant to ship. It's how I'd want to work again.
+
+More on how I work with AI day to day in [How I design with AI](/thoughts/designing-with-ai/).
+
+<nav class="project-contents post-related" aria-labelledby="related-heading">
+  <h2 id="related-heading" class="highlights-title">In this post</h2>
+  <ol class="project-contents-list">
+    <li><a href="/work/wawa-fertility/">wawa Fertility</a></li>
+    <li><a href="/thoughts/designing-with-ai/">How I design with AI</a></li>
+  </ol>
+</nav>
