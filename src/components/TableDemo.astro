@@ -176,11 +176,18 @@
 
     const visible = () => columns.filter((c) => !state.hidden.includes(c.key));
     const badge = (v: string) => `<span class="dt-badge" data-tone="${tone[v] ?? 'grey'}">${esc(v)}</span>`;
+    // Avatars: initials on a soft colour picked from the name, so the same person always gets the same colour
+    const avatarTones = ['blue', 'green', 'yellow', 'orange', 'purple'];
+    const avatar = (r: Row) => {
+      const initials = r.name.split(' ').map((w) => w[0]).join('').slice(0, 2);
+      const t = avatarTones[[...r.name].reduce((n, ch) => n + ch.charCodeAt(0), 0) % avatarTones.length];
+      return `<span class="dt-avatar" data-tone="${t}" aria-hidden="true">${esc(initials)}</span>`;
+    };
     const box = (r: Row) => `<input type="checkbox" class="dt-check" data-dt-select="${r.id}" aria-label="Select ${esc(r.name)}"${selected.has(r.id) ? ' checked' : ''} />`;
     const actions = (r: Row) => `<button type="button" class="dt-more" data-dt-row="${r.id}" aria-haspopup="true" aria-expanded="false" aria-label="Actions for ${esc(r.name)}">${icon.more}</button>`;
     const cell = (r: Row, c: (typeof columns)[number]) => {
       const v = r[c.key];
-      if (c.key === 'name') return `<span class="dt-name">${box(r)}<span>${esc(r.name)}</span></span>`;
+      if (c.key === 'name') return `<span class="dt-name">${box(r)}${avatar(r)}<span>${esc(r.name)}</span></span>`;
       if (c.date) return fmt(v as number);
       if (c.badge) return badge(String(v));
       if (c.key === 'assigned' && v === 'Unassigned') return '<span class="dt-dim">–</span>';
@@ -247,7 +254,7 @@
         <li${selected.has(r.id) ? ' class="is-selected"' : ''}>
           ${box(r)}
           <div class="dt-list-main">
-            <div class="dt-list-top"><span class="dt-list-name">${esc(r.name)}</span><span class="dt-list-date">${fmt(r.received)}</span></div>
+            <div class="dt-list-top"><span class="dt-list-name">${avatar(r)}${esc(r.name)}</span><span class="dt-list-date">${fmt(r.received)}</span></div>
             <div class="dt-list-sub">${esc(r.practice)} · ${esc(r.doctor)}</div>
             <div class="dt-list-badges">${badge(r.status)}${r.urgency !== 'Standard' ? badge(r.urgency) : ''}</div>
           </div>
