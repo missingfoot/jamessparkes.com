@@ -272,15 +272,17 @@
 /* Bulk actions: a bar that appears above the rows when any are selected */
 .dt-bulk {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 12px 10px;
     border-top: 1px solid var(--border);
     background: var(--bg-nav);
 }
 .dt-bulk[hidden] { display: none; }
-.dt-bulk-count { margin-right: 6px; font-weight: 500; }
+/* The count and Clear on their own line, so any number of actions can sit below */
+.dt-bulk-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; }
+.dt-bulk-count { font-weight: 500; }
+.dt-bulk-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .dt-bulk-btn {
     display: inline-flex;
     align-items: center;
@@ -295,14 +297,20 @@
 .dt-bulk-btn:hover, .dt-bulk-btn[aria-expanded="true"] { border-color: var(--field-border); }
 .dt-bulk-btn svg { width: 15px; height: 15px; }
 .dt-bulk-clear {
-    margin-left: auto;
-    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: -6px;
+    padding: 2px 6px;
     border: 0;
+    border-radius: 6px;
     background: none;
+    font-size: 13px;
     color: var(--text-dim) !important;
     cursor: pointer;
 }
-.dt-bulk-clear:hover { color: var(--text) !important; text-decoration: underline; }
+.dt-bulk-clear svg { width: 14px; height: 14px; }
+.dt-bulk-clear:hover { color: var(--text) !important; background: var(--bg); }
 
 /* A short message after an action */
 .dt .dt-toast {
@@ -558,13 +566,15 @@
     .dt[data-layout="auto"] .dt-table { display: none; }
     .dt[data-layout="auto"] .dt-list { display: block; }
     .dt-range { display: none; }
-    .dt-bulk-count { flex-basis: 100%; }
     .dt-view-add { width: 30px; padding: 0; justify-content: center; }
     .dt-view-add-label { display: none; }
+    /* Bulk actions stay on one line and scroll sideways if there are more than fit */
+    .dt-bulk-actions { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 0 12px; scrollbar-width: none; }
+    .dt-bulk-actions::-webkit-scrollbar { display: none; }
+    .dt-bulk-btn { flex: none; }
     /* Rows on a phone: keep the frozen column narrow so there's room to scroll the rest, by cutting long names short */
     .dt-table td .dt-name > span:last-child { max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
     .dt-table th, .dt-table td { padding-right: 12px; }
-    .dt-bulk-btn svg:first-child { display: none; }
     .dt-btn { padding: 0 10px; }
     /* One line on a phone: the bar's buttons become icons */
     .dt-btn { width: 36px; padding: 0; justify-content: center; }

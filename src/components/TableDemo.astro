@@ -310,10 +310,15 @@
       // Bulk actions: appear when anything is selected
       bulk.hidden = selected.size === 0;
       bulk.innerHTML = selected.size ? `
-        <span class="dt-bulk-count">${selected.size} selected</span>
-        <button type="button" class="dt-bulk-btn" data-dt-bulk-assign aria-haspopup="true" aria-expanded="false">${icon.person}Assign${icon.chevron}</button>
-        <button type="button" class="dt-bulk-btn" data-dt-bulk-booked>${icon.done}Mark booked</button>
-        <button type="button" class="dt-bulk-clear" data-dt-deselect>Clear</button>` : '';
+        <div class="dt-bulk-head">
+          <span class="dt-bulk-count">${selected.size} selected</span>
+          <button type="button" class="dt-bulk-clear" data-dt-deselect>${icon.x}Clear</button>
+        </div>
+        <div class="dt-bulk-actions">
+          <button type="button" class="dt-bulk-btn" data-dt-bulk-assign aria-haspopup="true" aria-expanded="false">${icon.person}Assign${icon.chevron}</button>
+          <button type="button" class="dt-bulk-btn" data-dt-bulk-booked>${icon.done}Mark booked</button>
+          <button type="button" class="dt-bulk-btn" data-dt-bulk-archive>${icon.archive}Archive</button>
+        </div>` : '';
 
       // Saved views: Add view only appears once the table differs from the current view, since there's nothing new to save until then
       const dirty = JSON.stringify(state) !== JSON.stringify(views[activeView]?.state);
@@ -689,6 +694,12 @@
         const n = Number(el.dataset.count);
         say(`Exported ${n} referral${n === 1 ? '' : 's'} (in a real table, a CSV)`);
         closeMenu();
+      } else if (hit('[data-dt-bulk-archive]')) {
+        const n = selected.size;
+        rows = rows.filter((r) => !selected.has(r.id));
+        selected.clear();
+        say(`${n} referral${n === 1 ? '' : 's'} archived`);
+        render();
       } else if (hit('[data-dt-deselect]')) {
         selected.clear();
         render();
