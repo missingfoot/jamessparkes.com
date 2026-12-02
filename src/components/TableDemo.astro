@@ -12,6 +12,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
       <span class="visually-hidden">Search referrals</span>
       <input type="search" placeholder="Search" data-dt-search autocomplete="off" />
+      <button type="button" class="dt-search-x" data-dt-search-x aria-label="Clear search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
     </label>
     <button type="button" class="dt-btn" data-dt-open="filters" aria-expanded="false" aria-haspopup="true" aria-label="Filters">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span class="dt-btn-label">Filters</span>
@@ -150,6 +151,8 @@
     archive: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="4" rx="1"/><path d="M6 9v9a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9M10 13h4"/></svg>',
     export: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg>',
   };
+
+  const clearX = `<button type="button" class="dt-search-x" data-dt-search-x aria-label="Clear search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>`;
 
   document.querySelectorAll<HTMLElement>('[data-table-demo]').forEach((root) => {
     const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
@@ -394,7 +397,7 @@
       const cats = [...filterDefs.map((f) => ({ key: f.key as string, label: f.label, n: state.filters[f.key].length })), { key: 'received', label: 'Received', n: dateRange(state.dates) ? 1 : 0 }]
         .filter((c) => !term || c.label.toLowerCase().includes(term));
       const opts = term ? filterDefs.flatMap((f) => f.options.filter((o) => o.toLowerCase().includes(term)).map((o) => ({ f, o }))) : [];
-      return `<div class="dt-menu-search"><input type="search" placeholder="Search filters" aria-label="Search filters" data-dt-filter-search value="${esc(q)}" autocomplete="off" /></div>
+      return `<div class="dt-menu-search"><input type="search" placeholder="Search filters" aria-label="Search filters" data-dt-filter-search value="${esc(q)}" autocomplete="off" />${clearX}</div>
         <div class="dt-menu-list" data-dt-filter-list>
           ${cats.map((c) => `<button type="button" class="dt-opt" data-dt-cat="${c.key}"><span>${c.label}</span>${c.n ? `<span class="dt-count">${c.n}</span>` : ''}${icon.right}</button>`).join('')}
           ${opts.length ? `<p class="dt-menu-heading">Values</p>${opts.map(({ f, o }) => optionRow(f, o)).join('')}` : ''}
@@ -411,7 +414,7 @@
     function filterSub(key: FilterKey, fromChip: boolean, q = '') {
       const f = filterDefs.find((d) => d.key === key)!;
       return `${fromChip ? `<p class="dt-menu-heading">${f.label}</p>` : back(f.label)}
-        <div class="dt-menu-search"><input type="search" placeholder="Search ${f.label.toLowerCase()}" aria-label="Search ${f.label.toLowerCase()}" data-dt-sub-search value="${esc(q)}" autocomplete="off" /></div>
+        <div class="dt-menu-search"><input type="search" placeholder="Search ${f.label.toLowerCase()}" aria-label="Search ${f.label.toLowerCase()}" data-dt-sub-search value="${esc(q)}" autocomplete="off" />${clearX}</div>
         ${subList(f, q)}
         ${state.filters[key].length ? removeRow(key) : ''}`;
     }
@@ -555,7 +558,14 @@
       const keyboard = (e as MouseEvent).detail === 0;
       let el: HTMLElement | null;
 
-      if ((el = hit('[data-dt-open]'))) {
+      if ((el = hit('[data-dt-search-x]'))) {
+        // Clear a search box: empty it and let the input handler update the table or menu
+        const input = el.parentElement!.querySelector<HTMLInputElement>('input')!;
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        if (!isPhone()) input.focus();
+        e.preventDefault();
+      } else if ((el = hit('[data-dt-open]'))) {
         const kind = el.dataset.dtOpen;
         show(el, kind === 'filters' ? { kind: 'filters', q: '' } : kind === 'export' ? { kind: 'export' } : { kind: 'view' }, keyboard);
       } else if ((el = hit('[data-dt-cat]'))) {

@@ -450,7 +450,7 @@
     transform-origin: top left;
 }
 .dt-menu[hidden] { display: none; }
-.dt-menu-search { padding: 4px 4px 6px; }
+.dt-menu-search { position: relative; padding: 4px 4px 6px; }
 .dt-menu-search input {
     width: 100%;
     height: 32px;
@@ -623,3 +623,26 @@
 .dt-dates input[data-empty] + .dt-date-ph { display: block; }
 .dt-dates input[data-empty]:not(:focus)::-webkit-datetime-edit { color: transparent; }
 .dt-dates input[data-empty]:focus + .dt-date-ph { display: none; }
+
+/* Clear buttons in every search box: an x that appears once there's something typed (the browser's own is hidden) */
+.dt input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.dt-search-x {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-right: -4px;
+    padding: 0;
+    flex: none;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--text-dim) !important;
+    cursor: pointer;
+}
+.dt-search-x svg { width: 14px; height: 14px; }
+.dt-search-x:hover { background: var(--bg-nav); color: var(--text) !important; }
+.dt input[type="search"]:not(:placeholder-shown) + .dt-search-x { display: inline-flex; }
+.dt-menu-search .dt-search-x { position: absolute; right: 8px; top: 50%; transform: translateY(calc(-50% - 1px)); margin: 0; }
+.dt-menu-search input { padding-right: 32px; }
