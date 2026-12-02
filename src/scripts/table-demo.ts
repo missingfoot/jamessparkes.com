@@ -565,9 +565,13 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
   let current: Menu | null = null;
   const actionById = (id: string) => actionDefs.find((a) => a.id === id)!;
 
+  let drawn = '';   // which menu was last drawn, so redrawing the same one can keep its lists' scroll positions
   function draw() {
     if (!current) return;
     const c = current;
+    const which = c.kind + ('key' in c ? `:${c.key}` : '');
+    const scrolled = which === drawn && !menu.hidden ? [...menu.querySelectorAll<HTMLElement>('.dt-menu-list')].map((l) => l.scrollTop) : [];
+    drawn = which;
     menu.innerHTML =
       c.kind === 'filters' ? filtersRoot(c.q)
       : c.kind === 'sub' ? filterSub(c.key, c.chip, c.q)
@@ -580,6 +584,8 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
       : c.kind === 'export' ? exportMenu()
       : c.kind === 'pages' ? pagesMenu()
       : viewOptions();
+    // Ticking a value redraws the menu; keep each list where it was rather than jumping back to the top
+    menu.querySelectorAll<HTMLElement>('.dt-menu-list').forEach((l, i) => { if (scrolled[i]) l.scrollTop = scrolled[i]; });
     if (opener) place(opener);
   }
   function open(anchor: HTMLElement, next: Menu, keyboard = false) {
