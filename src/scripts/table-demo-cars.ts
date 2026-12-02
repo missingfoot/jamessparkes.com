@@ -13,7 +13,7 @@ export const lots: [string, string, string, number, string, number, string, stri
   ["9D", "Jaguar XF S Premium Luxury V6 Auto", "Jaguar", 2010, "Diesel", 110000, "Auto", "Saloon", "Black", "Mar 27", 1000, 2993],
   ["10D", "Mercedes-Benz C220 CDI Classic SE", "Mercedes-Benz", 2006, "Diesel", 176000, "Manual", "Estate", "Black", "Aug 27", 1000, 2148],
   ["11D", "Ford Kuga Titanium X TDCi", "Ford", 2014, "Diesel", 162000, "Manual", "Hatchback", "White", "Expired", 0, 1997],
-  ["12", "Toyota Yaris Tr Vvt-i **sold", "Toyota", 2010, "Petrol", 135000, "Manual", "Hatchback", "Blue", "Nov 27", 0, 1329],
+  ["12", "Toyota Yaris TR VVT-i **sold", "Toyota", 2010, "Petrol", 135000, "Manual", "Hatchback", "Blue", "Nov 27", 0, 1329],
   ["13", "BMW 118I M Sport", "BMW", 2015, "Petrol", 104000, "Manual", "Hatchback", "White", "Feb 27", 0, 1598],
   ["14", "Citroën C3 Picasso Vtr+ HDi", "Citroën", 2012, "Diesel", 93000, "Manual", "MPV", "Grey", "Apr 27", 0, 1560],
   ["15D", "Fiat Doblo 16V Multijet", "Fiat", 2015, "Diesel", 110000, "Manual", "Panel Van", "White", "Sep 27", 1500, 1598],

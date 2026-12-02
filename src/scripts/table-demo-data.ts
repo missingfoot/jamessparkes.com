@@ -192,8 +192,11 @@ function cars(): TableConfig {
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const lotOrder: Record<string, number> = {};
   const unknown = Number.MAX_SAFE_INTEGER;
-  const rows: Row[] = lots.map(([lot, car, make, year, fuel, miles, gearbox, body, colour, mot, price], i) => {
+  const rows: Row[] = lots.map(([lot, title, make, year, fuel, miles, gearbox, body, colour, mot, price], i) => {
     lotOrder[lot] = i;
+    // Lots already sold before the sale are marked "**SOLD" in their listing title
+    const sold = /\*\*sold/i.test(title);
+    const car = title.replace(/\s*\*\*sold/i, '');
     const [m, y] = mot.split(' ');
     return {
       id: i + 1, lot, car, make, year, fuel, gearbox, body, colour,
@@ -202,7 +205,7 @@ function cars(): TableConfig {
       // MOT as the month it runs out (0 if it already has), so it sorts by date
       mot: m === 'Expired' ? 0 : Date.UTC(2000 + Number(y), months.indexOf(m), 1),
       motStatus: m === 'Expired' ? 'Expired' : 'Valid',
-      sale: price ? 'Buy now' : 'Auction',
+      sale: sold ? 'Sold' : price ? 'Buy now' : 'Auction',
       price,
       watch: '',
     };
@@ -242,11 +245,11 @@ function cars(): TableConfig {
       { key: 'fuel', label: 'Fuel', options: ['Petrol', 'Diesel', 'Hybrid', 'Electric'], dots: true },
       { key: 'gearbox', label: 'Gearbox', options: ['Manual', 'Auto'] },
       { key: 'body', label: 'Body', options: sorted(7) },
-      { key: 'sale', label: 'Sale', options: ['Auction', 'Buy now'], dots: true },
+      { key: 'sale', label: 'Sale', options: ['Auction', 'Buy now', 'Sold'], dots: true },
       { key: 'motStatus', label: 'MOT', options: ['Valid', 'Expired'] },
       { key: 'watch', label: 'Watching', options: ['Watching'] },
     ],
-    tone: { Petrol: 'orange', Diesel: 'grey', Hybrid: 'green', Electric: 'blue', 'Buy now': 'green', Auction: 'grey', Watching: 'purple' },
+    tone: { Petrol: 'orange', Diesel: 'grey', Hybrid: 'green', Electric: 'blue', 'Buy now': 'green', Auction: 'grey', Sold: 'red', Watching: 'purple' },
     rank: { lot: lotOrder },
     search: ['car', 'make', 'colour', 'lot'],
     sort: { key: 'lot', dir: 1 },
@@ -264,7 +267,7 @@ function cars(): TableConfig {
         id: 'watch', label: 'Watch', icon: 'star',
         apply: (picked) => picked.forEach((x) => (x.watch = 'Watching')),
         done: () => 'added to your watchlist',
-        disabled: (x) => x.watch === 'Watching',
+        disabled: (x) => x.watch === 'Watching' || x.sale === 'Sold',
       },
       {
         id: 'unwatch', label: 'Stop watching', icon: 'x',
