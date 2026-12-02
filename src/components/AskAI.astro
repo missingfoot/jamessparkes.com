@@ -40,13 +40,26 @@ const q = encodeURIComponent(prompt);
 </div>
 
 <script>
+  import { isPhone } from '../scripts/ui';
+
   document.querySelectorAll<HTMLElement>('.ask-ai').forEach((box) => {
     const toggle = box.querySelector<HTMLButtonElement>('[data-ask-ai-menu]')!;
     const menu = box.querySelector<HTMLElement>('.ask-ai-menu')!;
     const copy = box.querySelector<HTMLButtonElement>('[data-ask-ai-copy]')!;
     const copyLabel = box.querySelector<HTMLElement>('[data-ask-ai-copy-label]')!;
     const status = box.querySelector<HTMLElement>('[data-ask-ai-status]')!;
-    const setOpen = (open: boolean) => { toggle.setAttribute('aria-expanded', String(open)); menu.hidden = !open; };
+    // Opens below the button, or above it when there isn't room below on screen. On phones the floating
+    // buttons along the bottom (back, main menu, top) cover about the last 110px, so that counts as no room.
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+      if (!open) return;
+      menu.classList.remove('is-up');
+      const reserve = isPhone() ? 110 : 16;
+      const below = window.innerHeight - toggle.getBoundingClientRect().bottom - reserve;
+      const above = toggle.getBoundingClientRect().top;
+      if (menu.offsetHeight + 8 > below && above > below) menu.classList.add('is-up');
+    };
 
     toggle.addEventListener('click', () => setOpen(menu.hidden));
     // pointerdown, not click: iPhone Safari sends no click for a tap on plain text or images

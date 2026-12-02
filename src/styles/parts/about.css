@@ -546,6 +546,8 @@ html.breaker-playing * {
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
 }
 .ask-ai-menu[hidden] { display: none; }
+/* Not enough room below on screen: open upwards instead (AskAI.astro decides) */
+.ask-ai-menu.is-up { top: auto; bottom: calc(100% + 8px); }
 .ask-ai-menu :is(a, button) {
     display: flex;
     align-items: center;
