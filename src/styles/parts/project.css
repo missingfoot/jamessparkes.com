@@ -725,3 +725,64 @@
     line-height: 1.6;
     color: var(--accent);
 }
+
+/* A small diverging bar chart in a post: bars grow from a centre line, faster to the right, slower to the left */
+.speed-chart-axis {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-left: 76px;
+    margin-right: 96px;
+    font-size: 12px;
+    color: var(--text-dim);
+}
+.speed-chart-axis span:first-child { text-align: right; padding-right: 8px; }
+.speed-chart-axis span:last-child { padding-left: 8px; }
+.speed-chart-rows {
+    position: relative;
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+}
+/* The zero line: one continuous line down the middle of the bars */
+.speed-chart-rows::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    left: calc(76px + (100% - 172px) / 2);
+    width: 1px;
+    background: var(--text);
+}
+.project-case-study .speed-chart-rows li::before { content: none; }
+.project-case-study .speed-chart-rows li {
+    display: grid;
+    grid-template-columns: 76px 1fr 96px;
+    padding: 0;
+    align-items: center;
+    min-height: 36px;
+    margin: 0;
+    font-size: 14px;
+}
+.speed-chart-label { color: var(--text); }
+.speed-chart-value { padding-left: 12px; white-space: nowrap; color: var(--text); font-variant-numeric: tabular-nums; }
+.speed-chart-track {
+    position: relative;
+    height: 20px;
+}
+.speed-chart-bar {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 50%;
+    width: calc((var(--v) / 25) * 50%);
+    background: var(--text-dim);
+    border-radius: 0 4px 4px 0;
+}
+.is-slower .speed-chart-bar {
+    left: auto;
+    right: 50%;
+    background: var(--accent);
+    border-radius: 4px 0 0 4px;
+}
+.speed-chart figcaption { padding-top: 0.75rem; }
+.speed-chart figcaption a { color: inherit; }

@@ -1,0 +1,85 @@
+---
+title: "Where AI actually sped us up"
+description: "AI made writing code faster, but not always shipping it. At wawa it was fastest where the code never had to be reviewed, or the changes were small, and slowest on big features built straight into production."
+date: 2026-12-02
+---
+
+The research on AI and coding is catching up with something I saw first-hand. In [METR's study](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/), experienced developers using AI took 19% longer on their tasks, while believing it had made them faster.
+
+<figure class="project-figure speed-chart">
+  <div class="speed-chart-axis" aria-hidden="true"><span>Slower</span><span>Faster</span></div>
+  <ul class="speed-chart-rows">
+    <li><span class="speed-chart-label">Expected</span><span class="speed-chart-track"><span class="speed-chart-bar" style="--v: 24"></span></span><span class="speed-chart-value">24% faster</span></li>
+    <li><span class="speed-chart-label">Felt</span><span class="speed-chart-track"><span class="speed-chart-bar" style="--v: 20"></span></span><span class="speed-chart-value">20% faster</span></li>
+    <li class="is-slower"><span class="speed-chart-label">Measured</span><span class="speed-chart-track"><span class="speed-chart-bar" style="--v: 19"></span></span><span class="speed-chart-value">19% slower</span></li>
+  </ul>
+  <figcaption>How much AI changed the time developers took on their tasks: what they expected beforehand, what they felt afterwards, and what was measured. Redrawn from <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR's 2025 study</a> of 16 experienced open-source developers.</figcaption>
+</figure>
+
+A Harvard working paper on hundreds of companies found much the same at scale: AI coding agents meant noticeably more code and more pull requests, but little or no more finished work. The time saved writing code moved into reviewing it, and pull requests took much longer to merge.
+
+That matched what I saw at wawa, but only in some places. In others, AI made us much faster, and better too. The difference came down to one thing: how much code someone else had to review.
+
+Designers who code are a huge asset, and I'm one. But wawa taught me that knowing where to stop matters as much as knowing how to build.
+
+## Where it was fast
+
+### My React design environment
+
+The biggest speed-up was the React recreation of the platform I designed in. Its code never had to leave it. It was essentially Figma made of code, so it didn't matter if the code was a bit rough underneath. Nobody had to review it, maintain it or ship it.
+
+What it gave engineers was a design they could actually use. They could open it, click through every state and every error, and see exactly what I'd made. They could port parts over if they wanted, then build it properly on the platform, the way they wanted.
+
+[Regulatory reporting](/work/wawa-fertility/#regulatory-reporting) was the best example. I designed it quickly in the prototype, with all its states, errors and edge cases worked out, and an engineer built it cleanly on the platform from that. It went live in the UK, Canada and Australia.
+
+### The design system
+
+The other fast part was the design system, built directly in the production front end. The changes were small and front-end only, so review was quick and the risk was low. Smaller features went from one or two days of developer time to about an hour, and the design system got better for it, because designers could fix things themselves.
+
+Every push also ran automated checks. Linting held the code to the design system's own rules: the right tokens for colour, type and spacing, and the right styles, so nothing went out that didn't follow the system. Regression tests caught anything the change had broken. If one check failed, it didn't deploy, so I'd fix it and run them again. They took a while, but they caught mistakes before a person ever had to look, which made changes safe as well as fast.
+
+## Where it wasn't
+
+Things went wrong with whole features built by designers straight into production, with AI, in big pull requests.
+
+The settings redesign was my biggest lesson. A lot of it was already nearly there in my React design environment, and we built it fully in production instead.
+
+The pull request ended up around 20,000 lines. Something that touched so much of the platform was too big for anyone but the most senior engineers to review, and it never shipped. It was quick to make, and then it sat.
+
+Splitting it up wouldn't have fixed it. A hundred pull requests of 200 lines are still 20,000 lines for someone to review, and a feature that size is always going to be that big. That much code needs engineers who own it.
+
+The codebase matters too. On something I know well, like this website or a smaller web app, I build whole features myself. The wawa platform was a huge, sprawling Ruby on Rails app, with years of legacy code and many modules that all depended on each other. On a platform like that, the question isn't whether a designer can build a feature with AI. It's whether the team can review it and own it.
+
+## Where I draw the line now
+
+AI made writing code almost free, but reviewing it didn't get any cheaper. So the speed-up depends on how much code someone else has to read, and how much it touches.
+
+For a designer working in code, that means:
+
+- Prototypes and design environments, where the code never ships, are where AI is fastest. Go as far as you like.
+- Design system and front-end changes, which are small and quick to review, are still fast, and better done by designers than handed over.
+- Big features on a big, shared platform are best designed in the prototype and built by engineers. They get a working design with every state and error, and they build it properly.
+
+So I match the approach to the codebase. Where I know it well, I build it myself. Where the platform is huge, I hand engineers a working prototype to build from, so the code that ships is code the team can own. AI makes designers far more capable in code, but on a big platform it moves the work into review, so knowing where to stop matters.
+
+That split let me hand over a fast, well-made design without asking anyone to review code that was never meant to ship. It's how I'd want to work again.
+
+## The line will keep moving
+
+This is where the line sits today, not forever. As AI gets better at understanding big codebases, and at reviewing code as well as writing it, the lines between designer and engineer will blur further, and designers will be able to take on more.
+
+AI code review is already gaining ground, and it goes straight at the bottleneck. I've seen teams starting to run several AI reviews in parallel before anything merges: one for bugs and coding standards, one that checks changes against legal terms and privacy policies, and one that keeps a plain-language doc for every feature up to date. If anything's out of line, it doesn't deploy.
+
+Set-ups like that won't replace an engineer who owns the code, but they take a lot of the load off review, and that's exactly where the time went at wawa.
+
+What wawa gave me is a real feel for what AI can and can't do in a codebase, and the judgement to move with it as the tools improve. I'll keep pushing where the line is, just with a better sense of the risks.
+
+More on how I work with AI day to day in [How I design with AI](/thoughts/designing-with-ai/).
+
+<nav class="project-contents post-related" aria-labelledby="related-heading">
+  <h2 id="related-heading" class="highlights-title">In this post</h2>
+  <ol class="project-contents-list">
+    <li><a href="/work/wawa-fertility/">wawa Fertility</a></li>
+    <li><a href="/thoughts/designing-with-ai/">How I design with AI</a></li>
+  </ol>
+</nav>
