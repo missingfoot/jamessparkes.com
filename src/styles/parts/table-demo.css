@@ -535,7 +535,7 @@
 /* The date filter: presets, then a custom range */
 .dt-dates { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 0; padding: 2px 4px 4px; }
 .dt-dates label { min-width: 0; }
-.dt-dates label { display: grid; gap: 4px; font-size: 12px; color: var(--text-dim); }
+.dt-dates label { display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); }
 .dt-dates input {
     /* iOS gives date fields a fixed minimum width and centred text unless the native look is turned off */
     -webkit-appearance: none;
