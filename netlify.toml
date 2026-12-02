@@ -16,6 +16,30 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# Files in public/ keep their names between deploys, so they can't be cached forever like the hashed ones.
+# Videos are big and rarely change: a week (give a replaced video a new filename so nobody sees the old one).
+[[headers]]
+  for = "/videos/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
+# The avatar game, its sounds and the few images here: fresh for a day, then used from the browser's cache
+# straight away while a newer copy is checked for in the background, so changes reach everyone within a day or so
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/sounds/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
 # The About page is the homepage; send old or guessed /about links there
 # The CV print page isn't deployed (scripts/drop-cv-print.mjs); send anyone with an old link to the CV
 [[redirects]]

@@ -29,6 +29,7 @@ const ogImageURL = new URL(ogImage?.src ?? '/images/og-image.jpg', Astro.site);
     <meta charset="UTF-8">
     <link rel="preload" href="/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/JetBrainsMono-Medium.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/Switzer-400.woff2" as="font" type="font/woff2" crossorigin>
     {/* Old links to the contact pop-up (?contact or #contact) go to the contact page */}
     <script is:inline>(function(){var u=new URL(location.href);if(u.searchParams.has("contact")||u.hash==="#contact")location.replace("/contact/");})();</script>
     <script is:inline>(function(){var s=null;try{s=localStorage.getItem("theme")}catch(e){}var t=s||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);})();</script>

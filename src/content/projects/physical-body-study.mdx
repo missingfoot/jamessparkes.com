@@ -36,7 +36,7 @@ I'll be upfront: as a game, this didn't work out. What came out of it is a body 
 
 ## Physics-based movement
 
-<InlineVideo src="/videos/physical-body-study.mp4" poster={bodyPoster} alt="Three physical bodies, shown as their collision shapes, walking forward; one is shoved and staggers, then a blast knocks them all down and they get back up" />
+<InlineVideo eager src="/videos/physical-body-study.mp4" poster={bodyPoster} alt="Three physical bodies, shown as their collision shapes, walking forward; one is shoved and staggers, then a blast knocks them all down and they get back up" />
 
 I wanted physics that felt as solid as Half-Life's, so I picked Godot with the Jolt physics engine and started with a sandbox of tests (walking, falling, low gravity) rather than a game. Each body is a ragdoll of 16 parts, and every joint gets three things: soft limits so limbs slow down before they bend too far, a gentle pull towards a relaxed pose, and muscles that actively drive it.
 
