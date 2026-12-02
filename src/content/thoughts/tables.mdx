@@ -6,44 +6,40 @@ date: 2026-12-02
 
 import TableDemo from '../../components/TableDemo.astro';
 
-Most of the software I've designed comes down to tables. Event organisers at FIXR checking orders and guest lists, clinic staff at wawa working through referrals, cryo storage and reports. It's where expert users spend their working day, so it's where design matters most.
+Most of the software I've designed comes down to tables: event organisers at FIXR checking orders and guest lists, clinic staff at wawa working through referrals, cryo storage and reports. It's where expert users spend their working day, so it's where design matters most.
 
-I'm opinionated about them. Over the years I've refined one table design, and I still haven't found a library that beats it. Here it is, working, with made-up data. Try filtering by date, selecting a few rows and assigning them, switching between rows and cards, and saving a view.
+I've refined one table design over years, and I still haven't found a library that beats it. Here it is, working, with made-up data. Try filtering by date, selecting and assigning a few rows, switching between rows and cards, and saving a view.
 
 <TableDemo />
 
-## The right amount
+## Why
 
-Most tables I come across get the balance wrong. Basic library tables, like the MUI and shadcn data tables, give you sorting and paging, but filtering is an afterthought, with no proper filter chips or saved views. Spreadsheet-style grids like AG Grid go the other way: powerful, but they look and feel like a spreadsheet, with every option on show.
-
-Products like Airtable, Notion and Linear get much closer, and they inspired a lot of mine. But I wanted something with just the right amount: everything a person needs to work through their data, and nothing they have to learn around.
-
-None of it is one big feature. It's the whole picture working together.
+- **Too little or too much** Library tables like MUI's and shadcn's give you sorting and paging, but filtering is an afterthought. Grids like AG Grid go the other way: powerful, but they feel like a spreadsheet, with every option on show.
+- **The right amount** Airtable, Notion and Linear get much closer, and inspired a lot of mine. I wanted everything a person needs to work through their data, and nothing they have to learn around.
 
 ## What makes it work
 
-- One bar for finding things: search, Filters and View, always in the same place.
-- Filters you can see. Every active filter is a chip showing what it filters and by what. Most tables hide active filters in a panel, or show a vague "2 filters" badge. Chips answer the most important question a filtered table has to answer: why am I seeing these rows? Click one to change it in place, or remove it. Clear all is always one click away.
-- A filter menu that scales. You can search it, and each filter opens into its own list of values, so it stays short whether a table has ten filters or forty.
-- Dates done properly. Quick presets like "Last 7 days" or "Last month", or a custom range, shown as a chip like any other filter. Date filtering is one of the hardest parts of a table to get right, and one of the most used.
-- Work on many rows at once. Select rows, or a whole page, and a bar appears with what you can do to all of them: assign, mark as booked, export. Each row also has its own actions menu at the end, which stays in view while you scroll sideways.
-- One table for many roles. People choose which columns to show, freeze the first one while they scroll sideways, and pick a denser layout when they want more on screen. The header stays put as the rows scroll under it.
-- Saved views. Any mix of filters, sorting, columns and layout can be saved and named, so different people can use the same table to see different slices of the data, or one person can keep a view for each of their different needs. Clinics were almost always coming from Excel, so saved views let them set things up the way they already worked: a view for each workflow within the same table, and defaults the clinic sets up itself, so everyone starts from a view that fits how that clinic works. A small dot shows when you've changed a view since opening it, so you always know whether what you're seeing is the saved version.
-- It works from the keyboard. Tab to any control, use the arrow keys to move through the menus, and Escape to close them. People who live in a table all day use it fast, and often without a mouse.
-- A footer that answers "how much is there?": how many results, and where you are in them.
-- Calm and dense. A lot of data at a glance without noise: light lines, quiet headers, and colour only where it means something, like status and urgency. Dense without being tiring is the hardest balance to strike.
+None of it is one big feature. It's the whole picture working together.
+
+- **One bar** Search, Filters and View, always in the same place.
+- **Filters you can see** Every active filter is a chip you can edit in place or remove. Most tables hide them in a panel or a vague "2 filters" badge; chips answer why you're seeing these rows.
+- **A menu that scales** Searchable, with each filter opening into its own values, so it stays short with ten filters or forty.
+- **Dates done properly** Presets like "Last 7 days", or a custom range, as a chip like any other filter. One of the hardest filters to get right, and one of the most used.
+- **Many rows at once** Select rows or a whole page, and a bar appears to assign, mark as booked or export. Each row has its own actions menu too.
+- **One table, many roles** Choose columns, freeze the first one, pick a denser layout. The header stays put as you scroll.
+- **Saved views** A view for each workflow, and defaults a clinic sets up itself. Clinics were coming from Excel, so this matched how they already worked. A dot shows when you've changed a view.
+- **Keyboard first** Tab to any control, arrow keys through the menus, Escape to close. People who live in a table all day often skip the mouse.
+- **Calm and dense** Light lines, quiet headers, and colour only where it means something, like status and urgency.
 
 ## Built for a phone first
 
-It started at [FIXR](/work/fixr/), where the organiser platform was mobile first. Organisers were busy and on the move, so tables had to be dense but still usable on a phone. That's where the two views came from: cards, where each row becomes a compact card with what matters most at a glance, and rows, the full table scrolling sideways, so organisers could pick whichever suited the job.
-
-Open this page on a phone and the table above does the same: it starts as cards, and the View menu switches it to rows, which scroll sideways with the patient column frozen. Almost nobody gets both views right on a phone.
+- **FIXR's organisers** The [FIXR](/work/fixr/) organiser platform was mobile first. Organisers were on the move, so tables had to be dense but still usable on a phone.
+- **Cards or rows** Cards show what matters most at a glance; rows give the full table, scrolling sideways. Open this page on a phone and the table above does the same. Almost nobody gets both right.
 
 ## A continuous evolution
 
-The tables at [wawa](/work/wawa-fertility/) are a direct descendant. Clinic data is denser and more varied than ticket sales, so wawa's version added a better search and filter dropdown, nested filter menus, and denser chips with a better chip design.
-
-Each time, I refined it through real use, as people worked with it day to day. And each time I looked at what libraries offered, none of them got the balance right, so I kept building on my own.
+- **From FIXR to wawa** The tables at [wawa](/work/wawa-fertility/) are a direct descendant. Clinic data is denser and more varied than ticket sales, so wawa's added a better search and filter dropdown, nested menus and denser chips.
+- **Refined through use** Each time, it changed as people worked with it day to day. And each time I checked what libraries offered, none got the balance right.
 
 Tables aren't glamorous, but for expert users they're most of the product. Getting them right is most of the job.
 
