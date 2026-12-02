@@ -1,7 +1,7 @@
 ---
 // A working recreation of the table I designed at wawa (and started at FIXR), with made-up data:
 // search, a nested filter menu (including date ranges), filter chips you can edit in place, a View menu
-// (layout, columns, density, freeze), sortable sticky headers, row selection with bulk actions, row actions,
+// (layout, columns, density, frozen columns), sortable sticky headers, row selection with bulk actions, row actions,
 // saved views and a footer with paging. On a narrow container it starts as a list of cards.
 // Used in the "Tables, perfected" thoughts post. Everything is rendered by the script below.
 ---
@@ -59,7 +59,7 @@
     sort: { key: keyof Row; dir: 1 | -1 };
     hidden: string[];
     density: 'comfortable' | 'compact';
-    freeze: boolean;
+    freeze: string;   // the last frozen column: it and every column before it stay put when scrolling sideways ('' for none)
     layout: 'auto' | 'rows' | 'cards';
   };
 
@@ -127,7 +127,7 @@
     sort: { key: 'received', dir: -1 },
     hidden: [],
     density: 'comfortable',
-    freeze: true,
+    freeze: 'name',
     layout: 'auto',
   });
   const copy = (s: State): State => JSON.parse(JSON.stringify(s));
@@ -230,6 +230,24 @@
 
     let shownIds: number[] = [];
 
+    // Frozen columns: each one sticks at the combined width of the frozen columns before it
+    function freezeColumns(cols: typeof columns) {
+      const last = cols.findIndex((c) => c.key === state.freeze);
+      const ths = [...head.querySelectorAll<HTMLElement>('th')];
+      let left = 0;
+      const offsets = cols.map((_, i) => { const o = left; left += ths[i]?.offsetWidth ?? 0; return o; });
+      root.querySelectorAll<HTMLTableRowElement>('.dt-table tr').forEach((tr) => {
+        cols.forEach((_, i) => {
+          const cell = tr.children[i] as HTMLElement | undefined;
+          if (!cell) return;
+          const on = i <= last;
+          cell.classList.toggle('is-frozen', on);
+          cell.classList.toggle('is-frozen-last', on && i === last);
+          cell.style.left = on ? `${offsets[i]}px` : '';
+        });
+      });
+    }
+
     function render() {
       const all = results();
       const pages = Math.max(1, Math.ceil(all.length / pageSize));
@@ -240,7 +258,6 @@
 
       root.dataset.density = state.density;
       root.dataset.layout = state.layout;
-      root.classList.toggle('is-frozen', state.freeze);
 
       // Header: a select-all box in the first column, then sortable labels, then the actions column
       const onPage = shown.filter((r) => selected.has(r.id)).length;
@@ -297,6 +314,7 @@
           : !dirty ? ''
           : `<button type="button" class="dt-view-add" data-dt-add-view aria-label="Add view">${icon.plus}<span class="dt-view-add-label">Add view</span></button>`);
       if (naming) viewsEl.querySelector<HTMLInputElement>('[data-dt-view-name]')!.focus();
+      freezeColumns(cols);
     }
 
     // A short message at the bottom of the table
@@ -431,12 +449,22 @@
           ${(['comfortable', 'compact'] as const).map((d) => `<button type="button" data-dt-density="${d}" aria-pressed="${state.density === d}">${d === 'comfortable' ? 'Comfortable' : 'Compact'}</button>`).join('')}
         </div>
         <div class="dt-menu-rule"></div>
-        <button type="button" class="dt-opt${state.freeze ? ' is-on' : ''}" data-dt-freeze aria-pressed="${state.freeze}"><span>Freeze first column</span>${state.freeze ? icon.check : ''}</button>`;
+        <button type="button" class="dt-opt" data-dt-freeze-menu><span>Freeze columns</span><span class="dt-opt-note">${state.freeze ? `Up to ${esc(columns.find((c) => c.key === state.freeze)?.label ?? '')}` : 'None'}</span>${icon.right}</button>`;
     }
 
     function assignMenu(withBack: boolean) {
       return `${withBack ? back('Assign to') : '<p class="dt-menu-heading">Assign to</p>'}
         <div class="dt-menu-list">${assignees.map((a) => `<button type="button" class="dt-opt" data-dt-assign="${esc(a)}"><span>${esc(a)}</span></button>`).join('')}</div>`;
+    }
+
+    // Freeze columns: pick the last column to keep in place; everything before it stays too
+    function freezeMenu() {
+      const opts = [{ key: '', label: 'None' }, ...visible().slice(0, 4).map((c, i) => ({ key: c.key as string, label: i === 0 ? c.label : `Up to ${c.label}` }))];
+      return `${back('Freeze columns')}
+        <div class="dt-menu-list">${opts.map((o) => {
+          const on = state.freeze === o.key;
+          return `<button type="button" class="dt-opt${on ? ' is-on' : ''}" data-dt-freeze="${o.key}" aria-pressed="${on}"><span>${o.label}</span>${on ? icon.check : ''}</button>`;
+        }).join('')}</div>`;
     }
 
     // Export: everything, what the current filters show, or just the selected rows
@@ -468,7 +496,8 @@
       | { kind: 'view' }
       | { kind: 'row'; id: number }
       | { kind: 'assign'; ids: number[]; back?: number }
-      | { kind: 'export' };
+      | { kind: 'export' }
+      | { kind: 'freeze' };
     let current: Menu | null = null;
 
     function draw() {
@@ -481,6 +510,7 @@
         : c.kind === 'view' ? viewMenu()
         : c.kind === 'row' ? rowMenu(c.id)
         : c.kind === 'export' ? exportMenu()
+        : c.kind === 'freeze' ? freezeMenu()
         : assignMenu(c.back !== undefined);
       if (opener) place(opener);
     }
@@ -518,7 +548,7 @@
         draw();
         if (keyboard) focusable()[1]?.focus();
       } else if (hit('[data-dt-back]')) {
-        current = current?.kind === 'assign' && current.back !== undefined ? { kind: 'row', id: current.back } : { kind: 'filters', q: '' };
+        current = current?.kind === 'assign' && current.back !== undefined ? { kind: 'row', id: current.back } : current?.kind === 'freeze' ? { kind: 'view' } : { kind: 'filters', q: '' };
         draw();
       } else if ((el = hit('[data-dt-toggle]'))) {
         const key = el.dataset.dtToggle as FilterKey;
@@ -561,8 +591,11 @@
         change(() => { state.layout = el!.dataset.dtLayout as State['layout']; });
       } else if ((el = hit('[data-dt-density]'))) {
         change(() => { state.density = el!.dataset.dtDensity as State['density']; });
-      } else if (hit('[data-dt-freeze]')) {
-        change(() => { state.freeze = !state.freeze; });
+      } else if (hit('[data-dt-freeze-menu]')) {
+        current = { kind: 'freeze' };
+        draw();
+      } else if ((el = hit('[data-dt-freeze]'))) {
+        change(() => { state.freeze = el!.dataset.dtFreeze!; });
       } else if ((el = hit('[data-dt-page]'))) {
         page += el.dataset.dtPage === 'next' ? 1 : -1;
         render();
@@ -684,7 +717,7 @@
       else if (naming) { naming = false; render(); }
     });
     scroll.addEventListener('scroll', () => { if (!menu.hidden && opener && scroll.contains(opener)) closeMenu(); }, { passive: true });
-    window.addEventListener('resize', () => { if (!menu.hidden && opener) place(opener); });
+    window.addEventListener('resize', () => { freezeColumns(visible()); if (!menu.hidden && opener) place(opener); });
 
     render();
   });

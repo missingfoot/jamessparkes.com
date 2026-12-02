@@ -198,14 +198,12 @@
 .dt-table th svg { width: 13px; height: 13px; }
 .dt-table tbody tr:last-child td { border-bottom: 0; }
 .dt-table tbody tr:hover td { background: var(--bg-nav); }
-.dt.is-frozen .dt-table th:first-child,
-.dt.is-frozen .dt-table td:first-child {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    box-shadow: inset -1px 0 0 var(--border);
-}
-.dt.is-frozen .dt-table th:first-child { z-index: 3; box-shadow: inset -1px -1px 0 var(--border); }
+/* Frozen columns (set by the script, with each one's left offset): they stay put while the rest scrolls sideways.
+   The last one has a line on its right, where the scrolling columns slide under it */
+.dt-table td.is-frozen { position: sticky; z-index: 1; }
+.dt-table th.is-frozen { z-index: 3; }
+.dt-table td.is-frozen-last { box-shadow: inset -1px 0 0 var(--border); }
+.dt-table th.is-frozen-last { box-shadow: inset -1px -1px 0 var(--border); }
 
 /* The checkbox sits in the first column, with the name or the header label */
 .dt-name { display: inline-flex; align-items: center; gap: 10px; }
