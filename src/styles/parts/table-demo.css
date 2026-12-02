@@ -693,3 +693,7 @@
    a line, so the text lines up with the header label above (rows) or the practice line above (cards) */
 .dt-table td > .dt-badge:first-child { margin-left: -8px; }
 .dt-list-badges { margin-left: -8px; }
+
+/* Things rather than people (like games) get rounded squares instead of circles */
+.dt[data-avatar="square"] .dt-avatar { border-radius: 6px; }
+.dt[data-avatar="square"] .dt-list .dt-avatar { border-radius: 9px; }
