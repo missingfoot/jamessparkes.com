@@ -1,0 +1,51 @@
+---
+title: "The table I keep refining"
+description: "Most of the software I design is tables. Here's the one I've refined over years, from FIXR's mobile-first organiser tools to wawa's clinic platform, working, so you can try it."
+date: 2026-12-02
+---
+
+import TableDemo from '../../components/TableDemo.astro';
+
+Most of the software I've designed comes down to tables. Event organisers at FIXR checking orders and guest lists, clinic staff at wawa working through referrals, cryo storage and reports. It's where expert users spend their working day, so it's where design matters most.
+
+I'm opinionated about them. Over the years I've refined one table design, and I still haven't found a library that beats it. Here it is, working, with made-up data. Try searching, filtering, sorting, changing the view and saving one.
+
+<TableDemo />
+
+## The right amount
+
+Most tables I come across get the balance wrong. Basic library tables, like the MUI and shadcn data tables, give you sorting and paging, but filtering is an afterthought, with no proper filter chips or saved views. Spreadsheet-style grids like AG Grid go the other way: powerful, but they look and feel like a spreadsheet, with every option on show.
+
+Products like Airtable, Notion and Linear get much closer, and they inspired a lot of mine. But I wanted something with just the right amount: everything a person needs to work through their data, and nothing they have to learn around.
+
+None of it is one big feature. It's the whole picture working together.
+
+## What makes it work
+
+- One bar for finding things: search, Filters and View, always in the same place.
+- Filters you can see. Every active filter is a chip showing what it filters and by what. Click it to change it in place, or remove it, without opening a panel. Clear all is always one click away.
+- A filter menu that scales. You can search it, and each filter opens into its own list of values, so it stays short however many filters a table has.
+- One table for many roles. People choose which columns to show, freeze the first one while they scroll sideways, and pick a denser layout when they want more on screen.
+- Saved views. Any mix of filters, sorting and columns can be saved and named, so a receptionist and a lab manager can each open the same table and see their own work.
+- A footer that answers "how much is there?": how many results, and where you are in them.
+- Calm and dense. A lot of data at a glance without noise: light lines, quiet headers, and colour only where it means something, like status and urgency.
+
+## Built for a phone first
+
+It started at [FIXR](/work/fixr/), where the organiser platform was mobile first. Organisers were busy and on the move, so tables had to be dense but still usable on a phone. That's where the thin, inbox-style list came from: on a small screen each row becomes a compact item with what matters most at a glance. It was basically the phone version of the same table. Make this page narrower, or open it on a phone, and the table above does the same.
+
+## A continuous evolution
+
+The tables at [wawa](/work/wawa-fertility/) are a direct descendant. Clinic data is denser and more varied than ticket sales, so wawa's version added a better search and filter dropdown, nested filter menus, and denser chips with a better chip design.
+
+Each time, I refined it against real people doing real work. And each time I looked at what libraries offered, none of them got the balance right, so I kept building on my own.
+
+Tables aren't glamorous, but for expert users they're most of the product. Getting them right is most of the job.
+
+<nav class="project-contents post-related" aria-labelledby="related-heading">
+  <h2 id="related-heading" class="highlights-title">In this post</h2>
+  <ol class="project-contents-list">
+    <li><a href="/work/fixr/">FIXR</a></li>
+    <li><a href="/work/wawa-fertility/">wawa Fertility</a></li>
+  </ol>
+</nav>
