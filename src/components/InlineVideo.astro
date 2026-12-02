@@ -7,8 +7,9 @@ export interface Props {
   class?: string;
   // Optional caption under the video, styled like image captions
   caption?: string;
-  // The page's first video: its poster goes straight into the HTML, since it's often the main thing on screen.
-  // Every other poster waits until its video nears the screen (script below).
+  // Set on a page's first video only when it sits on or just below the first screen: its poster goes straight
+  // into the HTML, since it's often the main thing on screen. Every other poster waits until its video nears
+  // the screen (script below). Don't set it on a video far down the page: its poster would compete with the CSS.
   eager?: boolean;
 }
 const { src, poster, alt, class: extraClass, caption, eager = false } = Astro.props;
