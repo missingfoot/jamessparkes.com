@@ -487,7 +487,7 @@ html.breaker-playing * {
     .about-view .timeline-tabs { margin-top: 2.5rem; }
 }
 
-/* Ask your AI about me (AskAI.astro): a prompt in a code box, with copy and open-in-Claude buttons */
+/* Ask your AI about me (AskAI.astro): the prompt in a code box, with an Ask button and its menu */
 .ask-ai { margin-top: 2rem; }
 .ask-ai-label {
     margin: 0 0 0.6rem;
@@ -497,14 +497,14 @@ html.breaker-playing * {
 .ask-ai-box {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
     max-width: 560px;
     padding: 8px 8px 8px 18px;
     border: 1px solid var(--border);
     border-radius: 16px;
     background: var(--bg-nav);
 }
-/* One line that fades out under the buttons, like a terminal command */
+/* One line that fades out under the button, like a terminal command */
 .ask-ai-prompt {
     flex: 1;
     min-width: 0;
@@ -516,20 +516,47 @@ html.breaker-playing * {
     -webkit-mask-image: linear-gradient(to right, #000 75%, transparent);
     mask-image: linear-gradient(to right, #000 75%, transparent);
 }
-.ask-ai-button {
-    position: relative;
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 40px;
+.ask-ai-apps { position: relative; flex: none; }
+.ask-ai-ask {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     height: 40px;
+    padding: 0 12px 0 16px;
     border-radius: 10px;
-    color: var(--text-dim);
-    transition: color 0.15s, background 0.15s;
+    background: var(--active-bg);
+    color: var(--active-text);
+    font-size: 14px;
 }
-.ask-ai-button:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
-.ask-ai-button svg { width: 20px; height: 20px; transition: opacity 0.15s, transform 0.2s var(--ease-snappy); }
-/* Copy turns into a tick for a moment */
-.ask-ai-button svg.ask-ai-done-icon { position: absolute; opacity: 0; transform: scale(0.6); color: var(--accent); }
-.ask-ai-button.is-done .ask-ai-copy-icon { opacity: 0; transform: scale(0.6); }
-.ask-ai-button.is-done .ask-ai-done-icon { opacity: 1; transform: none; }
+.ask-ai-ask svg { transition: transform 0.2s var(--ease-snappy); }
+.ask-ai-ask[aria-expanded="true"] svg { transform: rotate(180deg); }
+/* The menu (same look as the side projects filter menu) */
+.ask-ai-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: -8px;
+    z-index: 20;
+    width: 210px;
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--bg);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+.ask-ai-menu[hidden] { display: none; }
+.ask-ai-menu :is(a, button) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px;
+    border: 0;
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--text);
+    text-decoration: none;
+}
+.ask-ai-menu :is(a, button):hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.ask-ai-item-icon { flex: none; width: 18px; height: 18px; }
