@@ -47,7 +47,7 @@
 </div>
 
 <script>
-  import { menuIn, menuOut, reducedMotion } from '../scripts/ui';
+  import { isPhone, menuIn, menuOut, reducedMotion } from '../scripts/ui';
 
   type Row = { id: number; name: string; urgency: string; received: number; doctor: string; practice: string; assigned: string; status: string };
   type FilterKey = 'status' | 'urgency' | 'practice' | 'assigned';
@@ -402,10 +402,17 @@
         </div>`;
     }
 
-    function filterSub(key: FilterKey, fromChip: boolean) {
+    // Each filter's values can be searched too
+    const subList = (f: (typeof filterDefs)[number], q: string) => {
+      const term = q.trim().toLowerCase();
+      const opts = f.options.filter((o) => !term || o.toLowerCase().includes(term));
+      return `<div class="dt-menu-list" data-dt-sub-list>${opts.map((o) => optionRow(f, o)).join('') || '<p class="dt-menu-none">No matches</p>'}</div>`;
+    };
+    function filterSub(key: FilterKey, fromChip: boolean, q = '') {
       const f = filterDefs.find((d) => d.key === key)!;
       return `${fromChip ? `<p class="dt-menu-heading">${f.label}</p>` : back(f.label)}
-        <div class="dt-menu-list">${f.options.map((o) => optionRow(f, o)).join('')}</div>
+        <div class="dt-menu-search"><input type="search" placeholder="Search ${f.label.toLowerCase()}" aria-label="Search ${f.label.toLowerCase()}" data-dt-sub-search value="${esc(q)}" autocomplete="off" /></div>
+        ${subList(f, q)}
         ${state.filters[key].length ? removeRow(key) : ''}`;
     }
 
@@ -495,7 +502,7 @@
     // Which menu is open, so it can be redrawn in place after a change
     type Menu =
       | { kind: 'filters'; q: string }
-      | { kind: 'sub'; key: FilterKey; chip: boolean }
+      | { kind: 'sub'; key: FilterKey; chip: boolean; q?: string }
       | { kind: 'dates'; chip: boolean }
       | { kind: 'view' }
       | { kind: 'row'; id: number }
@@ -509,7 +516,7 @@
       const c = current;
       menu.innerHTML =
         c.kind === 'filters' ? filtersRoot(c.q)
-        : c.kind === 'sub' ? filterSub(c.key, c.chip)
+        : c.kind === 'sub' ? filterSub(c.key, c.chip, c.q)
         : c.kind === 'dates' ? dateSub(c.chip)
         : c.kind === 'view' ? viewMenu()
         : c.kind === 'row' ? rowMenu(c.id)
@@ -523,8 +530,13 @@
       current = next;
       openMenu(anchor);
       draw();
-      if (next.kind === 'filters') menu.querySelector<HTMLInputElement>('[data-dt-filter-search]')?.focus();
+      if (next.kind === 'filters' || next.kind === 'sub') focusSearch();
       else if (keyboard) focusable()[0]?.focus();
+    }
+    // Put the cursor in a menu's search box on desktop only: on a phone it would pop up the keyboard and shift the page
+    function focusSearch() {
+      if (isPhone()) return;
+      menu.querySelector<HTMLInputElement>('[data-dt-filter-search], [data-dt-sub-search]')?.focus();
     }
     // After a change re-renders the page, point the open menu back at its (new) anchor
     function reanchor(selector: string) {
@@ -551,6 +563,7 @@
         current = el.dataset.dtCat === 'received' ? { kind: 'dates', chip: false } : { kind: 'sub', key: el.dataset.dtCat as FilterKey, chip: false };
         draw();
         if (keyboard) focusable()[1]?.focus();
+        else if (current.kind === 'sub') focusSearch();
       } else if (hit('[data-dt-back]')) {
         current = current?.kind === 'assign' && current.back !== undefined ? { kind: 'row', id: current.back } : current?.kind === 'freeze' ? { kind: 'view' } : { kind: 'filters', q: '' };
         draw();
@@ -693,6 +706,13 @@
         const tmp = document.createElement('div');
         tmp.innerHTML = filtersRoot(t.value);
         menu.querySelector('[data-dt-filter-list]')!.replaceWith(tmp.querySelector('[data-dt-filter-list]')!);
+      }
+      if (t.matches('[data-dt-sub-search]') && current?.kind === 'sub') {
+        current.q = t.value;
+        const f = filterDefs.find((d) => d.key === (current as { key: FilterKey }).key)!;
+        const tmp = document.createElement('div');
+        tmp.innerHTML = subList(f, t.value);
+        menu.querySelector('[data-dt-sub-list]')!.replaceWith(tmp.firstElementChild!);
       }
     });
 
