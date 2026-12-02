@@ -2,7 +2,7 @@
 // A working recreation of the table I designed at wawa (and started at FIXR), with made-up data:
 // search, a nested filter menu (including date ranges), filter chips you can edit in place, a View menu
 // (layout, columns, density, freeze), sortable sticky headers, row selection with bulk actions, row actions,
-// saved views and a footer with paging. On a narrow container it starts as an inbox-style list of cards.
+// saved views and a footer with paging. On a narrow container it starts as a list of cards.
 // Used in the "Tables, perfected" thoughts post. Everything is rendered by the script below.
 ---
 
@@ -348,11 +348,12 @@
 
     function closeMenu() {
       current = null;
-      if (menu.hidden) return;
+      if (menu.hidden || !opener) return;   // already hidden, or already fading out
       opener?.setAttribute('aria-expanded', 'false');
       opener = null;
       if (reducedMotion()) { menu.hidden = true; return; }
-      anim = menuOut(menu, () => { menu.hidden = true; });
+      // Only hide if this is still the latest animation: a menu opened while this one was fading out must stay open
+      const out = (anim = menuOut(menu, () => { if (anim === out) menu.hidden = true; }));
     }
 
     const optionRow = (f: (typeof filterDefs)[number], o: string) => {

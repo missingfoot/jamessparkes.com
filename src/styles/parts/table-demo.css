@@ -1,6 +1,6 @@
 /* styles/parts/table-demo.css: the working table in the "Tables, perfected" post (TableDemo.astro).
    A framed box in the site's colours: a bar (search, Filters, View), filter chips, the table and a footer
-   (saved views and paging). Under 560px wide it switches to an inbox-style list, like the phone view at FIXR. */
+   (saved views and paging). Under 560px wide it switches to cards, like the phone view at FIXR. */
 
 .dt {
     /* Badge and dot tones: soft fills with dark text in light mode, deep fills with light text in dark mode */
@@ -338,7 +338,7 @@
 .dt-badge[data-tone="orange"] { background: var(--dt-orange-bg); color: var(--dt-orange); }
 .dt-badge[data-tone="red"]    { background: var(--dt-red-bg);    color: var(--dt-red); }
 
-/* The inbox-style list, for narrow screens */
+/* Cards, for narrow screens */
 .dt-list { display: none; margin: 0; padding: 0; list-style: none; }
 .dt .dt-list li {
     display: flex;
@@ -518,7 +518,7 @@
 }
 .dt-seg button[aria-pressed="true"] { background: var(--bg); color: var(--text) !important; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
 
-/* Cards: the inbox-style list replaces the table. Automatic on a narrow table, or picked in the View menu */
+/* Cards replace the table. Automatic on a narrow table, or picked in the View menu */
 .dt[data-layout="cards"] .dt-table { display: none; }
 .dt[data-layout="cards"] .dt-list { display: block; }
 @container (max-width: 559px) {
@@ -528,6 +528,11 @@
     .dt-bulk-count { flex-basis: 100%; }
     .dt-view-add { width: 30px; padding: 0; justify-content: center; }
     .dt-view-add-label { display: none; }
+    /* Rows on a phone: keep the frozen column narrow so there's room to scroll the rest. Long names are cut short,
+       and the avatar drops out here (cards keep it) */
+    .dt-table .dt-avatar { display: none; }
+    .dt-table td:first-child .dt-name > span:last-child { max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
+    .dt-table th, .dt-table td { padding-right: 12px; }
     .dt-bulk-btn svg:first-child { display: none; }
     .dt-btn { padding: 0 10px; }
 }
