@@ -30,6 +30,9 @@ For a fuller answer, draw on the projects where these interests turn into real w
 **What did you do between The Collective and Kuula TV (June 2020 to January 2021)?**
 Covid hit, and I left The Collective in June 2020. I took a break, then used the time for side projects and learning, before starting freelance work with Kuula TV in January 2021.
 
+**What have you been doing since leaving wawa (August 2026)?**
+Looking for my next senior role, and building and learning in the meantime. My personal projects show what I've been doing lately, each with the month I made it: https://www.jamessparkes.com/#personal
+
 **Why are there a few short roles on your CV?**
 TMW Unlimited and Maxus in 2016 were agency placements, which are short by nature. Kuula TV and AMBIO-N were freelance work for startups that were raising funding during Covid, which is why I designed their pitch decks. As lockdown ended, the work wound down, and I moved on to find a permanent role, which became FIXR.
 
