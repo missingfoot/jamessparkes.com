@@ -646,12 +646,17 @@
         var SPIN_GAIN = 0.016, SPIN_MAX = 0.34, SPIN_DAMP = 0.985;
 
         function newBall(x, y, vx, vy) {
-            // a touch screen is held closer and the finger covers some of it: a slightly bigger floor
-            var r = Math.max(touch ? 11 : 9, Math.round(Math.min(W, H) * 0.016));
+            // a touch screen is held closer and the finger covers some of it: a bigger floor
+            var r = Math.max(touch ? 14 : 9, Math.round(Math.min(W, H) * 0.016));
             return {
                 x: x, y: y, r: r,
                 vx: vx, vy: vy, stuck: false, rot: Math.random() * Math.PI * 2, av: 0
             };
+        }
+        // how far above the paddle the serve prompt floats: clear of the waiting ball, with a small gap
+        function promptLift() {
+            var r = balls && balls[0] ? balls[0].r : 9;
+            return Math.max(26, r * 2 + 10);
         }
         function spin(b, t) { b.av = clamp(b.av + SPIN_GAIN * t, -SPIN_MAX, SPIN_MAX); }
         function serve() {
@@ -1639,8 +1644,8 @@
             var y0 = Math.max(H * 0.32, 250);
             var panelH = (rows - 1) * rowH + chip + padTop + padBot;
             // touch: the paddle sits higher, so lift the key to end just above the serve prompt
-            // (prompt box: 2 lines, about 56px, 26px above the paddle), keeping clear of the score line
-            if (touch) y0 = Math.max(60 + padTop, Math.min(y0, paddle.y - 26 - 56 - 12 + padTop - panelH));
+            // (prompt box: 2 lines, about 56px, promptLift() above the paddle), keeping clear of the score line
+            if (touch) y0 = Math.max(60 + padTop, Math.min(y0, paddle.y - promptLift() - 56 - 12 + padTop - panelH));
 
             ctx.globalAlpha = 0.9;
             ctx.fillStyle = bg;
@@ -2004,7 +2009,7 @@
                     lines.forEach(function (t) { maxw = Math.max(maxw, ctx.measureText(t).width); });
                     var lh = 21, boxW = maxw + 28, boxH = lines.length * lh + 14;
                     var tx = clamp(paddle.x, boxW / 2 + 6, W - boxW / 2 - 6);
-                    var boxTop = paddle.y + paddle.yOff - 26 - boxH;
+                    var boxTop = paddle.y + paddle.yOff - promptLift() - boxH;
                     ctx.globalAlpha = 0.85; ctx.fillStyle = bg;
                     rrect(tx - boxW / 2, boxTop, boxW, boxH, 8); ctx.fill();
                     ctx.globalAlpha = 1;
