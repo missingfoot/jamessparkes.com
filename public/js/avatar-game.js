@@ -2181,6 +2181,11 @@
     // button sits, ?hudTop moves the game's top-right score below it, ?face puts the avatar on the
     // ball, and the game-over screen's Quit game posts 'marble-drift-quit'.
     // Removing the frame on quit stops the game and its sound.
+    // this script's ?v= version (index.astro), passed on so the game page is never a stale cached copy
+    var gameVersion = (function () {
+        var m = document.currentScript && /[?&]v=([\w-]+)/.exec(document.currentScript.src);
+        return m ? m[1] : '';
+    })();
     var marble = (function () {
         var frame = null, quitEl = null, savedTheme = null, keyWin = null, timer = null;
         function onKey(e) { if (e.key === 'Escape' || e.key === 'Esc') exit(); }
@@ -2211,7 +2216,7 @@
             frame.title = 'Marble Drift';
             frame.setAttribute('allow', 'accelerometer; gyroscope; autoplay');
             var face = avatar.dataset.darkSrc || avatar.currentSrc || avatar.src; // the page is dark while playing
-            frame.src = '/games/marble-drift/?hudTop=' + Math.round(top + height) +
+            frame.src = '/games/marble-drift/?v=' + gameVersion + '&hudTop=' + Math.round(top + height) +
                 (face && face.charAt(0) === '/' ? '&face=' + encodeURIComponent(face) : '');
             frame.addEventListener('load', function () {
                 // Esc pressed inside the game should quit too (same origin, so we can listen there)

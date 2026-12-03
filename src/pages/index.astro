@@ -8,9 +8,19 @@ import { getImage, Image } from 'astro:assets';
 import portraitDark from '../assets/images/james-sparkes-dark.jpg';
 import portraitLight from '../assets/images/james-sparkes-light.jpg';
 import { yearsExperience } from '../data/career';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const portraitDarkImg = await getImage({ src: portraitDark, width: 320, height: 320 });
 const portraitLightImg = await getImage({ src: portraitLight, width: 320, height: 320 });
+
+// The avatar games are cached by browsers for a day (netlify.toml), so their URLs carry a version made
+// from their contents: a changed game gets a new URL and is fetched straight away.
+const gameVersion = createHash('sha1')
+  .update(readFileSync('public/js/avatar-game.js'))
+  .update(readFileSync('public/games/marble-drift/index.html'))
+  .digest('hex').slice(0, 10);
+const gameSrc = `/js/avatar-game.js?v=${gameVersion}`;
 
 // Structured data so search engines know who this site is about
 const jsonLd = {
@@ -230,7 +240,7 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
   {/* The avatar game (/js/avatar-game.js, about 110 KB) is an easter egg, so it never competes with the page:
       it loads once everything else has, when the browser is idle. Hovering, focusing or touching the avatar
       fetches it straight away, and a click that beats it there starts the game as soon as it arrives. */}
-  <script slot="scripts" is:inline>
+  <script slot="scripts" is:inline define:vars={{ gameSrc }}>
     (function () {
       var avatar = document.querySelector('.about-avatar');
       if (!avatar) return;
@@ -240,7 +250,7 @@ const kindFilters = (['Game', 'Mod', 'Tool'] as const)
         if (state !== 'waiting') return;
         state = 'loading';
         var s = document.createElement('script');
-        s.src = '/js/avatar-game.js';
+        s.src = gameSrc; // versioned, so a changed game is never stuck in the browser's cache
         s.onload = function () {
           state = 'ready';
           avatar.removeEventListener('click', early);
