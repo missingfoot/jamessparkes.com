@@ -853,9 +853,10 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
         reanchor(`[data-dt-col-menu="${key}"]`);
       }
     } else if (hit('[data-dt-col-freeze]') && current?.kind === 'column') {
+      // Freezing moves the column somewhere else entirely, so close the menu rather than have it jump after it
       const { key } = current;
+      closeMenu();
       change(() => { state.frozen = state.frozen.includes(key) ? state.frozen.filter((k) => k !== key) : [...state.frozen, key]; });
-      reanchor(`[data-dt-col-menu="${key}"]`);
     } else if (hit('[data-dt-col-width]') && current?.kind === 'column') {
       const { key } = current;
       change(() => { delete state.widths[key]; });
