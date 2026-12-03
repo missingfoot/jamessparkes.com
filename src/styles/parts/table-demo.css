@@ -714,7 +714,9 @@
 /* Above each table: the dataset tabs (if any) on the left, Desktop / Mobile on the right */
 .dt-top { display: flex; align-items: flex-end; justify-content: flex-end; gap: 1rem; margin: 2.5rem 0 1rem; }
 .dt-top + .dt { margin-top: 0; }
-.dt-top .dt-tabs { flex: 1; margin: 0; }
+.dt-top .dt-tabs { flex: 1; margin: 0; border-bottom: 0; }
+/* With tabs, their line runs the full width, under the toggle too */
+.dt-top.has-tabs { border-bottom: 1px solid var(--border); }
 .dt-modes { flex: none; margin: 0 0 6px; }
 .dt-modes button { padding: 0 12px; font-family: var(--font-text); font-size: 13px; }
 /* Phones are already phone width: no toggle, and nothing above a single table */
