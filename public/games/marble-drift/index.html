@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Marble Drift</title>
+<meta name="robots" content="noindex">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#140a32;touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas{display:block;width:100vw;height:100vh;height:100dvh;-webkit-tap-highlight-color:transparent}
+  html,body{overscroll-behavior:none}
+  *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+'use strict';
+// ---------------------------------------------------------------------------
+// Marble Drift — a pseudo-3D sky-road marble roller on a plain 2D canvas.
+// 3D = divide by distance. Curves = sideways/vertical push by distance².
+// ---------------------------------------------------------------------------
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+// older Safari has no roundRect: fall back to plain rectangles
+if (!ctx.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+let W = 0, H = 0, DPR = 1;
+// jamessparkes.com: settings from the About page that opens this in a frame
+const SITE = new URLSearchParams(location.search);
+const HUD_TOP = Math.max(0, +SITE.get('hudTop') || 0);   // room for the site's Quit button, top right
+const FACE = (() => {                                      // a picture to draw on the ball
+  const url = SITE.get('face');
+  if (!url || !url.startsWith('/')) return null;           // same site only
+  const img = new Image(); img.src = url; return img;
+})();
+const quitToSite = () => { try { parent.postMessage('marble-drift-quit', location.origin); } catch (e) {} };
+// quality ladder: render scale (x device pixels).
+// Phones start one step down; if frames still run slow we step down again.
+// Everyone starts at full quality; a watchdog only steps down if frames actually run slow.
+const QUAL = [{ dpr: 2 }, { dpr: 1.75 }, { dpr: 1.5 }, { dpr: 1.25 }];
+let qual = 0;
+function resize() {
+  DPR = Math.min(QUAL[qual].dpr, window.devicePixelRatio || 1);
+  const r = cv.getBoundingClientRect();
+  W = Math.round(r.width) || innerWidth; H = Math.round(r.height) || innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200));
+if (window.ResizeObserver) new ResizeObserver(resize).observe(cv);
+resize();
+
+// ---------- helpers ----------
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const mix = (c1, c2, t) => `rgb(${lerp(c1[0], c2[0], t) | 0},${lerp(c1[1], c2[1], t) | 0},${lerp(c1[2], c2[2], t) | 0})`;
+const rnd = (a = 1, b = 0) => b + Math.random() * (a - b);
+
+// ---------- palette ----------
+const COL = {
+  skyTop: [18, 8, 48], skyMid: [92, 24, 110], skyLow: [255, 110, 92],
+  fog: [255, 128, 112],
+  topA: [255, 176, 140], topB: [255, 228, 204],
+  hiA: [255, 104, 150], hiB: [255, 182, 206],
+  side: [104, 38, 104], front: [150, 56, 124],
+  hiSide: [120, 28, 84], hiFront: [176, 44, 106],
+  ballDark: [6, 40, 96], ballLight: [225, 255, 255],
+  gem: [248, 222, 86],
+};
+
+// ---------- audio ----------
+let AC = null;
+let sfxMuted = false;
+function beep(freq, dur, type = 'square', vol = 0.06, slide = 0) {
+  if (sfxMuted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+
+// ---------- track ----------
+const COLS = 7;
+const DEPTH_BOTTOM = -1.3;      // bottom of every block
+let rows, gen;
+function resetTrack() {
+  rows = new Map();
+  gen = { lane: 3, prevLane: 3, prev2: 3, hold: 0, breath: 0, nextPow: 70, mode: 'open', left: 0, i: 0, period: 7, gapLen: 1, run: 7, target: 3, hurdle: 6, hurdleRows: 0, sinceBlock: 0 };
+}
+function pickMode(d) {
+  const modes = [
+    ['open', 2.2], ['narrow', 1 + 2 * d], ['gapjump', 1 + 2 * d],
+    ['pillars', 2 + 1.2 * d], ['plateau', 1.2 + d], ['zigzag', 0.5 + 1.5 * d],
+  ];
+  let sum = modes.reduce((s, m) => s + m[1], 0), r = rnd(sum);
+  for (const m of modes) { if ((r -= m[1]) < 0) return m[0]; }
+  return 'open';
+}
+function genRow(z) {
+  const t = new Array(COLS).fill(0);
+  let gem = -1;
+  if (z < 26 || z < gen.safeUntil) { rows.set(z, { t, gem: z > 12 && z % 4 == 0 ? 3 : -1 }); return; }
+  const d = clamp((z - 26) / 1400, 0, 1);
+  const g = gen;
+  if (g.left <= 0) {
+    g.mode = pickMode(d); g.i = 0;
+    // too long without tall blocks? make the next section pillars or a plateau
+    if (g.sinceBlock > 60) g.mode = rnd() < 0.6 ? 'pillars' : 'plateau';
+    if (g.mode == 'gapjump') {
+      // A jump carries ~6 tiles (JUMP_V, GRAV, SPEED). Leave enough floor after
+      // each gap to land, react and jump again: jump at the last moment, land
+      // (6 - gap) tiles past the gap, then still have >= 2 tiles to take off.
+      g.gapLen = 1 + (d > 0.35 && rnd() < 0.5 ? 1 : 0) + (d > 0.75 && rnd() < 0.3 ? 1 : 0);
+      g.run = Math.max(4, Math.ceil(8.2 - g.gapLen)) + (rnd(2) | 0);
+      g.period = g.run + g.gapLen;
+      g.left = g.period * (2 + (rnd(2) | 0)) + g.run;   // always end on solid floor
+    } else g.left = 14 + (rnd(10) | 0);
+    g.breath = 3;   // a few plain rows between sections
+    // each section the safe lane wanders towards a new column, away from the far edges
+    g.target = 1 + (rnd(5) | 0);
+    g.hurdle = 4 + (rnd(5) | 0);
+  }
+  if (g.breath > 0) {
+    // breather rows are solid all the way across, so the lane can step towards its new target here
+    g.prev2 = g.prevLane; g.prevLane = g.lane;
+    if (g.breath >= 2 && g.lane != g.target) g.lane += Math.sign(g.target - g.lane);
+    g.breath--; g.sinceBlock++;
+    rows.set(z, { t, gem: -1, pow: null, lane: g.lane }); return;
+  }
+  g.left--; g.i++;
+  // Path lane: moves one column at a time, and holds for a few rows between
+  // moves so the ball (7.5 tiles/s sideways at 10 tiles/s forward) can follow.
+  g.prev2 = g.prevLane; g.prevLane = g.lane;
+  const moveP = g.mode == 'zigzag' ? 0.6 : g.mode == 'gapjump' || g.mode == 'plateau' ? 0 : 0.28;
+  if (g.hold > 0) g.hold--;
+  else if (rnd() < moveP && g.hurdleRows == 0) {
+    // drift towards this section's target column (mostly), and always step in off the outer edges
+    let dir = g.lane == g.target ? (rnd() < 0.5 ? -1 : 1) : (rnd() < 0.8 ? Math.sign(g.target - g.lane) : -Math.sign(g.target - g.lane));
+    if (g.lane == 0) dir = 1; else if (g.lane == COLS - 1) dir = -1;
+    g.lane = clamp(g.lane + dir, 0, COLS - 1); g.hold = g.mode == 'zigzag' ? 2 : 3;
+  }
+  const L = g.lane, P = g.prevLane, P2 = g.prev2;
+  // old and new lane overlap for two rows around every move
+  const onPath = x => x == L || x == P || x == P2;
+  switch (g.mode) {
+    case 'open':
+      for (let x = 0; x < COLS; x++) if (!onPath(x) && rnd() < 0.12 + 0.35 * d) t[x] = null;
+      break;
+    case 'narrow':
+    case 'zigzag':
+      for (let x = 0; x < COLS; x++) if (!onPath(x) && !(Math.abs(x - L) == 1 && rnd() < 0.5 - 0.4 * d)) t[x] = null;
+      break;
+    case 'gapjump': {
+      const k = (g.i - 1) % g.period;
+      if (k >= g.run) t.fill(null);
+      // landing zone (first rows after a gap) and take-off zone stay fully solid
+      else if (g.i > g.period && k >= 3 && k < g.run - 2) for (let x = 0; x < COLS; x++) if (!onPath(x) && rnd() < 0.25 * d) t[x] = null;
+      break;
+    }
+    case 'pillars':
+      for (let x = 0; x < COLS; x++) if (!onPath(x) && rnd() < 0.16 + 0.22 * d) t[x] = rnd() < 0.2 ? null : 1;
+      break;
+    case 'plateau': {
+      const k = g.i % 16;
+      if (k >= 4 && k < 13) { t.fill(1); for (let x = 0; x < COLS; x++) if (!onPath(x) && rnd() < 0.3 * d) t[x] = null; }
+      else if (k == 13 && d > 0.3) t.fill(null);
+      break;
+    }
+  }
+  // Hurdles: in open and narrow sections, every so often a row (sometimes two) of tall blocks
+  // across the road to hop over. Only where the lane is steady, never close to a section's start or
+  // end (so they can't stack with gaps), and the lane holds still afterwards so you can land.
+  if (g.mode == 'open' || g.mode == 'narrow') {
+    if (g.hurdleRows > 0) {
+      for (let x = 0; x < COLS; x++) if (t[x] !== null) t[x] = 1;
+      g.hurdleRows--; g.hold = Math.max(g.hold, 4);
+    } else if (--g.hurdle <= 0 && g.i > 3 && g.left > 7 && L == P && P == P2) {
+      for (let x = 0; x < COLS; x++) if (t[x] !== null) t[x] = 1;
+      g.hurdleRows = d > 0.25 && rnd() < 0.4 ? 1 : 0;
+      g.hurdle = 8 + (rnd(6) | 0); g.hold = Math.max(g.hold, 4);
+    }
+  }
+  g.sinceBlock = t.some(h => h > 0) ? 0 : g.sinceBlock + 1;
+  let pow = null;
+  if (z >= g.nextPow && t[L] !== null) {
+    pow = { x: L, type: pickPower() };
+    g.nextPow = z + 80 + (rnd(60) | 0);
+  } else if (t[L] !== null && rnd() < 0.14) gem = L;
+  rows.set(z, { t, gem, pow, lane: L });
+}
+function row(z) {
+  if (z < 0) return null;
+  if (!rows.has(z)) { let k = gen.z ?? 0; for (; k <= z; k++) if (!rows.has(k)) genRow(k); gen.z = k; }
+  return rows.get(z);
+}
+// Highest floor anywhere under the ball's footprint (not just its centre), so
+// clipping the corner or edge of a hole doesn't drop you in. Tiles above the
+// ball (walls) don't count as support.
+const FOOT = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]];
+function supportH(x, z, y, r = 0.2) {
+  let best = null;
+  for (const [dx, dz] of FOOT) {
+    const h = tileH(x + dx * r, z + dz * r);
+    if (h !== null && h <= y + 0.05 && (best === null || h > best)) best = h;
+  }
+  return best;
+}
+function tileH(x, z) {
+  const xi = Math.floor(x), zi = Math.floor(z);
+  if (xi < 0 || xi >= COLS) return null;
+  const r = row(zi); return r ? r.t[xi] : null;
+}
+
+// ---------- game state ----------
+// ---------- power-ups ----------
+const POWER_TYPES = ['autojump', 'smash', 'magnet', 'shield'];
+const POWER_WEIGHT = { autojump: 1, smash: 2, magnet: 3, shield: 2 };   // auto-jump is the rare one
+function pickPower() { let r = rnd(8); for (const k of POWER_TYPES) if ((r -= POWER_WEIGHT[k]) < 0) return k; return 'magnet'; }
+const POWERS = {
+  // each power-up has a number of uses and lasts until they're spent; the magnet is the exception:
+  // it runs for a number of seconds, shown counting down
+  autojump: { name: 'AUTO-JUMP', desc: 'jumps for you 4 times', uses: 4, col: '#5dff8a', rgb: [93, 255, 138] },
+  smash:  { name: 'SMASH', desc: 'crash through 5 blocks', uses: 5, col: '#ff7a2f', rgb: [255, 122, 47] },
+  magnet: { name: 'MAGNET', desc: 'gems fly to you for 10 seconds', uses: 10, timed: true, col: '#4fc3ff', rgb: [79, 195, 255] },
+  shield: { name: 'SHIELD', desc: 'saves you once', uses: 1, col: '#b49bff', rgb: [180, 155, 255] },
+};
+let power = { autojump: 0, smash: 0, magnet: 0, shield: 0 }, toast = null, flyers = [];
+const R = 0.22;             // ball radius
+const SPEED = 10;           // constant forward speed (tiles per second)
+const GRAV = 30, JUMP_V = 9.2;
+let newBest = false;
+function loadBest() { try { return +(localStorage.marbleDriftBest || 0); } catch (e) { return 0; } }
+function saveBest(v) { try { localStorage.marbleDriftBest = v; } catch (e) {} }
+let state = 'title', ball, cam, score, best = loadBest(), gems, time, deadT, particles, shake, roll, rollSide = 0;
+// checkpoint: the start of the furthest level reached this run
+let checkpoint = { lvl: 0, score: 0, gems: 0 };
+function newGame(cp = { lvl: 0, score: 0, gems: 0 }) {
+  resetTrack();
+  const startZ = 3 + ZLEN * cp.lvl;
+  if (cp.lvl > 0) { gen.z = Math.floor(startZ) - 8; gen.safeUntil = Math.floor(startZ) + 22; }
+  ball = { x: 3.5, y: 0, z: startZ, vx: 0, vy: 0, ground: true, coyote: 0, alive: true };
+  cam = { x: 3.5, y: 1.6, z: startZ - 3.2 };
+  power = { autojump: 0, smash: 0, magnet: 0, shield: 0 }; shieldPop = 0; toast = null; flyers = [];
+  score = cp.score; gems = cp.gems; time = 0; deadT = 0; particles = []; shake = 0; roll = 0; rollSide = 0;
+  zoneIdx = cp.lvl; banner = { lvl: cp.lvl + 1, name: ZONES[cp.lvl % ZONES.length].name, t: 0 }; shooters = []; lightning.flash = 0;
+  checkpoint = { ...cp };
+}
+
+// ---------- input ----------
+const keys = {};
+let jumpBuf = 0, touchSteer = null;
+
+// ---- tilt steering (device orientation) ----
+// The angle the phone is held at when you tap to start/retry becomes "centre".
+const TILT_RANGE = 20;   // degrees of tilt from centre to reach the road edge
+const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const gyro = { raw: 0, neutral: 0, smooth: 0, seen: false, granted: !(window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission), denied: false };
+let steerMode = (() => { try { return localStorage.marbleDriftSteer; } catch (e) {} })() || (isTouch && window.DeviceOrientationEvent ? 'tilt' : 'drag');
+function saveSteer() { try { localStorage.marbleDriftSteer = steerMode; } catch (e) {} }
+// view: 'follow' = the camera loosely follows, the ball moves around the screen;
+//       'centred' = the camera locks onto the ball, which stays mid-screen while the road slides
+let viewMode = (() => { try { return localStorage.marbleDriftView; } catch (e) {} })() || 'centred';
+function toggleView() { viewMode = viewMode == 'centred' ? 'follow' : 'centred'; try { localStorage.marbleDriftView = viewMode; } catch (e) {} beep(660, 0.06, 'square', 0.04); }
+const viewLabel = () => viewMode == 'centred' ? 'VIEW: BALL CENTRED' : 'VIEW: FOLLOW BALL';
+addEventListener('deviceorientation', e => {
+  if (e.gamma == null) return;
+  gyro.seen = true;
+  // left/right tilt relative to the screen, whichever way the phone is turned
+  const ang = (screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0;
+  gyro.raw = ang == 90 ? e.beta : ang == -90 || ang == 270 ? -e.beta : ang == 180 ? -e.gamma : e.gamma;
+});
+const useTilt = () => steerMode == 'tilt' && gyro.seen && gyro.granted;
+function recentre() { gyro.neutral = gyro.raw; gyro.smooth = 0; }
+// iOS only lets a page read motion after asking, from inside a tap
+function askTilt() {
+  if (gyro.granted || gyro.denied || gyro.asking || !window.DeviceOrientationEvent || !DeviceOrientationEvent.requestPermission) return;
+  gyro.asking = true;
+  DeviceOrientationEvent.requestPermission().then(r => {
+    gyro.granted = r == 'granted';
+    if (!gyro.granted) { gyro.denied = true; steerMode = 'drag'; }
+  }).catch(() => {}).finally(() => { gyro.asking = false; });
+}
+
+// ---- menu buttons (title + game over). Same list is used to draw and to hit-test.
+function menuButtons() {
+  if (!menuOpen()) return [];
+  const u = Math.min(W, H) / 20, bw = Math.min(W * 0.78, u * 14), bh = Math.max(u * 2.4, 52);
+  const sw = Math.min(W * 0.7, u * 12), sh = Math.max(u * 1.7, 44);
+  const B = [];
+  const add = (id, icon, label, cy, primary, subtle) => {
+    const w = primary ? bw : subtle ? u * 9 : sw, h = primary ? bh : subtle ? Math.max(u * 1.3, 38) : sh;
+    B.push({ id, icon, label, primary, subtle, x: W / 2 - w / 2, y: cy - h / 2, w, h });
+  };
+  if (state == 'title') {
+    add('play', 'play', 'PLAY', H * 0.52, true);
+    let y = H * 0.52 + bh * 0.6 + sh * 0.9;
+    if (isTouch) { add('steer', steerMode == 'tilt' ? 'smartphone' : 'moveH', steerLabel(), y, false); y += sh * 1.25; }
+    add('view', viewMode == 'centred' ? 'crosshair' : 'move', viewLabel(), y, false);
+  } else {
+    const y0 = H * 0.58;
+    add('retry', 'retry', 'RETRY LEVEL ' + (checkpoint.lvl + 1), y0, true);
+    let y = y0 + bh / 2 + sh * 0.8;
+    if (isTouch) { add('steer', steerMode == 'tilt' ? 'smartphone' : 'moveH', steerLabel(), y, false); y += sh * 1.25; }
+    add('view', viewMode == 'centred' ? 'crosshair' : 'move', viewLabel(), y, false);
+    // deliberately quiet and out of the way: a small text link near the bottom
+    add('quit', 'x', 'quit game', H * (isTouch ? 0.9 : 0.86), false, true);
+  }
+  return B;
+}
+const steerLabel = () => steerMode == 'tilt' ? (gyro.denied ? 'STEER: DRAG (TILT BLOCKED)' : 'STEER: TILT') : 'STEER: DRAG';
+const inBtn = (e, r) => e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h;
+let pressedBtn = null;
+function pressButton(id) {
+  if (id == 'view') { toggleView(); return; }
+  if (id == 'steer') {
+    steerMode = steerMode == 'tilt' ? 'drag' : 'tilt'; saveSteer();
+    if (steerMode == 'tilt') askTilt();
+    beep(660, 0.06, 'square', 0.04);
+    return;
+  }
+  if (id == 'quit') { quitToSite(); return; }
+  if (steerMode == 'tilt') askTilt();
+  pressStart(id == 'restart');
+}
+const menuOpen = () => state == 'title' || (state == 'dead' && deadT > 0.7);
+
+function pressStart(fromScratch = false) {
+  if (state == 'title') { newGame(); startPlay(); return true; }
+  if (state == 'dead' && deadT > 0.7) { newGame(fromScratch ? undefined : checkpoint); startPlay(); return true; }
+  return false;
+}
+// Tilt steering on a phone: first a short "get comfy" countdown. Whatever angle the phone is held
+// at when it ends becomes centre. A tap skips it. Drag steering and keyboards start straight away.
+let readyT = 0, readyTick = 0;
+const READY_SECS = 3;
+function startPlay() {
+  beep(440, 0.15, 'triangle', 0.08, 440);
+  if (steerMode == 'tilt' && isTouch && !gyro.denied) { state = 'ready'; readyT = READY_SECS; readyTick = READY_SECS; }
+  else { state = 'play'; recentre(); }
+}
+function updateReady(dt) {
+  readyT -= dt;
+  if (readyT > 0 && Math.ceil(readyT) < readyTick) { readyTick = Math.ceil(readyT); beep(520, 0.08, 'triangle', 0.05); }
+  if (readyT <= 0) {
+    recentre(); state = 'play'; if (banner) banner.t = 0;
+    beep(784, 0.16, 'triangle', 0.07, 200);
+  }
+}
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (['Space', 'ArrowUp', 'KeyW', 'Enter'].includes(e.code)) {
+    e.preventDefault();
+    if (!pressStart()) jumpBuf = 0.15;
+  }
+  if (e.code == 'KeyR' && state == 'dead') pressStart(true);
+  if (e.code == 'KeyV') toggleView();
+  if (e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+
+// Buttons press on finger-down (visual feedback) and fire on finger-up inside the
+// same button: a real tap, so iOS allows the motion-permission prompt.
+cv.addEventListener('pointerup', e => {
+  const id = pressedBtn; pressedBtn = null;
+  if (!id || !menuOpen()) return;
+  const btn = menuButtons().find(b => b.id == id);
+  if (btn && inBtn(e, btn)) pressButton(id);
+});
+cv.addEventListener('pointerdown', e => {
+  if (menuOpen()) { const btn = menuButtons().find(b => inBtn(e, b)); pressedBtn = btn ? btn.id : null; return; }
+  if (state == 'ready') { readyT = Math.min(readyT, 0.001); return; }   // tap: skip the countdown
+  if (state != 'play') return;
+  if (e.pointerType == 'mouse') { jumpBuf = 0.15; return; }
+  // tilt mode: every touch is a jump, straight away
+  if (useTilt()) { jumpBuf = 0.15; return; }
+  // drag mode: drag steers; a quick tap without moving jumps
+  touchSteer = { id: e.pointerId, sx: e.clientX, sy: e.clientY, bx: ball.x, t: performance.now(), moved: false, type: e.pointerType };
+});
+cv.addEventListener('pointermove', e => {
+  if (!touchSteer || touchSteer.id !== e.pointerId) return;
+  touchSteer.cx = e.clientX;
+  if (Math.hypot(e.clientX - touchSteer.sx, e.clientY - touchSteer.sy) > 10) touchSteer.moved = true;
+});
+const endTouch = e => {
+  if (!touchSteer || touchSteer.id !== e.pointerId) return;
+  if (e.type == 'pointerup' && !touchSteer.moved && performance.now() - touchSteer.t < 220) jumpBuf = 0.15;
+  touchSteer = null;
+};
+cv.addEventListener('pointerup', endTouch);
+cv.addEventListener('pointercancel', endTouch);
+
+document.addEventListener('touchend', () => { if (menuOpen() && steerMode == 'tilt') askTilt(); });
+// No iOS text loupe, selection, callout menu, double-tap zoom or pinch zoom.
+for (const ev of ['touchstart', 'touchmove']) document.addEventListener(ev, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+for (const ev of ['selectstart', 'contextmenu', 'dblclick', 'gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault());
+
+// ---------- update ----------
+function burst(x, y, z, col, n, spd = 3) {
+  n = Math.min(n, 320 - particles.length);   // cap total debris
+  for (let i = 0; i < n; i++) particles.push({ x, y, z, vx: rnd(spd, -spd), vy: rnd(spd * 1.5, 0), vz: rnd(spd, -spd) * 0.5, life: rnd(0.9, 0.4), col });
+}
+// Simulate jumping right now from the ball's position (no steering) using the
+// game's own rules. True if it lands on solid ground without crashing.
+// after a landing at height gh: is there floor, and room to jump again before the next block?
+function landingOK(x, z, gh) {
+  if (tileH(x, z + 0.4) === null) return false;
+  for (let d = 0.2; d <= 1.0; d += 0.2) { const h = tileH(x, z + d); if (h !== null && h > gh + 0.3) return false; }
+  return true;
+}
+// simulate the ball from here (jumping now, or just rolling on) until it lands somewhere lower or equal
+function landsSafely(b, jump) {
+  const dt = 1 / 120;
+  let x = b.x, z = b.z, y = b.y, vy = jump ? JUMP_V : 0, rolling = !jump;
+  for (let i = 0; i < 300; i++) {
+    z += SPEED * dt;
+    const hf = tileH(x, z + R * 0.7);
+    if (hf !== null && hf > y + 0.3) return false;
+    const gh = supportH(x, z, y), py = y;
+    if (rolling && gh !== null && gh >= y - 0.02) { y = gh; continue; }   // still rolling along the top
+    rolling = false;
+    vy -= GRAV * dt; y += vy * dt;
+    if (gh !== null && y <= gh && py >= gh - 0.02 && vy <= 0) return landingOK(x, z, gh);
+    if (y < -0.04) return false;
+  }
+  return false;
+}
+const jumpLandsSafely = b => landsSafely(b, true);
+// Look straight ahead: is a hole, a block or a drop coming up, and is now a good time?
+function shouldAutoJump(b) {
+  let hole = Infinity, wall = Infinity, drop = Infinity;
+  for (let d = 0.1; d <= 1.6; d += 0.1) {
+    const h = tileH(b.x, b.z + d);
+    if (h === null) { hole = d; break; }
+    if (h > b.y + 0.3) { wall = d; break; }
+    if (h < b.y - 0.3) { drop = d; break; }
+  }
+  // At the edge of a tall block, rolling off already carries the ball a couple of rows, and a jump
+  // from up there flies much further (often into the next hazard). So: if just rolling off lands
+  // safely, never jump; only jump from the top when rolling off fails and the jump is safe.
+  const highEdge = drop <= 0.45 || (hole <= 0.7 && b.y > 0.3);
+  if (highEdge) {
+    if (landsSafely(b, false)) return false;
+    return (drop <= 0.45 || hole <= 0.7) && jumpLandsSafely(b);
+  }
+  if (hole == Infinity && wall == Infinity) return false;
+  // trigger windows: blocks need an earlier take-off to clear the top
+  const inWindow = hole <= 0.7 || wall <= 1.4;
+  // (to clear a block the ball must leave the ground at least ~1.1 rows before it)
+  const lastChance = hole <= 0.25 || wall <= 1.15;
+  if (!inWindow) return false;
+  return jumpLandsSafely(b) || lastChance;
+}
+// Shield: absorb one crash or fall. Crashes smash the block (handled by the
+// caller); falls bounce you back up and steer you to the nearest solid floor.
+let shieldPop = 0;
+function shieldSave(b, kind) {
+  power.shield = 0; shieldPop = 0.5;
+  toast = { type: 'shield', t: 0, name: 'SHIELD SAVED YOU!', desc: 'be careful now' };
+  burst(b.x, b.y + R, b.z, POWERS.shield.rgb, 34, 5);
+  burst(b.x, b.y + R, b.z, [255, 255, 255], 12, 3);
+  shake = Math.max(shake, 0.25);
+  [880, 660, 1320].forEach((f, i) => setTimeout(() => beep(f, 0.14, 'triangle', 0.07, 200), i * 70));
+  if (kind == 'fall') {
+    b.y = Math.max(b.y, 0.05); b.vy = 11.5; b.ground = false; b.stuck = false;
+    // where will this bounce come down? pick the nearest column with floor there
+    const zl = Math.floor(b.z + SPEED * 0.75);
+    let best = null;
+    for (let c = 0; c < COLS; c++) {
+      let ok = true;
+      for (let k = zl - 1; k <= zl + 2; k++) { const h = row(k) && row(k).t[c]; if (h === null || h === undefined || h > 0) ok = false; }
+      if (ok && (best === null || Math.abs(c + 0.5 - b.x) < Math.abs(best + 0.5 - b.x))) best = c;
+    }
+    b.rescueX = best === null ? null : best + 0.5;
+  }
+}
+function die(kind) {
+  if (window.__god) return;
+  if (state == 'title') { newGame(); return; }   // the self-playing intro just starts over
+  if (!ball.alive) return;
+  ball.alive = false; state = 'dead'; deadT = 0;
+  if (kind == 'crash') { shake = 0.4; burst(ball.x, ball.y + R, ball.z, COL.ballLight, 40, 5); ball.vy = 6; ball.vx *= -0.5; beep(120, 0.4, 'sawtooth', 0.09, -80); }
+  else beep(500, 0.9, 'triangle', 0.08, -440);
+  const s = Math.floor(score);
+  newBest = s > best;
+  if (newBest) { best = s; saveBest(best); }
+}
+function update(dt) {
+  time += dt;
+  updateZones();
+  updateWeather(dt);
+  shake = Math.max(0, shake - dt);
+  if (state == 'dead') deadT += dt;
+  if (state == 'ready') updateReady(dt);
+  if (state == 'title' && ball.z > ZLEN - 30) newGame();   // intro stays in the first level's sunset
+  const b = ball;
+  const speed = SPEED;
+  // Title screen = self-playing intro: the real game, steered by a bot that follows the track's
+  // guaranteed-safe lane, with auto-jump always on, silent, and restarting quietly if it fails.
+  const demo = state == 'title';
+  sfxMuted = demo;
+
+  if (state == 'play' || demo) {
+    // steering
+    let inp = demo ? 0 : (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
+    let tvx = inp * 7.5;
+    if (demo) {
+      // switch lanes right where the track does (old and new lanes overlap there), and briskly
+      const r = row(Math.floor(b.z + 0.5));
+      const target = (r && r.lane !== undefined ? r.lane : 3) + 0.5;
+      tvx = clamp((target - b.x) * 14, -9, 9);
+    } else if (useTilt() && !inp) {
+      gyro.smooth += (clamp((gyro.raw - gyro.neutral) / TILT_RANGE, -1.2, 1.2) - gyro.smooth) * Math.min(1, dt * 18);
+      const target = 3.5 + gyro.smooth * 3.6;
+      tvx = clamp((target - b.x) * 12, -10, 10);
+    } else if (touchSteer && touchSteer.type != 'mouse' && touchSteer.cx !== undefined) {
+      const target = touchSteer.bx + (touchSteer.cx - touchSteer.sx) / Math.min(W, H) * 9;
+      tvx = clamp((target - b.x) * 12, -10, 10);
+    }
+    b.vx += (tvx - b.vx) * Math.min(1, dt * 14);
+    if (b.rescueX != null) b.vx = clamp((b.rescueX - b.x) * 8, -12, 12);   // shield is carrying you to safety
+    b.x += b.vx * dt;
+    if (b.ground) rollSide -= b.vx * dt / R;
+    b.z += speed * dt;
+    roll += speed * dt / R * 0.4; // visual spin, slowed to avoid strobing
+
+    shieldPop = Math.max(0, shieldPop - dt);
+    if (power.magnet > 0) power.magnet = Math.max(0, power.magnet - dt);
+    // auto-jump: spot a hole or block ahead and jump at a moment that lands safely
+    const autoJumpNow = (power.autojump > 0 || demo) && b.ground && b.alive && shouldAutoJump(b);
+    if (autoJumpNow) jumpBuf = 0.15;
+    // jump
+    jumpBuf -= dt;
+    b.coyote -= dt;
+    if (jumpBuf > 0 && (b.ground || b.coyote > 0)) {
+      b.vy = JUMP_V; b.ground = false; b.coyote = 0; jumpBuf = 0;
+      if (autoJumpNow) { if (!demo) power.autojump--; beep(220, 0.2, 'sine', 0.08, 700); } else beep(300, 0.18, 'square', 0.05, 500);
+    }
+
+    // walls: block tops higher than the ball's bottom = crash
+    // (side probes are inset so grazing a block's corner doesn't count)
+    const probe = [[b.x, b.z + R * 0.7], [b.x - R * 0.5, b.z], [b.x + R * 0.5, b.z]];
+    for (const [px, pz] of probe) {
+      const h = tileH(px, pz);
+      // (down in a hole, the far edge is the hole's lip, handled below, not a wall)
+      if (h !== null && h > b.y + 0.3 && b.y > -0.04) {
+        if (!(power.smash > 0) && power.shield > 0) {   // shield: pop up onto the block instead
+          shieldSave(b, 'crash'); b.y = h + 0.01; b.vy = 5; b.ground = false; break;
+        }
+        if (power.smash > 0) {   // flatten the block to floor level and keep going
+          const zi = Math.floor(pz), xi = Math.floor(px);
+          row(zi).t[xi] = 0; power.smash--;
+          burst(xi + 0.5, h - 0.2, zi + 0.3, COL.hiA, 9, 3);
+          burst(xi + 0.5, h - 0.2, zi + 0.3, POWERS.smash.rgb, 4, 2.5);
+          shake = Math.max(shake, 0.12);
+          if (time - (window.__smashSnd || 0) > 0.09) { window.__smashSnd = time; beep(70, 0.18, 'sawtooth', 0.1, -30); beep(160, 0.1, 'square', 0.05, -100); }
+          continue;
+        }
+        die('crash'); break;
+      }
+    }
+    // dropped into a hole and reached its far edge: you're not getting out
+    if (b.alive && b.y < -0.04) {
+      const h = tileH(b.x, b.z + R * 0.7);
+      if (h !== null && h > b.y + 0.02) { if (power.shield > 0) shieldSave(b, 'fall'); else { die('fall'); b.vx = 0; b.stuck = true; } }
+    }
+
+    // gravity / ground
+    const gh = supportH(b.x, b.z, b.y);
+    const wasGround = b.ground;
+    const prevY = b.y;
+    b.vy -= GRAV * dt;
+    b.y += b.vy * dt;
+    if (gh !== null && b.y <= gh && prevY >= gh - 0.02 && b.vy <= 0) {
+      if (!wasGround && b.vy < -6) beep(90, 0.08, 'sine', 0.12);
+      b.y = gh; b.vy = 0; b.ground = true;
+    } else {
+      if (wasGround) b.coyote = 0.09;
+      b.ground = false;
+    }
+    if (b.y < -1.2) { if (power.shield > 0) shieldSave(b, 'fall'); else die('fall'); }
+    if (b.ground) b.rescueX = null;
+
+    // gems
+    for (let zz = Math.floor(b.z) - 1; zz <= Math.floor(b.z) + 1; zz++) {
+      const r = row(zz);
+      if (r && r.gem >= 0) {
+        const gx = r.gem + 0.5, gz = zz + 0.5, gy = r.t[r.gem] + 0.6;
+        if (Math.hypot(gx - b.x, gz - b.z, gy - (b.y + R)) < 0.75) {
+          r.gem = -1; gems++; score += 25;
+          burst(gx, gy, gz, COL.gem, 18, 3);
+          beep(880 + gems % 5 * 110, 0.12, 'triangle', 0.07, 600);
+        }
+      }
+    }
+    // magnet: pull in every gem nearby
+    if (power.magnet > 0) {
+      for (let zz = Math.floor(b.z) - 1; zz <= Math.floor(b.z) + 7; zz++) {
+        const r = row(zz);
+        if (power.magnet > 0 && r && r.gem >= 0 && Math.abs(r.gem + 0.5 - b.x) < 3.5) {
+          flyers.push({ x: r.gem + 0.5, y: r.t[r.gem] + 0.6, z: zz + 0.5, t: 0 });
+          r.gem = -1;
+        }
+      }
+    }
+    for (const f of flyers) {
+      f.t += dt * 3.5;
+      const k = Math.min(1, f.t);
+      f.x = lerp(f.x, b.x, k); f.y = lerp(f.y, b.y + R, k); f.z = lerp(f.z, b.z, k);
+      if (f.t >= 1) {
+        gems++; score += 25; f.done = true;
+        burst(b.x, b.y + R, b.z, COL.gem, 6, 2);
+        beep(880 + gems % 5 * 110, 0.1, 'triangle', 0.06, 600);
+      }
+    }
+    flyers = flyers.filter(f => !f.done);
+    // power-up pickups
+    for (let zz = Math.floor(b.z) - 1; zz <= Math.floor(b.z) + 1; zz++) {
+      const r = row(zz);
+      if (r && r.pow && !demo) {
+        const px = r.pow.x + 0.5, pz = zz + 0.5, py = r.t[r.pow.x] + 0.6;
+        if (Math.hypot(px - b.x, pz - b.z, py - (b.y + R)) < 0.8) {
+          const P = POWERS[r.pow.type];
+          // picking up one you already have adds uses (up to double); a shield is always just one
+          power[r.pow.type] = Math.min((power[r.pow.type] || 0) + P.uses, r.pow.type == 'shield' ? 1 : P.uses * 2);
+          toast = { type: r.pow.type, t: 0 };
+          burst(px, py, pz, P.rgb, 26, 4);
+          [392, 523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, 0.12, 'square', 0.045), i * 55));
+          r.pow = null;
+        }
+      }
+    }
+    if (toast) { toast.t += dt; if (toast.t > 1.6) toast = null; }
+    score += speed * dt;
+  } else if (state == 'dead') {
+    if (!b.stuck) b.z += speed * 0.4 * dt * Math.max(0, 1 - deadT);
+    b.x += b.vx * dt;
+    b.vy -= GRAV * dt; b.y += b.vy * dt;
+  }
+
+  // camera follow
+  cam.z = b.z - 3.2;
+  // follow: drift partway towards the ball; centred: lock onto it so the road slides under the ball
+  cam.x = viewMode == 'centred' ? lerp(cam.x, b.x, Math.min(1, dt * 30)) : lerp(cam.x, lerp(3.5, b.x, 0.55), Math.min(1, dt * 5));
+  const camTargetY = Math.max(b.y, state == 'dead' ? -0.5 : 0) + 1.6;
+  cam.y = lerp(cam.y, camTargetY, Math.min(1, dt * 4));
+
+  for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt + speed * dt * 0.6; p.vy -= 12 * dt; p.life -= dt; }
+  particles = particles.filter(p => p.life > 0);
+
+  // prune old rows
+  if (rows.size > 300) for (const k of rows.keys()) if (k < cam.z - 5) rows.delete(k);
+  sfxMuted = false;
+}
+
+// ---------- projection ----------
+const DRAW = 48, NEAR = 0.35;
+// the last FADE rows dissolve into the sky (alpha), so the road never ends in a hard edge
+const FADE = 16;
+let S = 1, HY = 0, CX = 0;
+function bendX(dz, zw) { const k = Math.max(0, dz - 3); return k * k * (0.011 * Math.sin(zw * 0.021) + 0.006 * Math.sin(zw * 0.057 + 1)); }
+function bendY(dz, zw) { const k = Math.max(0, dz - 3); return k * k * (0.004 + 0.007 * Math.sin(zw * 0.017 + 2)); }
+// returns [sx, sy, scale]
+function proj(x, y, z) {
+  const dz = Math.max(NEAR, z - cam.z);
+  const s = S / dz;
+  return [CX + (x - cam.x + bendX(dz, z)) * s, HY + (cam.y - y - bendY(dz, z)) * s, s];
+}
+
+// ---------- drawing ----------
+// ---------- zones: each level has its own sky, weather and road colours ----------
+const ZLEN = 260;   // rows per level
+const ZONES = [
+  { key: 'sunset', name: 'SUNSET', stars: 0.25, clouds: [255, 170, 190], cloudA: 0.4, cloudS: 0.85,
+    pal: { skyTop: [18, 8, 48], skyMid: [92, 24, 110], skyLow: [255, 110, 92], fog: [255, 128, 112],
+      topA: [255, 176, 140], topB: [255, 228, 204], hiA: [255, 104, 150], hiB: [255, 182, 206],
+      side: [104, 38, 104], front: [150, 56, 124], hiSide: [120, 28, 84], hiFront: [176, 44, 106] } },
+  { key: 'dusk', name: 'DUSK', stars: 0.7, clouds: [150, 80, 150], cloudA: 0.45, cloudS: 0.9,
+    pal: { skyTop: [8, 5, 30], skyMid: [54, 18, 86], skyLow: [196, 66, 110], fog: [180, 72, 116],
+      topA: [214, 136, 200], topB: [248, 204, 236], hiA: [150, 92, 224], hiB: [204, 174, 252],
+      side: [66, 28, 88], front: [104, 42, 118], hiSide: [58, 30, 110], hiFront: [88, 50, 160] } },
+  { key: 'night', name: 'MOONLIGHT', stars: 1, clouds: [40, 60, 110], cloudA: 0.35, cloudS: 0.8,
+    pal: { skyTop: [2, 4, 16], skyMid: [10, 20, 54], skyLow: [32, 52, 112], fog: [30, 48, 100],
+      topA: [92, 132, 212], topB: [172, 202, 246], hiA: [80, 220, 255], hiB: [182, 245, 255],
+      side: [20, 30, 72], front: [36, 52, 112], hiSide: [10, 60, 100], hiFront: [20, 90, 140] } },
+  { key: 'storm', name: 'THUNDERSTORM', stars: 0, clouds: [44, 46, 58], cloudA: 0.95, cloudS: 1.7,
+    pal: { skyTop: [12, 14, 20], skyMid: [36, 40, 52], skyLow: [54, 58, 72], fog: [44, 48, 60],
+      topA: [84, 92, 108], topB: [190, 196, 208], hiA: [230, 196, 80], hiB: [252, 234, 146],
+      side: [22, 25, 34], front: [40, 44, 56], hiSide: [96, 76, 30], hiFront: [136, 106, 40] } },
+  { key: 'aurora', name: 'AURORA', stars: 1, clouds: null, cloudA: 0, cloudS: 1,
+    pal: { skyTop: [1, 5, 18], skyMid: [4, 18, 52], skyLow: [8, 30, 84], fog: [10, 34, 88],
+      topA: [40, 128, 140], topB: [150, 226, 228], hiA: [40, 200, 140], hiB: [150, 250, 205],
+      side: [6, 30, 44], front: [12, 52, 68], hiSide: [8, 70, 54], hiFront: [14, 104, 78] } },
+  { key: 'space', name: 'DEEP SPACE', stars: 1, clouds: null, cloudA: 0, cloudS: 1,
+    pal: { skyTop: [0, 0, 6], skyMid: [12, 4, 28], skyLow: [38, 10, 58], fog: [34, 10, 54],
+      topA: [70, 36, 128], topB: [130, 70, 200], hiA: [255, 60, 200], hiB: [255, 150, 230],
+      side: [22, 8, 44], front: [38, 14, 74], hiSide: [110, 20, 90], hiFront: [160, 30, 130] } },
+  { key: 'dawn', name: 'DAWN', stars: 0.15, clouds: [255, 246, 240], cloudA: 0.75, cloudS: 1.1,
+    pal: { skyTop: [64, 104, 186], skyMid: [166, 166, 220], skyLow: [255, 198, 168], fog: [255, 206, 182],
+      topA: [255, 218, 150], topB: [255, 245, 215], hiA: [130, 210, 170], hiB: [200, 240, 215],
+      side: [150, 108, 120], front: [190, 138, 140], hiSide: [70, 140, 120], hiFront: [100, 170, 140] } },
+];
+const ZW = { sunset: 1 }; // current weight of each zone key (0..1)
+for (const z of ZONES) ZW[z.key] = ZW[z.key] || 0;
+let zoneIdx = 0, zoneProg = 0, zoneT = 0, banner = null;
+const smooth = t => t * t * (3 - 2 * t);
+function updateZones() {
+  const zp = state == 'title' ? 0 : Math.max(0, ball.z - 3) / ZLEN;
+  const idx = Math.floor(zp);
+  zoneProg = zp - idx;
+  zoneT = smooth(clamp((zoneProg - 0.82) / 0.18, 0, 1));
+  const a = ZONES[idx % ZONES.length], b = ZONES[(idx + 1) % ZONES.length];
+  for (const z of ZONES) ZW[z.key] = 0;
+  ZW[a.key] += 1 - zoneT; ZW[b.key] += zoneT;
+  for (const k in a.pal) {
+    const c1 = a.pal[k], c2 = b.pal[k];
+    COL[k] = [lerp(c1[0], c2[0], zoneT), lerp(c1[1], c2[1], zoneT), lerp(c1[2], c2[2], zoneT)];
+  }
+  if (state == 'play' && idx > zoneIdx) {
+    banner = { lvl: idx + 1, name: ZONES[idx % ZONES.length].name, t: 0 };
+    checkpoint = { lvl: idx, score, gems };
+    [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.18, 'triangle', 0.06), i * 90));
+  }
+  zoneIdx = idx;
+}
+const zoneSum = f => ZONES.reduce((s, z) => s + ZW[z.key] * f(z), 0);
+
+// ---------- sky scenery ----------
+const stars = Array.from({ length: 90 }, () => [Math.random(), Math.random() * 0.62, Math.random() * 1.5 + 0.3, Math.random() * 6]);
+const deepStars = Array.from({ length: 220 }, () => [Math.random(), Math.random() * 0.75, Math.random() * 1.2 + 0.2, Math.random() * 6]);
+const RAIN = Array.from({ length: 160 }, () => ({ x: Math.random(), y: Math.random(), l: rnd(26, 12), s: rnd(1.3, 0.8) }));
+let lightning = { flash: 0, bolt: null }, shooters = [];
+let noiseBuf = null;
+// Distant thunder: deep brown noise through a low-pass filter, with a slow swell and a few rolling
+// bumps as it fades, kept quiet so it sits in the background.
+function thunder() {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (!noiseBuf) {
+      noiseBuf = AC.createBuffer(1, AC.sampleRate * 5, AC.sampleRate);
+      const d = noiseBuf.getChannelData(0); let v = 0;
+      let mx = 0;
+      for (let i = 0; i < d.length; i++) { v = (v + (Math.random() * 2 - 1) * 0.02) / 1.02; d[i] = v; mx = Math.max(mx, Math.abs(v)); }   // brown noise
+      for (let i = 0; i < d.length; i++) d[i] /= mx;   // normalised, so every rumble has the same level
+    }
+    const t = AC.currentTime, len = rnd(4.2, 3.2);
+    const src = AC.createBufferSource(); src.buffer = noiseBuf; src.playbackRate.value = rnd(0.9, 0.7);
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.7;
+    lp.frequency.setValueAtTime(rnd(260, 180), t); lp.frequency.exponentialRampToValueAtTime(70, t + len);
+    const g = AC.createGain(), peak = rnd(0.2, 0.15);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + rnd(0.45, 0.25));          // soft swell, no crack
+    let k = t + 0.6;                                                         // rolling rumbles
+    for (let n = 0; n < 3; n++) { k += len * rnd(0.14, 0.1); g.gain.exponentialRampToValueAtTime(peak * rnd(0.5, 0.25), k); k += len * rnd(0.09, 0.06); g.gain.exponentialRampToValueAtTime(peak * rnd(0.8, 0.45) * (1 - n * 0.2), k); }
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    src.connect(lp).connect(g).connect(AC.destination); src.start(t); src.stop(t + len + 0.1);
+  } catch (e) {}
+}
+function makeBolt() {
+  const pts = [[rnd(0.85, 0.15), 0]];
+  while (pts[pts.length - 1][1] < 0.55) { const [x, y] = pts[pts.length - 1]; pts.push([x + rnd(0.035, -0.035), y + rnd(0.06, 0.025)]); }
+  const m = pts[(pts.length / 2) | 0], br = [m];
+  for (let i = 0; i < 5; i++) { const [x, y] = br[br.length - 1]; br.push([x + rnd(0.05, 0.0) * (m[0] > 0.5 ? -1 : 1), y + rnd(0.05, 0.02)]); }
+  return [pts, br];
+}
+function updateWeather(dt) {
+  lightning.flash = Math.max(0, lightning.flash - dt * 3);
+  if (ZW.storm > 0.5 && Math.random() < dt * 0.35) {
+    lightning.flash = 1; lightning.bolt = makeBolt();
+    setTimeout(thunder, rnd(2200, 800));   // far away: the rumble arrives well after the flash
+  }
+  const sw = ZW.night + ZW.aurora + ZW.space;
+  if (sw > 0.3 && Math.random() < dt * 0.45 * sw) {
+    const dir = Math.random() < 0.5 ? -1 : 1;
+    shooters.push({ x: rnd(0.9, 0.1), y: rnd(0.3, 0.03), vx: dir * rnd(0.9, 0.5), vy: rnd(0.35, 0.15), life: 1 });
+  }
+  for (const s of shooters) { s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt * 1.4; }
+  shooters = shooters.filter(s => s.life > 0);
+  if (banner) banner.t += dt;
+}
+const GEM_GLOW = document.createElement('canvas'); GEM_GLOW.width = GEM_GLOW.height = 48;
+{ const c = GEM_GLOW.getContext('2d'), g = c.createRadialGradient(24, 24, 0, 24, 24, 24);
+  g.addColorStop(0, 'rgba(255,233,90,0.32)'); g.addColorStop(1, 'rgba(255,233,90,0)'); c.fillStyle = g; c.fillRect(0, 0, 48, 48); }
+function glow(x, y, r, rgb, a, c = ctx) {
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+  c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+}
+// star sprites: a soft glowing aura, and a brighter one with light spikes
+function starSprite(spikes) {
+  const c = document.createElement('canvas'), n = 64, h = n / 2; c.width = c.height = n;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(h, h, 0, h, h, h);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.08, 'rgba(240,248,255,0.95)');
+  gr.addColorStop(0.22, 'rgba(170,205,255,0.35)'); gr.addColorStop(0.5, 'rgba(130,170,255,0.1)'); gr.addColorStop(1, 'rgba(120,160,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, n, n);
+  if (spikes) {
+    for (const [w, hgt] of [[n, 2], [2, n]]) {
+      const lg = w > hgt ? g.createLinearGradient(0, 0, n, 0) : g.createLinearGradient(0, 0, 0, n);
+      lg.addColorStop(0, 'rgba(200,225,255,0)'); lg.addColorStop(0.5, 'rgba(235,245,255,0.8)'); lg.addColorStop(1, 'rgba(200,225,255,0)');
+      g.fillStyle = lg; g.fillRect(h - w / 2, h - hgt / 2, w, hgt);
+    }
+  }
+  return c;
+}
+const STAR_GLOW = starSprite(false), STAR_FLARE = starSprite(true);
+// Low-resolution sky buffer (1/4 size): backdrops and blooms are smooth, so they are composed small
+// and stretched to the screen in one copy.
+const skyLo = document.createElement('canvas'), slc = skyLo.getContext('2d'), SKY_DIV = 4;
+// vignette geometry (set each frame from the screen size) + the same haze/vignette as a per-colour shade
+const VIG = { r0: 0, r1: 1 };
+function vigSetup() { VIG.r0 = Math.min(W, H) * 0.35; VIG.r1 = Math.hypot(W, H) * 0.62; }
+// colour c, fogged by f, then shaded as if under the haze + vignette at screen point (sx, sy)
+function shade(c, f, sx, sy) {
+  const F = COL.fog;
+  let r = c[0] + (F[0] - c[0]) * f, g = c[1] + (F[1] - c[1]) * f, b = c[2] + (F[2] - c[2]) * f;
+  const hy = (sy - H * 0.25) / (H * 0.5);
+  if (hy > 0 && hy < 1) { const h = 0.16 * (hy < 0.45 ? hy / 0.45 : (1 - hy) / 0.55); r += (F[0] - r) * h; g += (F[1] - g) * h; b += (F[2] - b) * h; }
+  // sample the visible part of the tile (big near tiles reach off-screen) and go a bit easier
+  // than the sky's vignette, since one value covers a whole tile
+  const d = Math.hypot(clamp(sx, 0, W) - W / 2, Math.min(sy, H * 0.92) - H * 0.55), v = 0.38 * Math.min(1, Math.max(0, (d - VIG.r0) / (VIG.r1 - VIG.r0)));
+  r += (12 - r) * v; g += (2 - g) * v; b += (24 - b) * v;
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+// =====================================================================
+// Baked scenery. Like the road, the whole sky is maths: value noise, fractal noise, sphere shading,
+// light directions. But the expensive per-pixel maths runs ONCE into images (a few milliseconds per
+// frame in the background, so it never hitches), and each frame only slides, fades and copies them.
+// Images are baked at fixed sizes (per screen orientation), so a resize never re-bakes.
+// =====================================================================
+function hash2(x, y) {
+  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+// smooth value noise; repeats every `px` lattice units in x, so cloud textures wrap seamlessly
+function vnoise(x, y, px) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const x0 = ((xi % px) + px) % px, x1 = (x0 + 1) % px;
+  const a = hash2(x0, yi), b = hash2(x1, yi), c = hash2(x0, yi + 1), d = hash2(x1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+// fractal noise: octaves of value noise, each twice as fine and half as strong (0..1, mean 0.5)
+function fbm(x, y, px, oct = 5) {
+  let s = 0, a = 0.5, f = 1;
+  for (let o = 0; o < oct; o++) { s += a * vnoise(x * f, y * f + o * 31.7, px * f); a *= 0.5; f *= 2; }
+  return s / (1 - Math.pow(0.5, oct));
+}
+const sstep = (a, b, t) => { t = clamp((t - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const mixc = (a, b, t, o) => { o[0] = a[0] + (b[0] - a[0]) * t; o[1] = a[1] + (b[1] - a[1]) * t; o[2] = a[2] + (b[2] - a[2]) * t; return o; };
+
+// A bake is a canvas plus a generator that computes it one pixel row per step.
+const bakeQueue = [], PIX = [0, 0, 0, 0];
+function bake(w, h, pixel, orient = false) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const b = { c, ready: false, orient, born: 0 };
+  b.gen = (function* () {
+    const img = new ImageData(w, h), d = img.data;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        PIX[3] = 255; pixel((x + 0.5) / w, (y + 0.5) / h, PIX, x, y);
+        // tiny dither so stretched gradients never band
+        const i = (y * w + x) * 4, n = (hash2(x, y + 7919) - 0.5) * 2;
+        d[i] = PIX[0] + n; d[i + 1] = PIX[1] + n; d[i + 2] = PIX[2] + n; d[i + 3] = PIX[3];
+      }
+      yield;
+    }
+    c.getContext('2d').putImageData(img, 0, 0); b.ready = true; b.born = performance.now() / 1000;
+  })();
+  bakeQueue.push(b);
+  return b;
+}
+// finish a bake right now (for small things that must be on screen this frame)
+function bakeNow(b) { if (!b.ready) while (!b.gen.next().done); return b.c; }
+// move a bake to the front of the background queue
+function bakeSoon(b) { if (b.ready) return; const i = bakeQueue.indexOf(b); if (i > 0) { bakeQueue.splice(i, 1); bakeQueue.unshift(b); } }
+function runBakes(ms) {
+  const t0 = performance.now();
+  while (bakeQueue.length && performance.now() - t0 < ms) if (bakeQueue[0].gen.next().done) bakeQueue.shift();
+}
+
+// ---------- sprites: sun, moon, planets, blooms ----------
+// sun: limb-darkened disc with faint granulation and a soft inner glow
+function sunSprite(core) {
+  return bake(256, 256, (u, v, o) => {
+    const dx = (u - 0.5) * 2.7, dy = (v - 0.5) * 2.7, r = Math.hypot(dx, dy);   // disc radius 1
+    if (r < 1) {
+      // hot, paler centre; deeper golden edge; the faintest granulation
+      const mu = Math.sqrt(1 - r * r), gran = 0.985 + 0.03 * fbm(dx * 6 + 9, dy * 6, 64, 3), w = mu * mu * 0.45;
+      o[0] = (core[0] + (255 - core[0]) * w) * gran; o[1] = (core[1] * (0.9 + 0.1 * mu) + (250 - core[1]) * w) * gran; o[2] = (core[2] * (0.75 + 0.25 * mu) + (215 - core[2]) * w) * gran;
+      o[3] = 255 * clamp((1 - r) * 128, 0, 1) + (1 - clamp((1 - r) * 128, 0, 1)) * 115;
+    } else {
+      const g = 0.45 * Math.exp(-(r - 1) * 7);
+      o[0] = 255; o[1] = 250; o[2] = 232; o[3] = 255 * g;
+    }
+  });
+}
+const SUN_CORE = sunSprite([255, 231, 102]), DAWN_CORE = sunSprite([255, 242, 168]);
+// moon: a plain, pure white disc with an icy rim glow
+const MOON_CORE = bake(192, 192, (u, v, o) => {
+  const r = Math.hypot(u - 0.5, v - 0.5) * 2.7;
+  if (r < 1) { const e = clamp((1 - r) * 96, 0, 1); o[0] = o[1] = o[2] = 255; o[3] = 255 * e + (1 - e) * 125; }
+  else { const g = 0.5 * Math.exp(-(r - 1) * 6); o[0] = 200; o[1] = 222; o[2] = 255; o[3] = 255 * g; }
+});
+// aurora: rendered once as a very long, low-resolution curtain (it wraps around sideways), then
+// squeezed onto the screen and drifted. The squeeze + soft upscaling gives smooth, blurry light,
+// like the clouds, instead of crisp lines. Two layers drift at different speeds and gently breathe.
+function auroraBake(seed, hueShift) {
+  const PX = 8, tmp = [0, 0, 0];
+  const G = [80, 255, 170], T = [70, 200, 230], P = [190, 120, 255];
+  return bake(1024, 128, (u, v, o) => {
+    const x = u * PX;
+    // (every noise call repeats exactly over the texture width, so the wrap has no seam)
+    const edge = 0.66 + 0.26 * (fbm(x * 0.5, seed, PX / 2, 3) - 0.5);                // wavy lower edge
+    const hgt = 0.36 + 0.28 * fbm(x * 0.75, seed + 5, PX * 3 / 4, 3);
+    const t = (edge - v) / hgt;                                                       // 0 at edge, 1 at top
+    const body = sstep(-0.08, 0.06, t) * Math.exp(-Math.max(0, t) * 2.3);
+    const rays = 0.55 + 0.45 * fbm(x * 5, v * 0.7 + seed * 3, PX * 5, 3);               // soft vertical streaks
+    const halo = 0.22 * Math.exp(-(((v - edge + 0.12) / 0.3) ** 2));                  // broad glow around it
+    // fade out well before the texture's top and bottom edges, so it never looks cut off
+    const I = clamp(body * rays + halo, 0, 1) * sstep(0.02, 0.45, v) * (1 - sstep(0.74, 0.98, v));
+    if (t < 0.5) mixc(G, T, Math.max(0, t) * 2 * (0.6 + hueShift), tmp); else mixc(T, P, Math.min(1, (t - 0.5) * 2), tmp);
+    o[0] = tmp[0]; o[1] = tmp[1]; o[2] = tmp[2]; o[3] = 255 * I * 0.85;
+  });
+}
+const AURORA = [auroraBake(11, 0), auroraBake(29, 0.4)];
+function drawAurora(a) {
+  if (a < 0.01) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  AURORA.forEach((b, k) => {
+    bakeSoon(b);
+    if (!b.ready) return;
+    const fade = Math.min(1, (performance.now() / 1000 - b.born) * 1.5);
+    const dh = H * (0.5 - k * 0.08) * (1 + 0.04 * Math.sin(time * 0.45 + k * 2)), dw = W * (2.6 + k * 0.8);
+    const y = H * (0.02 + k * 0.06), scroll = time * (10 + k * 7) + k * dw * 0.4 + (cam.x - 3.5) * W * 0.02;
+    ctx.globalAlpha = a * fade * (0.7 + 0.3 * Math.sin(time * 0.6 + k * 2.5)) * (k ? 0.75 : 1);
+    for (let x = -(((scroll % dw) + dw) % dw); x < W; x += dw) ctx.drawImage(b.c, x, y, dw, dh);
+  });
+  ctx.restore();
+}
+// big soft bloom around the sun/moon (sum of three soft falloffs, strength baked in)
+function bloomSprite(rgb, str) {
+  return bake(128, 128, (u, v, o) => {
+    const s = Math.hypot(u - 0.5, v - 0.5) * 2, f = t => t > 0 ? t * t : 0;
+    const I = (0.12 * f(1 - s) + 0.26 * f(1 - 2 * s) + 0.5 * f(1 - 4.5 * s)) * str * 1.6;
+    o[0] = rgb[0]; o[1] = rgb[1]; o[2] = rgb[2]; o[3] = 255 * Math.min(1, I);
+  });
+}
+const BLOOM_SUN = bloomSprite([255, 175, 50], 1.4), BLOOM_DAWN = bloomSprite([255, 205, 90], 0.5), BLOOM_MOON = bloomSprite([150, 195, 255], 1.5);
+// ringed planet: shaded banded sphere; the ring passes behind it at the top and in front at the bottom
+const RING_TILT = -0.35;
+const PLANET = bake(384, 384, (u, v, o) => {
+  const dx = (u - 0.5) * 4.4, dy = (v - 0.5) * 4.4;                        // in planet radii (sprite is 4.4 radii wide)
+  const c = Math.cos(-RING_TILT), s = Math.sin(-RING_TILT);
+  const rx = dx * c - dy * s, ry = dx * s + dy * c;                         // ring-aligned frame
+  const rr = Math.hypot(rx, ry * 1.9 / 0.5);
+  let R = 0, G = 0, B = 0, A = 0;
+  const over = (r, g, b, a) => { R = r * a + R * (1 - a); G = g * a + G * (1 - a); B = b * a + B * (1 - a); A = a + A * (1 - a); };
+  const ringA = rr > 1.3 && rr < 1.9 ? 0.75 * (0.65 + 0.35 * Math.sin(rr * 46)) * (rr > 1.58 && rr < 1.63 ? 0.25 : 1) * clamp((rr - 1.3) * 40, 0, 1) * clamp((1.9 - rr) * 40, 0, 1) : 0;
+  const ringC = [255, 222 - (rr - 1.3) * 40, 184 - (rr - 1.3) * 60];
+  if (ringA > 0 && ry < 0) over(ringC[0], ringC[1], ringC[2], ringA);
+  const d = Math.hypot(dx, dy);
+  if (d < 1.02) {
+    const nz = Math.sqrt(Math.max(0, 1 - d * d)), nx = dx, ny = dy;
+    const diff = clamp(-0.55 * nx - 0.55 * ny + 0.63 * nz, 0, 1);
+    const band = 0.5 + 0.5 * Math.sin(ry * 11 + (fbm(rx * 2 + 4, ry * 6, 64, 4) - 0.5) * 5);
+    let r = lerp(255, 216, band), g = lerp(213, 112, band), b = lerp(154, 78, band);
+    const k = sstep(-0.05, 0.75, diff);
+    r = lerp(58, r, k); g = lerp(16, g, k); b = lerp(40, b, k);
+    const rim = Math.pow(1 - nz, 3) * 0.5 * (0.4 + diff);
+    over(r + 120 * rim, g + 80 * rim, b + 60 * rim, clamp((1 - d) * 90, 0, 1));
+  }
+  if (ringA > 0 && ry >= 0) {
+    // the planet's shadow falls across the near ring on its dark side
+    const sh = d < 1.6 && rx > 0 ? 0.55 : 1;
+    over(ringC[0] * sh, ringC[1] * sh, ringC[2] * sh, ringA);
+  }
+  o[0] = A ? R / A : 0; o[1] = A ? G / A : 0; o[2] = A ? B / A : 0; o[3] = 255 * A;
+});
+// small teal planet with swirly cloud bands and a glowing atmosphere edge
+const PLANET2 = bake(112, 112, (u, v, o) => {
+  const dx = (u - 0.5) * 2.4, dy = (v - 0.5) * 2.4, d = Math.hypot(dx, dy);
+  if (d < 1) {
+    const nz = Math.sqrt(1 - d * d), diff = clamp(-0.5 * dx - 0.5 * dy + 0.7 * nz, 0, 1);
+    const sw = fbm(dx * 2.5 + fbm(dx * 2, dy * 2, 64, 3) * 2, dy * 6, 64, 4);
+    let r = lerp(42, 184, sw), g = lerp(143, 255, sw), b = lerp(176, 244, sw);
+    const k = sstep(-0.05, 0.8, diff);
+    r = lerp(8, r, k); g = lerp(32, g, k); b = lerp(58, b, k);
+    const rim = Math.pow(1 - nz, 2.5) * 0.6;
+    o[0] = r + 90 * rim; o[1] = g + 160 * rim; o[2] = b + 150 * rim; o[3] = 255 * clamp((1 - d) * 50, 0, 1);
+  } else { const g = 0.4 * Math.exp(-(d - 1) * 14); o[0] = 120; o[1] = 230; o[2] = 255; o[3] = 255 * g; }
+});
+
+// ---------- per-level sky backdrops and clouds (baked per screen orientation) ----------
+// cloud looks: coverage, softness, vertical band, light direction (towards the sun/moon), colours
+const CLOUD_LOOK = {
+  sunset: { cov: 0.52, soft: 0.12, band: [0.04, 0.72], L: [0.15, 1], shadow: [128, 48, 112], lit: [255, 182, 148], rim: [255, 228, 175], maxA: 0.85 },
+  dusk:   { cov: 0.53, soft: 0.12, band: [0.04, 0.66], L: [0, 1], shadow: [52, 20, 70], lit: [196, 88, 140], rim: [255, 160, 175], maxA: 0.75 },
+  night:  { cov: 0.6, soft: 0.1, band: [0.04, 0.6], L: [0.6, -0.8], shadow: [14, 20, 48], lit: [110, 130, 185], rim: [215, 230, 255], maxA: 0.6 },
+  storm:  { cov: 0.36, soft: 0.25, band: [0.0, 0.88], L: [0.1, -1], shadow: [24, 26, 36], lit: [78, 82, 98], rim: [118, 122, 140], maxA: 0.97 },
+  flash:  { cov: 0.36, soft: 0.25, band: [0.0, 0.88], L: [0.1, -1], shadow: [70, 70, 104], lit: [196, 196, 238], rim: [250, 250, 255], maxA: 0.97 },
+  dawn:   { cov: 0.52, soft: 0.12, band: [0.04, 0.72], L: [0.1, 1], shadow: [172, 148, 196], lit: [255, 240, 235], rim: [255, 214, 186], maxA: 0.85 },
+};
+const CLOUD_ASP = 3, CLOUD_PX = 6;   // texture is 3:1 and repeats sideways every CLOUD_PX noise cells
+function cloudBake(look, seed, w, h) {
+  const tmp = [0, 0, 0];
+  return bake(w, h, (u, v, o) => {
+    const x = u * CLOUD_PX, y = v * CLOUD_PX / CLOUD_ASP * 2.4 + seed * 13.1;
+    const q = fbm(x, y + 7.3, CLOUD_PX, 4);                                   // domain warp: wisps
+    const wx = x + q * 0.9, wy = y * 1.6 + q * 0.6;
+    const dn = fbm(wx, wy, CLOUD_PX, 6);
+    const env = sstep(look.band[0], look.band[0] + 0.16, v) * (1 - sstep(look.band[1] - 0.24, look.band[1], v));
+    const dens = (dn - look.cov) * env;
+    const a = sstep(0, look.soft, dens);
+    if (a <= 0.003) { o[0] = o[1] = o[2] = 0; o[3] = 0; return; }
+    // baked lighting: compare density here with density a step towards the light
+    const dl = fbm(wx + look.L[0] * 0.12, wy + look.L[1] * 0.12, CLOUD_PX, 6);
+    const lit = clamp(0.5 + (dn - dl) * 9, 0, 1);
+    mixc(look.shadow, look.lit, lit, tmp);
+    const rim = (1 - sstep(0, look.soft * 1.6, dens)) * lit;               // thin sunlit edges glow
+    mixc(tmp, look.rim, rim * 0.7, tmp);
+    o[0] = tmp[0]; o[1] = tmp[1]; o[2] = tmp[2]; o[3] = 255 * a * look.maxA;
+  }, true);
+}
+function skyBake(z, w, h, asp) {
+  const P = z.pal, k = z.key, c = [0, 0, 0], low = mixc(P.skyLow, P.fog, 0.5, [0, 0, 0]);
+  const r0 = Math.min(asp, 1) * 0.35, r1 = Math.hypot(asp, 1) * 0.62;
+  return bake(w, h, (u, v, o) => {
+    // the same 4-stop ramp as before
+    if (v < 0.45) mixc(P.skyTop, P.skyMid, v / 0.45, c);
+    else if (v < 0.8) mixc(P.skyMid, P.skyLow, (v - 0.45) / 0.35, c);
+    else mixc(P.skyLow, low, (v - 0.8) / 0.2, c);
+    // big soft colour variation so it isn't a flat ramp
+    const n = fbm(u * 3 * asp + 50, v * 3, 4096, 3), var_ = 0.93 + 0.14 * n;
+    c[0] *= var_; c[1] *= var_; c[2] *= var_;
+    if (k == 'sunset' || k == 'dusk' || k == 'dawn') {      // warm glow band along the horizon
+      const g = Math.exp(-(((v - 0.52) / 0.09) ** 2)) * 0.3;
+      mixc(c, P.fog, g, c);
+    }
+    if (k == 'night') {                                     // faint milky way across the sky
+      const d = v - 0.08 - u * 0.4, mw = Math.exp(-((d / 0.09) ** 2)) * sstep(0.35, 0.8, fbm(u * 9 * asp, v * 9, 4096, 5));
+      c[0] += 40 * mw; c[1] += 52 * mw; c[2] += 96 * mw;
+    }
+    if (k == 'aurora') { const g = Math.exp(-(((v - 0.2) / 0.13) ** 2)) * 0.5; c[0] += 10 * g; c[1] += 70 * g; c[2] += 55 * g; }
+    if (k == 'storm') { const m = 0.82 + 0.36 * fbm(u * 5 * asp, v * 5 + 9, 4096, 4); c[0] *= m; c[1] *= m; c[2] *= m; }
+    if (k == 'space') {                                     // nebula: warped noise in magenta, blue and orange, with dark dust
+      const x = u * 2.6 * asp, y = v * 2.6, q = fbm(x + 3, y, 4096, 4);
+      const neb = sstep(0.42, 0.86, fbm(x + q * 1.7, y + q * 1.2, 4096, 6));
+      const hue = fbm(x * 0.6 + 11, y * 0.6, 4096, 3);
+      const pr = lerp(170, 40, hue), pg = lerp(40, 90, hue), pb = lerp(160, 210, hue);
+      c[0] += neb * pr * 0.6; c[1] += neb * pg * 0.6; c[2] += neb * pb * 0.6;
+      const hot = sstep(0.62, 0.9, neb * fbm(x * 2 + 5, y * 2, 4096, 4) * 1.6);
+      c[0] += hot * 120; c[1] += hot * 60; c[2] += hot * 40;
+      const dust = sstep(0.55, 0.72, fbm(x * 1.8 + q, y * 1.8 + 20, 4096, 5));
+      c[0] *= 1 - 0.45 * dust; c[1] *= 1 - 0.45 * dust; c[2] *= 1 - 0.45 * dust;
+    }
+    // haze near the horizon + vignette (the road gets the same per tile)
+    const hy = (v - 0.25) / 0.5;
+    if (hy > 0 && hy < 1) mixc(c, P.fog, 0.16 * (hy < 0.45 ? hy / 0.45 : (1 - hy) / 0.55), c);
+    const d = Math.hypot((u - 0.5) * asp, v - 0.55), vg = 0.5 * clamp((d - r0) / (r1 - r0), 0, 1);
+    o[0] = c[0] + (12 - c[0]) * vg; o[1] = c[1] + (2 - c[1]) * vg; o[2] = c[2] + (24 - c[2]) * vg;
+  }, true);
+}
+let SCN = null;
+function scenery() {
+  const land = W > H, key = land ? 'land' : 'port';
+  if (SCN && SCN.key == key) return SCN;
+  for (let i = bakeQueue.length - 1; i >= 0; i--) if (bakeQueue[i].orient) bakeQueue.splice(i, 1);
+  const asp = land ? 16 / 9 : 9 / 19.5, sw = land ? 256 : 128, sh = land ? 144 : 272;
+  const cw = land ? 1152 : 1152, ch = cw / CLOUD_ASP;
+  SCN = { key, sky: {}, clouds: {} };
+  // bake order = the order you meet them, so the next level is always ready in time
+  ZONES.forEach((z, i) => {
+    SCN.sky[z.key] = skyBake(z, sw, sh, asp);
+    if (CLOUD_LOOK[z.key]) SCN.clouds[z.key] = cloudBake(CLOUD_LOOK[z.key], i, cw, ch);
+    if (z.key == 'storm') SCN.flash = cloudBake(CLOUD_LOOK.flash, i, cw, ch);
+  });
+  return SCN;
+}
+// draw one wrapping strip of a cloud texture, scrolled sideways
+function cloudStrip(img, a, y, dh, scroll) {
+  if (a < 0.01) return;
+  const dw = dh * CLOUD_ASP;
+  ctx.globalAlpha = Math.min(1, a);
+  for (let x = -(((scroll % dw) + dw) % dw); x < W; x += dw) ctx.drawImage(img, x, y, dw, dh);
+}
+function drawClouds(sc) {
+  const shift = (cam.x - 3.5) * W * 0.02;
+  ctx.save();
+  for (const z of ZONES) {
+    const w = ZW[z.key], b = sc.clouds[z.key];
+    if (w < 0.01 || !b) continue;
+    bakeSoon(b);
+    if (!b.ready) continue;
+    const a = w * Math.min(1, (performance.now() / 1000 - b.born) * 1.5), dh = H * 0.74;
+    // two layers of the same clouds: a small, slow, faint one behind for depth, and the main one
+    cloudStrip(b.c, a * 0.5, -H * 0.02, dh * 0.55, time * 4 + shift * 0.5 + dh * 0.9);
+    cloudStrip(b.c, a, 0, dh, time * 9 + shift);
+    if (z.key == 'storm') bakeSoon(sc.flash);
+    if (z.key == 'storm' && lightning.flash > 0 && sc.flash.ready) cloudStrip(sc.flash.c, a * lightning.flash, 0, dh, time * 9 + shift);
+  }
+  ctx.restore();
+}
+function drawSky() {
+  vigSetup();
+  const sc = scenery();
+  const m = Math.min(W, H), shift = (cam.x - 3.5) * 6;
+  // sun: high at sunset, sinks through dusk, rises again at dawn; the moon rises during the night
+  const sunR = m * 0.16, sx = W * 0.5 - shift;
+  const cur = ZONES[zoneIdx % ZONES.length].key;
+  const prog = k => cur == k ? zoneProg : 0;
+  const orbs = [
+    { x: sx, y: H * 0.5, r: sunR, a: ZW.sunset, core: SUN_CORE, bloom: BLOOM_SUN },
+    { x: sx, y: H * (0.5 + 0.38 * smooth(prog('dusk'))), r: sunR, a: ZW.dusk, core: SUN_CORE, bloom: BLOOM_SUN },
+    { x: sx, y: H * (0.85 - 0.4 * smooth(Math.min(1, prog('dawn') * 1.4))), r: sunR * 0.85, a: ZW.dawn, core: DAWN_CORE, bloom: BLOOM_DAWN },
+    { x: W * 0.7 - shift * 0.6, y: H * (0.42 - 0.2 * smooth(prog('night'))), r: m * 0.07, a: ZW.night, core: MOON_CORE, bloom: BLOOM_MOON },
+  ].filter(o => o.a > 0.01);
+
+  // 1) low-res sky: the baked backdrops of the current (and next) level cross-faded, plus the blooms
+  const lw = Math.max(1, Math.ceil(W / SKY_DIV)), lh = Math.max(1, Math.ceil(H / SKY_DIV));
+  if (skyLo.width != lw || skyLo.height != lh) { skyLo.width = lw; skyLo.height = lh; }
+  slc.setTransform(lw / W, 0, 0, lh / H, 0, 0);
+  slc.globalCompositeOperation = 'source-over';
+  const act = ZONES.filter(z => ZW[z.key] > 0.003).sort((a, b) => ZW[b.key] - ZW[a.key]);
+  act.forEach((z, i) => { slc.globalAlpha = i ? ZW[z.key] : 1; slc.drawImage(bakeNow(sc.sky[z.key]), 0, 0, W, H); });
+  slc.globalCompositeOperation = 'lighter';
+  for (const o of orbs) { slc.globalAlpha = o.a; const R = o.r * 9; slc.drawImage(bakeNow(o.bloom), o.x - R, o.y - R, R * 2, R * 2); }
+  slc.globalAlpha = 1;
+  ctx.drawImage(skyLo, 0, 0, W, H);
+
+  // stars
+  const sa = zoneSum(z => z.stars);
+  if (sa > 0.01) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const unit = Math.min(W, H) / 400;
+    const drawStar = (sx, sy, sz, tw, a) => {
+      const big = sz > 1.45, d = (big ? 13 : 7) * sz * unit * (0.85 + 0.3 * tw);
+      ctx.globalAlpha = a * (0.35 + 0.65 * tw);
+      ctx.drawImage(big ? STAR_FLARE : STAR_GLOW, sx * W - d / 2, sy * H - d / 2, d, d);
+    };
+    for (const [sx, sy, sz, ph] of stars) drawStar(sx, sy, sz, Math.abs(Math.sin(time * 1.3 + ph)), sa);
+    if (ZW.space > 0.01) for (const [sx, sy, sz, ph] of deepStars) drawStar(sx, sy, sz * 0.85, Math.abs(Math.sin(time * 0.9 + ph)), ZW.space);
+    ctx.restore();
+  }
+  // shooting stars
+  ctx.lineCap = 'round';
+  for (const s of shooters) {
+    ctx.strokeStyle = `rgba(255,255,255,${s.life})`; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(s.x * W, s.y * H); ctx.lineTo((s.x - s.vx * 0.12) * W, (s.y - s.vy * 0.12) * H); ctx.stroke();
+  }
+  // 2) planets, aurora, then the crisp sun/moon discs, then the clouds in front of them
+  if (ZW.space > 0.01) {
+    const pr = m * 0.1, qr = m * 0.04, ps = m * 0.02 * (cam.x - 3.5);
+    ctx.save(); ctx.globalAlpha = ZW.space;
+    const px = W * 0.76 - ps * 1.5, py = H * 0.2, qx = W * 0.2 - ps * 1.2, qy = H * 0.34;
+    ctx.drawImage(bakeNow(PLANET), px - pr * 2.2, py - pr * 2.2, pr * 4.4, pr * 4.4);
+    ctx.drawImage(bakeNow(PLANET2), qx - qr * 1.2, qy - qr * 1.2, qr * 2.4, qr * 2.4);
+    const ang = time * 0.6, mx = qx + Math.cos(ang) * qr * 2, my = qy + Math.sin(ang) * qr * 0.6;
+    if (Math.sin(ang) > 0 || Math.hypot(mx - qx, my - qy) > qr) { ctx.fillStyle = '#ccc'; ctx.beginPath(); ctx.arc(mx, my, qr * 0.25, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
+  drawAurora(ZW.aurora);
+  for (const o of orbs) {
+    const R = o.r * 1.35; ctx.globalAlpha = o.a;
+    ctx.drawImage(bakeNow(o.core), o.x - R, o.y - R, R * 2, R * 2);
+  }
+  ctx.globalAlpha = 1;
+  drawClouds(sc);
+  // lightning bolt behind the road
+  if (lightning.bolt && lightning.flash > 0.3) {
+    ctx.save(); ctx.globalAlpha = lightning.flash * ZW.storm;
+    ctx.lineJoin = ctx.lineCap = 'round';
+    // fake glow: the same bolt stroked wide and faint, then narrower, then the bright core
+    for (const [wid, col] of [[14, 'rgba(185,182,255,0.12)'], [7, 'rgba(185,182,255,0.25)'], [1, '#f4f2ff']]) {
+      ctx.strokeStyle = col;
+      lightning.bolt.forEach((line, i) => {
+        ctx.lineWidth = (i ? 1.5 : 3) * (wid == 1 ? 1 : wid / 3); ctx.beginPath();
+        line.forEach(([x, y], j) => j ? ctx.lineTo(x * W, y * H) : ctx.moveTo(x * W, y * H)); ctx.stroke();
+      });
+    }
+    ctx.restore();
+  }
+}
+function drawWeatherFront() {
+  const rw = ZW.storm;
+  if (rw > 0.01) {
+    ctx.strokeStyle = `rgba(200,210,235,${0.35 * rw})`; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (const d of RAIN) {
+      const x = ((d.x * (W + 200) - time * 160 * d.s) % (W + 200) + W + 200) % (W + 200) - 100;
+      const y = ((d.y * (H + 100) + time * 1300 * d.s) % (H + 100)) - 50;
+      ctx.moveTo(x, y); ctx.lineTo(x - d.l * 0.15, y + d.l);
+    }
+    ctx.stroke();
+  }
+  if (lightning.flash > 0) { ctx.fillStyle = `rgba(235,235,255,${lightning.flash * lightning.flash * 0.45 * ZW.storm})`; ctx.fillRect(0, 0, W, H); }
+}
+// Road tiles project their 8 corners into one reused buffer (no per-tile arrays => no GC hitches).
+const PB = new Float64Array(16), TOPC = [0, 0, 0];
+function projTo(i, x, y, z) {
+  const dz = Math.max(NEAR, z - cam.z), s = S / dz;
+  PB[i * 2] = CX + (x - cam.x + bendX(dz, z)) * s; PB[i * 2 + 1] = HY + (cam.y - y - bendY(dz, z)) * s;
+}
+function quadI(a, b, c, d, fill) {
+  ctx.beginPath(); ctx.moveTo(PB[a * 2], PB[a * 2 + 1]); ctx.lineTo(PB[b * 2], PB[b * 2 + 1]); ctx.lineTo(PB[c * 2], PB[c * 2 + 1]); ctx.lineTo(PB[d * 2], PB[d * 2 + 1]); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+}
+const ORDER = [];
+function quad(a, b, c, d, fill) {
+  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+}
+function drawRow(z) {
+  const r = row(z); if (!r) return;
+  const z0 = Math.max(z, cam.z + NEAR), z1 = z + 1;
+  if (z1 <= z0) return;
+  const fog = Math.pow(clamp((z0 - cam.z) / DRAW, 0, 1), 1.6);
+  const fade = clamp((cam.z + DRAW - z0) / FADE, 0, 1);
+  if (fade <= 0) return;
+  ctx.globalAlpha = fade * fade * (3 - 2 * fade);
+  // draw outer columns first (painter's order), without allocating: a tiny insertion sort
+  ORDER.length = 0;
+  for (let x = 0; x < COLS; x++) if (r.t[x] !== null) {
+    let i = ORDER.length; ORDER.push(x);
+    while (i > 0 && Math.abs(ORDER[i - 1] + 0.5 - cam.x) < Math.abs(x + 0.5 - cam.x)) { ORDER[i] = ORDER[i - 1]; i--; }
+    ORDER[i] = x;
+  }
+  // corner indices: 0 tnl 1 tnr 2 tfl 3 tfr 4 bnl 5 bnr 6 bfl 7 bfr
+  for (let n = 0; n < ORDER.length; n++) {
+    const x = ORDER[n], h = r.t[x], hi = h > 0;
+    projTo(0, x, h, z0); projTo(1, x + 1, h, z0); projTo(2, x, h, z1); projTo(3, x + 1, h, z1);
+    projTo(4, x, DEPTH_BOTTOM, z0); projTo(5, x + 1, DEPTH_BOTTOM, z0); projTo(6, x, DEPTH_BOTTOM, z1); projTo(7, x + 1, DEPTH_BOTTOM, z1);
+    const showL = PB[0] > CX || PB[4] > PB[0] + 2, showR = PB[2] < CX || PB[6] < PB[2] - 2;
+    // tile centre on screen, for the baked haze/vignette shading
+    const sx = (PB[0] + PB[2] + PB[4] + PB[6]) / 4, sy = (PB[1] + PB[3] + PB[5] + PB[7]) / 4;
+    if (showL || showR) {
+      const sideC = shade(hi ? COL.hiSide : COL.side, fog, sx, sy);
+      if (showL) quadI(0, 2, 6, 4, sideC);
+      if (showR) quadI(1, 3, 7, 5, sideC);
+    }
+    quadI(0, 1, 5, 4, shade(hi ? COL.hiFront : COL.front, fog, sx, (PB[1] + PB[3] + PB[9] + PB[11]) / 4));
+    const chk = (x + z) & 1;
+    const top = hi ? (chk ? COL.hiA : COL.hiB) : (chk ? COL.topA : COL.topB);
+    // tiny per-tile brightness variation so it isn't a flat colour grid
+    const v = 1 + ((((x * 73856093) ^ (z * 19349663)) >>> 0) % 1000 / 1000 - 0.5) * 0.09;
+    TOPC[0] = top[0] * v; TOPC[1] = top[1] * v; TOPC[2] = top[2] * v;
+    quadI(0, 1, 3, 2, shade(TOPC, fog, sx, sy));
+  }
+  ctx.globalAlpha = 1;
+  // gem
+  if (r.gem >= 0) {
+    const gy = r.t[r.gem] + 0.6 + Math.sin(time * 4 + z) * 0.08;
+    const [gx, gyy, s] = proj(r.gem + 0.5, gy, z + 0.5);
+    const sz = 0.22 * s, w = sz * Math.abs(Math.cos(time * 3 + z));
+    ctx.save();
+    ctx.globalAlpha = (1 - fog * 0.8) * fade;
+    ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(GEM_GLOW, gx - sz * 1.3, gyy - sz * 1.3, sz * 2.6, sz * 2.6);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.beginPath(); ctx.moveTo(gx, gyy - sz); ctx.lineTo(gx + w * 0.7 + 1, gyy); ctx.lineTo(gx, gyy + sz); ctx.lineTo(gx - w * 0.7 - 1, gyy); ctx.closePath();
+    ctx.fillStyle = mix(COL.gem, [255, 255, 255], 0.08 + 0.14 * Math.sin(time * 6)); ctx.fill();
+    ctx.restore();
+  }
+  if (r.pow && state != 'title') {
+    const py = r.t[r.pow.x] + 0.62 + Math.sin(time * 3 + z) * 0.1;
+    const [px, pyy, s] = proj(r.pow.x + 0.5, py, z + 0.5);
+    drawPowerIcon(r.pow.type, px, pyy, 0.3 * s, (1 - fog * 0.8) * fade, true);
+  }
+}
+// a round badge with a simple glyph for each power-up
+function drawPowerIcon(type, x, y, r, alpha = 1, glowing = false) {
+  if (r < 1) return;
+  const P = POWERS[type];
+  ctx.save(); ctx.globalAlpha = alpha;
+  if (glowing) glow(x, y, r * 2.4, P.rgb.join(','), 0.45 + 0.15 * Math.sin(time * 6));
+  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, P.col); g.addColorStop(1, mix(P.rgb, [0, 0, 0], 0.45));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  icon(type, x, y, r * 1.15, '#fff', false, 2.6);
+  ctx.restore();
+}
+let ballAnchor = null;
+function drawBall() {
+  const b = ball;
+  if (b.z - cam.z < NEAR) return;
+  // shadow
+  const gh = supportH(b.x, b.z, b.y);
+  if (gh !== null && b.y >= gh - 0.05) {
+    const [sx, sy, s] = proj(b.x, gh, b.z);
+    const hgt = b.y - gh;
+    ctx.fillStyle = `rgba(60,10,60,${0.35 / (1 + hgt * 1.5)})`;
+    ctx.beginPath(); ctx.ellipse(sx, sy, R * s * (1 + hgt * 0.3), R * s * 0.35, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  const [cx, cy, s] = proj(b.x, b.y + R, b.z);
+  const rad = R * s;
+  // where the timer pills go: just under the ball, anchored to its ground spot
+  { const gy = gh ?? Math.min(b.y, 0), [ax, ay, as] = proj(b.x, gy, b.z);
+    ballAnchor = { x: ballAnchor ? lerp(ballAnchor.x, ax, 0.35) : ax, y: ballAnchor ? lerp(ballAnchor.y, ay + R * as * 0.6, 0.35) : ay + R * as * 0.6 }; }
+  if (power.smash > 0) glow(cx, cy, rad * (2.2 + 0.3 * Math.sin(time * 30)), '255,120,40', 0.6 * fadeP('smash'));
+  if (power.autojump > 0 && gh !== null) {   // green pad ring under the ball
+    const [gx, gy, gs] = proj(b.x, gh, b.z);
+    ctx.strokeStyle = `rgba(93,255,138,${0.8 * fadeP('autojump')})`; ctx.lineWidth = Math.max(1.5, gs * 0.03);
+    ctx.beginPath(); ctx.ellipse(gx, gy, R * gs * 1.4, R * gs * 0.5, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  if (FACE && FACE.complete && FACE.naturalWidth) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.clip();
+    ctx.translate(cx, cy); ctx.rotate(-rollSide);
+    ctx.drawImage(FACE, -rad, -rad, rad * 2, rad * 2);
+    ctx.restore();
+    const rim = ctx.createRadialGradient(cx - rad * 0.3, cy - rad * 0.35, rad * 0.4, cx, cy, rad);
+    rim.addColorStop(0, 'rgba(6,20,60,0)'); rim.addColorStop(1, 'rgba(6,20,60,0.55)');
+    ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+  } else {
+  // stacked circles: each smaller, brighter, nudged toward the light
+  const N = 40;
+  for (let i = 0; i < N; i++) {
+    const t = i / N;
+    ctx.fillStyle = mix(COL.ballDark, COL.ballLight, t * t);
+    ctx.beginPath();
+    ctx.arc(cx - rad * 0.38 * t, cy - rad * 0.42 * t, rad * (1 - t * 0.92), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // speckles: points on the sphere, rotated by the roll, drawn foreshortened
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.clip();
+  const ca = Math.cos(roll), sa = Math.sin(roll), cb = Math.cos(rollSide), sb = Math.sin(rollSide);
+  for (const [px, py, pz, pr, light] of SPOTS) {
+    // roll forward: rotate around x axis
+    let y = py * ca - pz * sa, z = py * sa + pz * ca, x = px;
+    // roll sideways: rotate around the forward (z) axis
+    const x2 = x * cb - y * sb; y = x * sb + y * cb; x = x2;
+    const face = -z;                  // 1 = facing camera, 0 = on the edge
+    if (face <= 0.05) continue;
+    const sx = cx + x * rad, sy = cy - y * rad;
+    const ang = Math.atan2(sy - cy, sx - cx);
+    ctx.globalAlpha = Math.min(1, face * 1.6) * (light ? 0.4 : 0.42);
+    ctx.fillStyle = light ? '#bff8ff' : '#021a44';
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, pr * rad * face, pr * rad, ang, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  }
+  // re-apply the specular highlight on top so the spots sit under the gloss
+  const hl = ctx.createRadialGradient(cx - rad * 0.38, cy - rad * 0.42, 0, cx - rad * 0.38, cy - rad * 0.42, rad * 0.5);
+  hl.addColorStop(0, FACE && FACE.naturalWidth ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.85)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = hl;
+  ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+  if (power.smash > 0) {   // molten tint
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const mg = ctx.createRadialGradient(cx, cy + rad * 0.3, 0, cx, cy, rad);
+    mg.addColorStop(0, `rgba(255,150,40,${0.75 * fadeP('smash')})`); mg.addColorStop(1, `rgba(255,60,0,${0.25 * fadeP('smash')})`);
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  if (power.shield > 0) {  // shimmering bubble
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const br = rad * (1.5 + 0.05 * Math.sin(time * 5));
+    const bg = ctx.createRadialGradient(cx, cy, br * 0.55, cx, cy, br);
+    bg.addColorStop(0, 'rgba(180,155,255,0)'); bg.addColorStop(0.85, 'rgba(180,155,255,0.28)'); bg.addColorStop(1, 'rgba(220,210,255,0.6)');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(cx, cy, br, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = Math.max(1.5, rad * 0.07); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(cx, cy, br * 0.82, Math.PI * 1.1, Math.PI * 1.45); ctx.stroke();
+    ctx.restore();
+  }
+  if (shieldPop > 0) {     // the bubble bursting
+    const k = 1 - shieldPop / 0.5;
+    ctx.strokeStyle = `rgba(200,185,255,${1 - k})`; ctx.lineWidth = Math.max(2, rad * 0.15 * (1 - k));
+    ctx.beginPath(); ctx.arc(cx, cy, rad * (1.5 + k * 3), 0, Math.PI * 2); ctx.stroke();
+  }
+  if (power.magnet > 0) {  // pulsing field rings
+    for (let i = 0; i < 3; i++) {
+      const ph = (time * 1.2 + i / 3) % 1;
+      ctx.strokeStyle = `rgba(79,195,255,${(1 - ph) * 0.7 * fadeP('magnet')})`; ctx.lineWidth = Math.max(1.5, rad * 0.08);
+      ctx.beginPath(); ctx.arc(cx, cy, rad * (1.2 + ph * 1.6), 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+}
+// power-up effects blink during their last 2 seconds
+// on its last use, a power-up's glow pulses gently as a heads-up
+function fadeP(k) { return k == 'shield' || power[k] > (POWERS[k].timed ? 2 : 1) ? 1 : 0.6 + 0.4 * Math.sin(time * 8); }
+function drawFlyers() {
+  for (const f of flyers) {
+    if (f.z - cam.z < NEAR) continue;
+    const [x, y, s] = proj(f.x, f.y, f.z), sz = 0.16 * s;
+    ctx.fillStyle = '#ffe95a';
+    ctx.beginPath(); ctx.moveTo(x, y - sz); ctx.lineTo(x + sz * 0.6, y); ctx.lineTo(x, y + sz); ctx.lineTo(x - sz * 0.6, y); ctx.fill();
+  }
+}
+// fixed spots on the unit sphere: [x, y, z, size, light?]
+const SPOTS = (() => {
+  // speckled-egg look: lots of small flecks of varied size, spread evenly (golden spiral) with jitter
+  const out = [], n = 70, h = k => { const v = Math.sin(k * 127.1) * 43758.5453; return v - Math.floor(v); };
+  for (let i = 0; i < n; i++) {
+    let y = 1 - (i + 0.5) / n * 2 + (h(i) - 0.5) * 0.04, t = i * 2.39996 + (h(i + 99) - 0.5) * 0.5;
+    y = Math.max(-1, Math.min(1, y)); const r = Math.sqrt(1 - y * y);
+    const size = 0.025 + h(i + 7) ** 2 * 0.06;              // mostly tiny, a few bigger flecks
+    out.push([Math.cos(t) * r, y, Math.sin(t) * r, size, h(i + 31) < 0.15]);
+  }
+  return out;
+})();
+function drawParticles() {
+  for (const p of particles) {
+    if (p.z - cam.z < NEAR) continue;
+    const [x, y, s] = proj(p.x, p.y, p.z);
+    ctx.globalAlpha = clamp(p.life * 2, 0, 1);
+    ctx.fillStyle = mix(p.col, p.col, 0);
+    const sz = clamp(0.05 * s, 1.5, Math.min(W, H) * 0.014);
+    ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+  }
+  ctx.globalAlpha = 1;
+}
+// ---------- icons ----------
+// Lucide icons (https://lucide.dev, ISC licence), 24x24 stroke paths.
+const LUCIDE = {
+  play: ['M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z'],
+  retry: ['M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8', 'M3 3v5h5'],                                  // rotate-ccw
+  x: ['M18 6 6 18', 'm6 6 12 12'],
+  skipBack: ['M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z', 'M3 20V4'],
+  autojump: ['m17 11-5-5-5 5', 'm17 18-5-5-5 5'],                                                                // chevrons-up
+  smash: ['m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9', 'm18 15 4-4', 'm21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5'], // hammer
+  shield: ['M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'],
+  magnet: ['m12 15 4 4', 'M2.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.029-6.029a1 1 0 1 1 3 3l-6.029 6.029a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.365-6.367A1 1 0 0 0 8.716 4.282z', 'm5 8 4 4'],
+  smartphone: ['M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z', 'M12 18h.01'],
+  moveH: ['m18 8 4 4-4 4', 'M2 12h20', 'm6 8-4 4 4 4'],
+  move: ['M12 2v20', 'm15 19-3 3-3-3', 'm19 9 3 3-3 3', 'M2 12h20', 'm5 9-3 3 3 3', 'm9 5 3-3 3 3'],              // move
+  crosshair: ['M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0', 'M22 12h-4', 'M6 12H2', 'M12 6V2', 'M12 22v-4'],        // crosshair                                                           // move-horizontal
+  gem: ['M10.5 3 8 9l4 13 4-13-2.5-6', 'M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z', 'M2 9h20'],
+  trophy: ['M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2', 'M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2', 'M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3', 'M4 22h16', 'M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z', 'M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3'],
+};
+const iconPaths = {};
+function icon(name, cx, cy, size, col = '#fff', fill = false, weight = 2.2) {
+  const P = iconPaths[name] || (iconPaths[name] = LUCIDE[name].map(d => new Path2D(d)));
+  ctx.save();
+  ctx.translate(cx - size / 2, cy - size / 2); ctx.scale(size / 24, size / 24);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = weight; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const p of P) { if (fill) ctx.fill(p); ctx.stroke(p); }
+  ctx.restore();
+}
+function drawButton(b) {
+  const pressed = pressedBtn == b.id, sc = pressed ? 0.95 : b.primary ? 1 + 0.025 * Math.sin(time * 4) : 1;
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2, w = b.w * sc, h = b.h * sc;
+  ctx.save();
+  if (b.subtle) {
+    const fs = h * 0.34, col = pressed ? 'rgba(255,255,255,0.8)' : 'rgba(255,217,230,0.45)';
+    ctx.font = `700 ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    const tw = ctx.measureText(b.label).width, is = fs * 1.05, gap = fs * 0.4, x0 = cx - (tw + is + gap) / 2;
+    icon(b.icon, x0 + is / 2, cy, is, col, false, 2);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(b.label, x0 + is + gap, cy + fs * 0.04);
+    ctx.restore(); return;
+  }
+  if (b.primary) {
+    ctx.shadowColor = 'rgba(159,246,255,0.6)'; ctx.shadowBlur = h * 0.5;
+    const g = ctx.createLinearGradient(0, cy - h / 2, 0, cy + h / 2);
+    g.addColorStop(0, pressed ? '#7fe6f5' : '#c6fbff'); g.addColorStop(1, pressed ? '#2fa8d8' : '#4cc8f0');
+    ctx.fillStyle = g;
+  } else { ctx.fillStyle = pressed ? 'rgba(60,30,90,0.8)' : 'rgba(20,6,40,0.62)'; ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.5; }
+  ctx.beginPath(); ctx.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2); ctx.fill();
+  ctx.shadowBlur = 0; if (!b.primary) ctx.stroke();
+  const fs = h * (b.primary ? 0.36 : 0.34), col = b.primary ? '#1b0b3a' : '#ffffff';
+  ctx.font = `900 ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  const tw = ctx.measureText(b.label).width, is = fs * 1.15, gap = fs * 0.45, x0 = cx - (tw + is + gap) / 2;
+  icon(b.icon, x0 + is / 2, cy, is, col, b.icon == 'play', b.primary ? 2.6 : 2.2);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(b.label, x0 + is + gap, cy + fs * 0.04);
+  ctx.restore();
+}
+function text(str, x, y, size, align = 'center', col = '#fff') {
+  ctx.font = `900 ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(40,0,50,0.55)'; ctx.fillText(str, x + size * 0.06, y + size * 0.08);
+  ctx.fillStyle = col; ctx.fillText(str, x, y);
+}
+function draw() {
+  S = Math.min(H * 0.72, W * 0.95);
+  CX = W / 2;
+  HY = H * 0.74 - S * 1.6 / 3.2;
+  ctx.save();
+  if (shake > 0) ctx.translate(rnd(-1, 1) * shake * 20, rnd(-1, 1) * shake * 20);
+  drawSky();
+  const zc = Math.floor(cam.z), zb = Math.floor(ball.z);
+  for (let z = zc + DRAW; z > zb; z--) drawRow(z);
+  const ballBelow = ball.y < -0.05;   // fell into a hole: tiles of its own row go in front
+  if (!ballBelow) drawRow(zb);
+  drawBall();
+  if (ballBelow) drawRow(zb);
+  for (let z = zb - 1; z >= zc; z--) drawRow(z);
+  drawParticles();
+  drawFlyers();
+  drawWeatherFront();
+  ctx.restore();
+
+  const u = Math.min(W, H) / 20;
+  if (state != 'title') {
+    text(Math.floor(score), u * 0.8, u * 1.2, u * 1.3, 'left');
+    icon('gem', u * 1.2, u * 2.5, u * 0.85, '#ffe95a', false, 2.4);
+    text(gems, u * 1.95, u * 2.5, u * 0.8, 'left', '#ffe95a');
+    ctx.font = `900 ${u * 0.8}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    const bwid = ctx.measureText(best).width;
+    text(best, W - u * 0.8, HUD_TOP + u * 1.2, u * 0.8, 'right');
+    icon('trophy', W - u * 0.8 - bwid - u * 0.7, HUD_TOP + u * 1.2, u * 0.85, '#fff', false, 2.4);
+    // active power-ups and their uses left, riding just under the ball
+    const act = state == 'play' && ballAnchor ? POWER_TYPES.filter(k => power[k] > 0) : [];
+    const ph = Math.max(u * 0.9, 24), bw = ph * 2.2, gap = ph * 0.25;
+    const tw = act.length * bw + (act.length - 1) * gap;
+    const x0 = clamp(ballAnchor ? ballAnchor.x - tw / 2 : 0, u * 0.5, W - u * 0.5 - tw);
+    const yRow = clamp(ballAnchor ? ballAnchor.y + ph * 0.9 : 0, 0, H - ph * 0.8);
+    act.forEach((k, i) => {
+      const P = POWERS[k], x = x0 + i * (bw + gap), y = yRow;
+      ctx.fillStyle = 'rgba(20,6,40,0.55)';
+      ctx.beginPath(); ctx.roundRect(x, y - ph / 2, bw, ph, ph / 2); ctx.fill();
+      drawPowerIcon(k, x + ph / 2, y, ph * 0.42);
+      ctx.font = `900 ${ph * 0.56}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = P.col;
+      ctx.fillText(P.timed ? Math.ceil(power[k]) + 's' : '×' + power[k], x + ph * 1.05 + (bw - ph * 1.05) / 2 - ph * 0.1, y + ph * 0.03);
+      ctx.globalAlpha = 1;
+    });
+    text('LV ' + (zoneIdx + 1), W - u * 0.8, HUD_TOP + u * 2.4, u * 0.6, 'right', '#9ff6ff');
+  }
+  if (toast && state == 'play') {
+    const P = POWERS[toast.type];
+    ctx.globalAlpha = Math.min(1, toast.t * 6, (1.6 - toast.t) * 3);
+    const y = H * 0.46 - toast.t * u * 0.8;
+    text(toast.name || P.name + '!', W / 2, y, u * 1.3, 'center', P.col);
+    text(toast.desc || P.desc, W / 2, y + u * 1.2, u * 0.6);
+    ctx.globalAlpha = 1;
+  }
+  if (banner && banner.t < 3 && state == 'play') {
+    ctx.globalAlpha = Math.min(1, banner.t * 3, (3 - banner.t) * 2);
+    const yb = H * 0.3 - Math.max(0, 0.3 - banner.t) * u * 4;
+    text('LEVEL ' + banner.lvl, W / 2, yb, u * 1.7);
+    text(banner.name, W / 2, yb + u * 1.8, u * 1, 'center', '#9ff6ff');
+    ctx.globalAlpha = 1;
+  }
+  if (state == 'ready') {
+    const k = Math.min(1, (READY_SECS - readyT) * 4);
+    ctx.globalAlpha = k;
+    ctx.fillStyle = 'rgba(20,6,40,0.5)'; ctx.fillRect(0, 0, W, H);
+    // a phone gently settling upright
+    const ang = Math.sin(time * 2.2) * 0.25 * Math.max(0, readyT / READY_SECS);
+    ctx.save(); ctx.translate(W / 2, H * 0.3); ctx.rotate(ang); icon('smartphone', 0, 0, u * 3.4, '#9ff6ff', false, 1.8); ctx.restore();
+    text('GET COMFY', W / 2, H * 0.43, u * 1.5);
+    text('hold your phone straight,', W / 2, H * 0.43 + u * 1.5, u * 0.7, 'center', '#ffd9e6');
+    text('in a comfy position', W / 2, H * 0.43 + u * 2.4, u * 0.7, 'center', '#ffd9e6');
+    const n = Math.max(1, Math.ceil(readyT)), f = readyT - Math.floor(readyT);
+    text(String(n), W / 2, H * 0.62, u * (2.6 + 0.6 * f), 'center', '#9ff6ff');
+    text('that angle becomes centre · tap to start now', W / 2, H * 0.9, u * 0.5, 'center', 'rgba(255,217,230,0.75)');
+    ctx.globalAlpha = 1;
+  }
+  if (state == 'title') {
+    text('MARBLE', W / 2, H * 0.2, u * 2.4);
+    text('DRIFT', W / 2, H * 0.2 + u * 2.4, u * 2.4, 'center', '#9ff6ff');
+    if (best) {
+      ctx.font = `900 ${u * 0.8}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+      const tw = ctx.measureText(best).width;
+      icon('trophy', W / 2 - tw / 2 - u * 0.4, H * 0.2 + u * 4.3, u * 0.85, '#fff', false, 2.4);
+      text(best, W / 2 + u * 0.45, H * 0.2 + u * 4.3, u * 0.8);
+    }
+    menuButtons().forEach(drawButton);
+    if (isTouch) {
+      ctx.fillStyle = 'rgba(20,6,40,0.55)';
+      ctx.beginPath(); ctx.roundRect(W / 2 - u * 8.5, H * 0.88 - u * 0.7, u * 17, u * (steerMode == 'tilt' ? 2.3 : 1.4), u * 0.6); ctx.fill();
+      text(steerMode == 'tilt' ? 'tilt phone to steer · tap anywhere to jump' : 'drag to steer · quick tap to jump', W / 2, H * 0.88, u * 0.55, 'center', '#ffd9e6');
+      if (steerMode == 'tilt') text('you\'ll get a moment to get comfy first', W / 2, H * 0.88 + u * 0.8, u * 0.5, 'center', '#ffd9e6');
+    } else text('← → / A D  steer    SPACE / CLICK  jump    V  view', W / 2, H * 0.94, u * 0.55, 'center', '#ffd9e6');
+  }
+  if (state == 'dead' && deadT > 0.5) {
+    ctx.fillStyle = `rgba(20,6,40,${Math.min(0.5, (deadT - 0.5))})`; ctx.fillRect(0, 0, W, H);
+    text('GAME OVER', W / 2, H * 0.36, u * 2);
+    text(Math.floor(score) + ' pts', W / 2, H * 0.36 + u * 2.2, u * 1.1, 'center', '#9ff6ff');
+    if (newBest) text('NEW BEST!', W / 2, H * 0.36 + u * 3.6, u * 0.9, 'center', '#ffe95a');
+    if (deadT > 0.7) {
+      menuButtons().forEach(drawButton);
+      if (!isTouch) text('SPACE: retry    V: view', W / 2, H * 0.94, u * 0.5, 'center', 'rgba(255,217,230,0.7)');
+    }
+  }
+}
+
+
+// ---------- loop ----------
+newGame();
+let last = performance.now(), acc = 0;
+const STEP = 1 / 120;
+// frame-rate watchdog: if play runs well under 60fps for a couple of seconds, lower the quality step
+const perf = { n: 0, sum: 0 };
+function watchPerf(dt) {
+  if (state != 'play' || dt > 100 || qual >= QUAL.length - 1) { perf.n = perf.sum = 0; return; }
+  perf.n++; perf.sum += dt;
+  if (perf.n >= 120) {
+    if (perf.sum / perf.n > 19.5) { qual++; resize(); }
+    perf.n = perf.sum = 0;
+  }
+}
+function frame(now) {
+  watchPerf(now - last);
+  runBakes(state == 'play' ? 2.5 : 6);   // finish baking scenery in the background
+  acc += Math.min(0.1, (now - last) / 1000); last = now;
+  while (acc >= STEP) { update(STEP); acc -= STEP; }
+  draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// test hook
+window.__game = { get state() { return state; }, get ball() { return ball; }, get score() { return score; }, newGame, setState: s => state = s, warp: z => { ball.z = z; gen.z = undefined; rows.clear(); for (let k = Math.floor(z) - 6; k < Math.floor(z) + 4; k++) rows.set(k, { t: new Array(COLS).fill(0), gem: -1 }); gen.z = Math.floor(z) + 4; }, get zone() { return zoneIdx; }, get cp() { return checkpoint; }, get gems() { return gems; }, give: (k, n) => { power[k] = n || POWERS[k].uses; }, get power() { return power; } };
+</script>
+</body>
+</html>
