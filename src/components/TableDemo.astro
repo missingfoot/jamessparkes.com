@@ -3,6 +3,8 @@
 // dataset (scripts/table-demo-data.ts); the engine that fills in this markup is scripts/table-demo.ts.
 // Used in the "Tables, perfected" thoughts post.
 import { tables } from '../scripts/table-demo-data';
+// The table's styles load only on pages that have one
+import '../styles/parts/table-demo.css';
 
 type Data = 'referrals' | 'games' | 'cars';
 interface Props {
@@ -12,15 +14,17 @@ interface Props {
 const { data } = Astro.props;
 const sets = Array.isArray(data) ? data : [data];
 const names: Record<Data, string> = { referrals: 'Referrals', games: 'Games', cars: 'Cars' };
-const count = (d: Data) => tables[d]().rows.length;
+const counts = Object.fromEntries(await Promise.all(sets.map(async (d) => [d, (await tables[d]()).rows.length])));
+// Ids that tie each tab to the table below it, for screen readers
+const uid = `dt-${sets.join('-')}`;
 ---
 <div class:list={['dt-top', { 'has-tabs': sets.length > 1 }]}>
   {sets.length > 1 && (
     // The same tabs as Work / Side projects / Thoughts on the about page
     <div class="timeline-tabs dt-tabs" role="tablist" aria-label="Data in the table below" data-dt-switch>
       {sets.map((d, i) => (
-        <button type="button" class="timeline-tab" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-dt-set={d}>
-          {names[d]}<span class="timeline-tab-count">{count(d)}</span>
+        <button type="button" class="timeline-tab" role="tab" id={`${uid}-tab-${d}`} aria-controls={`${uid}-panel`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? '0' : '-1'} data-dt-set={d}>
+          {names[d]}<span class="timeline-tab-count">{counts[d]}</span>
         </button>
       ))}
     </div>
@@ -31,7 +35,7 @@ const count = (d: Data) => tables[d]().rows.length;
     <button type="button" data-dt-mode="mobile" aria-pressed="false">Mobile</button>
   </div>
 </div>
-<div class="dt" data-table-demo={sets[0]}>
+<div class="dt" data-table-demo={sets[0]} {...(sets.length > 1 ? { id: `${uid}-panel`, role: 'tabpanel', 'aria-labelledby': `${uid}-tab-${sets[0]}` } : {})}>
   <div class="dt-bar">
     <label class="dt-search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
@@ -76,11 +80,13 @@ const count = (d: Data) => tables[d]().rows.length;
   import { mountTable } from '../scripts/table-demo';
   import { tables } from '../scripts/table-demo-data';
 
-  document.querySelectorAll<HTMLElement>('[data-table-demo]').forEach((first) => {
+  document.querySelectorAll<HTMLElement>('[data-table-demo]').forEach(async (first) => {
     // Kept unfilled, so switching data starts each table from fresh markup
     const blank = first.cloneNode(true) as HTMLElement;
     let root = first;
-    let stop = mountTable(root, tables[root.dataset.tableDemo!]());
+    let stop = () => {};
+    // Each dataset's file loads the first time it's shown
+    const load = async (key: string) => { const config = await tables[key](); stop = mountTable(root, config); };
 
     // On wide screens the table is wider than the text, out into the margins where the back buttons sit: hide them while it's in view
     const seen = new IntersectionObserver((entries) => {
@@ -101,19 +107,35 @@ const count = (d: Data) => tables[d]().rows.length;
 
     // Tabs above the table swap in another dataset
     const tabs = top.querySelector<HTMLElement>('[data-dt-switch]');
-    tabs?.addEventListener('click', (e) => {
-      const tab = (e.target as HTMLElement).closest<HTMLElement>('[data-dt-set]');
-      if (!tab || tab.getAttribute('aria-selected') === 'true') return;
-      tabs.querySelectorAll('[data-dt-set]').forEach((b) => b.setAttribute('aria-selected', String(b === tab)));
+    const tabList = [...(tabs?.querySelectorAll<HTMLElement>('[data-dt-set]') ?? [])];
+    const choose = (tab: HTMLElement) => {
+      if (tab.getAttribute('aria-selected') === 'true') return;
+      tabList.forEach((b) => { b.setAttribute('aria-selected', String(b === tab)); b.tabIndex = b === tab ? 0 : -1; });
       stop();
       const next = blank.cloneNode(true) as HTMLElement;
       next.dataset.tableDemo = tab.dataset.dtSet;
+      next.setAttribute('aria-labelledby', tab.id);
       next.classList.toggle('is-phone-preview', mobile);
       seen.unobserve(root);
       root.replaceWith(next);
       root = next;
       seen.observe(root);
-      stop = mountTable(root, tables[tab.dataset.dtSet!]());
+      load(tab.dataset.dtSet!);
+    };
+    tabs?.addEventListener('click', (e) => {
+      const tab = (e.target as HTMLElement).closest<HTMLElement>('[data-dt-set]');
+      if (tab) choose(tab);
     });
+    // Arrow keys move between tabs, as screen reader users expect from tabs
+    tabs?.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const i = tabList.indexOf(document.activeElement as HTMLElement);
+      if (i < 0) return;
+      const next = tabList[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabList.length) % tabList.length];
+      next.focus();
+      choose(next);
+    });
+
+    await load(root.dataset.tableDemo!);
   });
 </script>
