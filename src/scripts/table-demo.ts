@@ -418,7 +418,19 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
   let opener: HTMLElement | null = null;
   let anim: Animation | null = null;
 
+  // Redrawing the table replaces the button a menu opened from (a header's ▾, a chip, a row's …). Find its new copy
+  // by the same data-dt-* attribute, so the menu stays put instead of jumping to the corner
+  function refind(old: HTMLElement) {
+    const attr = [...old.attributes].find((a) => a.name.startsWith('data-dt-'));
+    return attr ? root.querySelector<HTMLElement>(`[${attr.name}="${CSS.escape(attr.value)}"]`) : null;
+  }
   function place(anchor: HTMLElement) {
+    if (!anchor.isConnected) {
+      const again = refind(anchor);
+      if (!again) { closeMenu(); return; }
+      anchor = opener = again;
+      again.setAttribute('aria-expanded', 'true');
+    }
     const r = anchor.getBoundingClientRect();
     const b = root.getBoundingClientRect();
     // Menus in the footer open upwards, into the table
@@ -1017,10 +1029,7 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
       state.filters[key] = { ...c, text: t.value };
       page = 0;
       render();
-      if (current?.kind === 'sub' && current.chip) {
-        const chip = root.querySelector<HTMLElement>(`[data-dt-chip="${key}"]`);
-        if (chip) { opener = chip; chip.setAttribute('aria-expanded', 'true'); place(chip); }
-      }
+      if (opener && !menu.hidden) place(opener);
     }
   });
 
