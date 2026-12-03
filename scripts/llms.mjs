@@ -91,7 +91,9 @@ const projectSection = (p) => {
   const d = p.data;
   const url = `${site}/${d.category || 'work'}/${p.slug}/`;
   const lines = [`### ${d.title}`, ''];
-  const meta = [d.role, d.years, d.kind].filter(Boolean).join(' · ');
+  // Personal projects have a month, not years: show it, so it's clear when they were made
+  const when = d.years || (d.date && new Date(`${d.date}-01`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }));
+  const meta = [d.role, when, d.kind].filter(Boolean).join(' · ');
   if (meta) lines.push(`**${meta}**  `);
   lines.push(`Case study: ${url}`, '');
   lines.push(d.description, '');
