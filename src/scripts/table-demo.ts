@@ -306,6 +306,7 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
   }
 
   let shownLayout = '';
+  let lastHead = '';
   // A column dragged to a width keeps it, and long values in it end in "…"
   const widthAttr = (key: string) => {
     const w = state.widths[key];
@@ -326,13 +327,15 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
     // Header: a select-all box with the title column, then sortable labels, then the actions column
     const onPage = shown.filter((r) => selected.has(r.id)).length;
     // Each label sorts (shift-click adds it as another sort level), ▾ opens the column's menu, and the right edge drags to resize
-    head.innerHTML = `<tr>${cols.map((c) => {
+    const headHtml = `<tr>${cols.map((c) => {
       const at = state.sort.findIndex((x) => x.key === c.key);
       const lvl = state.sort[at];
       const all = c.key === title ? `<input type="checkbox" class="dt-check" data-dt-select-all aria-label="Select all on this page"${onPage && onPage === shown.length ? ' checked' : ''} />` : '';
       const arrow = lvl ? `${lvl.dir === 1 ? icon.up : icon.down}${state.sort.length > 1 ? `<span class="dt-sort-n">${at + 1}</span>` : ''}` : '';
       return `<th scope="col"${widthAttr(c.key)} aria-sort="${lvl ? (lvl.dir === 1 ? 'ascending' : 'descending') : 'none'}"><span class="dt-name">${all}<button type="button" data-dt-sort="${c.key}">${c.label}${arrow}</button><button type="button" class="dt-col-menu" data-dt-col-menu="${c.key}" aria-haspopup="true" aria-expanded="false" aria-label="${c.label} column options">${icon.chevron}</button></span><span class="dt-resize" data-dt-resize="${c.key}" aria-hidden="true"></span></th>`;
     }).join('')}<th class="dt-actions"><span class="visually-hidden">Actions</span></th></tr>`;
+    // The header only changes with sorting, columns or selection, not as you type: leave it alone when it's the same
+    if (headHtml !== lastHead) { head.innerHTML = headHtml; lastHead = headHtml; }
     const selAll = head.querySelector<HTMLInputElement>('[data-dt-select-all]');
     if (selAll) selAll.indeterminate = onPage > 0 && onPage < shown.length;
 
