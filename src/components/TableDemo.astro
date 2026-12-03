@@ -82,6 +82,12 @@ const count = (d: Data) => tables[d]().rows.length;
     let root = first;
     let stop = mountTable(root, tables[root.dataset.tableDemo!]());
 
+    // On wide screens the table is wider than the text, out into the margins where the back buttons sit: hide them while it's in view
+    const seen = new IntersectionObserver((entries) => {
+      entries.forEach((e) => document.documentElement.classList.toggle('dt-in-view', e.isIntersecting));
+    }, { rootMargin: '-60px 0px -60px 0px' });
+    seen.observe(root);
+
     const top = root.previousElementSibling as HTMLElement;
     let mobile = false;
 
@@ -103,8 +109,10 @@ const count = (d: Data) => tables[d]().rows.length;
       const next = blank.cloneNode(true) as HTMLElement;
       next.dataset.tableDemo = tab.dataset.dtSet;
       next.classList.toggle('is-phone-preview', mobile);
+      seen.unobserve(root);
       root.replaceWith(next);
       root = next;
+      seen.observe(root);
       stop = mountTable(root, tables[tab.dataset.dtSet!]());
     });
   });
