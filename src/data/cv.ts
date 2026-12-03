@@ -64,8 +64,8 @@ export const jobs: Job[] = [
     "company": "AMBIO-N (CircularSource)",
     "location": "London &middot; Contract",
     "points": [
-      "<strong>Helped buyers find relevant materials 3x faster.</strong> Redesigned search and filtering for a sustainable materials marketplace.",
-      "<strong>Made every listing&rsquo;s environmental impact traceable.</strong> Carbon footprint, origin and circularity on every material, and one design system for the marketplace and marketing website.",
+      "<strong>Redesigned search and filtering for a sustainable materials marketplace.</strong> Filters with live counts and removable chips, across up to 4,000 materials.",
+      "<strong>Let buyers buy in bulk by budget and plan collections as projects.</strong> Budget-to-kilo pricing, Pinterest-style project boards, and one design system for the marketplace and marketing website.",
       "<strong>Designed the investor deck that helped raise &pound;1.5M.</strong> Plus a modular system of 50+ slides for client pitches."
     ]
   },

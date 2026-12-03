@@ -1,11 +1,11 @@
 ---
 title: "AMBIO-N"
 seoTitle: "sustainable materials marketplace UX case study"
-description: "At AMBIO-N, a marketplace connecting brands with suppliers of sustainable materials, I redesigned search and filtering, made every material's environmental impact visible, built one design system for the marketplace and website, and designed the investor deck behind a £1.5M raise."
-summary: "Redesigned a sustainable materials marketplace so buyers found materials 3x faster, made impact data visible on every listing, and designed the investor deck behind a £1.5M raise."
+description: "At AMBIO-N, a marketplace connecting brands with suppliers of sustainable materials, I redesigned search and filtering, designed bulk buying by budget and Pinterest-style projects, built one design system for the marketplace and website, and designed the investor deck behind a £1.5M raise."
+summary: "Redesigned a sustainable materials marketplace so buyers could narrow thousands of materials to the few that fit, let them buy in bulk by budget and plan whole collections as projects, and designed the investor deck behind a £1.5M raise."
 tags: ["UX design", "UI design", "Marketplace design", "Search and filtering", "Design systems", "Presentation design", "Sustainability"]
 industry: "Sustainability"
-order: 6
+order: 3
 years: "2021 – 2022"
 role: "Product Designer, contract"
 highlights:
@@ -16,39 +16,51 @@ highlights:
   - category: "Search"
     icon: "gauge"
     value: "The right material, found fast."
-    label: "Buyers found relevant materials 3x faster after the filter redesign."
-  - category: "Sustainability"
+    label: "Filters with live counts and removable chips narrowed up to 4,000 materials to the few that fit."
+  - category: "Buying"
     icon: "shield"
-    value: "Impact you can trace."
-    label: "Every listing shows traceable sustainability data, like carbon footprint, origin and circularity."
+    value: "Buy by budget, not just weight."
+    label: "Buyers type a budget and the library works out how many kilos it buys, priced before anything goes in the cart."
   - category: "Sales"
     icon: "presentation"
     value: "One deck, every client."
-    label: "A system of 50+ slides that adapts to each client, region and currency."
+    label: "A modular Figma system of 50+ slides, with variables built from components, that adapts to each client, region and currency."
 visible: true
 images:
   - src: "../../assets/images/ambio-n-05.jpg"
-    alt: "AMBIO-N marketplace: a filterable grid of recycled materials, and the admin view for editing a material listing"
+    alt: "The materials library filtered to recycled, circular materials with removable filter chips, and a material's details with its price worked out from a £2,000 budget"
   - src: "../../assets/images/ambio-n-02.jpg"
-    alt: "AMBIO-N marketing site and marketplace: sourcing low-impact materials, with search filters and material listings"
+    alt: "The AMBIO-N website on desktop and phone: source low-impact material, with a search box and a preview of the materials library"
+  - src: "../../assets/images/ambio-n-07.jpg"
+    alt: "Saving a material to projects, and a project open with its own quantities, an estimated total and Buy all"
+  - src: "../../assets/images/ambio-n-06.jpg"
+    alt: "The materials library on a phone: the list of materials, the filters sheet with a live count, and a material's details with a budget"
   - src: "../../assets/images/ambio-n-03.jpg"
     alt: "AMBIO-N pitch deck pages: a world map of the supply chain and a diagram of the shift from a linear to a circular system"
   - src: "../../assets/images/ambio-n-04.jpg"
     alt: "AMBIO-N investor deck pages: the user journey, a £35bn market overview, the revenue model and the funding requirement"
+  - src: "../../assets/images/ambio-n-08.jpg"
+    alt: "The supplier directory, A to Z with each supplier's number of materials, and the certification directory with an icon, description and material count for each"
   - src: "../../assets/images/ambio-n-01.jpg"
-    alt: "AMBIO-N dashboards: a materials map showing where each material comes from, and an insights view with sustainability charts"
+    alt: "AMBIO-N's analytics platform, re-themed to the brand: a materials map, and an insights view with impact charts"
 ---
 
 import { Image } from 'astro:assets';
 import ambio01 from '../../assets/images/ambio-n-01.jpg';
 import ambio03 from '../../assets/images/ambio-n-03.jpg';
 import ambio04 from '../../assets/images/ambio-n-04.jpg';
+import ambio02 from '../../assets/images/ambio-n-02.jpg';
 import ambio05 from '../../assets/images/ambio-n-05.jpg';
+import ambio06 from '../../assets/images/ambio-n-06.jpg';
+import ambio07 from '../../assets/images/ambio-n-07.jpg';
+import ambio08 from '../../assets/images/ambio-n-08.jpg';
+import ambio09 from '../../assets/images/ambio-n-09.jpg';
+import ambioOldSite from '../../assets/images/ambio-n-old-site.jpg';
 import ambioOld from '../../assets/images/ambio-n-old-marketplace.jpg';
 
 ## Overview
 
-AMBIO-N is a marketplace that connects brands and manufacturers with suppliers of sustainable materials, helping them make products with a smaller, more traceable footprint. I worked with them on contract to redesign the marketplace and marketing website, build a design system shared by both, and design the decks used to win clients and raise investment.
+AMBIO-N is a marketplace that connects brands and manufacturers with suppliers of sustainable materials, helping them make products with a smaller, more traceable footprint. Its materials library listed up to 4,000 materials from more than 80 suppliers. I worked with them on contract to redesign the library and the marketing website, build a design system shared by both, and design the decks used to win clients and raise investment.
 
 ## Finding the right material
 
@@ -64,38 +76,75 @@ The marketplace had a large and varied inventory, but no structured way to narro
 ### What I did
 
 - **Filters that stay put** I moved the filters out of the big panel across the top and into a sticky sidebar, so they stay in reach as you scroll and the materials get the space.
-- **Filters that match how buyers choose** By material type and properties, carbon footprint, lifecycle stage, origin and certifications, with sensible defaults.
-- **Room for the details** Listings redesigned to show product details, sustainability figures and supplier information clearly.
-- **Save and compare** Wishlists and saved items, so buyers could shortlist materials and come back to decide.
+- **Filters that match how buyers choose** By category, certification, material, supplier, price per kilo and quantity, with a count next to every option so buyers never pick their way into an empty page.
+- **Filters you can see** Every filter applied shows as a chip above the results, removable on its own or all at once, and the heading sums up what's showing.
+- **Cards or a list** Cards for browsing by eye, a dense list for comparing quantity and price down the page.
+- **On a phone** The filters move into a sheet whose button shows the live result, like "Show 15 materials", before you leave it.
 
 <figure class="project-figure">
-  <Image src={ambio05} alt="The marketplace: a grid of recycled materials with filters for supplier, price, category and quantity down the side, and a material's details opened over the list" loading="lazy" />
-  <figcaption>After: filters in a sticky sidebar, the materials as a grid, and a listing opened with its details.</figcaption>
+  <Image src={ambio05} alt="The materials library filtered to recycled, circular materials, with counts next to each category and removable chips above the results, and a material's details opened over it" loading="lazy" />
+  <figcaption>After: filters in a sticky sidebar with counts, applied filters as chips, and a material's details.</figcaption>
+</figure>
+
+<figure class="project-figure">
+  <Image src={ambio06} alt="The materials library on a phone: the list of materials, the filters sheet showing Show 15 materials, and a material's details" loading="lazy" />
+  <figcaption>On a phone: the list, the filters sheet with its live count, and a material's details.</figcaption>
 </figure>
 
 ### Result
 
-Buyers found relevant materials 3x faster after the filter redesign.
+The redesign went live. Buyers could narrow thousands of materials to the few that fit, and see how many matched before applying a filter.
 
-## Making impact visible
+## Buying in bulk
 
 ### Why
 
-- **Impact hidden** Buyers came to AMBIO-N to reduce their impact, but key information like carbon footprint, circularity and origin was hidden or inconsistent.
-- **Vague claims, low trust** Vague sustainability claims made buyers distrust them.
+These are bulk materials sold by the kilo, with a minimum order and a limited stock. Buyers often started from a budget, not a weight, and some materials had no list price at all.
 
 ### What I did
 
-I designed clear, consistent elements for each material's impact, showing traceable, standardised data at a glance on every listing, and a map showing where each material comes from.
+- **Quantity or budget** Buyers set a weight with a stepper that respects the minimum order and the stock, or type a budget and the library works out how many kilos it buys.
+- **The price before the cart** An estimated price updates as they go, so there are no surprises at checkout.
+- **A way in for every material** Materials priced on enquiry get Contact vendor instead of Add to cart, and every material can be sampled before committing.
 
 <figure class="project-figure">
-  <Image src={ambio01} alt="A materials map pinpointing where each material comes from, and an insights dashboard with sustainability charts" loading="lazy" />
-  <figcaption>Where each material comes from, and the impact behind it.</figcaption>
+  <Image src={ambio09} alt="A material's details on desktop and phone: a £2,000 budget turned into 1,081 kg at £1.85 per kilo, an estimated price of £1,999.85, Add 1,081 kg to cart, wish list and project buttons, and Order Sample" loading="lazy" />
+  <figcaption>Type a budget and it becomes kilos, with the price shown before anything goes in the cart.</figcaption>
 </figure>
 
-### Result
+## Projects, wish list and cart
 
-Every material in the marketplace showed traceable sustainability data, so buyers could judge impact with confidence.
+### Why
+
+Buyers rarely sourced one material at a time. A textile designer gathers options for a whole collection, compares them, then buys, often for several collections at once.
+
+### What I did
+
+- **Projects work like boards** I based projects on Pinterest boards, a pattern designers already knew from gathering inspiration, simplified for sourcing. Any material can be saved to one or more projects with the + button, or straight into a new one, so there was nothing new to learn.
+- **Each project is its own order** Every project keeps its own quantities and an estimated total, so a collection can be bought in one go with Buy all, or sent as a quote request.
+- **A wish list for maybes** Materials worth remembering, without committing them to a project.
+
+<figure class="project-figure">
+  <Image src={ambio07} alt="Saving a material to the AW23 knitwear project from its card, and that project open with four materials, their quantities, an estimated total of £5,375 and Buy all" loading="lazy" />
+  <figcaption>Saving a material to a project, and a project with its own quantities, total and Buy all.</figcaption>
+</figure>
+
+## Supplier and certification directories
+
+### Why
+
+- **Who's behind it** Buyers wanted to know who they were buying from, not just find a material.
+- **Vague claims, low trust** Sustainability claims were vague and inconsistent, which made buyers distrust them. AMBIO-N's whole point was to be the trusted source: it vetted suppliers and materials, and certifications were its seal of approval.
+
+### What I did
+
+- **Supplier directory** Every supplier from A to Z with how many materials they list, and a filter to find one fast.
+- **Certification directory** Each certification with its icon, what it means in plain words, and how many materials carry it, linking straight into the library filtered to them.
+
+<figure class="project-figure">
+  <Image src={ambio08} alt="The supplier directory, grouped A to Z with each supplier's number of materials, and the certification directory with an icon, a plain description and a material count for each" loading="lazy" />
+  <figcaption>The supplier and certification directories.</figcaption>
+</figure>
 
 ## One design system
 
@@ -105,11 +154,30 @@ The marketplace and marketing website had drifted apart, and neither reflected a
 
 ### What I did
 
-I built a new design system, with typography, colour, custom illustrations and icons, and applied it across the marketplace and a rebuilt marketing website with simpler navigation and clearer storytelling.
+I built a new design system, with typography, colour and components, and applied it across the marketplace and a rebuilt marketing website with simpler navigation and clearer storytelling.
+
+<figure class="project-figure">
+  <Image src={ambioOldSite} alt="Before: the old AMBIO-N website, a full-width forest photo with a centred headline, an Enter active marketplace button and a hexagon network graphic" loading="lazy" />
+  <figcaption>Before: the old website, with a stock forest photo and the marketplace hidden behind one button.</figcaption>
+</figure>
+
+<figure class="project-figure">
+  <Image src={ambio02} alt="After: the new website on desktop and phone, with a clear headline, Browse materials, a search box and a preview of the materials library" loading="lazy" />
+  <figcaption>After: the new website on desktop and phone, leading with search and the materials library.</figcaption>
+</figure>
 
 ### Result
 
 The product and website finally looked like one company, and new pages and features could be built from the same parts.
+
+## Theming their analytics platform
+
+Alongside the website and materials library, AMBIO-N used an off-the-shelf data analytics platform for materials, orders and impact reporting. I didn't build the platform. It let me change its HTML and CSS, much like a WordPress theme, so I themed it to the AMBIO-N brand and reworked parts of its layout, so it felt like part of the same product.
+
+<figure class="project-figure">
+  <Image src={ambio01} alt="The re-themed analytics platform: a materials view with a map of where materials come from, and an insights dashboard with impact and data quality charts" loading="lazy" />
+  <figcaption>The analytics platform, re-themed to the AMBIO-N brand.</figcaption>
+</figure>
 
 ## Decks for investors and clients
 
@@ -120,7 +188,10 @@ The product and website finally looked like one company, and new pages and featu
 
 ### What I did
 
-I distilled AMBIO-N's value into a clear story, from the shift to a circular supply chain to the market size and revenue model, and designed a modular system of more than 50 slides that could be swapped and localised by client, region and currency.
+- **One clear story** I distilled AMBIO-N's value into a story, from the shift to a circular supply chain to the market size and revenue model.
+- **A modular system in Figma** More than 50 slides, built from components, that could be swapped in and out and localised by client, region and currency.
+- **Variables before Figma had them** Figma had no variables yet, so I built a simple version from components. Change a detail like the client, currency or a figure in one place and every slide that used it updated, then the deck exported ready to send.
+- **Decks of every size** The same slides made investor decks asking for £500K, £1M or £1.5M, depending on who they were for. It was a big piece of work, and one of the most useful.
 
 <div class="project-images project-images-inline">
   <div class="project-thumb"><Image src={ambio03} alt="Deck pages: a world map of the supply chain, the shift from a linear to a circular system as a diagram, and a thank-you page" loading="lazy" /></div>
