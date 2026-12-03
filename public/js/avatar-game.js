@@ -7,6 +7,8 @@
 // Esc (or tapping QUIT, top right, on touch screens) leaves the game and drops
 // the avatar back home.
 // Best score is remembered for the browser session.
+// On phones the avatar takes turns between this and Marble Drift, a marble roller
+// (see "marble drift" near the bottom).
 
 (function () {
     var avatar = document.querySelector('.about-avatar');
@@ -2171,11 +2173,92 @@
         return { start: start, exit: exit };
     })();
 
+    // ---------------------------------------------------------------- marble drift (phones)
+    // Marble Drift (github.com/missingfoot/ball-game) is a whole page of its own, so it runs as
+    // that page in a full-screen frame: /games/marble-drift/ is a straight copy of the game's
+    // index.html, adapted by scripts/marble-drift.mjs (the original is never edited). The page text
+    // fades as it does for the breaker, the site's Quit button floats where the phone bar's Links
+    // button sits, ?hudTop moves the game's top-right score below it, ?face puts the avatar on the
+    // ball, and the game-over screen's Quit game posts 'marble-drift-quit'.
+    // Removing the frame on quit stops the game and its sound.
+    var marble = (function () {
+        var frame = null, quitEl = null, savedTheme = null, keyWin = null, timer = null;
+        function onKey(e) { if (e.key === 'Escape' || e.key === 'Esc') exit(); }
+        function onMessage(e) {
+            if (e.origin === location.origin && e.data === 'marble-drift-quit' && frame && e.source === frame.contentWindow) exit();
+        }
+        function start() {
+            savedTheme = document.documentElement.getAttribute('data-theme');
+            if (savedTheme !== 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+            document.querySelectorAll(FADE_SELECTOR).forEach(function (el) { el.classList.add('breaker-fade'); });
+            document.documentElement.classList.add('breaker-playing');
+
+            quitEl = document.createElement('button');
+            quitEl.type = 'button';
+            quitEl.className = 'btn btn--solid nav-mobile-cv breaker-quit';
+            quitEl.innerHTML = '<span class="btn-label">Quit</span>' +
+                '<svg class="btn-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+            var cv = document.querySelector('.nav-mobile-cv');
+            var r = cv && cv.getBoundingClientRect();
+            var top = r && r.height ? r.top : 12;
+            var height = r && r.height ? r.height : 44;
+            quitEl.style.cssText = 'position:fixed;z-index:100000;top:' + top + 'px;right:' +
+                (r && r.width ? window.innerWidth - r.right : 16) + 'px;';
+            quitEl.addEventListener('click', function (e) { e.stopPropagation(); exit(); });
+
+            frame = document.createElement('iframe');
+            frame.className = 'marble-frame';
+            frame.title = 'Marble Drift';
+            frame.setAttribute('allow', 'accelerometer; gyroscope; autoplay');
+            var face = avatar.dataset.darkSrc || avatar.currentSrc || avatar.src; // the page is dark while playing
+            frame.src = '/games/marble-drift/?hudTop=' + Math.round(top + height) +
+                (face && face.charAt(0) === '/' ? '&face=' + encodeURIComponent(face) : '');
+            frame.addEventListener('load', function () {
+                // Esc pressed inside the game should quit too (same origin, so we can listen there)
+                try { keyWin = frame.contentWindow; keyWin.addEventListener('keydown', onKey); } catch (e) { keyWin = null; }
+                try { frame.contentWindow.focus(); } catch (e) {}
+                frame.classList.add('is-in');
+            });
+            document.body.appendChild(frame);
+            document.body.appendChild(quitEl);
+            window.addEventListener('keydown', onKey);
+            window.addEventListener('message', onMessage);
+            // if the frame is slow to load, show it anyway (its dark background reads as a fade)
+            timer = setTimeout(function () { if (frame) frame.classList.add('is-in'); }, 1200);
+        }
+        function exit() {
+            if (timer) { clearTimeout(timer); timer = null; }
+            window.removeEventListener('keydown', onKey);
+            window.removeEventListener('message', onMessage);
+            if (keyWin) { try { keyWin.removeEventListener('keydown', onKey); } catch (e) {} keyWin = null; }
+            if (frame && frame.parentNode) frame.parentNode.removeChild(frame);
+            if (quitEl && quitEl.parentNode) quitEl.parentNode.removeChild(quitEl);
+            frame = quitEl = null;
+            document.documentElement.classList.remove('breaker-playing');
+            document.querySelectorAll('.breaker-fade').forEach(function (el) { el.classList.remove('breaker-fade'); });
+            if (savedTheme != null && savedTheme !== 'dark') document.documentElement.setAttribute('data-theme', savedTheme);
+            savedTheme = null;
+            mode = 'idle';
+        }
+        return { start: start };
+    })();
+
     // ---------------------------------------------------------------- wiring
+    // Desktop: always the breaker. Phones (the site's phone layout, under 768px wide): the first tap
+    // picks one of the two games at random, and after that they take turns, remembered between visits.
+    function pickGame() {
+        if (!window.matchMedia('(max-width: 767px)').matches) return 'breaker';
+        var next = null;
+        try { next = localStorage.getItem('avatarGameNext'); } catch (e) {}
+        if (next !== 'breaker' && next !== 'marble') next = Math.random() < 0.5 ? 'breaker' : 'marble';
+        try { localStorage.setItem('avatarGameNext', next === 'breaker' ? 'marble' : 'breaker'); } catch (e) {}
+        return next;
+    }
     avatar.addEventListener('click', function (e) {
         e.preventDefault();
         if (mode !== 'idle') return;
         mode = 'game';
-        game.start();
+        if (pickGame() === 'marble') marble.start();
+        else game.start();
     });
 })();

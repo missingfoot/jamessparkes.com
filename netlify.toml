@@ -30,6 +30,12 @@
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
 
+# Marble Drift, the phone avatar's second game (a copy of github.com/missingfoot/ball-game): the same as /js/*
+[[headers]]
+  for = "/games/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
 [[headers]]
   for = "/sounds/*"
   [headers.values]
