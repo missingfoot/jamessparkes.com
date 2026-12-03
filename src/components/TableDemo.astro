@@ -1,0 +1,141 @@
+---
+// A working table, with made-up data: the one I designed at wawa (and started at FIXR). `data` picks which
+// dataset (scripts/table-demo-data.ts); the engine that fills in this markup is scripts/table-demo.ts.
+// Used in the "Tables, perfected" thoughts post.
+import { tables } from '../scripts/table-demo-data';
+// The table's styles load only on pages that have one
+import '../styles/parts/table-demo.css';
+
+type Data = 'referrals' | 'games' | 'cars';
+interface Props {
+  /** One dataset, or several to switch between with tabs above the table */
+  data: Data | Data[];
+}
+const { data } = Astro.props;
+const sets = Array.isArray(data) ? data : [data];
+const names: Record<Data, string> = { referrals: 'Referrals', games: 'Games', cars: 'Cars' };
+const counts = Object.fromEntries(await Promise.all(sets.map(async (d) => [d, (await tables[d]()).rows.length])));
+// Ids that tie each tab to the table below it, for screen readers
+const uid = `dt-${sets.join('-')}`;
+---
+<div class:list={['dt-top', { 'has-tabs': sets.length > 1 }]}>
+  {sets.length > 1 && (
+    // The same tabs as Work / Side projects / Thoughts on the about page
+    <div class="timeline-tabs dt-tabs" role="tablist" aria-label="Data in the table below" data-dt-switch>
+      {sets.map((d, i) => (
+        <button type="button" class="timeline-tab" role="tab" id={`${uid}-tab-${d}`} aria-controls={`${uid}-panel`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? '0' : '-1'} data-dt-set={d}>
+          {names[d]}<span class="timeline-tab-count">{counts[d]}</span>
+        </button>
+      ))}
+    </div>
+  )}
+  {/* On a wide screen, preview the table at a phone's width (hidden on phones, which are already that width) */}
+  <div class="dt-seg dt-modes" role="group" aria-label="Preview the table at">
+    <button type="button" data-dt-mode="desktop" aria-pressed="true">Desktop</button>
+    <button type="button" data-dt-mode="mobile" aria-pressed="false">Mobile</button>
+  </div>
+</div>
+<div class="dt" data-table-demo={sets[0]} {...(sets.length > 1 ? { id: `${uid}-panel`, role: 'tabpanel', 'aria-labelledby': `${uid}-tab-${sets[0]}` } : {})}>
+  <div class="dt-bar">
+    <label class="dt-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <span class="visually-hidden" data-dt-search-label>Search</span>
+      <input type="search" placeholder="Search" data-dt-search autocomplete="off" />
+      <button type="button" class="dt-search-x" data-dt-search-x aria-label="Clear search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+    </label>
+    <button type="button" class="dt-btn" data-dt-open="filters" aria-expanded="false" aria-haspopup="true" aria-label="Filters">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span class="dt-btn-label">Filters</span>
+    </button>
+    <button type="button" class="dt-btn" data-dt-open="view" aria-expanded="false" aria-haspopup="true" aria-label="View">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg><span class="dt-btn-label">View</span>
+    </button>
+    <button type="button" class="dt-btn dt-btn-export" data-dt-open="export" aria-expanded="false" aria-haspopup="true" aria-label="Export">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg><span class="dt-btn-label">Export</span><svg class="dt-btn-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+    </button>
+  </div>
+  <div class="dt-chips" data-dt-chips hidden></div>
+  <div class="dt-bulk" data-dt-bulk hidden></div>
+  <div class="dt-scroll" data-dt-scroll>
+    <table class="dt-table">
+      <thead data-dt-head></thead>
+      <tbody data-dt-body></tbody>
+    </table>
+    <ul class="dt-list" data-dt-list></ul>
+    <p class="dt-empty" data-dt-empty hidden><span data-dt-empty-text></span> <button type="button" data-dt-clear>Clear filters</button></p>
+  </div>
+  <div class="dt-foot">
+    <div class="dt-views" data-dt-views></div>
+    <div class="dt-pager">
+      <span class="dt-range" data-dt-range></span>
+      <button type="button" class="dt-page" data-dt-page="prev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+      <button type="button" class="dt-page-label" data-dt-page-label aria-haspopup="true" aria-expanded="false"></button>
+      <button type="button" class="dt-page" data-dt-page="next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <p class="dt-toast" data-dt-toast role="status" aria-live="polite"></p>
+  <div class="dt-menu" data-dt-menu hidden role="dialog" aria-label="Table options"></div>
+</div>
+
+<script>
+  import { mountTable } from '../scripts/table-demo';
+  import { tables } from '../scripts/table-demo-data';
+
+  document.querySelectorAll<HTMLElement>('[data-table-demo]').forEach(async (first) => {
+    // Kept unfilled, so switching data starts each table from fresh markup
+    const blank = first.cloneNode(true) as HTMLElement;
+    let root = first;
+    let stop = () => {};
+    // Each dataset's file loads the first time it's shown
+    const load = async (key: string) => { const config = await tables[key](); stop = mountTable(root, config); };
+
+    // On wide screens the table is wider than the text, out into the margins where the back buttons sit: hide them while it's in view
+    const seen = new IntersectionObserver((entries) => {
+      entries.forEach((e) => document.documentElement.classList.toggle('dt-in-view', e.isIntersecting));
+    }, { rootMargin: '-60px 0px -60px 0px' });
+    seen.observe(root);
+
+    const top = root.previousElementSibling as HTMLElement;
+    let mobile = false;
+
+    // Desktop / Mobile: show the table at a phone's width, then let it re-lay itself out (cards, icon buttons)
+    top.querySelectorAll<HTMLElement>('[data-dt-mode]').forEach((b) => b.addEventListener('click', () => {
+      mobile = b.dataset.dtMode === 'mobile';
+      top.querySelectorAll('[data-dt-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      root.classList.toggle('is-phone-preview', mobile);
+      window.dispatchEvent(new Event('resize'));
+    }));
+
+    // Tabs above the table swap in another dataset
+    const tabs = top.querySelector<HTMLElement>('[data-dt-switch]');
+    const tabList = [...(tabs?.querySelectorAll<HTMLElement>('[data-dt-set]') ?? [])];
+    const choose = (tab: HTMLElement) => {
+      if (tab.getAttribute('aria-selected') === 'true') return;
+      tabList.forEach((b) => { b.setAttribute('aria-selected', String(b === tab)); b.tabIndex = b === tab ? 0 : -1; });
+      stop();
+      const next = blank.cloneNode(true) as HTMLElement;
+      next.dataset.tableDemo = tab.dataset.dtSet;
+      next.setAttribute('aria-labelledby', tab.id);
+      next.classList.toggle('is-phone-preview', mobile);
+      seen.unobserve(root);
+      root.replaceWith(next);
+      root = next;
+      seen.observe(root);
+      load(tab.dataset.dtSet!);
+    };
+    tabs?.addEventListener('click', (e) => {
+      const tab = (e.target as HTMLElement).closest<HTMLElement>('[data-dt-set]');
+      if (tab) choose(tab);
+    });
+    // Arrow keys move between tabs, as screen reader users expect from tabs
+    tabs?.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const i = tabList.indexOf(document.activeElement as HTMLElement);
+      if (i < 0) return;
+      const next = tabList[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabList.length) % tabList.length];
+      next.focus();
+      choose(next);
+    });
+
+    await load(root.dataset.tableDemo!);
+  });
+</script>

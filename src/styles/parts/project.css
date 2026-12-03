@@ -786,3 +786,7 @@
 }
 .speed-chart figcaption { padding-top: 0.75rem; }
 .speed-chart figcaption a { color: inherit; }
+
+/* A credits line at the end of a post (like where a demo's data came from): small and quiet */
+.project-case-study .post-credits { margin-top: 3rem; font-size: 13px; color: var(--text-dim); }
+.project-case-study .post-credits a { color: inherit; }

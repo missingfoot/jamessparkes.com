@@ -1,0 +1,64 @@
+---
+title: "Tables, perfected"
+description: "Most of the software I design is tables. Here's the one I've refined over years, from FIXR's mobile-first organiser tools to wawa's clinic platform, working, so you can try it."
+date: 2026-12-02
+---
+
+import TableDemo from '../../components/TableDemo.astro';
+
+Most of the software I've designed comes down to tables: event organisers at FIXR checking orders and guest lists, clinic staff at wawa working through referrals, cryo storage and reports. It's where expert users spend their working day, so it's where design matters most.
+
+I've refined one table design over years, and I still haven't found a library that beats it. Here it is, working, three times over: clinic referrals like the ones at wawa (made up), a game library, and the lots from a real car auction.
+
+Try filtering, sorting by a couple of columns, selecting a few rows and saving a view. Or switch to Mobile to see it at a phone's width.
+
+<TableDemo data={['referrals', 'games', 'cars']} />
+
+## Why
+
+- **Too little or too much** Library tables like MUI's and shadcn's give you sorting and paging, but filtering is an afterthought. Grids like AG Grid go the other way: powerful, but they feel like a spreadsheet, with every option on show.
+- **The right amount** Airtable, Notion and Linear get much closer, and inspired a lot of mine. I wanted everything a person needs to work through their data, and nothing they have to learn around.
+
+## What makes it work
+
+None of it is one big feature. It's the whole picture working together.
+
+- **One bar** Search, Filters, View and Export, always in the same place. Export covers everything, the current view or just the selected rows.
+- **Filters you can see** Every active filter is a chip you can edit in place or remove. Most tables hide them in a panel or a vague "2 filters" badge; chips answer why you're seeing these rows.
+- **A menu that scales** Searchable, with each filter opening into its own values, so it stays short with ten filters or forty.
+- **Is, is not, contains** Every filter can include values, exclude them, or look for text, like make is not Ford or name contains "sport". FIXR's tables had this too.
+- **Dates done properly** Presets like "Last 7 days", or a custom range, as a chip like any other filter. One of the hardest filters to get right, and one of the most used.
+- **Many rows at once** Select rows or a whole page, and a bar appears to assign them or mark them as booked. Each row has its own actions menu too.
+- **A menu on every column** Each header has its own menu to sort by it, add it as another sort level, filter it, move it left or right, freeze it or hide it. Sorting by several columns at once shows each one's place with a small number. Drag a header's edge to resize it.
+- **One table, many roles** Choose columns, freeze the first one, pick a denser layout. The header stays put as you scroll.
+- **Saved views** A view for each workflow, and defaults a clinic sets up itself. Clinics were coming from Excel, so this matched how they already worked. A dot shows when you've changed a view.
+- **Keyboard first** Tab to any control, arrow keys through the menus, Escape to close. People who live in a table all day often skip the mouse.
+- **A small footprint** The bar, chips and footer are slim, so the table takes little room and leaves space for other data and UI around it. It's self-contained too, so it works just as well as an inline table inside a page, like this one.
+- **Calm and dense** Light lines, quiet headers, and colour only where it means something, like status and urgency.
+
+## One table, any data
+
+- **A component, not a one-off** The table runs on a small config: the rows, the columns, the filters, how a card shows a row, and what you can do to it. Everything else, from the chips to saved views, comes with it.
+- **Three very different lists** Patients waiting on a clinic, games on a wishlist, cars in an auction. Each tab above is the same table, with its own columns, filters, views and actions.
+
+## Built for a phone first
+
+- **FIXR's organisers** The [FIXR](/work/fixr/) organiser platform was mobile first. Organisers were on the move, so tables had to be dense but still usable on a phone.
+- **Cards or rows** Cards show what matters most at a glance; rows give the full table, scrolling sideways. Open this page on a phone, or switch the table to Mobile, and it does the same. Almost nobody gets both right.
+
+## A continuous evolution
+
+- **From FIXR to wawa** The tables at [wawa](/work/wawa-fertility/) are a direct descendant. Clinic data is denser and more varied than ticket sales, so wawa's added a better search and filter dropdown, nested menus and denser chips.
+- **Refined through use** Each time, it changed as people worked with it day to day. And each time I checked what libraries offered, none got the balance right.
+
+Tables aren't glamorous, but for expert users they're most of the product. Getting them right is most of the job.
+
+<p class="post-credits">The cars, and their photos, are the lots in <a href="https://angliacarauctions.co.uk/">Anglia Car Auctions</a>' sale on 2 December 2026. The game covers are from Steam.</p>
+
+<nav class="project-contents post-related" aria-labelledby="related-heading">
+  <h2 id="related-heading" class="highlights-title">In this post</h2>
+  <ol class="project-contents-list">
+    <li><a href="/work/fixr/">FIXR</a></li>
+    <li><a href="/work/wawa-fertility/">wawa Fertility</a></li>
+  </ol>
+</nav>

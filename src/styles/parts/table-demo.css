@@ -1,0 +1,854 @@
+/* styles/parts/table-demo.css: the working table in the "Tables, perfected" post (TableDemo.astro).
+   A framed box in the site's colours: a bar (search, Filters, View), filter chips, the table and a footer
+   (saved views and paging). Under 560px wide it switches to cards, like the phone view at FIXR. */
+
+.dt {
+    /* Badge and dot tones: soft fills with dark text in light mode, deep fills with light text in dark mode */
+    --dt-blue-bg: #E3ECFA;   --dt-blue: #1F4C9E;
+    --dt-green-bg: #E1F1E4;  --dt-green: #1F5E33;
+    --dt-yellow-bg: #F8EFCB; --dt-yellow: #6B5000;
+    --dt-orange-bg: #FBE6D6; --dt-orange: #8F3E00;
+    --dt-red-bg: #FBE1DE;    --dt-red: #9C2418;
+    --dt-purple-bg: #ECE6F7; --dt-purple: #4F3A87;
+    --dt-grey-bg: var(--bg-nav); --dt-grey: var(--text-dim);
+    --dt-row: 44px;
+    position: relative;
+    container-type: inline-size;
+    /* A fixed height: filter chips or the selection bar take room from the rows, so the box never jumps */
+    display: flex;
+    flex-direction: column;
+    height: 600px;
+    margin: 2rem 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    font-family: var(--font-text);
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--text);
+}
+[data-theme="dark"] .dt {
+    --dt-blue-bg: #1B2A45;   --dt-blue: #A9C4F5;
+    --dt-green-bg: #18301F;  --dt-green: #9BD3A8;
+    --dt-yellow-bg: #332A0E; --dt-yellow: #E8D08A;
+    --dt-orange-bg: #3A2412; --dt-orange: #F2B78A;
+    --dt-red-bg: #3D1C18;    --dt-red: #F2A59C;
+    --dt-purple-bg: #2B2340; --dt-purple: #C8B8F0;
+}
+.dt[data-density="compact"] { --dt-row: 34px; }
+
+.dt svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.dt button { font: inherit; color: inherit; }
+
+/* The bar: search, then Filters and View */
+.dt-bar {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+}
+.dt-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--field-border);
+    border-radius: 8px;
+    color: var(--text-dim);
+}
+.dt-search:focus-within { outline: 2px solid var(--text); outline-offset: -1px; }
+.dt-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    font: inherit;
+    color: var(--text);
+}
+.dt-search input::placeholder { color: var(--text-dim); }
+.dt-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    cursor: pointer;
+}
+.dt-btn:hover, .dt-btn[aria-expanded="true"] { background: var(--bg-nav); }
+.dt-btn-export { margin-left: auto; }
+.dt-btn .dt-btn-chevron { width: 14px; height: 14px; margin-left: -2px; color: var(--text-dim); }
+
+/* Filter chips: label | values | remove, one rounded shape split into three */
+.dt-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px 12px;
+}
+.dt-chips[hidden] { display: none; }
+.dt-chip {
+    display: inline-flex;
+    max-width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    font-size: 13px;
+}
+.dt-chip-main {
+    display: inline-flex;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+.dt-chip-label {
+    padding: 4px 8px 4px 10px;
+    background: var(--bg-nav);
+    color: var(--text-dim);
+    white-space: nowrap;
+}
+.dt-chip-value {
+    padding: 4px 8px;
+    border-left: 1px solid var(--border);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.dt-chip-main:hover .dt-chip-value, .dt-chip-main[aria-expanded="true"] .dt-chip-value { background: var(--bg-nav); }
+.dt-chip-x {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 8px 0 6px;
+    border: 0;
+    border-left: 1px solid var(--border);
+    background: none;
+    color: var(--text-dim);
+    cursor: pointer;
+}
+.dt-chip-x svg { width: 12px; height: 12px; }
+.dt-chip-x:hover { background: var(--bg-nav); color: var(--text); }
+.dt-chip-clear {
+    padding: 4px 8px;
+    border: 0;
+    background: none;
+    font-size: 13px;
+    color: var(--text-dim) !important;
+    cursor: pointer;
+}
+.dt-chip-clear:hover { color: var(--text) !important; text-decoration: underline; }
+
+/* The table: scrolls sideways inside the box, the first column can stay frozen */
+.dt-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;   /* the header sticks while the rows scroll under it */
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--border);
+}
+.dt-table {
+    width: max-content;
+    min-width: 100%;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.dt-table th, .dt-table td {
+    height: var(--dt-row);
+    padding: 0 16px 0 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+    background: var(--bg);
+}
+.dt-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    border-bottom: 0;   /* the line under the header is the shadow, so it moves with it when it sticks */
+    box-shadow: inset 0 -1px 0 var(--border);
+    height: 34px;
+    font-weight: 400;
+    font-size: 13px;
+    color: var(--text-dim);
+}
+.dt-table th button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+.dt-table th[aria-sort="ascending"], .dt-table th[aria-sort="descending"] { color: var(--text); }
+.dt-table th button:hover { color: var(--text); }
+.dt-table th svg { width: 13px; height: 13px; }
+.dt-table tbody tr:last-child td { border-bottom: 0; }
+.dt-table tbody tr:hover td { background: var(--bg-nav); }
+/* Frozen columns (set by the script, with each one's left offset): they stay put while the rest scrolls sideways.
+   The last one has a line on its right, where the scrolling columns slide under it */
+.dt-table td.is-frozen { position: sticky; z-index: 1; }
+.dt-table th.is-frozen { z-index: 3; }
+.dt-table td.is-frozen-last { box-shadow: inset -1px 0 0 var(--border); }
+.dt-table th.is-frozen-last { box-shadow: inset -1px -1px 0 var(--border); }
+
+/* The checkbox sits in the first column, with the name or the header label */
+.dt-name { display: inline-flex; align-items: center; gap: 10px; }
+.dt-check {
+    /* Drawn in the site's colours in both themes: an outlined box, filled with a tick when checked */
+    --dt-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 8.3 2.6 2.6L12 5.4' fill='none' stroke='%23FDFDF9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --dt-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8h7' stroke='%23FDFDF9' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    appearance: none;
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    flex: none;
+    border: 1.5px solid var(--field-border);
+    border-radius: 4px;
+    background: var(--bg) center / 14px no-repeat;
+    cursor: pointer;
+    transition: background-color 0.12s var(--ease-gentle), border-color 0.12s var(--ease-gentle);
+}
+[data-theme="dark"] .dt-check {
+    --dt-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 8.3 2.6 2.6L12 5.4' fill='none' stroke='%230F0F0E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --dt-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8h7' stroke='%230F0F0E' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.dt-check:hover { border-color: var(--text); }
+.dt-check:checked, .dt-check:indeterminate {
+    border-color: var(--text);
+    background-color: var(--text);
+    background-image: var(--dt-tick);
+}
+.dt-check:indeterminate { background-image: var(--dt-dash); }
+.dt-check:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.dt-table tbody tr.is-selected td { background: color-mix(in srgb, var(--text) 6%, var(--bg)); }
+
+/* Row actions: a "…" button in a column that stays on the right */
+.dt-table .dt-actions {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    width: 44px;
+    padding: 0 6px;
+    text-align: center;
+    box-shadow: inset 1px 0 0 var(--border);
+}
+.dt-table th.dt-actions { z-index: 3; box-shadow: inset 1px -1px 0 var(--border); }
+.dt-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-dim) !important;
+    cursor: pointer;
+}
+.dt-more:hover, .dt-more[aria-expanded="true"] { background: var(--bg-nav); color: var(--text) !important; }
+.dt-more svg { fill: currentColor; stroke-width: 1.5; }
+
+/* Bulk actions: a bar that appears above the rows when any are selected */
+.dt-bulk {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 12px 10px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-nav);
+}
+.dt-bulk[hidden] { display: none; }
+/* The count and Clear on their own line, so any number of actions can sit below */
+.dt-bulk-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; }
+.dt-bulk-count { font-weight: 500; }
+.dt-bulk-tools { display: flex; align-items: center; gap: 4px; margin-right: -6px; }
+.dt-bulk-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.dt-bulk-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    cursor: pointer;
+}
+.dt-bulk-btn:hover, .dt-bulk-btn[aria-expanded="true"] { border-color: var(--field-border); }
+.dt-bulk-btn svg { width: 15px; height: 15px; }
+.dt-bulk-clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    font-size: 13px;
+    color: var(--text-dim) !important;
+    cursor: pointer;
+}
+.dt-bulk-clear svg { width: 14px; height: 14px; }
+.dt-bulk-clear:hover { color: var(--text) !important; background: var(--bg); }
+
+/* A short message after an action */
+.dt .dt-toast {
+    position: absolute;
+    left: 50%;
+    bottom: 62px;
+    z-index: 25;
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--active-bg);
+    color: var(--active-text);
+    font-size: 13px;
+    white-space: nowrap;
+    max-width: calc(100% - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transform: translate(-50%, 8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s var(--ease-gentle), transform 0.2s var(--ease-snappy);
+}
+.dt .dt-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.dt-dim { color: var(--text-dim); }
+
+.dt-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 1.4;
+    background: var(--dt-grey-bg);
+    color: var(--dt-grey);
+}
+.dt-badge[data-tone="blue"]   { background: var(--dt-blue-bg);   color: var(--dt-blue); }
+.dt-badge[data-tone="green"]  { background: var(--dt-green-bg);  color: var(--dt-green); }
+.dt-badge[data-tone="yellow"] { background: var(--dt-yellow-bg); color: var(--dt-yellow); }
+.dt-badge[data-tone="orange"] { background: var(--dt-orange-bg); color: var(--dt-orange); }
+.dt-badge[data-tone="red"]    { background: var(--dt-red-bg);    color: var(--dt-red); }
+
+/* Cards, for narrow screens */
+.dt-list { display: none; margin: 0; padding: 0; list-style: none; }
+.dt .dt-list li {
+    /* A grid, so the checkbox and the actions button line up with the name's line, whatever the font does,
+       and the avatar sits beside the name and practice lines */
+    display: grid;
+    grid-template-columns: 16px auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        "check avatar top more"
+        ".     avatar sub sub"
+        ".     .      badges badges";
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 2px;
+    margin: 0;
+    padding: 12px 6px 12px 12px;
+    border-bottom: 1px solid var(--border);
+}
+.dt[data-density="compact"] .dt-list li {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    grid-template-areas:
+        "check top more"
+        ".     sub sub"
+        ".     badges badges";
+}
+.dt-list .dt-check { grid-area: check; }
+.dt-list .dt-avatar { grid-area: avatar; }
+.dt-list-top { grid-area: top; }
+.dt-list .dt-more { grid-area: more; }
+.dt-list-sub { grid-area: sub; }
+.dt-list-badges { grid-area: badges; }
+.dt .dt-list li::before { content: none; }
+.dt .dt-list li:last-child { border-bottom: 0; }
+.dt-list-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
+.dt-list-name { font-weight: 500; }
+.dt-list-date, .dt-list-sub { font-size: 13px; color: var(--text-dim); }
+.dt-list-badges { display: flex; gap: 6px; margin-top: 8px; }
+.dt[data-density="compact"] .dt-list li { padding-block: 8px; }
+.dt[data-density="compact"] .dt-list-badges { margin-top: 4px; }
+
+.dt .dt-empty {
+    margin: 0;
+    padding: 32px 12px;
+    text-align: center;
+    color: var(--text-dim);
+}
+.dt-empty button { padding: 0; border: 0; background: none; text-decoration: underline; cursor: pointer; color: var(--text) !important; }
+
+/* The footer: saved views on the left, paging on the right */
+.dt-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+}
+.dt-views { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.dt-view, .dt-view-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-dim) !important;
+    cursor: pointer;
+}
+.dt-view:hover, .dt-view-add:hover { color: var(--text) !important; background: var(--bg-nav); }
+.dt-view.is-active { background: var(--active-bg); color: var(--active-text) !important; }
+.dt-view-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.dt-view-add svg { width: 14px; height: 14px; }
+.dt-view-form { display: inline-flex; gap: 4px; margin: 0; }
+.dt-view-form input {
+    width: 120px;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--field-border);
+    border-radius: 8px;
+    background: var(--bg);
+    font: inherit;
+    color: var(--text);
+}
+.dt-view-form input:focus { outline: 2px solid var(--text); outline-offset: -1px; }
+.dt-view-form button {
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--active-bg);
+    color: var(--active-text) !important;
+    cursor: pointer;
+}
+.dt-pager { display: flex; align-items: center; gap: 4px; margin-left: auto; color: var(--text-dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+.dt-range { margin-right: 8px; }
+.dt-page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    cursor: pointer;
+}
+.dt-page:hover:not(:disabled) { background: var(--bg-nav); }
+.dt-page:disabled { opacity: 0.4; cursor: default; }
+.dt-page-label {
+    /* A button like Previous and Next beside it */
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text) !important;
+    cursor: pointer;
+}
+.dt-page-label:hover, .dt-page-label[aria-expanded="true"] { background: var(--bg-nav); }
+
+/* The menu: Filters (with nested values), a chip's values, or View */
+.dt-menu {
+    position: absolute;
+    z-index: 30;
+    width: 248px;
+    max-width: calc(100% - 16px);
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    box-shadow: var(--shadow-float);
+    transform-origin: top left;
+}
+.dt-menu[hidden] { display: none; }
+.dt-menu-search { position: relative; padding: 4px 4px 6px; }
+.dt-menu-search input {
+    width: 100%;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--field-border);
+    border-radius: 8px;
+    background: var(--bg);
+    font: inherit;
+    color: var(--text);
+}
+.dt-menu-list { max-height: 260px; overflow-y: auto; }
+.dt-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 34px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+}
+.dt-opt > span:not(.dt-dot):not(.dt-count):not(.dt-opt-note) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-opt:hover:not(:disabled) { background: var(--bg-nav); }
+.dt-opt:disabled { color: var(--text-dim); cursor: default; }
+.dt-opt svg { color: var(--text-dim); }
+.dt-opt.is-on svg { color: var(--text); }
+.dt-back { color: var(--text-dim) !important; }
+.dt-count {
+    min-width: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--active-bg);
+    color: var(--active-text);
+    font-size: 12px;
+    text-align: center;
+}
+.dt-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dt-grey); flex: none; }
+.dt-dot[data-tone="blue"]   { background: var(--dt-blue); }
+.dt-dot[data-tone="green"]  { background: var(--dt-green); }
+.dt-dot[data-tone="yellow"] { background: var(--dt-yellow); }
+.dt-dot[data-tone="orange"] { background: var(--dt-orange); }
+.dt-dot[data-tone="red"]    { background: var(--dt-red); }
+.dt-menu .dt-menu-heading {
+    margin: 0;
+    padding: 8px 8px 4px;
+    font-size: 12px;
+    color: var(--text-dim);
+}
+.dt-menu .dt-menu-none { margin: 0; padding: 8px; color: var(--text-dim); }
+.dt-menu-rule { height: 1px; margin: 4px 0; background: var(--border); }
+.dt-seg { display: flex; gap: 2px; margin: 2px 4px 4px; padding: 3px; border-radius: 8px; background: var(--bg-nav); }
+.dt-seg button {
+    flex: 1;
+    height: 30px;
+    padding: 0 12px;
+    text-align: center;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--text-dim) !important;
+    cursor: pointer;
+}
+.dt-seg button[aria-pressed="true"] { background: var(--bg); color: var(--text) !important; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+
+/* Cards replace the table. Automatic on a narrow table, or picked in the View menu */
+.dt[data-layout="cards"] .dt-table { display: none; }
+.dt[data-layout="cards"] .dt-list { display: block; }
+@container (max-width: 559px) {
+    .dt[data-layout="auto"] .dt-table { display: none; }
+    .dt[data-layout="auto"] .dt-list { display: block; }
+    /* Two footer rows on a phone: the saved views, then the count and the paging */
+    .dt-foot { flex-direction: column; align-items: stretch; }
+    .dt-pager { margin-left: 0; }
+    .dt-range { margin-right: auto; }
+    .dt-view-add { width: 30px; padding: 0; justify-content: center; }
+    .dt-view-add-label { display: none; }
+    /* Bulk actions stay on one line and scroll sideways if there are more than fit */
+    .dt-bulk-actions { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 0 12px; scrollbar-width: none; }
+    .dt-bulk-actions::-webkit-scrollbar { display: none; }
+    .dt-bulk-btn { flex: none; }
+    /* Rows on a phone: keep the frozen column narrow so there's room to scroll the rest, by cutting long names short */
+    .dt-table td .dt-name > span:last-child { max-width: 104px; overflow: hidden; text-overflow: ellipsis; }
+    .dt-table th, .dt-table td { padding-right: 12px; }
+    .dt-btn { padding: 0 10px; }
+    /* One line on a phone: the bar's buttons become icons */
+    .dt-btn { width: 36px; padding: 0; justify-content: center; }
+    .dt-btn-label, .dt .dt-btn-chevron { display: none; }
+}
+
+/* The date filter: presets, then a custom range */
+.dt-dates { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 0; padding: 2px 4px 4px; }
+.dt-dates label { min-width: 0; }
+.dt-dates label { display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); }
+.dt-dates input {
+    /* iOS gives date fields a fixed minimum width and centred text unless the native look is turned off */
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    padding: 0 10px;
+    text-align: left;
+    border: 1px solid var(--field-border);
+    border-radius: 8px;
+    background: var(--bg);
+    font: inherit;
+    font-size: 14px;
+    line-height: 34px;
+    color: var(--text);
+    color-scheme: light;
+}
+[data-theme="dark"] .dt-dates input { color-scheme: dark; }
+/* iOS draws the date in its own inner box: centred, at its own size and sitting high. Line it up like the other fields */
+.dt-dates input::-webkit-date-and-time-value {
+    margin: 0;
+    text-align: left;
+    font-size: 14px;
+    line-height: 34px;
+}
+.dt-dates input::-webkit-datetime-edit { padding: 0; line-height: 34px; }
+.dt-dates button {
+    grid-column: 1 / -1;
+    text-align: center;
+    height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--active-bg);
+    color: var(--active-text) !important;
+    cursor: pointer;
+}
+.dt-opt-note { font-size: 12px; color: var(--text-dim); }
+
+/* Avatars in the comfortable density only: initials on a soft colour */
+.dt-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    flex: none;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    background: var(--dt-grey-bg);
+    color: var(--dt-grey);
+}
+.dt-avatar[data-tone="blue"]   { background: var(--dt-blue-bg);   color: var(--dt-blue); }
+.dt-avatar[data-tone="green"]  { background: var(--dt-green-bg);  color: var(--dt-green); }
+.dt-avatar[data-tone="yellow"] { background: var(--dt-yellow-bg); color: var(--dt-yellow); }
+.dt-avatar[data-tone="orange"] { background: var(--dt-orange-bg); color: var(--dt-orange); }
+.dt-avatar[data-tone="purple"] { background: var(--dt-purple-bg); color: var(--dt-purple); }
+.dt[data-density="compact"] .dt-avatar { display: none; }
+/* In a card the avatar sits beside the name and practice lines, as tall as the two of them */
+.dt-list .dt-avatar { width: 40px; height: 40px; font-size: 14px; }
+
+/* "Pick a date" over an empty date field, with the browser's own empty text (like mm/dd/yyyy) hidden under it */
+.dt-date-field { position: relative; display: block; min-width: 0; }
+.dt-date-ph {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: var(--text-dim);
+    pointer-events: none;
+    display: none;
+}
+.dt-dates input[data-empty] + .dt-date-ph { display: block; }
+.dt-dates input[data-empty]:not(:focus)::-webkit-datetime-edit { color: transparent; }
+.dt-dates input[data-empty]:focus + .dt-date-ph { display: none; }
+
+/* Clear buttons in every search box: an x that appears once there's something typed (the browser's own is hidden) */
+.dt input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.dt-search-x {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-right: -4px;
+    padding: 0;
+    flex: none;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--text-dim) !important;
+    cursor: pointer;
+}
+.dt-search-x svg { width: 14px; height: 14px; }
+.dt-search-x:hover { background: var(--bg-nav); color: var(--text) !important; }
+.dt input[type="search"]:not(:placeholder-shown) + .dt-search-x { display: inline-flex; }
+.dt-menu-search .dt-search-x { position: absolute; right: 8px; top: 50%; transform: translateY(calc(-50% - 1px)); margin: 0; }
+.dt-menu-search input { padding-right: 32px; }
+.dt-list-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Badges are padded pills, so their text sits 8px in from their edge. Pull them back by that much where they start
+   a line, so the text lines up with the header label above (rows) or the practice line above (cards) */
+.dt-table td > .dt-badge:first-child { margin-left: -8px; }
+.dt-list-badges { margin-left: -8px; }
+
+/* Things rather than people (like games) get rounded squares instead of circles */
+.dt[data-avatar="square"] .dt-avatar { border-radius: 6px; }
+.dt[data-avatar="square"] .dt-list .dt-avatar { border-radius: 9px; }
+
+/* Cover art (like game covers): small portrait pictures in rows, taller beside a card's three lines */
+.dt img.dt-avatar { display: block; max-width: none; margin: 0; object-fit: cover; background: var(--bg-nav); }   /* not the case studies' image margins */
+.dt[data-avatar="cover"] .dt-avatar { width: 24px; height: 36px; border-radius: 4px; }
+.dt[data-avatar="cover"] .dt-list .dt-avatar { width: 48px; height: 72px; border-radius: 6px; }
+.dt[data-avatar="cover"] .dt-list li { grid-template-areas: "check avatar top more" ".     avatar sub sub" ".     avatar badges badges"; }
+.dt[data-avatar="cover"][data-density="compact"] .dt-list li { grid-template-areas: "check top more" ".     sub sub" ".     badges badges"; }
+.dt[data-density="compact"] img.dt-avatar { display: none; }
+.dt[data-avatar="cover"] .dt-list-badges { margin-left: 0; }
+
+/* Tabs above a table that switch its data (Games, Cars): the about page's tabs (.timeline-tabs), closer to the table */
+/* Above each table: the dataset tabs (if any) on the left, Desktop / Mobile on the right */
+.dt-top { display: flex; align-items: flex-end; justify-content: flex-end; gap: 1rem; margin: 2.5rem 0 1rem; }
+.dt-top + .dt { margin-top: 0; }
+.dt-top .dt-tabs { flex: 1; margin: 0; border-bottom: 0; }
+/* With tabs, their line runs the full width, under the toggle too */
+.dt-top.has-tabs { border-bottom: 1px solid var(--border); }
+.dt-modes { flex: none; margin: 0 0 6px; }
+.dt-modes button { padding: 0 12px; font-family: var(--font-text); font-size: 13px; }
+/* Phones are already phone width: no toggle, and nothing above a single table */
+@media (max-width: 767px) {
+    .dt-modes { display: none; }
+    .dt-top:not(.has-tabs) { display: none; }
+}
+/* The phone-width preview */
+.dt.is-phone-preview { max-width: 390px; margin-left: auto; margin-right: auto; }
+
+/* Three letters, like BMW, set smaller to fit */
+.dt-avatar[data-long] { font-size: 8.5px; letter-spacing: 0; }
+.dt-list .dt-avatar[data-long] { font-size: 12px; }
+
+/* Photos (like cars): small landscape pictures in rows, bigger beside a card's lines */
+.dt[data-avatar="photo"] .dt-avatar { width: 36px; height: 27px; border-radius: 4px; }
+.dt[data-avatar="photo"] .dt-list .dt-avatar { width: 64px; height: 48px; border-radius: 6px; }
+.dt[data-avatar="photo"] .dt-list-badges { margin-left: 0; }
+
+/* A card's top line stays one line: long names end in "…", and the corner label never wraps */
+.dt-list-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-list-date { flex: none; white-space: nowrap; }
+
+/* Column headers: ▾ opens the column's menu (shown on hover with a mouse, always on touch screens),
+   the right edge drags to resize, and a small number shows each column's place when sorting by several */
+.dt-table th { overflow: visible; }
+.dt-col-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-left: -4px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: var(--text-dim) !important;
+    cursor: pointer;
+    opacity: 0;
+}
+.dt-col-menu svg { width: 13px; height: 13px; }
+.dt-table th:hover .dt-col-menu, .dt-col-menu:focus-visible, .dt-col-menu[aria-expanded="true"] { opacity: 1; }
+.dt-col-menu:hover, .dt-col-menu[aria-expanded="true"] { background: var(--bg-nav); color: var(--text) !important; }
+@media (hover: none) { .dt-col-menu { opacity: 1; } }
+.dt-sort-n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 14px;
+    height: 14px;
+    margin-left: 1px;
+    padding: 0 3px;
+    border-radius: 7px;
+    background: var(--active-bg);
+    color: var(--active-text);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+.dt-resize {
+    position: absolute;
+    top: 0;
+    right: -5px;
+    z-index: 4;
+    width: 10px;
+    height: 100%;
+    cursor: col-resize;
+    touch-action: none;
+}
+.dt-resize::after { content: ""; position: absolute; top: 25%; bottom: 25%; left: 4px; width: 2px; border-radius: 1px; background: transparent; }
+.dt-table th:hover .dt-resize::after, .dt.is-resizing .dt-resize::after { background: var(--border); }
+.dt.is-resizing { cursor: col-resize; user-select: none; }
+.dt-table .dt-sized { overflow: hidden; text-overflow: ellipsis; }
+.dt-table td.dt-sized .dt-name { max-width: 100%; }
+.dt-table td.dt-sized .dt-name > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+
+/* A filter's condition (is, is not, contains, doesn't contain) */
+.dt-cond { padding: 4px 4px 2px; }
+.dt-cond select {
+    width: 100%;
+    height: 32px;
+    padding: 0 28px 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236F6F67' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right 8px center / 14px no-repeat;
+    font: inherit;
+    font-size: 14px;
+    color: var(--text);
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+}
+
+/* Sort levels in the View menu's Sort */
+.dt-sort-levels { display: grid; gap: 2px; padding: 2px 0; }
+.dt-sort-level { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 4px 0 8px; }
+.dt-sort-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-sort-dir, .dt-sort-x {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    font-size: 12px;
+    color: var(--text) !important;
+    cursor: pointer;
+}
+.dt-sort-dir svg { width: 13px; height: 13px; }
+.dt-sort-x { width: 28px; padding: 0; justify-content: center; border-color: transparent; color: var(--text-dim) !important; }
+.dt-sort-x:hover:not(:disabled) { background: var(--bg-nav); color: var(--text) !important; }
+.dt-sort-x:disabled { opacity: 0.35; cursor: default; }
+
+/* The reset button in the header's corner, there once the sort or columns differ from the view */
+.dt-more.dt-reset { color: var(--text) !important; }
+.dt-more.dt-reset svg { fill: none; stroke-width: 1.75; }
+
+/* Wide screens: the table (not the tabs above it) breaks out of the text column to a more natural width (up to 1100px), centred on it,
+   so far more columns show at once. The back and back-to-top buttons in the margins fade while it's on screen */
+@media (min-width: 1101px) {
+    .project-case-study { --dt-wide: min(1100px, calc(100vw - 240px - 4rem)); }
+    .project-case-study .dt {
+        width: var(--dt-wide);
+        max-width: none;
+        margin-left: calc((100% - var(--dt-wide)) / 2);
+    }
+    .project-case-study .dt.is-phone-preview { width: 390px; margin-left: auto; margin-right: auto; }
+    .back-rail, .top-rail { transition: opacity 0.2s var(--ease-gentle); }
+    .dt-in-view .back-rail, .dt-in-view .top-rail { opacity: 0; pointer-events: none; }
+    .dt-in-view .back-rail *, .dt-in-view .top-rail * { pointer-events: none; }
+}
+/* A wide table doesn't need a very wide search box */
+.dt-search { max-width: 420px; }
