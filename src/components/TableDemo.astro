@@ -14,16 +14,23 @@ const sets = Array.isArray(data) ? data : [data];
 const names: Record<Data, string> = { referrals: 'Referrals', games: 'Games', cars: 'Cars' };
 const count = (d: Data) => tables[d]().rows.length;
 ---
-{sets.length > 1 && (
-  // The same tabs as Work / Side projects / Thoughts on the about page
-  <div class="timeline-tabs dt-tabs" role="tablist" aria-label="Data in the table below" data-dt-switch>
-    {sets.map((d, i) => (
-      <button type="button" class="timeline-tab" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-dt-set={d}>
-        {names[d]}<span class="timeline-tab-count">{count(d)}</span>
-      </button>
-    ))}
+<div class:list={['dt-top', { 'has-tabs': sets.length > 1 }]}>
+  {sets.length > 1 && (
+    // The same tabs as Work / Side projects / Thoughts on the about page
+    <div class="timeline-tabs dt-tabs" role="tablist" aria-label="Data in the table below" data-dt-switch>
+      {sets.map((d, i) => (
+        <button type="button" class="timeline-tab" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-dt-set={d}>
+          {names[d]}<span class="timeline-tab-count">{count(d)}</span>
+        </button>
+      ))}
+    </div>
+  )}
+  {/* On a wide screen, preview the table at a phone's width (hidden on phones, which are already that width) */}
+  <div class="dt-seg dt-modes" role="group" aria-label="Preview the table at">
+    <button type="button" data-dt-mode="desktop" aria-pressed="true">Desktop</button>
+    <button type="button" data-dt-mode="mobile" aria-pressed="false">Mobile</button>
   </div>
-)}
+</div>
 <div class="dt" data-table-demo={sets[0]}>
   <div class="dt-bar">
     <label class="dt-search">
@@ -75,8 +82,19 @@ const count = (d: Data) => tables[d]().rows.length;
     let root = first;
     let stop = mountTable(root, tables[root.dataset.tableDemo!]());
 
+    const top = root.previousElementSibling as HTMLElement;
+    let mobile = false;
+
+    // Desktop / Mobile: show the table at a phone's width, then let it re-lay itself out (cards, icon buttons)
+    top.querySelectorAll<HTMLElement>('[data-dt-mode]').forEach((b) => b.addEventListener('click', () => {
+      mobile = b.dataset.dtMode === 'mobile';
+      top.querySelectorAll('[data-dt-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      root.classList.toggle('is-phone-preview', mobile);
+      window.dispatchEvent(new Event('resize'));
+    }));
+
     // Tabs above the table swap in another dataset
-    const tabs = root.previousElementSibling?.matches('[data-dt-switch]') ? root.previousElementSibling : null;
+    const tabs = top.querySelector<HTMLElement>('[data-dt-switch]');
     tabs?.addEventListener('click', (e) => {
       const tab = (e.target as HTMLElement).closest<HTMLElement>('[data-dt-set]');
       if (!tab || tab.getAttribute('aria-selected') === 'true') return;
@@ -84,6 +102,7 @@ const count = (d: Data) => tables[d]().rows.length;
       stop();
       const next = blank.cloneNode(true) as HTMLElement;
       next.dataset.tableDemo = tab.dataset.dtSet;
+      next.classList.toggle('is-phone-preview', mobile);
       root.replaceWith(next);
       root = next;
       stop = mountTable(root, tables[tab.dataset.dtSet!]());
