@@ -37,7 +37,8 @@ export type Action = {
   disabled?: (r: Row) => boolean;
 };
 
-export type ViewPreset = { name: string; filters?: Record<string, string[]>; sort?: { key: string; dir: 1 | -1 } };
+export type Sort = { key: string; dir: 1 | -1 };
+export type ViewPreset = { name: string; filters?: Record<string, string[]>; sort?: Sort | Sort[] };
 
 export type TableConfig = {
   /** One and many, like ["referral", "referrals"] */
@@ -63,7 +64,7 @@ export type TableConfig = {
   rank?: Record<string, Record<string, number>>;
   /** Which columns the search box looks in */
   search: string[];
-  sort: { key: string; dir: 1 | -1 };
+  sort: Sort;
   views: ViewPreset[];
   /** A card's second line and badges, and what goes top right (the date, unless this says otherwise) */
   card: { sub: (r: Row) => string; badges: (r: Row) => string[]; corner?: (r: Row) => string };
@@ -71,15 +72,20 @@ export type TableConfig = {
 };
 
 type Dates = { preset: string; from: string; to: string };
+/** A filter on one column: is or is not any of some values, or contains or doesn't contain some text */
+type Op = 'is' | 'not' | 'has' | 'lacks';
+type Cond = { op: Op; values: string[]; text: string };
 type State = {
   q: string;
-  filters: Record<string, string[]>;
+  filters: Record<string, Cond>;
   dates: Dates;
-  sort: { key: string; dir: 1 | -1 };
+  sort: Sort[];   // sorted by the first, then the next for ties, and so on
   hidden: string[];
   density: 'comfortable' | 'compact';
   frozen: string[];   // frozen columns move to the front, in the order they were frozen, and stay put when scrolling sideways
   layout: 'auto' | 'rows' | 'cards';
+  order: string[];   // the columns' order, changed with Move left and Move right
+  widths: Record<string, number>;   // columns dragged to a width
 };
 
 const day = 86400000;
@@ -111,6 +117,11 @@ export const icon = {
   trash: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/>'),
   move: svg('<path d="M4 12h14m-5-5 5 5-5 5"/>'),
   star: svg('<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6Z"/>'),
+  chevron: svg('<path d="m7 10 5 5 5-5"/>'),
+  filter: svg('<path d="M4 7h16M7 12h10M10 17h4"/>'),
+  pin: svg('<path d="M9 4h6l-1 6 3 3H7l3-3-1-6ZM12 13v7"/>'),
+  hide: svg('<path d="M3 3l18 18M10.6 6.1A9.9 9.9 0 0 1 12 6c5 0 8.5 4.5 9.5 6a17 17 0 0 1-3.2 3.6M6.4 7.6A16.6 16.6 0 0 0 2.5 12c1 1.5 4.5 6 9.5 6a9.5 9.5 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'),
+  width: svg('<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>'),
 };
 const clearX = `<button type="button" class="dt-search-x" data-dt-search-x aria-label="Clear search">${icon.x}</button>`;
 
@@ -135,18 +146,20 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
 
   const fresh = (): State => ({
     q: '',
-    filters: Object.fromEntries(filterDefs.map((f) => [f.key, []])),
+    filters: {},
     dates: { preset: '', from: '', to: '' },
-    sort: { ...config.sort },
+    sort: [{ ...config.sort }],
     hidden: [],
     density: 'comfortable',
     frozen: [title],
     layout: config.layout ?? 'auto',
+    order: columns.map((c) => c.key),
+    widths: {},
   });
   const preset = (v: ViewPreset): State => {
     const s = fresh();
-    Object.assign(s.filters, copy(v.filters ?? {}));
-    if (v.sort) s.sort = { ...v.sort };
+    Object.entries(v.filters ?? {}).forEach(([k, values]) => (s.filters[k] = { op: 'is', values: [...values], text: '' }));
+    if (v.sort) s.sort = copy(Array.isArray(v.sort) ? v.sort : [v.sort]);
     return s;
   };
 
@@ -182,8 +195,9 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
   const nameOf = (r: Row) => String(r[title]);
 
   // Shown columns, frozen ones first
+  const colOf = (key: string) => columns.find((c) => c.key === key)!;
   const visible = () => {
-    const shown = columns.filter((c) => !state.hidden.includes(c.key));
+    const shown = state.order.map(colOf).filter((c) => !state.hidden.includes(c.key));
     const frozen = state.frozen.map((k) => shown.find((c) => c.key === k)).filter((c): c is Column => !!c);
     return [...frozen, ...shown.filter((c) => !state.frozen.includes(c.key))];
   };
@@ -225,22 +239,48 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
     if (!isNaN(a) && !isNaN(b)) return `${fmt(a)} – ${fmt(b)}`;
     return !isNaN(a) ? `From ${fmt(a)}` : `Until ${fmt(b)}`;
   }
-  const anyFilter = () => !!dateRange(state.dates) || filterDefs.some((f) => state.filters[f.key].length);
+  // Filters, by column. Columns with a list of values (Filter) can be "is" or "is not" any of them; any column can be
+  // "contains" or "doesn't contain" some text
+  const defOf = (key: string) => filterDefs.find((f) => f.key === key);
+  const labelOf = (key: string) => defOf(key)?.label ?? colOf(key)?.label ?? key;
+  const condOf = (key: string): Cond => state.filters[key] ?? { op: defOf(key) ? 'is' : 'has', values: [], text: '' };
+  const isOn = (c?: Cond) => !!c && (c.op === 'is' || c.op === 'not' ? c.values.length > 0 : c.text.trim() !== '');
+  const activeKeys = () => {
+    const keys = Object.keys(state.filters).filter((k) => isOn(state.filters[k]));
+    const at = (k: string) => { const i = filterDefs.findIndex((f) => f.key === k); return i < 0 ? 100 + columns.findIndex((c) => c.key === k) : i; };
+    return keys.sort((a, b) => at(a) - at(b));
+  };
+  const condText = (c: Cond) =>
+    c.op === 'is' ? c.values.join(', ') : c.op === 'not' ? `not ${c.values.join(', ')}` : `${c.op === 'has' ? 'contains' : "doesn't contain"} “${c.text.trim()}”`;
+  const opNames: Record<Op, string> = { is: 'is', not: 'is not', has: 'contains', lacks: "doesn't contain" };
+  const anyFilter = () => !!dateRange(state.dates) || activeKeys().length > 0;
+  // What "contains" looks in: the value as stored and as shown, like 800 and £800
+  const textOf = (r: Row, key: string) => { const c = colOf(key); const v = r[key]; return `${v} ${c?.format ? c.format(v) : ''}`.toLowerCase(); };
+  const matches = (r: Row, key: string, c: Cond) =>
+    c.op === 'is' ? c.values.includes(String(r[key]))
+    : c.op === 'not' ? !c.values.includes(String(r[key]))
+    : textOf(r, key).includes(c.text.trim().toLowerCase()) === (c.op === 'has');
 
   function results() {
     const q = state.q.trim().toLowerCase();
     const dr = dateRange(state.dates);
+    const conds = activeKeys().map((k) => [k, state.filters[k]] as const);
     const out = rows.filter((r) => {
       if (q && !config.search.map((k) => r[k]).join(' ').toLowerCase().includes(q)) return false;
       if (dr && dateKey && ((r[dateKey] as number) < dr[0] || (r[dateKey] as number) > dr[1])) return false;
-      return filterDefs.every((f) => !state.filters[f.key].length || state.filters[f.key].includes(String(r[f.key])));
+      return conds.every(([k, c]) => matches(r, k, c));
     });
-    const { key, dir } = state.sort;
-    const rank = config.rank?.[key];
-    const val = (r: Row) => (rank ? rank[String(r[key])] ?? 99 : r[key]);
+    // Each sort level breaks the ties of the one before
+    const levels = state.sort.map(({ key, dir }) => {
+      const rank = config.rank?.[key];
+      return { dir, val: (r: Row) => (rank ? rank[String(r[key])] ?? 99 : r[key]) };
+    });
     return out.sort((a, b) => {
-      const x = val(a), y = val(b);
-      return (x < y ? -1 : x > y ? 1 : 0) * dir || (dateKey ? (b[dateKey] as number) - (a[dateKey] as number) : a.id - b.id);
+      for (const { dir, val } of levels) {
+        const x = val(a), y = val(b);
+        if (x !== y) return (x < y ? -1 : 1) * dir;
+      }
+      return dateKey ? (b[dateKey] as number) - (a[dateKey] as number) : a.id - b.id;
     });
   }
 
@@ -266,6 +306,11 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
   }
 
   let shownLayout = '';
+  // A column dragged to a width keeps it, and long values in it end in "…"
+  const widthAttr = (key: string) => {
+    const w = state.widths[key];
+    return w ? ` class="dt-sized" style="width:${w}px;min-width:${w}px;max-width:${w}px"` : '';
+  };
 
   function render() {
     const all = results();
@@ -280,17 +325,20 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
 
     // Header: a select-all box with the title column, then sortable labels, then the actions column
     const onPage = shown.filter((r) => selected.has(r.id)).length;
+    // Each label sorts (shift-click adds it as another sort level), ▾ opens the column's menu, and the right edge drags to resize
     head.innerHTML = `<tr>${cols.map((c) => {
-      const on = state.sort.key === c.key;
+      const at = state.sort.findIndex((x) => x.key === c.key);
+      const lvl = state.sort[at];
       const all = c.key === title ? `<input type="checkbox" class="dt-check" data-dt-select-all aria-label="Select all on this page"${onPage && onPage === shown.length ? ' checked' : ''} />` : '';
-      return `<th scope="col" aria-sort="${on ? (state.sort.dir === 1 ? 'ascending' : 'descending') : 'none'}"><span class="dt-name">${all}<button type="button" data-dt-sort="${c.key}">${c.label}${on ? (state.sort.dir === 1 ? icon.up : icon.down) : ''}</button></span></th>`;
+      const arrow = lvl ? `${lvl.dir === 1 ? icon.up : icon.down}${state.sort.length > 1 ? `<span class="dt-sort-n">${at + 1}</span>` : ''}` : '';
+      return `<th scope="col"${widthAttr(c.key)} aria-sort="${lvl ? (lvl.dir === 1 ? 'ascending' : 'descending') : 'none'}"><span class="dt-name">${all}<button type="button" data-dt-sort="${c.key}">${c.label}${arrow}</button><button type="button" class="dt-col-menu" data-dt-col-menu="${c.key}" aria-haspopup="true" aria-expanded="false" aria-label="${c.label} column options">${icon.chevron}</button></span><span class="dt-resize" data-dt-resize="${c.key}" aria-hidden="true"></span></th>`;
     }).join('')}<th class="dt-actions"><span class="visually-hidden">Actions</span></th></tr>`;
     const selAll = head.querySelector<HTMLInputElement>('[data-dt-select-all]');
     if (selAll) selAll.indeterminate = onPage > 0 && onPage < shown.length;
 
     // Only the layout on show is drawn: rows or cards, not both
     shownLayout = layoutNow();
-    body.innerHTML = shownLayout === 'cards' ? '' : shown.map((r) => `<tr${selected.has(r.id) ? ' class="is-selected"' : ''}>${cols.map((c) => `<td>${cell(r, c)}</td>`).join('')}<td class="dt-actions">${rowButton(r)}</td></tr>`).join('');
+    body.innerHTML = shownLayout === 'cards' ? '' : shown.map((r) => `<tr${selected.has(r.id) ? ' class="is-selected"' : ''}>${cols.map((c) => `<td${widthAttr(c.key)}>${cell(r, c)}</td>`).join('')}<td class="dt-actions">${rowButton(r)}</td></tr>`).join('');
     list.innerHTML = shownLayout === 'rows' ? '' : shown.map((r) => `
       <li${selected.has(r.id) ? ' class="is-selected"' : ''}>
         ${box(r)}
@@ -308,9 +356,7 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
     $<HTMLButtonElement>('[data-dt-page="next"]').disabled = page >= pages - 1;
 
     // Filter chips: label | values | remove, each editable in place
-    const active = filterDefs
-      .filter((f) => state.filters[f.key].length)
-      .map((f) => ({ key: f.key, label: f.label, value: state.filters[f.key].join(', ') }));
+    const active = activeKeys().map((k) => ({ key: k, label: labelOf(k), value: condText(state.filters[k]) }));
     if (config.date && dateRange(state.dates)) active.push({ key: dateKey, label: config.date.label, value: dateLabel(state.dates) });
     chips.hidden = active.length === 0;
     chips.innerHTML = active.map((f) => `
@@ -406,7 +452,7 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
 
   // The menus' contents
   const optionRow = (f: Filter, o: string) => {
-    const on = state.filters[f.key].includes(o);
+    const on = condOf(f.key).values.includes(o);
     return `<button type="button" class="dt-opt${on ? ' is-on' : ''}" data-dt-toggle="${f.key}" data-value="${esc(o)}" aria-pressed="${on}">
       ${f.dots ? `<span class="dt-dot" data-tone="${tone[o] ?? 'grey'}"></span>` : ''}<span>${esc(o)}</span>${on ? icon.check : ''}</button>`;
   };
@@ -416,7 +462,7 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
 
   function filtersRoot(q = '') {
     const term = q.trim().toLowerCase();
-    const cats = [...filterDefs.map((f) => ({ key: f.key, label: f.label, n: state.filters[f.key].length })), ...(config.date ? [{ key: dateKey, label: config.date.label, n: dateRange(state.dates) ? 1 : 0 }] : [])]
+    const cats = [...filterDefs.map((f) => ({ key: f.key, label: f.label, n: isOn(state.filters[f.key]) ? (condOf(f.key).op === 'is' || condOf(f.key).op === 'not' ? condOf(f.key).values.length : 1) : 0 })), ...(config.date ? [{ key: dateKey, label: config.date.label, n: dateRange(state.dates) ? 1 : 0 }] : [])]
       .filter((c) => !term || c.label.toLowerCase().includes(term));
     const opts = term ? filterDefs.flatMap((f) => f.options.filter((o) => o.toLowerCase().includes(term)).map((o) => ({ f, o }))) : [];
     return `${searchBox('data-dt-filter-search', 'Search filters', q)}
@@ -434,12 +480,18 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
     const opts = f.options.filter((o) => !term || o.toLowerCase().includes(term));
     return `<div class="dt-menu-list" data-dt-sub-list>${opts.map((o) => optionRow(f, o)).join('') || '<p class="dt-menu-none">No matches</p>'}</div>`;
   };
+  // One column's filter: the condition, then the values to tick or the text to look for
   function filterSub(key: string, fromChip: boolean, q = '') {
-    const f = filterDefs.find((d) => d.key === key)!;
-    return `${fromChip ? `<p class="dt-menu-heading">${f.label}</p>` : back(f.label)}
-      ${searchBox('data-dt-sub-search', `Search ${f.label.toLowerCase()}`, q)}
-      ${subList(f, q)}
-      ${state.filters[key].length ? removeRow(key) : ''}`;
+    const f = defOf(key);
+    const label = labelOf(key);
+    const c = condOf(key);
+    const ops: Op[] = f ? ['is', 'not', 'has', 'lacks'] : ['has', 'lacks'];
+    const picking = c.op === 'is' || c.op === 'not';
+    return `${fromChip ? `<p class="dt-menu-heading">${esc(label)}</p>` : back(esc(label))}
+      <div class="dt-cond"><select data-dt-op="${key}" aria-label="${esc(label)} condition">${ops.map((o) => `<option value="${o}"${o === c.op ? ' selected' : ''}>${opNames[o]}</option>`).join('')}</select></div>
+      ${picking && f ? `${searchBox('data-dt-sub-search', `Search ${f.label.toLowerCase()}`, q)}${subList(f, q)}` : ''}
+      ${!picking ? `<div class="dt-menu-search"><input type="search" placeholder="Type some text" aria-label="${esc(label)} ${opNames[c.op]}" data-dt-text="${key}" value="${esc(c.text)}" autocomplete="off" />${clearX}</div>` : ''}
+      ${isOn(state.filters[key]) ? removeRow(key) : ''}`;
   }
 
   // Date fields have no placeholder of their own (and iPhones show them blank), so an empty one gets a "Pick a date" overlay
@@ -447,7 +499,7 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
       <input type="date" name="${name}" min="${iso(config.date!.earliest)}" max="${iso(today)}" value="${value}"${value ? '' : ' data-empty'} />
       <span class="dt-date-ph" aria-hidden="true">Pick a date</span></span></label>`;
 
-  function dateSub(fromChip: boolean) {
+  function dateSub(fromChip: boolean, _fromColumn = false) {
     const d = state.dates;
     const custom = d.preset === 'custom';
     const dr = dateRange(d);
@@ -474,7 +526,7 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
       <div class="dt-seg" role="group" aria-label="Layout">
         ${(['rows', 'cards'] as const).map((l) => `<button type="button" data-dt-layout="${l}" aria-pressed="${layoutNow() === l}">${l === 'rows' ? 'Rows' : 'Cards'}</button>`).join('')}
       </div>
-      <button type="button" class="dt-opt" data-dt-sort-menu><span>Sort</span><span class="dt-opt-note">${esc(columns.find((c) => c.key === state.sort.key)?.label ?? '')} ${state.sort.dir === 1 ? '↑' : '↓'}</span>${icon.right}</button>
+      <button type="button" class="dt-opt" data-dt-sort-menu><span>Sort</span><span class="dt-opt-note">${esc(state.sort.map((x) => `${colOf(x.key).label} ${x.dir === 1 ? '↑' : '↓'}`).join(', '))}</span>${icon.right}</button>
       <button type="button" class="dt-opt" data-dt-freeze-menu><span>Freeze columns</span><span class="dt-opt-note">${state.frozen.length || 'None'}</span>${icon.right}</button>
       <div class="dt-menu-rule"></div>
       <p class="dt-menu-heading">Columns</p>
@@ -491,17 +543,50 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
       </div>`;
   }
 
-  // Sort: the column to sort by, and which way. Saved with the view, and where a header's third click goes back to
+  // Sort: one or more levels, each a column and a direction; later levels break ties in earlier ones.
+  // Saved with the view, and where a header's third click goes back to
   function sortMenu() {
+    const rest = columns.filter((c) => !state.sort.some((x) => x.key === c.key));
     return `${back('Sort')}
-      <div class="dt-menu-list">${columns.map((c) => {
-        const on = state.sort.key === c.key;
-        return `<button type="button" class="dt-opt${on ? ' is-on' : ''}" data-dt-sort-by="${c.key}" aria-pressed="${on}"><span>${c.label}</span>${on ? icon.check : ''}</button>`;
-      }).join('')}</div>
+      <div class="dt-sort-levels">${state.sort.map((x, i) => `
+        <div class="dt-sort-level">
+          <span class="dt-sort-n">${i + 1}</span>
+          <span class="dt-sort-name">${i ? 'then ' : ''}${esc(colOf(x.key).label)}</span>
+          <button type="button" class="dt-sort-dir" data-dt-sort-flip="${i}" aria-label="${x.dir === 1 ? 'Ascending' : 'Descending'}, switch direction">${x.dir === 1 ? icon.up : icon.down}${x.dir === 1 ? 'Asc' : 'Desc'}</button>
+          <button type="button" class="dt-sort-x" data-dt-sort-remove="${i}" aria-label="Remove ${esc(colOf(x.key).label)} from sort"${state.sort.length === 1 ? ' disabled' : ''}>${icon.x}</button>
+        </div>`).join('')}</div>
+      ${rest.length ? `<div class="dt-menu-rule"></div><p class="dt-menu-heading">Then by</p>
+      <div class="dt-menu-list">${rest.map((c) => `<button type="button" class="dt-opt" data-dt-sort-add="${c.key}">${icon.plus}<span>${c.label}</span></button>`).join('')}</div>` : ''}`;
+  }
+
+  // A column's own menu, from ▾ in its header: sort, filter, move, freeze, width and hide
+  const groupOf = (key: string) => {
+    const shown = visible().map((c) => c.key);
+    const frozen = state.frozen.includes(key);
+    return shown.filter((k) => state.frozen.includes(k) === frozen);
+  };
+  function columnMenu(key: string) {
+    const c = colOf(key);
+    const at = state.sort.findIndex((x) => x.key === key);
+    const only = state.sort.length === 1 && at === 0;
+    const group = groupOf(key);
+    const pos = group.indexOf(key);
+    const frozen = state.frozen.includes(key);
+    const isDate = key === dateKey && !!config.date;
+    const filtered = isDate ? !!dateRange(state.dates) : isOn(state.filters[key]);
+    const item = (attr: string, ic: string, label: string, extra = '') => `<button type="button" class="dt-opt" ${attr}>${ic}<span>${label}</span>${extra}</button>`;
+    return `<p class="dt-menu-heading">${esc(c.label)}</p>
+      ${item('data-dt-col-sort="1"', icon.up, 'Sort ascending', only && state.sort[0].dir === 1 ? icon.check : '')}
+      ${item('data-dt-col-sort="-1"', icon.down, 'Sort descending', only && state.sort[0].dir === -1 ? icon.check : '')}
+      ${at < 0 ? item('data-dt-col-sort-add', icon.plus, 'Add to sort') : state.sort.length > 1 ? item('data-dt-col-sort-remove', icon.x, 'Remove from sort') : ''}
       <div class="dt-menu-rule"></div>
-      <div class="dt-seg" role="group" aria-label="Direction">
-        ${([1, -1] as const).map((d) => `<button type="button" data-dt-sort-dir="${d}" aria-pressed="${state.sort.dir === d}">${d === 1 ? 'Ascending' : 'Descending'}</button>`).join('')}
-      </div>`;
+      ${item('data-dt-col-filter', icon.filter, 'Filter', `${filtered ? '<span class="dt-count">1</span>' : ''}${icon.right}`)}
+      <div class="dt-menu-rule"></div>
+      ${item(`data-dt-col-move="-1"${pos <= 0 ? ' disabled' : ''}`, icon.left, 'Move left')}
+      ${item(`data-dt-col-move="1"${pos >= group.length - 1 ? ' disabled' : ''}`, icon.right, 'Move right')}
+      ${item('data-dt-col-freeze', icon.pin, frozen ? 'Unfreeze column' : 'Freeze column')}
+      ${state.widths[key] ? item('data-dt-col-width', icon.width, 'Reset width') : ''}
+      ${key !== title ? `<div class="dt-menu-rule"></div>${item('data-dt-col-hide', icon.hide, 'Hide column')}` : ''}`;
   }
 
   // Freeze columns: tick any column and it moves to the front and stays put
@@ -558,8 +643,9 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
   // Which menu is open, so it can be redrawn in place after a change
   type Menu =
     | { kind: 'filters'; q: string }
-    | { kind: 'sub'; key: string; chip: boolean; q?: string }
-    | { kind: 'dates'; chip: boolean }
+    | { kind: 'sub'; key: string; chip: boolean; q?: string; fromColumn?: boolean }
+    | { kind: 'dates'; chip: boolean; fromColumn?: boolean }
+    | { kind: 'column'; key: string }
     | { kind: 'view' }
     | { kind: 'freeze' }
     | { kind: 'sort' }
@@ -581,10 +667,11 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
     menu.innerHTML =
       c.kind === 'filters' ? filtersRoot(c.q)
       : c.kind === 'sub' ? filterSub(c.key, c.chip, c.q)
-      : c.kind === 'dates' ? dateSub(c.chip)
+      : c.kind === 'dates' ? dateSub(c.chip, c.fromColumn)
       : c.kind === 'view' ? viewMenu()
       : c.kind === 'freeze' ? freezeMenu()
       : c.kind === 'sort' ? sortMenu()
+      : c.kind === 'column' ? columnMenu(c.key)
       : c.kind === 'row' ? rowMenu(c.id)
       : c.kind === 'choices' ? choicesMenu(actionById(c.action), c.fromRow)
       : c.kind === 'export' ? exportMenu()
@@ -605,7 +692,7 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
   // Put the cursor in a menu's search box on desktop only: on a phone it would pop up the keyboard and shift the page
   function focusSearch() {
     if (isPhone()) return;
-    menu.querySelector<HTMLInputElement>('[data-dt-filter-search], [data-dt-sub-search]')?.focus();
+    menu.querySelector<HTMLInputElement>('[data-dt-filter-search], [data-dt-sub-search], [data-dt-text]')?.focus();
   }
   // After a change re-renders the page, point the open menu back at its (new) anchor
   function reanchor(selector: string) {
@@ -620,7 +707,7 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
   const change = (fn: () => void) => { fn(); page = 0; render(); draw(); };
   const clearFilters = () => {
     state.dates = { preset: '', from: '', to: '' };
-    filterDefs.forEach((f) => (state.filters[f.key] = []));
+    state.filters = {};
   };
   const switchTo = (next: State) => {
     state = copy(next);
@@ -660,14 +747,17 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
     } else if (hit('[data-dt-back]')) {
       current = current?.kind === 'choices' && current.fromRow !== undefined ? { kind: 'row', id: current.fromRow }
         : current?.kind === 'freeze' || current?.kind === 'sort' ? { kind: 'view' }
+        : current?.kind === 'sub' && current.fromColumn ? { kind: 'column', key: current.key }
+        : current?.kind === 'dates' && current.fromColumn ? { kind: 'column', key: dateKey }
         : { kind: 'filters', q: '' };
       draw();
     } else if ((el = hit('[data-dt-toggle]'))) {
       const key = el.dataset.dtToggle!;
       const v = el.dataset.value!;
       change(() => {
-        const set = state.filters[key];
-        state.filters[key] = set.includes(v) ? set.filter((x) => x !== v) : [...set, v];
+        const c = condOf(key);
+        const op = c.op === 'not' ? 'not' : 'is';
+        state.filters[key] = { op, text: '', values: c.values.includes(v) ? c.values.filter((x) => x !== v) : [...c.values, v] };
       });
       if (current?.kind === 'sub' && current.chip) reanchor(`[data-dt-chip="${key}"]`);
     } else if ((el = hit('[data-dt-preset]'))) {
@@ -681,8 +771,8 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
       const key = el.dataset.dtUnfilter!;
       const inMenu = menu.contains(el);
       change(() => {
-        if (key === dateKey) state.dates = { preset: '', from: '', to: '' };
-        else state.filters[key] = [];
+        if (key === dateKey && config.date) state.dates = { preset: '', from: '', to: '' };
+        else delete state.filters[key];
       });
       if (inMenu || current?.kind === 'sub' || current?.kind === 'dates') closeMenu();
     } else if (hit('[data-dt-remove-filters]')) {
@@ -693,16 +783,72 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
       change(() => { state.q = ''; search.value = ''; clearFilters(); });
       closeMenu();
 
-    // Sorting by a header: one way, the other way, then back to the view's own sort
+    // Sorting by a header: one way, the other way, then back to the view's own sort.
+    // Shift-click adds the column as another sort level instead (and flips, then removes, one already there)
     } else if ((el = hit('[data-dt-sort]'))) {
       const key = el.dataset.dtSort!;
       const base = views[activeView].state.sort;
-      const firstDir = key === base.key ? base.dir : 1;
+      const firstDir = base[0]?.key === key ? base[0].dir : 1;
+      const at = state.sort.findIndex((x) => x.key === key);
       change(() => {
-        state.sort = state.sort.key !== key ? { key, dir: firstDir }
-          : state.sort.dir === firstDir ? { key, dir: (-firstDir) as 1 | -1 }
-          : { ...base };
+        if ((e as MouseEvent).shiftKey) {
+          if (at < 0) state.sort = [...state.sort, { key, dir: 1 }];
+          else if (state.sort[at].dir === 1) state.sort[at].dir = -1;
+          else if (state.sort.length > 1) state.sort.splice(at, 1);
+          else state.sort[at].dir = 1;
+        } else {
+          const only = state.sort.length === 1 && at === 0;
+          state.sort = !only ? [{ key, dir: firstDir }]
+            : state.sort[0].dir === firstDir ? [{ key, dir: (-firstDir) as 1 | -1 }]
+            : copy(base);
+        }
       });
+
+    // A column's menu
+    } else if ((el = hit('[data-dt-col-menu]'))) {
+      open(el, { kind: 'column', key: el.dataset.dtColMenu! }, keyboard);
+    } else if ((el = hit('[data-dt-col-sort]')) && current?.kind === 'column') {
+      const { key } = current;
+      change(() => { state.sort = [{ key, dir: Number(el!.dataset.dtColSort) as 1 | -1 }]; });
+      reanchor(`[data-dt-col-menu="${key}"]`);
+    } else if (hit('[data-dt-col-sort-add]') && current?.kind === 'column') {
+      const { key } = current;
+      change(() => { state.sort = [...state.sort, { key, dir: 1 }]; });
+      reanchor(`[data-dt-col-menu="${key}"]`);
+    } else if (hit('[data-dt-col-sort-remove]') && current?.kind === 'column') {
+      const { key } = current;
+      change(() => { state.sort = state.sort.filter((x) => x.key !== key); });
+      reanchor(`[data-dt-col-menu="${key}"]`);
+    } else if (hit('[data-dt-col-filter]') && current?.kind === 'column') {
+      const { key } = current;
+      current = key === dateKey && config.date ? { kind: 'dates', chip: false, fromColumn: true } : { kind: 'sub', key, chip: false, fromColumn: true };
+      draw();
+      if (current.kind === 'sub') focusSearch();
+    } else if ((el = hit('[data-dt-col-move]')) && current?.kind === 'column') {
+      // Swap with the next shown column in the same group (frozen or not)
+      const { key } = current;
+      const group = groupOf(key);
+      const other = group[group.indexOf(key) + Number(el.dataset.dtColMove)];
+      if (other) {
+        change(() => {
+          const list = state.frozen.includes(key) ? state.frozen : state.order;
+          const a = list.indexOf(key), b = list.indexOf(other);
+          [list[a], list[b]] = [list[b], list[a]];
+        });
+        reanchor(`[data-dt-col-menu="${key}"]`);
+      }
+    } else if (hit('[data-dt-col-freeze]') && current?.kind === 'column') {
+      const { key } = current;
+      change(() => { state.frozen = state.frozen.includes(key) ? state.frozen.filter((k) => k !== key) : [...state.frozen, key]; });
+      reanchor(`[data-dt-col-menu="${key}"]`);
+    } else if (hit('[data-dt-col-width]') && current?.kind === 'column') {
+      const { key } = current;
+      change(() => { delete state.widths[key]; });
+      reanchor(`[data-dt-col-menu="${key}"]`);
+    } else if (hit('[data-dt-col-hide]') && current?.kind === 'column') {
+      const { key } = current;
+      closeMenu();
+      change(() => { state.hidden = [...state.hidden, key]; });
 
     // View
     } else if ((el = hit('[data-dt-col]'))) {
@@ -718,12 +864,15 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
     } else if (hit('[data-dt-sort-menu]')) {
       current = { kind: 'sort' };
       draw();
-    } else if ((el = hit('[data-dt-sort-by]'))) {
-      const key = el.dataset.dtSortBy!;
-      change(() => { state.sort = { key, dir: state.sort.key === key ? state.sort.dir : 1 }; });
-    } else if ((el = hit('[data-dt-sort-dir]'))) {
-      const dir = Number(el.dataset.dtSortDir) as 1 | -1;
-      change(() => { state.sort = { ...state.sort, dir }; });
+    } else if ((el = hit('[data-dt-sort-flip]'))) {
+      const i = Number(el.dataset.dtSortFlip);
+      change(() => { state.sort[i].dir = (-state.sort[i].dir) as 1 | -1; });
+    } else if ((el = hit('[data-dt-sort-remove]'))) {
+      const i = Number(el.dataset.dtSortRemove);
+      change(() => { state.sort.splice(i, 1); });
+    } else if ((el = hit('[data-dt-sort-add]'))) {
+      const key = el.dataset.dtSortAdd!;
+      change(() => { state.sort = [...state.sort, { key, dir: 1 }]; });
     } else if ((el = hit('[data-dt-freeze]'))) {
       const key = el.dataset.dtFreeze!;
       change(() => { state.frozen = state.frozen.includes(key) ? state.frozen.filter((k) => k !== key) : [...state.frozen, key]; });
@@ -800,6 +949,15 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
   // Selecting rows: one at a time, or everything on the page
   root.addEventListener('change', (e) => {
     const t = e.target as HTMLInputElement;
+    // A filter's condition: is, is not, contains, doesn't contain
+    if (t.matches('[data-dt-op]')) {
+      const key = t.dataset.dtOp!;
+      const c = condOf(key);
+      change(() => { state.filters[key] = { ...c, op: t.value as Op }; });
+      if (current?.kind === 'sub' && current.chip) reanchor(`[data-dt-chip="${key}"]`);
+      focusSearch();
+      return;
+    }
     if (t.matches('[data-dt-select]')) {
       const id = Number(t.dataset.dtSelect);
       if (t.checked) selected.add(id); else selected.delete(id);
@@ -852,6 +1010,51 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
       current.q = t.value;
       swap('[data-dt-sub-list]', subList(filterDefs.find((d) => d.key === (current as { key: string }).key)!, t.value));
     }
+    // "Contains" text filters the table as you type; the menu stays as it is so the box keeps focus
+    if (t.matches('[data-dt-text]')) {
+      const key = t.dataset.dtText!;
+      const c = condOf(key);
+      state.filters[key] = { ...c, text: t.value };
+      page = 0;
+      render();
+      if (current?.kind === 'sub' && current.chip) {
+        const chip = root.querySelector<HTMLElement>(`[data-dt-chip="${key}"]`);
+        if (chip) { opener = chip; chip.setAttribute('aria-expanded', 'true'); place(chip); }
+      }
+    }
+  });
+
+  // Resizing: drag a header's right edge; double-click it to go back to the automatic width
+  root.addEventListener('pointerdown', (e) => {
+    const handle = (e.target as HTMLElement).closest<HTMLElement>('[data-dt-resize]');
+    if (!handle) return;
+    e.preventDefault();
+    const key = handle.dataset.dtResize!;
+    const th = handle.closest('th')!;
+    const index = th.cellIndex;
+    const startX = e.clientX, startW = th.offsetWidth;
+    let w = startW;
+    handle.setPointerCapture(e.pointerId);
+    root.classList.add('is-resizing');
+    const size = (el: HTMLElement) => { el.style.width = el.style.minWidth = el.style.maxWidth = `${w}px`; el.classList.add('dt-sized'); };
+    const move = (ev: PointerEvent) => {
+      w = Math.max(56, Math.round(startW + ev.clientX - startX));
+      root.querySelectorAll<HTMLTableRowElement>('.dt-table tr').forEach((tr) => { const td = tr.children[index] as HTMLElement | undefined; if (td) size(td); });
+    };
+    const end = () => {
+      handle.removeEventListener('pointermove', move);
+      root.classList.remove('is-resizing');
+      if (w !== startW) { state.widths[key] = w; render(); }
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', end, { once: true });
+    handle.addEventListener('pointercancel', end, { once: true });
+  });
+  root.addEventListener('dblclick', (e) => {
+    const handle = (e.target as HTMLElement).closest<HTMLElement>('[data-dt-resize]');
+    if (!handle) return;
+    delete state.widths[handle.dataset.dtResize!];
+    render();
   });
 
   // Arrow keys move through a menu's items
@@ -879,6 +1082,8 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
   }, { signal });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    // Browsers empty a search box on Escape; in a menu, Escape should only close it, keeping a "contains" filter's text
+    if (menu.contains(e.target as Node) && (e.target as HTMLElement).matches('input[type="search"]')) e.preventDefault();
     if (!menu.hidden) { const o = opener; closeMenu(); o?.focus(); }
     else if (naming !== false) { naming = false; render(); }
   }, { signal });
