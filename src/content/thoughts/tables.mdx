@@ -8,9 +8,11 @@ import TableDemo from '../../components/TableDemo.astro';
 
 Most of the software I've designed comes down to tables: event organisers at FIXR checking orders and guest lists, clinic staff at wawa working through referrals, cryo storage and reports. It's where expert users spend their working day, so it's where design matters most.
 
-I've refined one table design over years, and I still haven't found a library that beats it. Here it is, working, with made-up data. Try filtering by date, selecting and assigning a few rows, switching between rows and cards, and saving a view.
+I've refined one table design over years, and I still haven't found a library that beats it. Here it is, working, three times over: clinic referrals like the ones at wawa (made up), a game library, and the real lots from [Anglia Car Auctions](https://angliacarauctions.co.uk/)' sale on 2 December.
 
-<TableDemo data="referrals" />
+Try filtering, sorting by a couple of columns, selecting a few rows and saving a view. Or switch to Mobile to see it at a phone's width.
+
+<TableDemo data={['referrals', 'games', 'cars']} />
 
 ## Why
 
@@ -37,14 +39,12 @@ None of it is one big feature. It's the whole picture working together.
 ## One table, any data
 
 - **A component, not a one-off** The table runs on a small config: the rows, the columns, the filters, how a card shows a row, and what you can do to it. Everything else, from the chips to saved views, comes with it.
-- **Different lists** Here it is again as a game library, like a Steam wishlist and played list, and as the real lots from [Anglia Car Auctions](https://angliacarauctions.co.uk/)' sale on 2 December. Each has its own columns, filters, views and actions.
-
-<TableDemo data={['games', 'cars']} />
+- **Three very different lists** Patients waiting on a clinic, games on a wishlist, cars in an auction. Each tab above is the same table, with its own columns, filters, views and actions.
 
 ## Built for a phone first
 
 - **FIXR's organisers** The [FIXR](/work/fixr/) organiser platform was mobile first. Organisers were on the move, so tables had to be dense but still usable on a phone.
-- **Cards or rows** Cards show what matters most at a glance; rows give the full table, scrolling sideways. Open this page on a phone and the table above does the same. Almost nobody gets both right.
+- **Cards or rows** Cards show what matters most at a glance; rows give the full table, scrolling sideways. Open this page on a phone, or switch the table to Mobile, and it does the same. Almost nobody gets both right.
 
 ## A continuous evolution
 
