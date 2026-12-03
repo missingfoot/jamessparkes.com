@@ -836,11 +836,10 @@
 .dt-more.dt-reset { color: var(--text) !important; }
 .dt-more.dt-reset svg { fill: none; stroke-width: 1.75; }
 
-/* Wide screens: the table breaks out of the text column to a more natural width (up to 1100px), centred on it,
+/* Wide screens: the table (not the tabs above it) breaks out of the text column to a more natural width (up to 1100px), centred on it,
    so far more columns show at once. The back and back-to-top buttons in the margins fade while it's on screen */
 @media (min-width: 1101px) {
     .project-case-study { --dt-wide: min(1100px, calc(100vw - 240px - 4rem)); }
-    .project-case-study .dt-top,
     .project-case-study .dt {
         width: var(--dt-wide);
         max-width: none;
