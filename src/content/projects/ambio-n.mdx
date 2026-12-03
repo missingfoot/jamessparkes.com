@@ -1,8 +1,8 @@
 ---
 title: "AMBIO-N"
 seoTitle: "sustainable materials marketplace UX case study"
-description: "At AMBIO-N, a marketplace connecting brands with suppliers of sustainable materials, I redesigned search and filtering, made every material's environmental impact visible, built one design system for the marketplace and website, and designed the investor deck behind a £1.5M raise."
-summary: "Redesigned a sustainable materials marketplace so buyers found materials 3x faster, made impact data visible on every listing, and designed the investor deck behind a £1.5M raise."
+description: "At AMBIO-N, a marketplace connecting brands with suppliers of sustainable materials, I redesigned search and filtering, designed bulk buying by budget and Pinterest-style projects, built one design system for the marketplace and website, and designed the investor deck behind a £1.5M raise."
+summary: "Redesigned a sustainable materials marketplace so buyers found materials 3x faster, let them buy in bulk by budget and plan whole collections as projects, and designed the investor deck behind a £1.5M raise."
 tags: ["UX design", "UI design", "Marketplace design", "Search and filtering", "Design systems", "Presentation design", "Sustainability"]
 industry: "Sustainability"
 order: 3
@@ -17,10 +17,10 @@ highlights:
     icon: "gauge"
     value: "The right material, found fast."
     label: "Buyers found relevant materials 3x faster after the filter redesign."
-  - category: "Sustainability"
+  - category: "Buying"
     icon: "shield"
-    value: "Impact you can trace."
-    label: "Every listing shows traceable sustainability data, like carbon footprint, origin and circularity."
+    value: "Buy by budget, not just weight."
+    label: "Buyers type a budget and the library works out how many kilos it buys, priced before anything goes in the cart."
   - category: "Sales"
     icon: "presentation"
     value: "One deck, every client."
@@ -42,7 +42,7 @@ images:
   - src: "../../assets/images/ambio-n-08.jpg"
     alt: "The supplier directory, A to Z with each supplier's number of materials, and the certification directory with an icon, description and material count for each"
   - src: "../../assets/images/ambio-n-01.jpg"
-    alt: "AMBIO-N dashboards: a materials map showing where each material comes from, and an insights view with sustainability charts"
+    alt: "AMBIO-N's software suite, re-themed to the brand: a materials map, and an insights view with impact charts"
 ---
 
 import { Image } from 'astro:assets';
@@ -129,31 +129,12 @@ Buyers rarely sourced one material at a time. A textile designer gathers options
   <figcaption>Saving a material to a project, and a project with its own quantities, total and Buy all.</figcaption>
 </figure>
 
-## Making impact visible
-
-### Why
-
-- **Impact hidden** Buyers came to AMBIO-N to reduce their impact, but key information like carbon footprint, circularity and origin was hidden or inconsistent.
-- **Vague claims, low trust** Vague sustainability claims made buyers distrust them.
-
-### What I did
-
-I designed clear, consistent elements for each material's impact, showing traceable, standardised data at a glance on every listing, and a map showing where each material comes from.
-
-<figure class="project-figure">
-  <Image src={ambio01} alt="A materials map pinpointing where each material comes from, and an insights dashboard with sustainability charts" loading="lazy" />
-  <figcaption>Where each material comes from, and the impact behind it.</figcaption>
-</figure>
-
-### Result
-
-Every material in the marketplace showed traceable sustainability data, so buyers could judge impact with confidence.
-
 ## Supplier and certification directories
 
 ### Why
 
-Buyers wanted to know who they were buying from and what a sustainability claim actually meant, not just find a material.
+- **Who's behind it** Buyers wanted to know who they were buying from, not just find a material.
+- **Vague claims, low trust** Sustainability claims were vague and inconsistent, which made buyers distrust them.
 
 ### What I did
 
@@ -188,6 +169,15 @@ I built a new design system, with typography, colour, custom illustrations and i
 ### Result
 
 The product and website finally looked like one company, and new pages and features could be built from the same parts.
+
+## Theming their software suite
+
+Alongside the website and materials library, AMBIO-N ran an off-the-shelf software suite for materials, orders and impact reporting. I didn't build the platform. It let me change its HTML and CSS, much like a WordPress theme, so I themed it to the AMBIO-N brand and reworked parts of its layout, so it felt like part of the same product.
+
+<figure class="project-figure">
+  <Image src={ambio01} alt="The re-themed software suite: a materials view with a map of where materials come from, and an insights dashboard with impact and data quality charts" loading="lazy" />
+  <figcaption>The software suite, re-themed to the AMBIO-N brand.</figcaption>
+</figure>
 
 ## Decks for investors and clients
 
