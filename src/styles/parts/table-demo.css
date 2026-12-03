@@ -818,3 +818,7 @@
 .dt-sort-x { width: 28px; padding: 0; justify-content: center; border-color: transparent; color: var(--text-dim) !important; }
 .dt-sort-x:hover:not(:disabled) { background: var(--bg-nav); color: var(--text) !important; }
 .dt-sort-x:disabled { opacity: 0.35; cursor: default; }
+
+/* The reset button in the header's corner, there once the sort or columns differ from the view */
+.dt-more.dt-reset { color: var(--text) !important; }
+.dt-more.dt-reset svg { fill: none; stroke-width: 1.75; }

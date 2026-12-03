@@ -307,6 +307,15 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
 
   let shownLayout = '';
   let lastHead = '';
+  // What's been changed about the columns and sort since the view was opened, for the reset button in the header's corner
+  const parts = [
+    { id: 'sort', label: 'Reset sort' },
+    { id: 'order', label: 'Reset column order' },
+    { id: 'widths', label: 'Reset column widths' },
+    { id: 'hidden', label: 'Show hidden columns' },
+    { id: 'frozen', label: 'Reset frozen columns' },
+  ] as const;
+  const changedParts = () => parts.filter((p) => JSON.stringify(state[p.id]) !== JSON.stringify(views[activeView].state[p.id]));
   // A column dragged to a width keeps it, and long values in it end in "…"
   const widthAttr = (key: string) => {
     const w = state.widths[key];
@@ -333,7 +342,7 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
       const all = c.key === title ? `<input type="checkbox" class="dt-check" data-dt-select-all aria-label="Select all on this page"${onPage && onPage === shown.length ? ' checked' : ''} />` : '';
       const arrow = lvl ? `${lvl.dir === 1 ? icon.up : icon.down}${state.sort.length > 1 ? `<span class="dt-sort-n">${at + 1}</span>` : ''}` : '';
       return `<th scope="col"${widthAttr(c.key)} aria-sort="${lvl ? (lvl.dir === 1 ? 'ascending' : 'descending') : 'none'}"><span class="dt-name">${all}<button type="button" data-dt-sort="${c.key}">${c.label}${arrow}</button><button type="button" class="dt-col-menu" data-dt-col-menu="${c.key}" aria-haspopup="true" aria-expanded="false" aria-label="${c.label} column options">${icon.chevron}</button></span><span class="dt-resize" data-dt-resize="${c.key}" aria-hidden="true"></span></th>`;
-    }).join('')}<th class="dt-actions"><span class="visually-hidden">Actions</span></th></tr>`;
+    }).join('')}<th class="dt-actions">${changedParts().length ? `<button type="button" class="dt-more dt-reset" data-dt-reset-menu aria-haspopup="true" aria-expanded="false" aria-label="Reset sort and columns">${icon.undo}</button>` : '<span class="visually-hidden">Actions</span>'}</th></tr>`;
     // The header only changes with sorting, columns or selection, not as you type: leave it alone when it's the same
     if (headHtml !== lastHead) { head.innerHTML = headHtml; lastHead = headHtml; }
     const selAll = head.querySelector<HTMLInputElement>('[data-dt-select-all]');
@@ -641,6 +650,14 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
     return items ? `<p class="dt-menu-heading">${esc(views[activeView].name)}</p>${items}` : '';
   }
 
+  // Reset: put the sort and columns back to how the view has them, one part at a time or all at once
+  function resetMenu() {
+    const changed = changedParts();
+    return `<p class="dt-menu-heading">Back to ${esc(views[activeView].name)}</p>
+      ${changed.map((p) => `<button type="button" class="dt-opt" data-dt-reset="${p.id}">${icon.undo}<span>${p.label}</span></button>`).join('')}
+      ${changed.length > 1 ? `<div class="dt-menu-rule"></div><button type="button" class="dt-opt" data-dt-reset="all">${icon.undo}<span>Reset all</span></button>` : ''}`;
+  }
+
   // Pages: jump straight to any page
   function pagesMenu() {
     return `<p class="dt-menu-heading">Go to page</p>
@@ -668,6 +685,7 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
     | { kind: 'choices'; action: string; ids: number[]; fromRow?: number }
     | { kind: 'export' }
     | { kind: 'pages' }
+    | { kind: 'reset' }
     | { kind: 'viewopts' };
   let current: Menu | null = null;
   const actionById = (id: string) => actionDefs.find((a) => a.id === id)!;
@@ -691,6 +709,7 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
       : c.kind === 'choices' ? choicesMenu(actionById(c.action), c.fromRow)
       : c.kind === 'export' ? exportMenu()
       : c.kind === 'pages' ? pagesMenu()
+      : c.kind === 'reset' ? resetMenu()
       : viewOptions();
     // Ticking a value redraws the menu; keep each list where it was rather than jumping back to the top
     menu.querySelectorAll<HTMLElement>('.dt-menu-list').forEach((l, i) => { if (scrolled[i]) l.scrollTop = scrolled[i]; });
@@ -817,6 +836,17 @@ export function mountTable(root: HTMLElement, config: TableConfig): () => void {
             : state.sort[0].dir === firstDir ? [{ key, dir: (-firstDir) as 1 | -1 }]
             : copy(base);
         }
+      });
+
+    // Reset sort and columns, from the header's corner
+    } else if ((el = hit('[data-dt-reset-menu]'))) {
+      open(el, { kind: 'reset' }, keyboard);
+    } else if ((el = hit('[data-dt-reset]'))) {
+      const id = el.dataset.dtReset!;
+      const saved = views[activeView].state;
+      closeMenu();
+      change(() => {
+        for (const p of parts) if (id === 'all' || id === p.id) (state as Record<string, unknown>)[p.id] = copy(saved[p.id]);
       });
 
     // A column's menu
