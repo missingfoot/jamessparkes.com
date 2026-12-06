@@ -1,0 +1,90 @@
+---
+title: "get text"
+seoTitle: "video to transcript tool for the phone"
+description: "A small web app for my phone: paste a link to an Instagram, TikTok or YouTube video and get its transcript back on the clipboard, with the title, channel and description on top, plus an optional ZIP of frames for handing a video to an AI."
+summary: "Paste a video link on my phone and get its transcript copied a few seconds later, showing how I design a tool around one gesture and build the plumbing to make it reliable."
+tags: ["Python", "Flask", "Whisper", "yt-dlp", "FFmpeg", "Fly.io", "Mobile web", "UI design", "Tooling"]
+category: "personal"
+kind: "Tool"
+date: "2026-12"
+stage: '#3a424c'
+screenRadius: 4
+order: -2
+visible: true
+images: []
+cover: "../../assets/images/get-text-cover.jpg"
+---
+
+import { Image } from 'astro:assets';
+import KV from '../../components/KV.astro';
+import KVGroup from '../../components/KVGroup.astro';
+import getTextCover from '../../assets/images/get-text-cover.jpg';
+import getTextThemes from '../../assets/images/get-text-01.jpg';
+
+<div class="stage"><Image src={getTextCover} alt="get text on a phone: the empty screen with recent transcripts, the button filling up while it transcribes, and a finished transcript that has been copied automatically" loading="eager" fetchpriority="high" /></div>
+
+A lot of what I save on my phone is video: a talk on YouTube, a tip on Instagram, a recipe on TikTok. What I usually want from it is the words, so I can search them, quote them, or paste them into an AI and ask questions.
+
+On my PC that's a solved problem with a couple of command-line tools. On the phone there was nothing I liked. The apps I tried were slow, full of ads, or wanted an account and a subscription for something that should take one tap.
+
+So I built my own. You copy a video's link, open the app, tap one button, and a few seconds later the transcript is on your clipboard.
+
+<KVGroup>
+  <KV term="Goal" desc="From a link on my phone to the text on my clipboard with one tap, for any site I actually save videos from." />
+  <KV term="Constraint" desc="It had to work entirely from the phone, with nothing to install from an app store, and cost close to nothing when I'm not using it." />
+</KVGroup>
+
+## One button, two jobs
+
+The main button reads **paste and transcribe**. Tapping it reads the link from the clipboard, starts the job and, when the text comes back, puts it on the clipboard. The button turns green and says **copied automatically**.
+
+That last part was harder than it looks on an iPhone. Safari only lets a page write to the clipboard during the tap itself, not 30 seconds later when the transcript arrives. The fix is to claim the clipboard write at the moment of the tap and hand it a promise of the text, which the browser waits on. If the browser still refuses, the app says so and the copy button takes over, rather than failing silently.
+
+Everything else follows from treating the tap as the whole interaction:
+
+<KVGroup>
+  <KV term="Paste or type" desc="Pasting a link into the box starts straight away. Typing one and tapping the button works too." />
+  <KV term="Home screen" desc="It installs as a home-screen web app, so it opens full screen like any other app, with no App Store involved." />
+  <KV term="Honest progress" desc="The button fills up as the job moves through downloading, transcribing and so on, with a one-line status underneath. It never shows a percentage it doesn't have." />
+  <KV term="Recent list" desc="Every transcript is kept on the phone, so tapping an old one shows it again instantly, without fetching anything." />
+</KVGroup>
+
+## A header worth pasting
+
+A transcript on its own loses its context once you paste it somewhere. So the copied text starts with a short header: the video's title, the channel, the upload date, its length, the link, and the description or caption.
+
+Instagram doesn't really have titles. Its "title" is "Video by" and a username, which tells me nothing. In that case the app uses the first line of the caption instead, with the hashtags stripped off.
+
+<div class="stage"><Image src={getTextThemes} alt="A finished transcript in light and dark mode, showing the header with title, channel, upload date, duration and link above the transcript" loading="lazy" /></div>
+
+The look borrows from terminal tools: one monospace font, black and white, with colour kept for what matters, which is green for copied and red for errors. It follows the phone's light or dark setting.
+
+## How it's built
+
+It's a small Python web app. The heavy lifting is done by well-known open source tools, and most of my work was in the parts between them.
+
+<KVGroup>
+  <KV term="Download" desc="yt-dlp fetches the video. It supports over a thousand sites, so the tool isn't tied to any one platform." />
+  <KV term="Transcribe" desc="FFmpeg pulls out the audio and squeezes it small, then Whisper (through Groq's API) turns it into text with timestamps. It's quick enough that a ten-minute video takes seconds." />
+  <KV term="Run" desc="Flask on Fly.io in London. The server sleeps when nobody's using it and wakes on the first request, so it costs very little to run." />
+  <KV term="Remember" desc="Results are cached by the video's ID, so the same video shared with a different tracking link comes back instantly instead of being transcribed again." />
+</KVGroup>
+
+Long jobs run in the background and the page checks in on them, so a phone locking or a flaky connection mid-transcription doesn't lose the work.
+
+YouTube was the stubborn one. It blocks most requests from cloud servers, so getting it working reliably meant signing in as a real account and running a helper that answers YouTube's bot checks the way a browser would.
+
+## Frames for AI
+
+Some videos are about what's on screen, not what's said. For those there's a **zip** button: it builds a ZIP with the transcript, a still frame every 1, 2, 3 or 5 seconds, and a metadata file with each frame's time alongside the timestamped transcript, so the pictures and the words line up. That's a format I can hand to an AI model and ask about the whole video, pictures included.
+
+The first version decoded the entire video to pick out those frames, and on a small server that was the slowest part of the whole job. Most of the frames I needed were sitting near keyframes, the points in a video file that can be read without decoding anything before them. So now the app lists the keyframes first, grabs those in one quick pass, and only seeks to exact times for the gaps. That made frame extraction around seven times faster.
+
+## Result & impact
+
+<KVGroup>
+  <KV term="In daily use" desc="It's become the way I save anything from a video: copy the link, tap once, paste the text wherever it needs to go." />
+  <KV term="Built from the phone" desc="I built and shipped it in a few days, with most of the iteration done on the phone it was made for." />
+</KVGroup>
+
+The transcription itself is the easy part now; good models do it for you. What made this worth building was everything around it: one tap that works, text that keeps its context, and a server that copes with sites that don't want to be scraped.
