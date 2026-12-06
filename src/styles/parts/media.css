@@ -107,6 +107,8 @@
 /* Play button over a video that couldn't autoplay (InlineVideo.astro) */
 .project-inline-video { position: relative; }
 .project-figure-video > .project-inline-video { margin: 0; }
+.project-figure > .stage,
+.project-figure > .project-inline-video.stage { margin: 0; }   /* a captioned image or video on its stage: the figure carries the margin */
 .video-play {
     position: absolute;
     top: 50%;
@@ -190,6 +192,23 @@
 
 .project-case-study .stage video {
     cursor: zoom-in;
+}
+
+/* A tall phone recording on its stage (class="stage video-capped"): the video is sized by height, so the whole
+   phone screen fits in the window on any screen, centred on the project's colour */
+.project-inline-video.stage.video-capped {
+    display: flex;
+    justify-content: center;
+    padding: clamp(1.5rem, 8%, 3rem);
+}
+.project-case-study .project-inline-video.stage.video-capped video {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: min(calc(100vh - 16rem), 640px);
+    max-height: min(calc(100svh - 16rem), 640px);   /* svh: the height left with the phone browser's own bars showing */
+    /* a phone's own screen corners: 8 % of the width, as an ellipse so they stay round (the recordings are 780 × 1688) */
+    border-radius: 8% / 3.7%;
 }
 
 /* Phones: videos and single images don't open the viewer (scripts/viewer.ts), so no zoom cursor */

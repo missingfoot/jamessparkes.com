@@ -1,0 +1,132 @@
+---
+title: "U-Bahn X-ray"
+seoTitle: "AR station finder and live train viewer for Munich"
+description: "A phone app that lets you see Munich's U-Bahn through the ground: tunnels at their real depth, trains moving along them live, stations and entrances around you, and a timetable that takes over once you're underground. Built for visitors who don't know the network."
+summary: "Started as \"when's the next train, and when should I leave the flat?\" during a cold few weeks in Munich. Ended up as an AR station finder with live trains, trip planning and a timetable fallback underground."
+tags: ["Interaction design", "AR", "Three.js", "TypeScript", "Open data", "Public transport", "Mobile"]
+category: "personal"
+kind: "Tool"
+date: "2026-12"
+stage: '#0065ae'
+order: -2
+visible: true
+images: []
+cover: "../../assets/images/mvg-ar-card.jpg"
+---
+
+import { Image } from 'astro:assets';
+import KV from '../../components/KV.astro';
+import KVGroup from '../../components/KVGroup.astro';
+import cover from '../../assets/images/mvg-ar-cover.png';
+import whereTo from '../../assets/images/mvg-ar-where-to.png';
+import underground from '../../assets/images/mvg-ar-underground.png';
+import xray from '../../assets/images/mvg-ar-xray.png';
+import InlineVideo from '../../components/InlineVideo.astro';
+import mapPoster from '../../assets/images/mvg-ar-map-poster.jpg';
+import whereToPoster from '../../assets/images/mvg-ar-where-to-poster.jpg';
+import undergroundPoster from '../../assets/images/mvg-ar-underground-poster.jpg';
+
+<div class="project-note"><svg class="project-note-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12,1C5.935,1,1,5.935,1,12s4.935,11,11,11,11-4.935,11-11S18.065,1,12,1Zm1,17h-2v-6h-2v-2h2.5c.827,0,1.5.673,1.5,1.5v6.5Zm-1-9.5c-.689,0-1.25-.561-1.25-1.25s.561-1.25,1.25-1.25,1.25.561,1.25,1.25-.561,1.25-1.25,1.25Z"/></svg><p>I'd already left Munich by the time I wrote this up, so every screen and video here was captured in an emulator later.</p></div>
+
+<div class="stage"><Image src={cover} alt="Three phone screens: a dark map of Munich with the route along the U-Bahn tunnels, a station timetable showing your train, and a card for a tapped station with its next departures" loading="eager" fetchpriority="high" /></div>
+
+I was in Munich for a few weeks in December, and it was cold. My system for catching a train was to leave the flat at a random time, walk to the station, and then stand on a freezing platform for ten minutes. I'd much rather have spent those ten minutes inside.
+
+The obvious fix was to check the timetable before leaving. I had no idea where to find it, and instead of googling it like a normal person, I built an app.
+
+All I wanted to know was: when's my next train, where is it right now, and when do I actually need to leave? It grew a bit from there.
+
+### Trains on a map
+
+The first version was a map with every train drawn where it should be right now, plus how long each one would take to reach the station near me.
+
+<InlineVideo src="/videos/mvg-ar-map.mp4" poster={mapPoster} alt="The map view zooming in on Münchner Freiheit: a U6 passes through the station, then your U3 to Moosach pulls in with a your train pin, waits, and leaves marked missed" class="stage video-capped" caption="Map view at Münchner Freiheit, with the clock at 3×: a U6 passes through, then your U3 pulls in and leaves without you." />
+
+There's no MVG app or private API behind it, just open data stitched together:
+
+<KVGroup>
+  <KV term="Tracks" desc="Tunnel and track lines, stations, entrances and lifts from OpenStreetMap." />
+  <KV term="Timetable" desc="MVV's regional timetable feed places each train along its line between stops." />
+  <KV term="Live" desc="MVG's live departures shift each train forwards or back, so a delayed train is drawn where it actually is." />
+  <KV term="Depth" desc="Station depths estimated from Bavaria's open terrain model, so tunnels dip under hills and come up onto bridges in the right places." />
+</KVGroup>
+
+### Why AR
+
+I'm a very visual, place-based person. I think in north, south, east and west, and I get around by walking towards landmarks and things I can see. I'm not a fan of opening a map and working out which way I'm facing. I'd rather hold my phone up, turn around, see where the nearest station is, and look for where the train is.
+
+Most of the U-Bahn is directly under the street anyway, so the camera felt like the natural place for it. It's also just cool to get a physical sense of where the trains and stations actually are around you, and I think it helps you learn the city faster than a map does.
+
+It also turned out to be the best way to answer my original question. From the sofa, I could point my phone at the station through the wall and see whether I'd just missed a train or whether one was ten minutes out, and that told me when to get up and go.
+
+So the camera view draws the tunnels at their estimated depth, the trains moving through them, nearby stations and entrances labelled with distances, and the city centre and airport pinned so you can get your bearings.
+
+<figure class="project-figure">
+  <div class="stage"><Image src={xray} alt="Three camera-view screens without the camera feed: station labels with distances around the edges, a tunnel running off towards the city centre, and a route drawn along the tunnels with a green Your exit marker" loading="lazy" /></div>
+  <figcaption>Camera view with the camera feed turned off: nearby station labels, a tunnel heading into the city, and a route along the tunnels to an exit.</figcaption>
+</figure>
+
+### Making it usable for visitors
+
+At some point I stopped building it just for me and started asking what someone who'd never used the U-Bahn would need. Two rules came out of that:
+
+<KVGroup>
+  <KV term="No local knowledge" desc='Line colours and terminus names mean nothing to a visitor, so directions are written out: "Via Marienplatz", "Away from centre", "U3 and U6 leave from the same platform: check the line number on the train".' />
+  <KV term="Glance, don't tap" desc="If you have to open panels to get an answer, a normal map app is better. So most of the information sits in the view itself, on the station boards and on the trains." />
+</KVGroup>
+
+### Trip planning
+
+Next was "Where to?": type an address and it picks the station to start from, the train, any changes, and when to leave.
+
+<InlineVideo src="/videos/mvg-ar-where-to.mp4" poster={whereToPoster} alt="Typing Leopoldstraße 50 into Where to?, picking the address, and the map showing the trip: leave in 5 minutes, walk to Nordfriedhof, take the U6 with your train highlighted" class="stage video-capped" />
+
+<KVGroup>
+  <KV term="Leave in 5 min" desc="Counts back from the departure time and the walk to the station. This was the original question." />
+  <KV term="Fewest changes" desc="Prefers the trip with fewest changes unless it's a lot slower. Every change is a chance for a visitor to get lost." />
+  <KV term="Exit" desc="Shows which exit to use at the destination, which end of the train to ride in, and pins the exit. A step-free setting switches to lifts." />
+  <KV term="Pins" desc="Save a hotel or flat once and it's always one tap away, and pinned in the camera view." />
+</KVGroup>
+
+<div class="stage"><Image src={whereTo} alt="Three phone screens: an address search for Leopoldstraße 50, a map with the trip and a Your exit marker on the north-east exit at Giselastraße, and ride mode counting down the stops to Olympiazentrum" loading="lazy" /></div>
+
+Tapping a train shows where it's going and how many stops are left. "I'm on this train" turns on ride mode, which counts down the stops and shows "Get off here" at the right one.
+
+### Testing it underground
+
+First real test was at Alte Heide. Above ground it was roughly right: tunnel and trains about where I expected. Then I went down the stairs and it broke.
+
+GPS drops out a few steps underground, and the steel in a station throws the compass off by tens of degrees. With nothing to anchor it, the AR view drifted sideways.
+
+I tried holding the last compass reading from above ground and letting you line the view up with the tracks. Both helped a bit. What worked better was using the GPS loss itself as the signal: it happens reliably, right as you walk into the station.
+
+### Station timetable fallback
+
+When GPS goes, the app now switches to a plain timetable for the station you just walked into: your train in green with minutes until departure, which signs to follow, and the other departures below. When GPS comes back above ground, it switches back to the camera.
+
+<InlineVideo src="/videos/mvg-ar-underground.mp4" poster={undergroundPoster} alt="Choosing Olympiazentrum in Where to? at Münchner Freiheit; then the GPS drops and the station timetable takes over with your train in green; then ride mode counts down the stops, says Get off here, and shows the arrived screen" class="stage video-capped" caption="Münchner Freiheit to Olympiazentrum. The clock runs at 45× during the ride." />
+
+<div class="stage"><Image src={underground} alt="Three phone screens: the station timetable at Münchner Freiheit with your train highlighted, ride mode saying Get off here at Olympiazentrum, and the arrived screen telling you to follow the exit signs" loading="lazy" /></div>
+
+### Detecting U signs
+
+The other problem from the test: street-level GPS is only good to a few metres, and an entrance is only a few metres wide, so the drawn entrances took a while to settle on the real ones. The fix I started on is locking them to what the camera can see.
+
+Every entrance has the big blue U sign, so I wrote a detector for it. To test it I collected about a thousand openly licensed photos: U signs from Munich, Berlin, Vienna and Hamburg at different angles, sizes and lighting, and a few hundred street and station photos with no sign.
+
+The first version looked for a blue square with something white inside. On the no-sign photos it fired 1,519 times: jeans, sky through branches, shop signs. Checking for the actual U shape (white down both sides and along the bottom, blue in the notch) brought that down to 50 and found more of the real signs. It also finds the sign in my Alte Heide screenshot, where it's 13 pixels wide.
+
+### Status: paused
+
+I've left Munich, so it's paused. The basics work: you can see your train coming, know when to leave, find the right entrance and get on the right train.
+
+Next things on the list:
+
+<KVGroup>
+  <KV term="Snap to signs" desc="Use the sign detector to snap the drawn entrance onto the real one when it's in view, instead of relying on GPS and compass alone." />
+  <KV term="Walking directions" desc="Street-by-street directions to the entrance and from the exit, not a straight line." />
+  <KV term="Ride view" desc="While riding, show the tunnel from inside as a tinted tube, steered by the track instead of the compass." />
+  <KV term="Station recognition" desc="Recognise platforms and signs in the camera so the AR view can work underground instead of falling back to the timetable." />
+</KVGroup>
+
+Code and dev notes are on [GitHub](https://github.com/missingfoot/mvg-ar).
