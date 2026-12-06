@@ -462,6 +462,8 @@
     cursor: pointer;
 }
 .dt-page:hover:not(:disabled) { background: var(--bg-nav); }
+/* Icon-only buttons: a bigger icon in the same size of button */
+.dt-page svg, .dt-more svg { width: 18px; height: 18px; }
 .dt-page:disabled { opacity: 0.4; cursor: default; }
 .dt-page-label {
     /* A button like Previous and Next beside it */
@@ -572,6 +574,7 @@
     .dt-range { margin-right: auto; }
     .dt-view-add { width: 30px; padding: 0; justify-content: center; }
     .dt-view-add-label { display: none; }
+    .dt-view-add svg { width: 16px; height: 16px; }
     /* Bulk actions stay on one line and scroll sideways if there are more than fit */
     .dt-bulk-actions { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 0 12px; scrollbar-width: none; }
     .dt-bulk-actions::-webkit-scrollbar { display: none; }
@@ -583,6 +586,7 @@
     /* One line on a phone: the bar's buttons become icons */
     .dt-btn { width: 36px; padding: 0; justify-content: center; }
     .dt-btn-label, .dt .dt-btn-chevron { display: none; }
+    .dt-btn svg { width: 19px; height: 19px; }
 }
 
 /* The date filter: presets, then a custom range */
