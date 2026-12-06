@@ -38,7 +38,7 @@ So I started building something to answer that. It grew from there.
 
 The first version was a map with every train drawn where it should be right now, plus how long each one would take to reach the station near me.
 
-<InlineVideo src="/videos/mvg-ar-map.mp4" poster={mapPoster} alt="The map view in central Munich: trains moving along the U-Bahn lines, zooming out to the whole network and back in" class="video-capped" caption="Map view. The clock is running at 6× so the trains visibly move." />
+<InlineVideo src="/videos/mvg-ar-map.mp4" poster={mapPoster} alt="The map view in central Munich: trains moving along the U-Bahn lines, zooming out to the whole network and back in" class="stage video-capped" caption="Map view. The clock is running at 6× so the trains visibly move." />
 
 There's no MVG app or private API behind it, just open data stitched together:
 
@@ -70,7 +70,7 @@ At some point I stopped building it just for me and started asking what someone 
 
 Next was "Where to?": type an address and it picks the station to start from, the train, any changes, and when to leave.
 
-<InlineVideo src="/videos/mvg-ar-where-to.mp4" poster={whereToPoster} alt="Typing Leopoldstraße 50 into Where to?, picking the address, and the map showing the trip: leave in 5 minutes, walk to Nordfriedhof, take the U6 with your train highlighted" class="video-capped" />
+<InlineVideo src="/videos/mvg-ar-where-to.mp4" poster={whereToPoster} alt="Typing Leopoldstraße 50 into Where to?, picking the address, and the map showing the trip: leave in 5 minutes, walk to Nordfriedhof, take the U6 with your train highlighted" class="stage video-capped" />
 
 <KVGroup>
   <KV term="Leave in 5 min" desc="Counts back from the departure time and the walk to the station. This was the original question." />
@@ -95,7 +95,7 @@ I tried holding the last compass reading from above ground and letting you line 
 
 When GPS goes, the app now switches to a plain timetable for the station you just walked into: your train in green with minutes until departure, which signs to follow, and the other departures below. When GPS comes back above ground, it switches back to the camera.
 
-<InlineVideo src="/videos/mvg-ar-underground.mp4" poster={undergroundPoster} alt="Choosing Olympiazentrum in Where to? at Münchner Freiheit; then the GPS drops and the station timetable takes over with your train in green; then ride mode counts down the stops, says Get off here, and shows the arrived screen" class="video-capped" caption="Münchner Freiheit to Olympiazentrum. The clock runs at 45× during the ride." />
+<InlineVideo src="/videos/mvg-ar-underground.mp4" poster={undergroundPoster} alt="Choosing Olympiazentrum in Where to? at Münchner Freiheit; then the GPS drops and the station timetable takes over with your train in green; then ride mode counts down the stops, says Get off here, and shows the arrived screen" class="stage video-capped" caption="Münchner Freiheit to Olympiazentrum. The clock runs at 45× during the ride." />
 
 <div class="stage"><Image src={underground} alt="Three phone screens: the station timetable at Münchner Freiheit with your train highlighted, ride mode saying Get off here at Olympiazentrum, and the arrived screen telling you to follow the exit signs" loading="lazy" /></div>
 
