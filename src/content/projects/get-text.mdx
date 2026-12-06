@@ -22,6 +22,8 @@ import getTextEmpty from '../../assets/images/get-text-empty.jpg';
 import getTextWorking from '../../assets/images/get-text-working.jpg';
 import getTextDark from '../../assets/images/get-text-result-dark.jpg';
 import getTextLight from '../../assets/images/get-text-result-light.jpg';
+import getTextEmptyLight from '../../assets/images/get-text-empty-light.jpg';
+import getTextWorkingLight from '../../assets/images/get-text-working-light.jpg';
 
 <div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
   <Image src={getTextEmpty} alt="get text's start screen: a box for the link, the paste and transcribe button, and recent transcripts" loading="eager" fetchpriority="high" />
@@ -61,9 +63,10 @@ A transcript on its own loses its context once you paste it somewhere. So the co
 
 Instagram doesn't really have titles. Its "title" is "Video by" and a username, which tells me nothing. In that case the app uses the first line of the caption instead, with the hashtags stripped off.
 
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 2rem 0;">
-  <div class="stage" style="--stage-bg: #e4e4e6; margin: 0;"><Image src={getTextLight} alt="A finished transcript in light mode, with the frame interval and zip controls above it" loading="lazy" /></div>
-  <div class="stage" style="margin: 0;"><Image src={getTextDark} alt="The same transcript in dark mode" loading="lazy" /></div>
+<div class="stage" style="--stage-bg: #e4e4e6; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+  <Image src={getTextEmptyLight} alt="The start screen in light mode" loading="lazy" />
+  <Image src={getTextWorkingLight} alt="Transcribing in light mode, with the button filling up" loading="lazy" />
+  <Image src={getTextLight} alt="A finished transcript in light mode, copied automatically, with the frame interval and zip controls above it" loading="lazy" />
 </div>
 
 The look borrows from terminal tools: one monospace font, black and white, with colour kept for what matters, which is green for copied and red for errors. It follows the phone's light or dark setting.
