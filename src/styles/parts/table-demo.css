@@ -63,7 +63,7 @@
     min-width: 0;
     height: 36px;
     padding: 0 10px;
-    border: 1px solid var(--field-border);
+    border: 1px solid var(--border);
     border-radius: 8px;
     color: var(--text-dim);
 }
@@ -431,7 +431,7 @@
     width: 120px;
     height: 30px;
     padding: 0 10px;
-    border: 1px solid var(--field-border);
+    border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--bg);
     font: inherit;
@@ -496,7 +496,7 @@
     width: 100%;
     height: 32px;
     padding: 0 10px;
-    border: 1px solid var(--field-border);
+    border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--bg);
     font: inherit;
@@ -567,7 +567,8 @@
     .dt[data-layout="auto"] .dt-list { display: block; }
     /* Two footer rows on a phone: the saved views, then the count and the paging */
     .dt-foot { flex-direction: column; align-items: stretch; }
-    .dt-pager { margin-left: 0; }
+    /* A line between the two rows, across the full width */
+    .dt-pager { margin: 0 -12px; padding: 8px 12px 0; border-top: 1px solid var(--border); }
     .dt-range { margin-right: auto; }
     .dt-view-add { width: 30px; padding: 0; justify-content: center; }
     .dt-view-add-label { display: none; }
@@ -598,7 +599,7 @@
     height: 36px;
     padding: 0 10px;
     text-align: left;
-    border: 1px solid var(--field-border);
+    border: 1px solid var(--border);
     border-radius: 8px;
     background: var(--bg);
     font: inherit;
