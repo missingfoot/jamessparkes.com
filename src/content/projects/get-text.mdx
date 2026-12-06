@@ -59,9 +59,7 @@ So I built my own. You copy a video's link, open the app, tap one button, and a 
 
 ## Auto-copy
 
-The main button reads **paste and transcribe**. Tapping it reads the link from the clipboard, starts the job and, when the text comes back, puts it on the clipboard. The button turns green and says **copied automatically**.
-
-That last part was harder than it looks on an iPhone. Safari only lets a page write to the clipboard during the tap itself, not 30 seconds later when the transcript arrives. The fix is to claim the clipboard write at the moment of the tap and hand it a promise of the text, which the browser waits on. If the browser still refuses, the app says so and the copy button takes over, rather than failing silently.
+One button, **paste and transcribe**, reads the link from the clipboard and copies the transcript back when it's done. On an iPhone that took a small trick, since Safari only allows copying during the tap itself.
 
 Everything else follows from treating the tap as the whole interaction:
 
