@@ -715,22 +715,72 @@
 .dt[data-density="compact"] img.dt-avatar { display: none; }
 .dt[data-avatar="cover"] .dt-list-badges { margin-left: 0; }
 
-/* Tabs above a table that switch its data (Games, Cars): the about page's tabs (.timeline-tabs), closer to the table */
-/* Above each table: the dataset tabs (if any) on the left, Desktop / Mobile on the right */
-.dt-top { display: flex; align-items: flex-end; justify-content: flex-end; gap: 1rem; margin: 2.5rem 0 1rem; }
+/* Above each table: Desktop / Mobile, on the right */
+.dt-top { display: flex; justify-content: flex-end; margin: 2.5rem 0 0.75rem; }
 .dt-top + .dt { margin-top: 0; }
-.dt-top .dt-tabs { flex: 1; margin: 0; border-bottom: 0; }
-/* With tabs, their line runs the full width, under the toggle too */
-.dt-top.has-tabs { border-bottom: 1px solid var(--border); }
-.dt-modes { flex: none; margin: 0 0 6px; }
+.dt-modes { flex: none; margin: 0; }
 .dt-modes button { padding: 0 12px; font-family: var(--font-text); font-size: 13px; }
-/* Phones are already phone width: no toggle, and nothing above a single table */
+/* Phones are already phone width: no toggle */
 @media (max-width: 767px) {
-    .dt-modes { display: none; }
-    .dt-top:not(.has-tabs) { display: none; }
+    .dt-top { display: none; }
+    .dt-ftabs { margin-top: 2rem; }
 }
+
+/* Folder tabs on top of the table. The selected tab is the table's own colour and border, and joins it with corners that
+   curve outwards: CSS can't round a corner outwards, so each side gets a small box the size of the radius, drawn with a
+   radial gradient: clear inside a circle on its outer corner, a one-pixel ring in the border colour on the circle,
+   and the table's colour outside it. Each stop is softened by a fraction of a pixel, so the curve isn't jagged. Each box overlaps the tab's side border, so the curve carries the border on, instead of the border running straight past it */
+.dt-ftabs {
+    --r: 10px;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    margin-bottom: -1px;
+    font-family: var(--font-text);
+    font-size: 14px;
+}
+.dt-ftabs + .dt { margin-top: 0; }
+.dt-ftab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: var(--r) var(--r) 0 0;
+    background: none;
+    color: var(--text-dim) !important;
+    cursor: pointer;
+}
+.dt-ftab:hover { color: var(--text) !important; }
+.dt-ftab[aria-selected="true"] { border-color: var(--border); background: var(--bg); color: var(--text) !important; }
+.dt-ftab[aria-selected="true"]::before,
+.dt-ftab[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: var(--r);
+    height: var(--r);
+    background: radial-gradient(circle at var(--x) 0,
+        transparent calc(var(--r) - 1.2px),
+        var(--border) calc(var(--r) - 0.8px),
+        var(--border) calc(var(--r) - 0.2px),
+        var(--bg) calc(var(--r) + 0.2px));
+    pointer-events: none;
+}
+.dt-ftab[aria-selected="true"]::before { right: 100%; --x: 0%; }
+.dt-ftab[aria-selected="true"]::after { left: 100%; --x: 100%; }
+/* The first tab sits on the table's corner: square the corner off and drop that curve */
+.dt-ftab:first-child::before { display: none; }
+.dt-ftabs:has(> .dt-ftab:first-child[aria-selected="true"]) + .dt { border-top-left-radius: 0; }
+.dt-ftab:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
+.dt-ftab-count { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+@media (max-width: 400px) { .dt-ftab { padding: 0 11px; } }
+
 /* The phone-width preview */
-.dt.is-phone-preview { max-width: 390px; margin-left: auto; margin-right: auto; }
+.dt.is-phone-preview, .dt-ftabs.is-phone-preview { max-width: 390px; margin-left: auto; margin-right: auto; }
 
 /* Three letters, like BMW, set smaller to fit */
 .dt-avatar[data-long] { font-size: 8.5px; letter-spacing: 0; }
@@ -841,16 +891,16 @@
 .dt-more.dt-reset { color: var(--text) !important; }
 .dt-more.dt-reset svg { fill: none; stroke-width: 1.75; }
 
-/* Wide screens: the table (not the tabs above it) breaks out of the text column to a more natural width (up to 1100px), centred on it,
+/* Wide screens: the table and its tabs break out of the text column to a more natural width (up to 1100px), centred on it,
    so far more columns show at once. The back and back-to-top buttons in the margins fade while it's on screen */
 @media (min-width: 1101px) {
     .project-case-study { --dt-wide: min(1100px, calc(100vw - 240px - 4rem)); }
-    .project-case-study .dt {
+    .project-case-study .dt, .project-case-study .dt-ftabs, .project-case-study .dt-top {
         width: var(--dt-wide);
         max-width: none;
         margin-left: calc((100% - var(--dt-wide)) / 2);
     }
-    .project-case-study .dt.is-phone-preview { width: 390px; margin-left: auto; margin-right: auto; }
+    .project-case-study .dt.is-phone-preview, .project-case-study .dt-ftabs.is-phone-preview { width: 390px; margin-left: auto; margin-right: auto; }
     .back-rail, .top-rail { transition: opacity 0.2s var(--ease-gentle); }
     .dt-in-view .back-rail, .dt-in-view .top-rail { opacity: 0; pointer-events: none; }
     .dt-in-view .back-rail *, .dt-in-view .top-rail * { pointer-events: none; }
