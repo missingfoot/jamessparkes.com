@@ -18,9 +18,6 @@ import { Image } from 'astro:assets';
 import KV from '../../components/KV.astro';
 import KVGroup from '../../components/KVGroup.astro';
 import cover from '../../assets/images/mvg-ar-cover.png';
-import whereTo from '../../assets/images/mvg-ar-where-to.png';
-import underground from '../../assets/images/mvg-ar-underground.png';
-import xray from '../../assets/images/mvg-ar-xray.png';
 import InlineVideo from '../../components/InlineVideo.astro';
 import mapPoster from '../../assets/images/mvg-ar-map-poster.jpg';
 import whereToPoster from '../../assets/images/mvg-ar-where-to-poster.jpg';
@@ -61,11 +58,6 @@ It also turned out to be the best way to answer my original question. From the s
 
 So the camera view draws the tunnels at their estimated depth, the trains moving through them, nearby stations and entrances labelled with distances, and the city centre and airport pinned so you can get your bearings.
 
-<figure class="project-figure">
-  <div class="stage"><Image src={xray} alt="Three camera-view screens without the camera feed: station labels with distances around the edges, a tunnel running off towards the city centre, and a route drawn along the tunnels with a green Your exit marker" loading="lazy" /></div>
-  <figcaption>Camera view with the camera feed turned off: nearby station labels, a tunnel heading into the city, and a route along the tunnels to an exit.</figcaption>
-</figure>
-
 ### Making it usable for visitors
 
 At some point I stopped building it just for me and started asking what someone who'd never used the U-Bahn would need. Two rules came out of that:
@@ -88,8 +80,6 @@ Next was "Where to?": type an address and it picks the station to start from, th
   <KV term="Pins" desc="Save a hotel or flat once and it's always one tap away, and pinned in the camera view." />
 </KVGroup>
 
-<div class="stage"><Image src={whereTo} alt="Three phone screens: an address search for Leopoldstraße 50, a map with the trip and a Your exit marker on the north-east exit at Giselastraße, and ride mode counting down the stops to Olympiazentrum" loading="lazy" /></div>
-
 Tapping a train shows where it's going and how many stops are left. "I'm on this train" turns on ride mode, which counts down the stops and shows "Get off here" at the right one.
 
 ### Testing it underground
@@ -105,8 +95,6 @@ I tried holding the last compass reading from above ground and letting you line 
 When GPS goes, the app now switches to a plain timetable for the station you just walked into: your train in green with minutes until departure, which signs to follow, and the other departures below. When GPS comes back above ground, it switches back to the camera.
 
 <InlineVideo src="/videos/mvg-ar-underground.mp4" poster={undergroundPoster} alt="Choosing Olympiazentrum in Where to? at Münchner Freiheit; then the GPS drops and the station timetable takes over with your train in green; then ride mode counts down the stops, says Get off here, and shows the arrived screen" class="stage video-capped" caption="Münchner Freiheit to Olympiazentrum. The clock runs at 45× during the ride." />
-
-<div class="stage"><Image src={underground} alt="Three phone screens: the station timetable at Münchner Freiheit with your train highlighted, ride mode saying Get off here at Olympiazentrum, and the arrived screen telling you to follow the exit signs" loading="lazy" /></div>
 
 ### Detecting U signs
 
