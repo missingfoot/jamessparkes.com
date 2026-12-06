@@ -197,12 +197,14 @@
 .project-inline-video.stage.video-capped {
     display: flex;
     justify-content: center;
+    padding: clamp(1.5rem, 8%, 3rem);
 }
 .project-case-study .project-inline-video.stage.video-capped video {
     width: auto;
     max-width: 100%;
     height: auto;
-    max-height: min(calc(100vh - 12rem), 720px);
+    max-height: min(calc(100vh - 16rem), 640px);
+    max-height: min(calc(100svh - 16rem), 640px);   /* svh: the height left with the phone browser's own bars showing */
     /* a phone's own screen corners: 8 % of the width, as an ellipse so they stay round (the recordings are 780 × 1688) */
     border-radius: 8% / 3.7%;
 }
