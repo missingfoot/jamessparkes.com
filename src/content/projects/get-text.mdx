@@ -7,8 +7,8 @@ tags: ["Python", "Flask", "Whisper", "yt-dlp", "FFmpeg", "Fly.io", "Mobile web",
 category: "personal"
 kind: "Tool"
 date: "2026-12"
-stage: '#3a424c'
-screenRadius: 4
+stage: '#262628'
+screenRadius: 16
 order: -2
 visible: true
 images: []
@@ -18,10 +18,16 @@ cover: "../../assets/images/get-text-cover.jpg"
 import { Image } from 'astro:assets';
 import KV from '../../components/KV.astro';
 import KVGroup from '../../components/KVGroup.astro';
-import getTextCover from '../../assets/images/get-text-cover.jpg';
-import getTextThemes from '../../assets/images/get-text-01.jpg';
+import getTextEmpty from '../../assets/images/get-text-empty.jpg';
+import getTextWorking from '../../assets/images/get-text-working.jpg';
+import getTextDark from '../../assets/images/get-text-result-dark.jpg';
+import getTextLight from '../../assets/images/get-text-result-light.jpg';
 
-<div class="stage"><Image src={getTextCover} alt="get text on a phone: the empty screen with recent transcripts, the button filling up while it transcribes, and a finished transcript that has been copied automatically" loading="eager" fetchpriority="high" /></div>
+<div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+  <Image src={getTextEmpty} alt="get text's start screen: a box for the link, the paste and transcribe button, and recent transcripts" loading="eager" fetchpriority="high" />
+  <Image src={getTextWorking} alt="While it works: the logo animates, the button fills up and a status line says it's transcribing the audio" loading="eager" />
+  <Image src={getTextDark} alt="A finished transcript, with the button turned green to say it was copied automatically" loading="eager" />
+</div>
 
 A lot of what I save on my phone is video: a talk on YouTube, a tip on Instagram, a recipe on TikTok. What I usually want from it is the words, so I can search them, quote them, or paste them into an AI and ask questions.
 
@@ -34,7 +40,7 @@ So I built my own. You copy a video's link, open the app, tap one button, and a 
   <KV term="Constraint" desc="It had to work entirely from the phone, with nothing to install from an app store, and cost close to nothing when I'm not using it." />
 </KVGroup>
 
-## One button, two jobs
+## Auto-copy
 
 The main button reads **paste and transcribe**. Tapping it reads the link from the clipboard, starts the job and, when the text comes back, puts it on the clipboard. The button turns green and says **copied automatically**.
 
@@ -49,17 +55,20 @@ Everything else follows from treating the tap as the whole interaction:
   <KV term="Recent list" desc="Every transcript is kept on the phone, so tapping an old one shows it again instantly, without fetching anything." />
 </KVGroup>
 
-## A header worth pasting
+## Transcript header
 
 A transcript on its own loses its context once you paste it somewhere. So the copied text starts with a short header: the video's title, the channel, the upload date, its length, the link, and the description or caption.
 
 Instagram doesn't really have titles. Its "title" is "Video by" and a username, which tells me nothing. In that case the app uses the first line of the caption instead, with the hashtags stripped off.
 
-<div class="stage"><Image src={getTextThemes} alt="A finished transcript in light and dark mode, already copied automatically, with the frame interval and zip controls above it" loading="lazy" /></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 2rem 0;">
+  <div class="stage" style="--stage-bg: #e4e4e6; margin: 0;"><Image src={getTextLight} alt="A finished transcript in light mode, with the frame interval and zip controls above it" loading="lazy" /></div>
+  <div class="stage" style="margin: 0;"><Image src={getTextDark} alt="The same transcript in dark mode" loading="lazy" /></div>
+</div>
 
 The look borrows from terminal tools: one monospace font, black and white, with colour kept for what matters, which is green for copied and red for errors. It follows the phone's light or dark setting.
 
-## How it's built
+## Stack
 
 It's a small Python web app. The heavy lifting is done by well-known open source tools, and most of my work was in the parts between them.
 
@@ -74,13 +83,13 @@ Long jobs run in the background and the page checks in on them, so a phone locki
 
 YouTube was the stubborn one. It blocks most requests from cloud servers, so getting it working reliably meant signing in as a real account and running a helper that answers YouTube's bot checks the way a browser would.
 
-## Frames for AI
+## Frame export
 
 Some videos are about what's on screen, not what's said. For those there's a **zip** button: it builds a ZIP with the transcript, a still frame every 1, 2, 3 or 5 seconds, and a metadata file with each frame's time alongside the timestamped transcript, so the pictures and the words line up. That's a format I can hand to an AI model and ask about the whole video, pictures included.
 
 The first version decoded the entire video to pick out those frames, and on a small server that was the slowest part of the whole job. Most of the frames I needed were sitting near keyframes, the points in a video file that can be read without decoding anything before them. So now the app lists the keyframes first, grabs those in one quick pass, and only seeks to exact times for the gaps. That made frame extraction around seven times faster.
 
-## Result & impact
+## Result
 
 <KVGroup>
   <KV term="In daily use" desc="It's become the way I save anything from a video: copy the link, tap once, paste the text wherever it needs to go." />
