@@ -33,7 +33,18 @@ import getTextWorkingLight from '../../assets/images/get-text-working-light.jpg'
 
 Sometimes I'm watching a video about a new technique, for a game, a piece of software or anything really, and I want to ask an AI about it. But a whole Instagram reel or YouTube video is hard to hand to an AI: pasting the link rarely works, and typing out what's said isn't realistic.
 
-What the AI actually needs is the words, plus a few frames for anything that's shown rather than said. The transcript apps I tried on my phone were slow, full of ads, or wanted a subscription for something that should take one tap.
+What the AI actually needs is the words, plus a few frames for anything that's shown rather than said.
+
+I looked for a tool that did that and couldn't find one. Plenty do part of it:
+
+<KVGroup>
+  <KV term="Transcript websites" desc="Paste a link, get text. Most cap the video length or sell credits, and give back bare text with no title or link, so the AI doesn't know what it's reading." />
+  <KV term="Phone apps" desc="GetTranscribe and similar apps handle Instagram and TikTok well, but they run on credit packs or subscriptions, and the ones I found don't export frames." />
+  <KV term="Desktop tools" desc="claude-video and claude-real-video do almost exactly the frames and transcript job, but they run in a terminal on a computer." />
+  <KV term="Gemini and NotebookLM" desc="They take a YouTube link directly, but not Instagram." />
+</KVGroup>
+
+I needed it on the go, from my phone, for any site, and I didn't want to pay for yet another subscription for something I could build.
 
 So I built my own. You copy a video's link, open the app, tap one button, and a few seconds later the transcript is on your clipboard.
 
