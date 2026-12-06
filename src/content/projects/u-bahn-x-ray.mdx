@@ -21,6 +21,10 @@ import cover from '../../assets/images/mvg-ar-cover.png';
 import whereTo from '../../assets/images/mvg-ar-where-to.png';
 import underground from '../../assets/images/mvg-ar-underground.png';
 import xray from '../../assets/images/mvg-ar-xray.png';
+import InlineVideo from '../../components/InlineVideo.astro';
+import mapPoster from '../../assets/images/mvg-ar-map-poster.jpg';
+import whereToPoster from '../../assets/images/mvg-ar-where-to-poster.jpg';
+import undergroundPoster from '../../assets/images/mvg-ar-underground-poster.jpg';
 
 <div class="stage"><Image src={cover} alt="Three phone screens: a dark map of Munich with the route along the U-Bahn tunnels, a station timetable showing your train, and a card for a tapped station with its next departures" loading="eager" fetchpriority="high" /></div>
 
@@ -29,6 +33,8 @@ I was staying in Munich in December, and it was cold. Every time I went out I ha
 A departure board tells you a train is 6 minutes away. It doesn't tell you whether that's enough time to walk to the station, or whether you'd be better off staying inside for another ten minutes. I wanted to leave the flat at the right moment and spend as little time standing on a freezing platform as I could.
 
 So I started with the trains themselves: where each one is on the network right now, and how long it will take to reach the station near me.
+
+<InlineVideo src="/videos/mvg-ar-map.mp4" poster={mapPoster} alt="The map view in central Munich: trains moving along the U-Bahn lines, zooming out to the whole network and back in" class="video-capped" caption="The map, with the clock running six times faster so you can see the trains move." />
 
 ### Seeing through the ground
 
@@ -59,9 +65,11 @@ The second rule was glance, don't tap. If you have to keep opening panels, you m
 
 ### Where to?
 
-<div class="stage"><Image src={whereTo} alt="Three phone screens: an address search for Leopoldstraße 50, a map with the walk and the train to the best exit, and the camera view asking you to line up with the tracks on the platform" loading="lazy" /></div>
+<div class="stage"><Image src={whereTo} alt="Three phone screens: an address search for Leopoldstraße 50, a map with the trip and a Your exit marker on the north-east exit at Giselastraße, and ride mode counting down the stops to Olympiazentrum" loading="lazy" /></div>
 
 Type an address and the app plans the whole trip: the station to start from, the train, any changes, and when to leave.
+
+<InlineVideo src="/videos/mvg-ar-where-to.mp4" poster={whereToPoster} alt="Typing Leopoldstraße 50 into Where to?, picking the address, and the map showing the trip: leave in 5 minutes, walk to Nordfriedhof, take the U6 with your train highlighted" class="video-capped" />
 
 <KVGroup>
   <KV term="Leave in 5 min" desc="The answer to my original question. The app counts back from the train's departure and the walk to the station, so you know exactly how long you can stay in the warm." />
@@ -80,9 +88,11 @@ GPS drops out within a few steps of going underground, and the steel in a statio
 
 I tried a few ways to keep the 3D view alive down there, like holding the compass reading from before you went down and lining the view up with the tracks. They helped, but the better answer was to stop fighting it. GPS loss is the one thing the phone can always measure, and it happens the moment you go down the stairs.
 
-<div class="stage"><Image src={underground} alt="Three phone screens: a banner saying there's no GPS down here, a station timetable with your train highlighted, and an arrived screen telling you to follow the exit signs" loading="lazy" /></div>
+<div class="stage"><Image src={underground} alt="Three phone screens: the station timetable at Münchner Freiheit with your train highlighted, ride mode saying Get off here at Olympiazentrum, and the arrived screen telling you to follow the exit signs" loading="lazy" /></div>
 
 So when the GPS goes, the app switches to a plain timetable for the station you just walked into. It shows your train in green with how many minutes until it leaves, the signs to follow, and every other departure underneath. When you come back up and the GPS returns, the camera view comes back.
+
+<InlineVideo src="/videos/mvg-ar-underground.mp4" poster={undergroundPoster} alt="Choosing Olympiazentrum in Where to? at Münchner Freiheit; then the GPS drops and the station timetable takes over with your train in green; then ride mode counts down the stops, says Get off here, and shows the arrived screen" class="video-capped" caption="Going underground at Münchner Freiheit on the way to Olympiazentrum. The clock runs 45 times faster during the ride." />
 
 At street level the GPS is only accurate to a few metres, which matters when an entrance is only a few metres wide. In the test, the drawn entrances took a while to settle onto the real ones. So I started on locking them to what the camera can actually see.
 
