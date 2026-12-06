@@ -101,9 +101,19 @@ YouTube was the stubborn one. It blocks most requests from cloud servers, so get
 
 ## Frame export
 
-Some videos are about what's on screen, not what's said. For those there's a **zip** button: it builds a ZIP with the transcript, a still frame every 1, 2, 3 or 5 seconds, and a metadata file with each frame's time alongside the timestamped transcript, so the pictures and the words line up. That's a format I can hand to an AI model and ask about the whole video, pictures included.
+Some videos are about what's on screen, not what's said. For those there's a **zip** button.
 
-The first version decoded the entire video to pick out those frames, and on a small server that was the slowest part of the whole job. Most of the frames I needed were sitting near keyframes, the points in a video file that can be read without decoding anything before them. So now the app lists the keyframes first, grabs those in one quick pass, and only seeks to exact times for the gaps. That made frame extraction around seven times faster.
+<KVGroup>
+  <KV term="Transcript" desc="The same text and header that gets copied." />
+  <KV term="Frames" desc="A still every 1, 2, 3 or 5 seconds, named by timestamp." />
+  <KV term="Metadata" desc="Each frame's time next to the timestamped transcript, so pictures and words line up." />
+</KVGroup>
+
+I can hand that to an AI and ask about the whole video, pictures included.
+
+The first version decoded the entire video to get those frames. On a small server that was the slowest part of the job.
+
+Most of the frames I needed were near keyframes, the points in a video that can be read without decoding anything before them. So now it grabs the keyframes in one quick pass and only seeks to exact times for the gaps. Frame extraction got about seven times faster.
 
 ## Result
 
