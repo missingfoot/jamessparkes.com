@@ -2,9 +2,10 @@
 
 /* ─── Galleries ──────────────────────────────────────────────
    One style everywhere: a sideways strip of images with rounded corners (--media-radius) and 8px gaps.
-   Desktop and tablet: fixed-height images; drag (or swipe on iPad) to scroll, click to open the viewer.
-   Phones: one image per view, the width of the text column and lined up with it, snapping, with dots
-   underneath; the viewer doesn't open (scripts/viewer.ts), you just swipe the strip.
+   Paged everywhere (galleries.ts): each image comes to rest in line with the text, with dots underneath.
+   Desktop and tablet: fixed-height images; drag, swipe or the arrows to page, click to open the viewer.
+   Phones: one image per view, the width of the text column; the viewer doesn't open (scripts/viewer.ts),
+   you just swipe the strip.
    .project-images-inline is a strip inside a case study, breaking out of the text column.
    .plan-drawings are line drawings blended into the page, so they have no corners or background. */
 .project-images {
@@ -15,11 +16,13 @@
     overscroll-behavior-x: contain;
     margin-bottom: 2rem;
     cursor: grab;
-    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
     scrollbar-width: none;
 }
 .project-images::-webkit-scrollbar { display: none; }
-.project-images.dragging { cursor: grabbing; scroll-behavior: auto; }
+/* Snapping is off while a drag follows the pointer and while the script glides to a page (galleries.ts) */
+.project-images.dragging { cursor: grabbing; scroll-snap-type: none; }
+.project-images.is-gliding { scroll-snap-type: none; }
 
 .project-thumb {
     flex: 0 0 auto;
@@ -28,6 +31,7 @@
     border-radius: var(--media-radius);
     background: var(--border);
     cursor: zoom-in;
+    scroll-snap-align: start;
 }
 /* The image carries the corners too: iPhone Safari doesn't clip it to the rounded box inside a scrolling strip.
    Two classes deep so it beats the case-study rule that makes every image full width. */
@@ -43,7 +47,17 @@
 }
 .project-thumb:hover img { opacity: 0.8; }
 
-.content:has(.project-images-inline) { container-type: inline-size; }
+.content:has(.project-images) { container-type: inline-size; }
+/* Desktop and tablet: the strip still runs edge to edge, but its first image starts in line with the text
+   (and the last ends in line with it), as on phones. The text's left edge is the column's, 700px centred,
+   less its 3rem padding; under 700px wide the column fills the page, so just the padding. */
+@media (min-width: 768px) {
+    .project-images {
+        --gallery-inset: max(3rem, 50cqw - 350px + 3rem);
+        padding-inline: var(--gallery-inset);
+        scroll-padding-inline: var(--gallery-inset);
+    }
+}
 .project-case-study .project-images-inline {
     width: 100cqw;
     margin: 2rem 0 2rem calc(50% - 50cqw);
@@ -56,21 +70,52 @@
 .plan-drawings img { mix-blend-mode: multiply; }
 [data-theme="dark"] .plan-drawings img { filter: invert(1); mix-blend-mode: screen; }
 
-.gallery-dots { display: none; }
+/* Under a gallery (galleries.ts): previous and next arrows either side of the dots; phones have just the dots */
+.project-images:has(+ .gallery-controls),
+.project-case-study .project-images-inline:has(+ .gallery-controls) { margin-bottom: 0.75rem; }
+/* The arrows sit at the text's edges, where the gallery's first and last images line up, the dots in the middle.
+   Inside a case study the row is the text column already; the gallery at the top spans the page, so it takes
+   the same inset as the strip above it. */
+.gallery-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 2rem;
+    padding-inline: max(3rem, 50cqw - 350px + 3rem);
+}
+.project-case-study .gallery-controls { padding-inline: 0; }
+/* The arrows are the round floating buttons used for back and back to top (.btn--float .round-button),
+   nudging the way they go on hover like the back button does, and faded at either end of the strip */
+.gallery-arrow:not(:disabled):is(:hover, :focus-visible):first-child { transform: translateX(-2px); }
+.gallery-arrow:not(:disabled):is(:hover, :focus-visible):last-child { transform: translateX(2px); }
+.gallery-arrow:disabled { opacity: 0.35; cursor: default; }
+/* A slide count, not buttons: 6px dots, the current one a wider pill */
+.gallery-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+}
+.gallery-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text) 22%, transparent);
+    transition: width 0.25s, background 0.25s;
+}
+.gallery-dots span.is-current { width: 18px; background: var(--text); }
 
 @media (max-width: 767px) {
     .project-images,
     .project-case-study .project-images-inline {
         padding-inline: 1rem;
         scroll-padding-inline: 1rem;
-        scroll-snap-type: x mandatory;
         margin-bottom: 0.75rem;
     }
     .project-thumb,
     .project-images-inline .project-thumb {
         width: calc(100vw - 2rem);
         height: auto;
-        scroll-snap-align: start;
         cursor: auto;
     }
     .project-images .project-thumb img { width: 100%; height: auto; }
@@ -80,21 +125,8 @@
     .project-images.plan-drawings .project-thumb img { height: 100%; object-fit: contain; }
     .project-thumb:hover img { opacity: 1; }
 
-    /* A slide count, not buttons (galleries.ts): 6px dots, the current one a wider pill */
-    .gallery-dots {
-        display: flex;
-        justify-content: center;
-        gap: 6px;
-        margin-bottom: 2rem;
-    }
-    .gallery-dots span {
-        width: 6px;
-        height: 6px;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--text) 22%, transparent);
-        transition: width 0.25s, background 0.25s;
-    }
-    .gallery-dots span.is-current { width: 18px; background: var(--text); }
+    .gallery-arrow { display: none; }
+    .gallery-controls { justify-content: center; padding-inline: 1rem; }
 }
 
 .project-inline-video {

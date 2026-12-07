@@ -256,12 +256,13 @@ const next = here >= 0 && here < sequence.length - 1 ? sequence[here + 1] : unde
       // CSS decides which one shows: the side menu where there's room, otherwise the pill
       const show = start.getBoundingClientRect().bottom < 0;
       showPicker(show);
-      if (rail) rail.hidden = !show;
-      if (!show) { setOpen(false); return; }
       // The current section is the last heading that has reached the top third of the screen
       let current = -1;
       const line = Math.max(150, window.innerHeight * 0.35);
       headings.forEach((h, i) => { if (h.getBoundingClientRect().top < line) current = i; });
+      // The side list waits until the first section is reached, so it never sits beside the top gallery
+      if (rail) rail.hidden = !show || current < 0;
+      if (!show) { setOpen(false); return; }
       const text = current >= 0 ? headings[current].textContent! : 'On this page';
       if (label.textContent !== text) setLabel(text);
       [links, railLinks].forEach((list) => list.forEach((a, i) => (i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))));
