@@ -1,0 +1,81 @@
+---
+title: "Insta Tools & X Tools"
+description: "A pair of Chrome extensions for Instagram and X built on the same design: a floating History panel that logs the videos you actually watched so you can copy their links later, and one round download button on post media that saves the best file available."
+summary: "Chrome extensions to find videos you watched again and save post media with one button, showing how I design features that sit naturally inside someone else's product."
+tags: ["UX design", "UI design", "Chrome extensions", "JavaScript", "Python", "Playwright", "Tooling"]
+category: "personal"
+kind: "Tool"
+order: 10
+visible: false
+images: []
+cover: "../../assets/images/x-tools-cover.jpg"
+---
+
+import { Image } from 'astro:assets';
+import InlineVideo from '../../components/InlineVideo.astro';
+import KV from '../../components/KV.astro';
+import KVGroup from '../../components/KVGroup.astro';
+import xToolsPoster from '../../assets/images/x-tools-poster.jpg';
+import xToolsDownload from '../../assets/images/x-tools-01.jpg';
+import xToolsProfiles from '../../assets/images/x-tools-02.jpg';
+
+<InlineVideo src="/videos/x-tools.mp4" poster={xToolsPoster} alt="Scrolling a timeline with the History panel open: each video post logs as it passes the middle of the screen, then a link is clicked to copy it and a download button turns green" class="ui-window" />
+
+Instagram and X have the same two gaps. A video you scrolled past is hard to find again later, and neither site lets you save a clean copy of a post's image or video. I built Insta Tools first, and when I wanted the same thing on X, I built X Tools from it. They're really one design applied to two sites, so they share a page here.
+
+Both add the same two tools: a History panel that quietly keeps a list of the videos you've watched, and a round download button on post media. Both are open source on GitHub: [Insta Tools](https://github.com/missingfoot/insta-tools) and [X Tools](https://github.com/missingfoot/x-tools).
+
+<KVGroup>
+  <KV term="Goal" desc="Find a video again later without having had to do anything when I first saw it." />
+  <KV term="Constraint" desc="Nothing sent anywhere. History stays in the browser and downloads go straight to disk." />
+</KVGroup>
+
+## History: logging what you actually watched
+
+Insta Tools began as two Tampermonkey userscripts, and the history one went through seven versions before I merged them into one extension. Most of the design decisions came from those versions. The History panel sits behind a small pill in the bottom right corner, with a badge counting what's been logged and one tab per place I find videos. The interesting design question was what "seen" should mean on each one.
+
+<KVGroup>
+  <KV term="Home feed" desc="Both sites preload posts below the fold, so 'on the page' isn't the same as 'seen'. Only the post crossing the vertical middle of the window gets logged, so scrolling quickly past something doesn't count." />
+  <KV term="Saved, Bookmarks & Likes" desc="Every video on the page is logged, with an Auto-scroll button that keeps scrolling until the whole grid has loaded, because the point there is capturing the whole list." />
+  <KV term="Profiles" desc="Sectioned by user instead of by day, with the profile you're on at the top, since on a profile you're usually after one person's videos." />
+</KVGroup>
+
+Links are grouped by day (Today, Yesterday, then weekday names and weeks), newest first. A newly logged link stays highlighted yellow for a few seconds, so you can see the panel reacting as you scroll. Click a link to copy it, middle click to open it, or use Copy all and the Copy button on each section. Clear needs a second click and only clears the tab you're looking at, so one slip doesn't wipe everything.
+
+<Image src={xToolsProfiles} alt="The History panel on its Profiles tab, with a section of copy-ready links for one sample account" loading="lazy" class="ui-window" />
+
+A few details came from living with it. History moved from the site's own storage into the extension's, because clearing site data, or the site's own code, could wipe it. That meant removing the extension now deletes it, so a Settings tab adds Export and Import (import only ever adds, never removes) and an optional prefix added to every copied link. On X, the panel sits 84 px in from the right edge so it doesn't cover X's own Grok and Chat buttons.
+
+## Download: one round button that tells you what happened
+
+Hover a post image or video and there's a round button in its top right corner. Its colour is the feedback, and hovering it gives the detail. Files are named `user_postid.ext`, with numbered suffixes for posts with several images, so a downloads folder stays sortable.
+
+<Image src={xToolsDownload} alt="A sample timeline with a download button on a photo and a green, already-saved button on a video" loading="lazy" class="ui-window" />
+
+<KVGroup>
+  <KV term="Green" desc="Saved. On Instagram this means full-quality video; the tooltip shows the resolution and where it went." />
+  <KV term="Amber (Instagram)" desc="Saved, but only the page's own 720p file. The tooltip says why full quality didn't work." />
+  <KV term="Red" desc="Nothing was saved, with the reason in the tooltip." />
+</KVGroup>
+
+The buttons try hard to stay out of the way. On X they only appear on media at least 100 px tall and are never added in Messages. On Instagram, a feed reel already has the site's own "More options" dots in that corner, so the button notices any control underneath it and drops below.
+
+## Full-quality video on Instagram
+
+X exposes a full set of MP4 files for each video, so X Tools picks the highest bitrate and saves it, usually 720p or 1080p. Instagram's page only offers a single 720p file. Getting the real quality meant running yt-dlp, which an extension isn't allowed to do. Chrome's supported route is a native messaging helper: a small Python program, registered with the browser, that the extension can start.
+
+<KVGroup>
+  <KV term="Safe by design" desc="The site's own scripts could send the same messages, so nothing from the page is trusted. The page can only pass a post's short code and a plain file name, both checked against strict patterns twice. The helper builds the URL and the save path itself and never runs a shell, so a page can't make it fetch other sites or write anywhere else." />
+  <KV term="Login last" desc="Each download is tried logged out first. Only if that fails does it retry with your browser's Instagram session, because requests made with your account outside the browser can get rate limited." />
+  <KV term="Debuggable" desc="The toolbar popup shows whether the helper is connected, lists the last 50 amber or red downloads, and has a Copy report button that bundles everything into one block for a bug report." />
+</KVGroup>
+
+## Reading pages that don't want to be read
+
+The hardest part of both was finding the data. The video files only exist inside each site's React data, so the download script runs in the page's own JavaScript world and walks up from the video element to find them. Instagram's Likes page was the trickiest: the tiles have no links or IDs at all. Each thumbnail URL hides a cache key containing the post's numeric ID, sometimes with a second ID glued on. The script tries possible splits, keeps the one whose built-in timestamp matches the "shared on" date in the tile's label, and converts it into the post's short code. On the live page, 27 of 27 tiles matched.
+
+Both sites recycle elements as you scroll and change pages without reloading, so both extensions poll on a short timer instead of trusting page events. Neither has a build step or dependencies. Tests load the real unpacked extension into Playwright's Chromium against mock pages that copy each site's markup, down to fake React data. The screenshots and clip on this page were captured the same way, against a mock X timeline with sample accounts.
+
+## Where it's at
+
+Both are at version 1.0. They're only tested with the English interface, desktop only, and they depend on page structures that can change without notice. That's the trade-off for building on top of someone else's site. The part I'm happiest with is how little they ask of you: the history fills itself in as you browse, and a single button with three colours covers every download outcome.
