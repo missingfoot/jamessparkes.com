@@ -32,13 +32,13 @@ quote:
 visible: true
 images:
   - src: "../../assets/images/adhub-mobile.jpg"
-    alt: "adhub on phones: the dashboard with campaign charts, the campaign location step with a map, and the marketing site's Power your ads with Advertising Intelligence page"
+    alt: "adhub on phones: the dashboard with its headline numbers and charts, the campaign location step with neighbourhoods picked on a map of Riyadh, and the ads library"
   - src: "../../assets/images/adhub-campaign.jpg"
-    alt: "adhub's campaign page for Males with beard: audience viewed, impressions and eye retention, an impressions heatmap over Riyadh, and charts of reach by gender, age and body type"
+    alt: "adhub's campaign page for Dashcam: audience viewed, impressions and eye retention, the video ad it runs, an impressions heatmap over Riyadh, charts of reach by area, gender, age and body type, and the screens with the most impressions and spending"
   - src: "../../assets/images/adhub-ads.jpg"
-    alt: "adhub's ads library: cards for each ad with its category and Approved or Rejected status, an edit and archive menu, and grid and list views"
+    alt: "adhub's ads library: cards for each ad with its category, length and Approved or Pending status, an edit and archive menu, and grid and list views"
   - src: "../../assets/images/adhub-campaign-setup.jpg"
-    alt: "Setting up a campaign: choosing auction or direct buy, then drawing areas on a map of Riyadh, with screen size and venue filters and the number of available screens"
+    alt: "Setting up a campaign: naming it and choosing auction or direct buy, then drawing areas on a map of Riyadh, with the number of available screens"
   - src: "../../assets/images/adhub-arabic.jpg"
     alt: "adhub in Arabic, laid out right to left: the ads table with status, content type, duration and format"
 cover: "../../assets/images/adhub-mobile.jpg"
@@ -50,6 +50,10 @@ import adhubCampaign from '../../assets/images/adhub-campaign.jpg';
 import adhubSetup from '../../assets/images/adhub-campaign-setup.jpg';
 import adhubArabic from '../../assets/images/adhub-arabic.jpg';
 import adhubMobile from '../../assets/images/adhub-mobile.jpg';
+import InlineVideo from '../../components/InlineVideo.astro';
+import newCampaignPoster from '../../assets/images/adhub-new-campaign-poster.jpg';
+import campaignResultsPoster from '../../assets/images/adhub-campaign-results-poster.jpg';
+import arabicPoster from '../../assets/images/adhub-arabic-poster.jpg';
 import h4Logo from '../../assets/images/h4-logo.jpg';
 import adhubLogo from '../../assets/images/adhub-logo.jpg';
 import adhubHomepage from '../../assets/images/adhub-homepage.jpg';
@@ -93,12 +97,14 @@ The dashboard is where advertisers check how their campaigns are performing, so 
 - **An ads library** Every ad as a card with its category and whether it was approved or rejected, in a grid or a list.
 
 <figure class="project-figure">
-  <Image src={adhubCampaign} alt="A campaign page for Males with beard: audience viewed, impressions and eye retention, an impressions heatmap over Riyadh, and charts of reach by gender, age and body type" loading="lazy" />
+  <Image src={adhubCampaign} alt="The campaign page for Dashcam: audience viewed, impressions and eye retention, the video ad it runs, an impressions heatmap over Riyadh, charts of reach by area, gender, age and body type, and the screens with the most impressions and spending" loading="lazy" />
   <figcaption>A campaign's results: headline numbers, where impressions happened, and who saw the ad.</figcaption>
 </figure>
 
+<InlineVideo src="/videos/adhub-campaign-results.mp4" poster={campaignResultsPoster} alt="Using the dashboard: hovering the campaign charts for their numbers, opening a chart's menu to view it full screen or download it, then searching campaigns for Dashcam and exploring its heatmap and reach charts" caption="Checking how campaigns are doing, from the dashboard down to one campaign." />
+
 <figure class="project-figure">
-  <Image src={adhubAds} alt="The ads library: cards for each ad with its category and Approved or Rejected status, an edit and archive menu, and grid and list views" loading="lazy" />
+  <Image src={adhubAds} alt="The ads library: cards for each ad with its category, length and Approved or Pending status, and an edit and archive menu" loading="lazy" />
   <figcaption>The ads library, with each ad's approval status.</figcaption>
 </figure>
 
@@ -117,9 +123,11 @@ Booking screens in the real world is complicated: how you pay, where the ad show
 - **No dead ends** The number of screens that match your filters updates as you go, so you never build a campaign nothing can show.
 
 <figure class="project-figure">
-  <Image src={adhubSetup} alt="Setting up a campaign: step one choosing auction or direct buy, and the location step with areas drawn on a map of Riyadh, screen size and venue filters, and the number of available screens" loading="lazy" />
+  <Image src={adhubSetup} alt="Setting up a campaign: the first step, naming it and choosing auction or direct buy, and the location step with three areas drawn on a map of Riyadh and the number of available screens" loading="lazy" />
   <figcaption>Setting up a campaign: how to pay, then where, with the matching screens counted as you go.</figcaption>
 </figure>
+
+<InlineVideo src="/videos/adhub-new-campaign.mp4" poster={newCampaignPoster} alt="Creating a new campaign: picking a brand, naming it and choosing direct buy, picking the ad and the audience, then drawing three areas on a map of Riyadh as the count of available screens updates" caption="A new campaign from start to finish: brand, ad, audience, then drawing where it shows." />
 
 ## A new look for adhub
 
@@ -160,9 +168,11 @@ Booking screens in the real world is complicated: how you pay, where the ad show
   <figcaption>The ads table in Arabic, mirrored right to left.</figcaption>
 </figure>
 
+<InlineVideo src="/videos/adhub-arabic.mp4" poster={arabicPoster} alt="Switching the language from English to Arabic in the user menu: the whole dashboard flips right to left, then the ads and campaigns pages in Arabic" caption="Switching to Arabic: the whole product flips right to left." />
+
 <figure class="project-figure">
-  <Image src={adhubMobile} alt="adhub on phones: the dashboard with campaign charts, the campaign location step with a map, and the marketing site's Power your ads with Advertising Intelligence page" loading="lazy" />
-  <figcaption>On phones: the dashboard, campaign setup and the marketing site.</figcaption>
+  <Image src={adhubMobile} alt="adhub on phones: the dashboard with its headline numbers and charts, the campaign location step with neighbourhoods picked on a map of Riyadh, and the ads library" loading="lazy" />
+  <figcaption>On phones: the dashboard, campaign setup and the ads library.</figcaption>
 </figure>
 
 ## Result
