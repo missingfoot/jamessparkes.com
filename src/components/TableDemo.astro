@@ -18,23 +18,23 @@ const counts = Object.fromEntries(await Promise.all(sets.map(async (d) => [d, (a
 // Ids that tie each tab to the table below it, for screen readers
 const uid = `dt-${sets.join('-')}`;
 ---
-<div class:list={['dt-top', { 'has-tabs': sets.length > 1 }]}>
-  {sets.length > 1 && (
-    // The same tabs as Work / Side projects / Thoughts on the about page
-    <div class="timeline-tabs dt-tabs" role="tablist" aria-label="Data in the table below" data-dt-switch>
-      {sets.map((d, i) => (
-        <button type="button" class="timeline-tab" role="tab" id={`${uid}-tab-${d}`} aria-controls={`${uid}-panel`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? '0' : '-1'} data-dt-set={d}>
-          {names[d]}<span class="timeline-tab-count">{counts[d]}</span>
-        </button>
-      ))}
-    </div>
-  )}
-  {/* On a wide screen, preview the table at a phone's width (hidden on phones, which are already that width) */}
+{/* On a wide screen, preview the table at a phone's width (hidden on phones, which are already that width) */}
+<div class="dt-top">
   <div class="dt-seg dt-modes" role="group" aria-label="Preview the table at">
     <button type="button" data-dt-mode="desktop" aria-pressed="true">Desktop</button>
     <button type="button" data-dt-mode="mobile" aria-pressed="false">Mobile</button>
   </div>
 </div>
+{sets.length > 1 && (
+  // Folder tabs on top of the table: the selected one joins the table below it
+  <div class="dt-ftabs" role="tablist" aria-label="Data in the table below" data-dt-switch>
+    {sets.map((d, i) => (
+      <button type="button" class="dt-ftab" role="tab" id={`${uid}-tab-${d}`} aria-controls={`${uid}-panel`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? '0' : '-1'} data-dt-set={d}>
+        {names[d]}<span class="dt-ftab-count">{counts[d]}</span>
+      </button>
+    ))}
+  </div>
+)}
 <div class="dt" data-table-demo={sets[0]} {...(sets.length > 1 ? { id: `${uid}-panel`, role: 'tabpanel', 'aria-labelledby': `${uid}-tab-${sets[0]}` } : {})}>
   <div class="dt-bar">
     <label class="dt-search">
@@ -94,7 +94,10 @@ const uid = `dt-${sets.join('-')}`;
     }, { rootMargin: '-60px 0px -60px 0px' });
     seen.observe(root);
 
-    const top = root.previousElementSibling as HTMLElement;
+    // Above the table: the folder tabs (if there's more than one dataset), and above them the Desktop / Mobile toggle
+    const before = root.previousElementSibling as HTMLElement;
+    const tabs = before.matches('[data-dt-switch]') ? before : null;
+    const top = (tabs ?? root).previousElementSibling as HTMLElement;
     let mobile = false;
 
     // Desktop / Mobile: show the table at a phone's width, then let it re-lay itself out (cards, icon buttons)
@@ -102,11 +105,11 @@ const uid = `dt-${sets.join('-')}`;
       mobile = b.dataset.dtMode === 'mobile';
       top.querySelectorAll('[data-dt-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       root.classList.toggle('is-phone-preview', mobile);
+      tabs?.classList.toggle('is-phone-preview', mobile);
       window.dispatchEvent(new Event('resize'));
     }));
 
-    // Tabs above the table swap in another dataset
-    const tabs = top.querySelector<HTMLElement>('[data-dt-switch]');
+    // The tabs swap in another dataset
     const tabList = [...(tabs?.querySelectorAll<HTMLElement>('[data-dt-set]') ?? [])];
     const choose = (tab: HTMLElement) => {
       if (tab.getAttribute('aria-selected') === 'true') return;
