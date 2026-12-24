@@ -18,6 +18,11 @@ cover: "../../assets/images/get-text-cover.jpg"
 import { Image } from 'astro:assets';
 import KV from '../../components/KV.astro';
 import KVGroup from '../../components/KVGroup.astro';
+import InlineVideo from '../../components/InlineVideo.astro';
+import transcribePoster from '../../assets/images/get-text-transcribe-poster.jpg';
+import itemPoster from '../../assets/images/get-text-item-poster.jpg';
+import labelPoster from '../../assets/images/get-text-label-poster.jpg';
+import sharePoster from '../../assets/images/get-text-share-poster.jpg';
 import getTextEmpty from '../../assets/images/get-text-empty.jpg';
 import getTextWorking from '../../assets/images/get-text-working.jpg';
 import getTextDark from '../../assets/images/get-text-result-dark.jpg';
@@ -113,12 +118,16 @@ But the zip still meant downloading it, finding it in Files, and uploading it to
 So the zip became an **artefact**: a page with the details, the full transcript with timestamps, the comments, and a gallery of frames, each with its time. One tap, **share with Claude**, makes the page and opens a new Claude chat with its link already typed in. Claude reads the page, pictures included.
 
 <KVGroup>
-  <KV term="Same choices" desc="Text only, text and frames, or just frames, with a frame every half second up to every five seconds." />
+  <KV term="Frames that matter" desc="Text only, text and frames, or just frames. The frames are taken where the scene changes, plus one every eight seconds through long shots, so a quick tutorial and a ten-minute talk both get the moments worth seeing." />
   <KV term="Private enough" desc="The page needs no sign-in, but its link is long and unguessable, search engines are told to ignore it, and it's deleted after a day." />
   <KV term="Any chat" desc="A menu beside the button shares it with ChatGPT or copies the link, and the zip is still there for keeping files." />
 </KVGroup>
 
 It's now the main button on every transcript, and the toast that says a transcription is done offers it too.
+
+<InlineVideo src="/videos/get-text-share.mp4" poster={sharePoster} alt="Sharing a transcript with Claude: the share artefact sheet opens, share with Claude is tapped, a toast shows it finding the scenes, then offers open in Claude" class="stage video-capped" caption="Share with Claude: the artefact is made in the background, then opens in a new chat." />
+
+At first an artefact took a frame every few seconds, capped at 60, so a long video's frames got stretched thin. Now it looks for scene changes on a small copy of the video, then takes a full-size frame at each one. The zip still lets me pick an exact spacing for when I want every moment.
 
 ## From one tap to a small app
 
@@ -131,7 +140,13 @@ The tap still works the same, but daily use kept asking for more around it.
   <KV term="Posts too" desc="Image posts and carousels from Instagram, X, Reddit and others, with a viewer to browse every image or frame and pick the ones I want." />
 </KVGroup>
 
+<InlineVideo src="/videos/get-text-item.mp4" poster={itemPoster} alt="Opening a transcript: it opens on info, then swipes through the transcript and actions like cards, back again, and a swipe right returns to the list" class="stage video-capped" caption="Swiping through a transcript's info, text and actions, then back to the list." />
+
+<InlineVideo src="/videos/get-text-label.mp4" poster={labelPoster} alt="Holding a row opens its sheet; two labels are tapped and tick in, then the sheet is swiped away and the row shows its labels" class="stage video-capped" caption="Hold a row to label it, tap after tap." />
+
 A finished transcription no longer takes over the screen. Its row slides into the top of the list, pushing the rest down, and a toast offers to share it. That keeps me where I was when I pasted the next link.
+
+<InlineVideo src="/videos/get-text-transcribe.mp4" poster={transcribePoster} alt="Transcribing a link: it's typed into the box, the button fills as it fetches, downloads and transcribes, then the new row slides into the top of the list and a toast offers to share it" class="stage video-capped" caption="Progress fills the button, then the new row slides into the list." />
 
 Much of the polish was iPhone Safari. It only allows copying during the tap itself, it tints its bottom bar from whatever touches the screen's edge, and it can swallow the first tap after a long press. Each needed its own small fix.
 
