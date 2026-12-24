@@ -118,7 +118,7 @@ But the zip still meant downloading it, finding it in Files, and uploading it to
 So the zip became an **artefact**: a page with the details, the full transcript with timestamps, the comments, and a gallery of frames, each with its time. One tap, **share with Claude**, makes the page and opens a new Claude chat with its link already typed in. Claude reads the page, pictures included.
 
 <KVGroup>
-  <KV term="Frames that matter" desc="Text only, text and frames, or just frames. The frames are taken where the scene changes, plus one every eight seconds through long shots, so a quick tutorial and a ten-minute talk both get the moments worth seeing." />
+  <KV term="Frames that matter" desc="Text only, text and frames, or just frames. The video is split at its scene changes like chapters, and about 40 frames are shared out between them by length, so a quick tutorial and a ten-minute talk both get a full picture." />
   <KV term="Private enough" desc="The page needs no sign-in, but its link is long and unguessable, search engines are told to ignore it, and it's deleted after a day." />
   <KV term="Any chat" desc="A menu beside the button shares it with ChatGPT or copies the link, and the zip is still there for keeping files." />
 </KVGroup>
@@ -127,7 +127,7 @@ It's now the main button on every transcript, and the toast that says a transcri
 
 <InlineVideo src="/videos/get-text-share.mp4" poster={sharePoster} alt="Sharing a transcript with Claude: the share artefact sheet opens, share with Claude is tapped, a toast shows it finding the scenes, then offers open in Claude" class="stage video-capped" caption="Share with Claude: the artefact is made in the background, then opens in a new chat." />
 
-At first an artefact took a frame every few seconds, capped at 60, so a long video's frames got stretched thin. Now it looks for scene changes on a small copy of the video, then takes a full-size frame at each one. The zip still lets me pick an exact spacing for when I want every moment.
+At first an artefact took a frame every few seconds, capped at 60, so a long video's frames got stretched thin. Then it took one frame per scene, which left a busy reel with only a handful. Now it finds the scene changes on a small copy of the video and treats each scene as a chapter. Every chapter gets a frame just after its cut, and the rest of the roughly 40 frames go to the longest scenes. There's nothing to pick, and a 20-second reel gets about as many as a long video. The zip still lets me choose an exact spacing for when I want every moment.
 
 ## From one tap to a small app
 
