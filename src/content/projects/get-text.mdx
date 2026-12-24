@@ -1,9 +1,9 @@
 ---
 title: "get text"
 seoTitle: "video to transcript tool for the phone"
-description: "A small web app for my phone: paste a link to an Instagram, TikTok or YouTube video and get its transcript back on the clipboard, with the title, channel and description on top, plus an optional ZIP of frames for handing a video to an AI."
-summary: "Paste a video link on my phone and get its transcript copied a few seconds later, showing how I design a tool around one gesture and build the plumbing to make it reliable."
-tags: ["Python", "Flask", "Whisper", "yt-dlp", "FFmpeg", "Fly.io", "Mobile web", "UI design", "Tooling"]
+description: "A small web app for my phone: paste a link to a video or post from Instagram, TikTok, YouTube or X and get its transcript back on the clipboard, then share it with Claude as a page with the transcript, comments and frames."
+summary: "Paste a video link on my phone and get its transcript a few seconds later, then hand the whole video to Claude in one tap. It shows how I design a tool around one gesture, then let it grow around what it's really for."
+tags: ["Python", "Flask", "Whisper", "yt-dlp", "FFmpeg", "Tesseract", "Fly.io", "Mobile web", "UI design", "Tooling"]
 category: "personal"
 kind: "Tool"
 date: "2026-12"
@@ -21,14 +21,14 @@ import KVGroup from '../../components/KVGroup.astro';
 import getTextEmpty from '../../assets/images/get-text-empty.jpg';
 import getTextWorking from '../../assets/images/get-text-working.jpg';
 import getTextDark from '../../assets/images/get-text-result-dark.jpg';
-import getTextLight from '../../assets/images/get-text-result-light.jpg';
-import getTextEmptyLight from '../../assets/images/get-text-empty-light.jpg';
-import getTextWorkingLight from '../../assets/images/get-text-working-light.jpg';
+import getTextNowList from '../../assets/images/get-text-now-list.jpg';
+import getTextNowInfo from '../../assets/images/get-text-now-info.jpg';
+import getTextNowShare from '../../assets/images/get-text-now-share.jpg';
 
 <div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
-  <Image src={getTextEmpty} alt="get text's start screen: a box for the link, the paste and transcribe button, and recent transcripts" loading="eager" fetchpriority="high" />
-  <Image src={getTextWorking} alt="While it works: the logo animates, the button fills up and a status line says it's transcribing the audio" loading="eager" />
-  <Image src={getTextDark} alt="A finished transcript, with the button turned green to say it was copied automatically" loading="eager" />
+  <Image src={getTextNowList} alt="get text's list: the link box and paste and transcribe button, then recent transcripts with their covers and coloured labels" loading="eager" fetchpriority="high" />
+  <Image src={getTextNowInfo} alt="A transcript's info tab: its cover, channel, length and link, with tabs for info, transcript and actions, and a share artefact button along the bottom" loading="eager" />
+  <Image src={getTextNowShare} alt="The share artefact sheet: choose text, text and frames, or just frames, a frame every few seconds, then share with Claude" loading="eager" />
 </div>
 
 Sometimes I'm watching a video about a new technique, for a game, a piece of software or anything really, and I want to ask an AI about it. But a whole Instagram reel or YouTube video is hard to hand to an AI: pasting the link rarely works, and typing out what's said isn't realistic.
@@ -67,7 +67,7 @@ Everything else follows from treating the tap as the whole interaction:
   <KV term="Paste or type" desc="Pasting a link into the box starts straight away. Typing one and tapping the button works too." />
   <KV term="Home screen" desc="It installs as a home-screen web app, so it opens full screen like any other app, with no App Store involved." />
   <KV term="Honest progress" desc="The button fills up as the job moves through downloading, transcribing and so on, with a one-line status underneath. It never shows a percentage it doesn't have." />
-  <KV term="Recent list" desc="Every transcript is kept on the phone, so tapping an old one shows it again instantly, without fetching anything." />
+  <KV term="Recent list" desc="Every transcript is kept, and synced between my phone and computer, so tapping an old one shows it again instantly, without fetching anything." />
 </KVGroup>
 
 ## Transcript header
@@ -76,12 +76,6 @@ A transcript on its own loses its context once you paste it somewhere. So the co
 
 Instagram doesn't really have titles. Its "title" is "Video by" and a username, so the app uses the first line of the caption as the title instead.
 
-<div class="stage" style="--stage-bg: #e4e4e6; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
-  <Image src={getTextEmptyLight} alt="The start screen in light mode" loading="lazy" />
-  <Image src={getTextWorkingLight} alt="Transcribing in light mode, with the button filling up" loading="lazy" />
-  <Image src={getTextLight} alt="A finished transcript in light mode, copied automatically, with the frame interval and zip controls above it" loading="lazy" />
-</div>
-
 The look borrows from terminal tools: one monospace font, black and white, with colour kept for what matters, which is green for copied and red for errors. It follows the phone's light or dark setting.
 
 ## Stack
@@ -89,9 +83,10 @@ The look borrows from terminal tools: one monospace font, black and white, with 
 It's a small Python web app. The heavy lifting is done by well-known open source tools, and most of my work was in the parts between them.
 
 <KVGroup>
-  <KV term="Download" desc="yt-dlp fetches the video. It supports over a thousand sites, so the tool isn't tied to any one platform." />
+  <KV term="Download" desc="yt-dlp fetches the video. It supports over a thousand sites, so the tool isn't tied to any one platform. When it can't read a link, gallery-dl gets a try, and X's photo posts come from its public embed data." />
   <KV term="Transcribe" desc="FFmpeg pulls out the audio and squeezes it small, then Whisper (through Groq's API) turns it into text with timestamps. It's quick enough that a ten-minute video takes seconds." />
   <KV term="Run" desc="Flask on Fly.io in London. The server sleeps when nobody's using it and wakes on the first request, so it costs very little to run." />
+  <KV term="Read images" desc="Image posts and carousels are kept whole. Video slides are transcribed, and the words on images are read with Tesseract, slide by slide." />
   <KV term="Remember" desc="Results are cached by the video's ID, so the same video shared with a different tracking link comes back instantly instead of being transcribed again." />
 </KVGroup>
 
@@ -99,27 +94,70 @@ Long jobs run in the background and the page checks in on them, so a phone locki
 
 YouTube was the stubborn one. It blocks most requests from cloud servers, so getting it working reliably meant signing in as a real account and running a helper that answers YouTube's bot checks the way a browser would.
 
-## Frame export
+## Handing it to an AI
 
-Some videos are about what's on screen, not what's said. For those there's a **zip** button.
+Some videos are about what's on screen, not what's said. The first version had a **zip** button for those.
 
 <KVGroup>
   <KV term="Transcript" desc="The same text and header that gets copied." />
-  <KV term="Frames" desc="A still every 1, 2, 3 or 5 seconds, named by timestamp." />
+  <KV term="Frames" desc="A still every few seconds, named by timestamp." />
   <KV term="Metadata" desc="Each frame's time next to the timestamped transcript, so pictures and words line up." />
 </KVGroup>
-
-I can hand that to an AI and ask about the whole video, pictures included.
 
 The first version decoded the entire video to get those frames. On a small server that was the slowest part of the job.
 
 Most of the frames I needed were near keyframes, the points in a video that can be read without decoding anything before them. So now it grabs the keyframes in one quick pass and only seeks to exact times for the gaps. Frame extraction got about seven times faster.
 
+But the zip still meant downloading it, finding it in Files, and uploading it to a new chat. On a phone that's most of the effort the app was meant to save.
+
+So the zip became an **artefact**: a page with the details, the full transcript with timestamps, the comments, and a gallery of frames, each with its time. One tap, **share with Claude**, makes the page and opens a new Claude chat with its link already typed in. Claude reads the page, pictures included.
+
+<KVGroup>
+  <KV term="Same choices" desc="Text only, text and frames, or just frames, with a frame every half second up to every five seconds." />
+  <KV term="Private enough" desc="The page needs no sign-in, but its link is long and unguessable, search engines are told to ignore it, and it's deleted after a day." />
+  <KV term="Any chat" desc="A menu beside the button shares it with ChatGPT or copies the link, and the zip is still there for keeping files." />
+</KVGroup>
+
+It's now the main button on every transcript, and the toast that says a transcription is done offers it too.
+
+## From one tap to a small app
+
+The tap still works the same, but daily use kept asking for more around it.
+
+<KVGroup>
+  <KV term="A library" desc="Labels I set myself, like Gmail's, with their own colours, a filter, and covers for every transcript." />
+  <KV term="Gestures" desc="Swipe between a transcript's info, text and actions like cards, swipe right to go back, swipe a row away to remove it, and hold one for its menu." />
+  <KV term="Work in the background" desc="Saving a video, making frames or an artefact runs in a toast while I keep using the app, and several stack." />
+  <KV term="Posts too" desc="Image posts and carousels from Instagram, X, Reddit and others, with a viewer to browse every image or frame and pick the ones I want." />
+</KVGroup>
+
+A finished transcription no longer takes over the screen. Its row slides into the top of the list, pushing the rest down, and a toast offers to share it. That keeps me where I was when I pasted the next link.
+
+Much of the polish was iPhone Safari. It only allows copying during the tap itself, it tints its bottom bar from whatever touches the screen's edge, and it can swallow the first tap after a long press. Each needed its own small fix.
+
+<figure class="project-figure">
+  <div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+    <Image src={getTextEmpty} alt="The first version's start screen: a box for the link, the paste and transcribe button, and recent transcripts" loading="lazy" />
+    <Image src={getTextWorking} alt="The first version while it works: the logo animates and the button fills up" loading="lazy" />
+    <Image src={getTextDark} alt="The first version's finished transcript, with the button turned green to say it was copied" loading="lazy" />
+  </div>
+  <figcaption>The first version: one screen, one button, the transcript copied.</figcaption>
+</figure>
+
+<figure class="project-figure">
+  <div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+    <Image src={getTextNowList} alt="Now: the list of transcripts with covers and labels" loading="lazy" />
+    <Image src={getTextNowInfo} alt="Now: a transcript's info tab with share artefact along the bottom" loading="lazy" />
+    <Image src={getTextNowShare} alt="Now: the share artefact sheet, ready to share with Claude" loading="lazy" />
+  </div>
+  <figcaption>Now: a list with labels, tabs for each transcript, and sharing it with Claude.</figcaption>
+</figure>
+
 ## Result
 
 <KVGroup>
   <KV term="In daily use" desc="It's become the way I save anything from a video: copy the link, tap once, paste the text wherever it needs to go." />
-  <KV term="Built from the phone" desc="I built and shipped it in a few days, with most of the iteration done on the phone it was made for." />
+  <KV term="Built from the phone" desc="I built and shipped the first version in a few days, and most of the iteration since has been done on the phone it was made for." />
 </KVGroup>
 
-The transcription itself is the easy part now; good models do it for you. What made this worth building was everything around it: one tap that works, text that keeps its context, and a server that copes with sites that don't want to be scraped.
+The transcription itself is the easy part now; good models do it for you. What made this worth building was everything around it: one tap that works, text that keeps its context, a server that copes with sites that don't want to be scraped, and a way to hand all of it to an AI without leaving the phone.
