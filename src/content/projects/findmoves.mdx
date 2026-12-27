@@ -1,0 +1,399 @@
+---
+title: "findmoves"
+seoTitle: "designing a gym app around one moment"
+description: "A workout app for the moment you're in the gym, something's busy and you're out of ideas. Say what you want to train and what's free, and see a few good moves straight away. I designed it to be as quick as asking someone who knows, and to work on bad gym wifi."
+summary: "Say what you want to train and what's free, and see a few good moves straight away, showing how I design a whole product around one moment and decide what to leave out."
+tags: ["Product design", "Product thinking", "Interaction design", "Search", "UX writing", "Localisation", "Usability", "Mobile web", "Generative AI", "Claude Code", "JavaScript", "Cloudflare"]
+category: "personal"
+kind: "Tool"
+date: "2026-12"
+stage: '#c8281e'
+screenRadius: 20
+order: -3
+visible: true
+images: []
+cover: "../../assets/images/findmoves-cover.jpg"
+---
+
+import { Image } from 'astro:assets';
+import InlineVideo from '../../components/InlineVideo.astro';
+import KV from '../../components/KV.astro';
+import KVGroup from '../../components/KVGroup.astro';
+import heroPoster from '../../assets/images/findmoves-poster.jpg';
+import searchPoster from '../../assets/images/findmoves-search-poster.jpg';
+import playerPoster from '../../assets/images/findmoves-player-poster.jpg';
+import weightPoster from '../../assets/images/findmoves-weight-slider-poster.jpg';
+import timePoster from '../../assets/images/findmoves-time-slider-poster.jpg';
+import holdPoster from '../../assets/images/findmoves-hold-to-add-poster.jpg';
+import reachMoves from '../../assets/images/findmoves-reach-1.jpg';
+import reachWorkout from '../../assets/images/findmoves-reach-2.jpg';
+import reachSheet from '../../assets/images/findmoves-reach-3.jpg';
+import characterSheet from '../../assets/images/findmoves-character-sheet.jpg';
+import alternatives from '../../assets/images/findmoves-alternatives.jpg';
+import similar from '../../assets/images/findmoves-similar.jpg';
+import workouts from '../../assets/images/findmoves-workouts.jpg';
+import edit from '../../assets/images/findmoves-edit.jpg';
+import source from '../../assets/images/findmoves-source.jpg';
+import madePoster from '../../assets/images/findmoves-made-with-ai-poster.jpg';
+import searchEn from '../../assets/images/findmoves-en.jpg';
+import searchDe from '../../assets/images/findmoves-de.jpg';
+import searchTr from '../../assets/images/findmoves-tr.jpg';
+import place from '../../assets/images/findmoves-place.jpg';
+import kit from '../../assets/images/findmoves-kit.jpg';
+import length from '../../assets/images/findmoves-length.jpg';
+import plan from '../../assets/images/findmoves-plan.jpg';
+import progress from '../../assets/images/findmoves-progress.jpg';
+import muscles from '../../assets/images/findmoves-muscles.jpg';
+
+<InlineVideo eager src="/videos/findmoves.mp4" poster={heroPoster} alt="Three phones side by side: scrolling the feed of exercise clips, starting a workout with its plan, equipment and countdown, and asking for shoulders with dumbbells, then saying the bench is taken" />
+
+I just wanted some ideas for moves to do at the gym. Half the time what I'd planned to use was busy, and I didn't know exactly what I wanted to do instead, so I couldn't look it up. I was standing there with a pair of dumbbells, wondering what else I could do to get some shoulder work in.
+
+Searching Instagram and YouTube for that was a nightmare. Every video is a different format, and most are long-winded tutorials when all I needed was to see the move.
+
+I also wanted to swap out moves I do a lot for different ones that hit the same muscles, just to make my workouts less monotonous. And I missed the style of the CrossFit classes I used to do, but looking for workouts like that kept leading me to expensive apps, packed with features, on big monthly subscriptions.
+
+So I decided to make my own.
+
+I kept coming across the same few animated clips on the web and in Google searches, which made me wonder if there was a proper library of them. I looked into it, and [MoveKit](https://movekit.com) was by far the best: clear, consistent, and every move shown the same way instead of a mix of random videos. That's what the app is built on.
+
+It started as a feed with two rows of filters. It's now a live product with its own search, workouts, progress and three languages, and it still opens on something useful before asking you anything.
+
+<KVGroup>
+  <KV term="Goal" desc="Say what you want to train and what's free to use, and see the right moves straight away." />
+  <KV term="Constraint" desc="It has to work on bad gym wifi, one-handed, between sets, and cost almost nothing to run." />
+  <KV term="My part" desc="The idea, the product decisions, the interaction and visual design, the wording and the testing. I built it with Claude Code." />
+</KVGroup>
+
+## Who it's for
+
+I know a bit about training, but I don't know everything. I'd recognise a good shoulder move if I saw one. I just couldn't always tell you what it's called, which makes it hard to look up.
+
+I think a lot of people are there: past needing a beginner's plan, nowhere near needing a coach's spreadsheet. There's plenty made for both ends and not much for the middle, and everything out there is good at a different job:
+
+<KVGroup>
+  <KV term="Instagram and YouTube" desc="Endless ideas, and great for learning one move properly. Slow when you're standing there wanting five to pick from, and you have to know what to search for." />
+  <KV term="MuscleWiki" desc="The closest to what I wanted, and a really good database of moves. But I was using it on my phone, in the browser, and it was fiddly and janky enough that I'd give up before I found anything." />
+  <KV term="Claude and ChatGPT" desc="They understand anything you ask, and they're better than my app will ever be at a real conversation about training. But you get paragraphs to read, not moves to look at, and they need a connection." />
+  <KV term="Workout trackers" desc="Very good at logging a routine you already have. They assume you know what you're doing today." />
+  <KV term="Coaching apps" desc="They plan everything for you, which is right if you want a plan. I didn't. I wanted an idea for the next ten minutes, without a subscription." />
+</KVGroup>
+
+The thing I really wanted to match wasn't an app at all. It was asking someone at the gym who knows their stuff, and them saying a couple of moves right away. No sign-up, no plan, no ten-minute video. Just "try this, or this".
+
+So findmoves only has to win one moment: you're in the gym, something's busy, and you want to see a good move you can do right now. If it isn't as fast as asking someone, it has no reason to exist.
+
+## Finding the gap
+
+Once I had a rough version working, I stopped to check it deserved to exist. I looked at what people already pay for, and at anything close to my idea.
+
+<KVGroup>
+  <KV term="The big paid apps" desc="Fitbod, Hevy and Strong mostly charge for planning and logging. The person I had in mind doesn't need much of either." />
+  <KV term="The closest ones" desc="MuscleWiki, Fit Penguin and Make Me Workout already let you find a move and see how it's done, and some of that is free. So being cheap wasn't a good enough reason to exist." />
+  <KV term="What was missing" desc="I didn't find one that led with “I normally do this, what else is there?”, asked in normal words, with one thumb." />
+</KVGroup>
+
+Then I opened MuscleWiki next to my own early version. It starts on a diagram of a body, and I didn't know what to do to see a move. Mine started with one already playing. The moves were never the problem. Getting to them was.
+
+That gave me plenty of ideas, too many of them, so they all went into one table. Easy things that make a big difference went at the top and large ones at the bottom, and each had to say how it makes the app better and who it's for. Business jobs like store fees went in a separate list, so they didn't get mixed up with the product.
+
+<KVGroup>
+  <KV term="First" desc="Put the best move at the top of every search. Easy to do, and nothing else matters if that's wrong." />
+  <KV term="Next" desc="Alternatives to a move you already do, a daily workout, and swaps for when something's taken." />
+  <KV term="Parked" desc="Adding friends and comparing months. Fun, but no use until people come back on their own." />
+  <KV term="Dropped" desc="Safety tips on every move. I liked the idea, but wrong advice could hurt someone, and I'm not qualified to check it." />
+</KVGroup>
+
+Even the price shaped the design. I want it to be an impulse buy you pay for once, the way apps used to be. That only works if each person costs almost nothing to run, so the searching and the workouts happen on your phone.
+
+## What I held it to
+
+It's easy to keep adding to a fitness app until it turns into the thing I was avoiding. A few rules decided what got in:
+
+<KVGroup>
+  <KV term="One thumb" desc="Nine out of ten things you do should work one-handed, without shifting your grip." />
+  <KV term="Show the move" desc="The answer is always something you can see and copy, never a paragraph." />
+  <KV term="Useful before you ask" desc="It opens on moves. No sign-up questions, no goals, no plan to set up first." />
+  <KV term="Only what you can do now" desc="If it needs something you haven't got, it's the wrong answer, however good the move is." />
+  <KV term="Plain words" desc="You shouldn't need the proper name for anything, and it should never make you feel like you should." />
+  <KV term="Not a coach" desc="It helps you pick. How you train is up to you." />
+</KVGroup>
+
+The pieces themselves are familiar on purpose. What I hadn't seen was all of them in one simple app:
+
+<KVGroup>
+  <KV term="From asking someone" desc="A few good moves straight away, best one first, instead of a list of hundreds to dig through." />
+  <KV term="From Instagram" desc="Open it and you're already scrolling. There are new moves at the top each time, so it's worth opening even with no plan." />
+  <KV term="From chatbots" desc="Ask in your own words, then keep refining. The answer is moves, not messages." />
+  <KV term="From CrossFit classes" desc="Someone's already decided today's workout. You turn up, see what you need, and go." />
+</KVGroup>
+
+## Choosing not to use AI
+
+I wanted to type to it the way I'd type to Claude, however badly I put it, and get moves back fast. The obvious design was a chat with an AI behind it.
+
+A better fit was [Jev](https://typesafe.ai), a model that doesn't write anything. You give it some data and a question, and it makes a quick decision: yes or no, or which of these fits best. That suited the problem. Every move already comes with its muscles, equipment, type and difficulty, so nothing has to be made up. It only has to choose well from what's there.
+
+I had a version of the search designed around it. Then I thought about where I'd be standing when I used it. My gym has no signal, and its wifi sometimes just stops.
+
+<figure class="project-quote">
+  <blockquote><p>I don't really want answers. I don't want to deal with full-blown AI, I can use Claude for that. I just want it to give me the right workouts for what I asked for, fast, in the gym on spotty wifi.</p></blockquote>
+  <figcaption>What I typed while working it out, tidied up</figcaption>
+</figure>
+
+So I kept the idea and dropped the model. Whatever you type still becomes a set of small decisions: which muscles, which equipment, what to leave out, which moves fit best. The phone makes them itself in about three milliseconds, with no signal and nothing to pay per search. That's also what means it never needs a big subscription.
+
+## Search that gets what you mean
+
+This is the moment I built it for. You want shoulders and you've got dumbbells. Someone's on the bench. You're bored of what you usually do.
+
+<InlineVideo src="/videos/findmoves-search.mp4" poster={searchPoster} alt="Typing shoulders with dumbbells, then bench is taken, then something new, with the moves changing after each message and the title keeping track: Shoulders, dumbbells, no bench" class="stage video-capped" caption="Shoulders with dumbbells, then bench is taken, then something new." />
+
+Each message adds to the last one instead of starting again, and the title keeps track of what you've asked for so far.
+
+One of my goals was very specific: my girlfriend should be able to type "grow ass" and get all the best moves for it. No menus, no looking up what the muscle is called, just the right answer.
+
+That's what set the bar for the whole search. It had to understand the way people really talk, slang and all, not the way an exercise database is labelled. These all find the right thing:
+
+<KVGroup>
+  <KV term="Half-remembered" desc="“That rope thing you pull to your face” finds the face pull." />
+  <KV term="Described" desc="“The one where you hang and lift your legs” finds the hanging leg raise." />
+  <KV term="By goal" desc="“I want rounder fuller shoulders” goes for the sides and back of the shoulder." />
+  <KV term="Rambling" desc="“Leg day but no squats im sick of them” gives legs, without squats." />
+  <KV term="Gym nicknames" desc="“Chainsaw rows” finds the single-arm dumbbell row." />
+  <KV term="Misspelt" desc="“Arms but i only have dumbels” works as if you'd spelt it right." />
+  <KV term="Barely a word" desc="Bum, guns, or just a peach emoji. It understands slang but answers in plain words." />
+</KVGroup>
+
+The order matters as much as the matches. I searched for compound moves, the ones that work several muscles at once, and got 12. There should have been over a hundred. But listing them all raised a new question, because by the textbook a bench press is a compound move too. When I think of bench press I think I'm doing chest, and when I ask for compound moves I want to work a bit of everything. So they're ranked by how many muscles they really work: a Turkish get-up is near the top, and bench press is still there, much further down.
+
+Accuracy is the whole product, so it's tested like one. There are just over 10,000 example searches with the moves they should find, and they run on every change. A share of them is kept aside and only ever reports a score, so the search can't be tuned to pass its own exam.
+
+## Same muscles, different moves
+
+The other thing I wanted was variety: keep training the same muscles, without doing the same five moves every week.
+
+<div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+  <Image src={alternatives} alt="Searching alternatives to bench press: a dumbbell bench press, then a chest press machine" loading="lazy" />
+  <Image src={similar} alt="The bottom of a move's details, listing similar moves that work the shoulders" loading="lazy" />
+  <Image src={muscles} alt="A move's details, with the muscles it works drawn in red on the front and back of a body" loading="lazy" />
+</div>
+
+<KVGroup>
+  <KV term="Alternatives" desc="Ask for something instead of a move and it says why each one fits, like “dumbbells instead of a barbell”." />
+  <KV term="Similar moves" desc="Every move lists its other versions and its closest relatives, so one you like leads to the next." />
+  <KV term="What it works" desc="The main muscles in red and the helpers in pink. Tap one to see everything else that trains it." />
+  <KV term="What to use instead" desc="Each piece of equipment says what can stand in for it." />
+  <KV term="How to do it" desc="One tap opens YouTube for that exact move. A good tutorial is worth watching once you know which move you want, and I'm not a coach." />
+</KVGroup>
+
+## Getting "no" right
+
+The best bugs came from using it. I typed "no swimming" and got a page of swimming.
+
+Fixing that one word was easy. Making "no" work for anything wasn't: no jumping, nothing overhead, no machines, no floor moves. It went through thousands of test searches, and the results said it worked.
+
+Then I tried "no floor moves" on my phone and it showed me people on the floor.
+
+The app was guessing which moves happen on the floor from their written descriptions, and those were patchy. The tests missed it because they only looked at obvious moves. More rules would have been more guessing. What was missing was a fact about each move, so every one of them now records how the body is placed, taken from its picture: lying, kneeling, sitting, standing or hanging.
+
+Passing the tests and being right turned out to be different things. I only found it by asking for something I actually wanted.
+
+## Three languages, one search
+
+It had to work in Turkish too, because those are the names my girlfriend knows these moves by. But people mix the two, with English words for gym things and Turkish for the rest. So the search doesn't care what language the app is set to. It works out what you typed, even half and half, and all three share one ranking.
+
+<div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+  <Image src={searchEn} alt="Searching bum, no bench in English: the first result is the Dumbbell Bulgarian Split Squat" loading="lazy" />
+  <Image src={searchDe} alt="The same search in German, Po ohne Bank, with the same moves and German names" loading="lazy" />
+  <Image src={searchTr} alt="The same search in mixed Turkish and English, popo çalışalım, bench olmasın, with the same moves and Turkish names" loading="lazy" />
+</div>
+
+The same request in English, German and mixed Turkish gives the same moves.
+
+This is the first app I've made with full support for more than one language, and translating the buttons was the small part. The move names, the workouts, the slang and the search all had to work in each one, and longer German words had to fit the same small screens.
+
+A translation can be correct and still not be what anyone says at the gym, so the real test is people. My girlfriend is going to test the Turkish, and a friend in Germany will test the German.
+
+## What makes a good daily workout
+
+A feed is good for ideas, but some days I don't want to choose. What I missed about CrossFit was turning up and finding the workout already decided, by someone who'd thought about it.
+
+I'm not a coach, and I didn't want random moves thrown together. So I looked at how the people who do this well plan theirs. CrossFit has published the template behind its own programming, and Hyrox is a run then a station, eight times over. I used them to understand the structure, not to copy the workouts, and it became thirty days that roll round:
+
+<KVGroup>
+  <KV term="A real mix" desc="Heavy sets with proper rests, circuits, as many rounds as you can, and a new move every minute." />
+  <KV term="Named for what it works" desc="“Row and press” told you nothing. “Back day” does. Each day targets something different from the one before." />
+  <KV term="No rest days" desc="You rest when you want to. Any day you turn up, there's a workout, and if you miss one there's nothing to catch up on." />
+  <KV term="A version for everyone" desc="Every move has a dumbbell, no-equipment and easier version, the way a class scales it. You can do the same workout as a friend, at your own level." />
+  <KV term="One that comes back" desc="The full body test repeats twelve days later, so you can see if you've improved." />
+</KVGroup>
+
+## A workout that runs itself
+
+How you follow it took a few goes. It started as a list. Then it was a feed like Moves, with every set repeated in order, so you never had to count rounds. But scrolling to find your place mid-workout is fiddly.
+
+So it became a stack of cards, one thing at a time: the plan, what to fetch, a countdown, then each set with its clip and reps. Rests are cards too, with their own countdown. You can swipe through them, or press play and they turn themselves while the phone's propped against a bag.
+
+<InlineVideo src="/videos/findmoves-player.mp4" poster={playerPoster} alt="Starting a Push workout: the plan card, ticking off the equipment, the red Go card, a countdown, then the first set of bench press with the timer running at the top" class="stage video-capped" caption="From tapping Start to the first set. The countdown is cut short here." />
+
+And it bends to the day you're having:
+
+<div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+  <Image src={place} alt="Where are you training? Gym, Home, Away, or a new place, each with its own equipment" loading="lazy" />
+  <Image src={kit} alt="Choosing equipment from a grid of pictures, with dumbbells and kettlebell picked and 157 moves to show" loading="lazy" />
+  <Image src={length} alt="Setting how long the workout lasts and how hard it is, with a slider at 38 minutes" loading="lazy" />
+</div>
+
+<KVGroup>
+  <KV term="Place" desc="Gym, home or away. Each has its own equipment, and moves you can't do there swap for ones you can." />
+  <KV term="Length" desc="An hour's workout with only a lunch break to do it in? Slide it to 30 minutes and it cuts sets and rests before it drops any moves." />
+  <KV term="Level" desc="Easier, standard or advanced, which is where the harder barbell lifts live." />
+</KVGroup>
+
+## Making it yours
+
+Once I'd found moves I liked, I wanted to keep them. A heart saves one. The plus puts it in a workout of your own, with an emoji and the days you do it, and Today opens with it on those days.
+
+<div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+  <Image src={workouts} alt="The Workouts page: Glutes, Leg day, Push, Pull, and Core and cardio, each with an emoji and a day, then ready-made ones" loading="lazy" />
+  <Image src={edit} alt="Editing Leg day: its name and emoji, repeating every Wednesday, how long it lasts, and the rest between sets" loading="lazy" />
+  <Image src={source} alt="Which workout? Today's pick, one made from your favourites, one made from what you have, or your own" loading="lazy" />
+</div>
+
+You can also have one made from your favourites, or from only the equipment in front of you. What you lift is saved as you go, so progress builds up without any extra logging.
+
+<div class="stage" style="display: grid; grid-template-columns: repeat(2, minmax(0, 33%)); justify-content: center; gap: clamp(0.5rem, 3%, 1.5rem);">
+  <Image src={plan} alt="The plan as a timeline: sets of squats, a rest, then leg press and leg curls" loading="lazy" />
+  <Image src={progress} alt="Progress: each move with its best, how far it has come since September, and a small graph" loading="lazy" />
+</div>
+
+These screens use made-up results, so the graphs have something to show.
+
+## Designed for a thumb
+
+You use this between sets, tired, with a dumbbell or a bottle in the other hand. So from day one the rule was that nine out of ten things should be doable with one thumb, and that decided the layout of the whole app.
+
+<div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+  <Image src={reachMoves} alt="The Moves screen with a thumb's reach marked: the search, the filter and the navigation all sit inside it" loading="lazy" />
+  <Image src={reachWorkout} alt="A workout with the same reach marked: play, back, next, the weight and the navigation are all inside it" loading="lazy" />
+  <Image src={reachSheet} alt="The equipment filter open as a sheet, with its choices and buttons inside the thumb's reach" loading="lazy" />
+</div>
+
+Everything under the red line is roughly what a right thumb can reach.
+
+<KVGroup>
+  <KV term="The dock" desc="Search, navigation and the workout controls live together in one bar at the bottom, and it changes to suit the screen you're on." />
+  <KV term="Sheets" desc="Filters, details, places and weights slide up from the bottom, so what you just opened is already under your thumb." />
+  <KV term="The top" desc="Only for things you rarely touch, like the menu with languages and your account." />
+</KVGroup>
+
+### Setting a weight
+
+A number box means a keyboard, and a plus button means tapping it over and over. I wanted to get to 90 kg in one move of my thumb, and still be able to land on exactly 92.5.
+
+<InlineVideo src="/videos/findmoves-weight-slider.mp4" poster={weightPoster} alt="Close-up of the weight slider for a barbell squat: dragging from 70 to 115 and back to 90 with the number floating above the thumb, tapping plus to 92.5 and 95, then pushing to 150, where the scale stretches and the handle returns to the middle" caption="Slide to get close, tap for the last step. Push it to the end and the scale stretches to make room." />
+
+It looks simple because each round took a problem away:
+
+<KVGroup>
+  <KV term="Too far to push" desc="Heavier weights meant shoving it all the way to the end. Now, when you get near it, the scale stretches and puts you back in the middle, so there's always room to go up. It suits someone starting out and someone strong, without asking which you are." />
+  <KV term="Not exact enough" desc="A slider is quick but rough. The plus and minus sit inside its ends for small steps, and get out of the way while you slide." />
+  <KV term="Hidden by your thumb" desc="The number lifts above your finger as you drag, and its digits roll up or down as it changes." />
+  <KV term="Weights that don't exist" desc="It only stops at ones you'd find in a gym. Dumbbells go up as they're sold, and bars go up by a pair of plates." />
+  <KV term="Missed touches" desc="About seven in ten didn't register, because browsers' own sliders miss a thumb that lands slightly off. It now follows the finger itself." />
+</KVGroup>
+
+### Remembering it for you
+
+This is my favourite small detail, because you'd never notice it. Change the weight on a move once and it follows that move everywhere: every workout it's in, and the next time you do it. What it does next depends on which way you went.
+
+<KVGroup>
+  <KV term="You go up" desc="That's progress, so it sticks. It's your new starting weight for that move from now on." />
+  <KV term="You go down" desc="That's probably just today. You're tired, or the right dumbbells are gone. The rest of today's sets follow it, and next time you're back where you were." />
+  <KV term="You want to reset" desc="Set your usual weight on the move itself, and that wins over both." />
+</KVGroup>
+
+It never asks "save this as your new weight?", because it can already tell.
+
+### Setting the time
+
+The slider for how long you've got works the same way, so there's only one control to learn.
+
+<InlineVideo src="/videos/findmoves-time-slider.mp4" poster={timePoster} alt="Close-up of the length slider: dragging from 38 minutes up to an hour and a half, down to 25 minutes, then settling on 50 minutes, with the handle shrinking to a circle while it moves" caption="Anything from 15 minutes to two hours, and the workout is rebuilt to fit." />
+
+At rest the handle is as wide as its label, because "1 h 15" needs more room than "50 min". While you drag, it shrinks to a circle under your thumb and the label floats above, then it grows back when you let go. There are no numbers along the scale. I had them at first, but they made it look like those were the only times you could pick.
+
+### Adding a move
+
+Adding a move used to mean opening a menu. Now you hold the plus, your workouts open as bubbles around your finger, and you slide to one and let go. Each workout has its own emoji, so you can spot the right one without reading.
+
+<InlineVideo src="/videos/findmoves-hold-to-add.mp4" poster={holdPoster} alt="Close-up of holding the plus on a move: workouts open as emoji bubbles around the finger, each growing and showing its name as the finger passes, and letting go on Leg day adds the move" caption="Hold, slide, let go." />
+
+## What using it changed
+
+I'm testing it in real workouts, with myself and friends who go to the gym. Most of the design has come from using it and noticing what felt off.
+
+<KVGroup>
+  <KV term="Tapping the plan" desc="Tapping a move on the plan used to jump you to that point in the workout, as if you'd travelled in time. Now it only shows you the move." />
+  <KV term="No big machines" desc="A leg press turned up in a circuit. Nobody can hold three machines in a busy gym, so workouts the app makes stick to things you can carry to one spot." />
+  <KV term="Equipment first" desc="Each workout starts with what to fetch, so you don't find out halfway through." />
+  <KV term="Read from the floor" desc="What's next is big enough to see with the phone propped against a bag." />
+  <KV term="Whole minutes" desc="Workouts came out at 21:09 or 44:47. Each set now gets a few seconds more where it's needed, so they end on a whole one." />
+</KVGroup>
+
+I took out as much as I put in. Coaching tips went, because it isn't a coach. An opening card animation went after a few tries, because it was too much at the start of a workout. My idea for a big digital clock ended up as a small timer at the top.
+
+## Filling the gaps
+
+All 711 exercise clips are MoveKit's, used under their licence, and the app wouldn't look half as good without them. No library has everything though, and I didn't want to be stuck whenever a move was missing. It also needed pictures of equipment, and they all had to look like they belonged together.
+
+<InlineVideo src="/videos/findmoves-made-with-ai.mp4" poster={madePoster} alt="Left: a grey figure walking his feet up a wall into a handstand and back down. Right: 25 pieces of gym equipment in one matching style, from dumbbells and a rowing machine to a chair and a bicycle" caption="A wall walk clip the library didn't have, and the equipment set, made with Gemini." />
+
+The hard part of making images with AI is getting the next one to match the last. For the wall walk, my first try moved well but it was the wrong man in front of a blotchy background, and next to the other clips it stood out straight away. So I did what you'd do for any character: drew up a sheet of him first, and made everything else from that.
+
+<figure class="project-figure">
+  <Image src={characterSheet} alt="A character sheet of the grey figure from the front, side and back, in a plank, a pike and a handstand, with the three key poses of a wall walk underneath" loading="lazy" />
+  <figcaption>The character sheet, and the key poses redrawn from it.</figcaption>
+</figure>
+
+<KVGroup>
+  <KV term="1. Character sheet" desc="Nano Banana, Gemini's image model, draws the same man in six views, so every later step has one reference for who he is." />
+  <KV term="2. Key poses" desc="It redraws him at the start, middle and top of the move." />
+  <KV term="3. Motion" desc="Kling takes the movement from a reference recording and the figure from the drawings." />
+  <KV term="4. Finish" desc="A small script on my computer matches the background to the exact grey of the other clips, so it doesn't stand out in the feed." />
+</KVGroup>
+
+The equipment works the same way. I made most of the pictures one at a time until the look was right, wrote that look down, and used it for the rest: same angle, same light, no logos.
+
+## How it's built
+
+I built it with Claude Code, in small steps, using each version on my phone before deciding the next one. There's more on that in [how I design with AI](/thoughts/designing-with-ai/).
+
+It's plain JavaScript with no framework, because it's a small app that has to open fast on a bad connection.
+
+<KVGroup>
+  <KV term="App" desc="Installs from the browser to the home screen. After the first visit it opens and searches with no signal." />
+  <KV term="Video" desc="Only the few clips nearest the screen are ever loaded as videos, which is what stopped the stuttering." />
+  <KV term="Cloudflare" desc="Serves the app, keeps accounts and results in a D1 database, and sends the login codes." />
+  <KV term="Login" desc="Invite only, with an emailed code or a passkey. No passwords to forget." />
+  <KV term="Pictures and clips" desc="Gemini for the images and Kling for the motion, run through fal." />
+</KVGroup>
+
+## What's next
+
+It's live and invite only while I test it at the gym with friends. What I'm watching for is simple: whether they open it again without being asked. After that, in rough order:
+
+<KVGroup>
+  <KV term="A better workout maker" desc="Building your own from scratch still takes too long. I want to say what the day is for and get a good first draft to change." />
+  <KV term="Sharing workouts" desc="Send one to a friend and train the same thing." />
+  <KV term="Proper sign-up" desc="Accounts anyone can make, instead of me inviting people one at a time." />
+  <KV term="A real app" desc="Rebuilt in React Native, starting with Android." />
+  <KV term="Better progress and benchmarks" desc="Not only what you lifted, but how far you've come on the workouts you repeat." />
+</KVGroup>
+
+I'd like to sell it one day, without a big monthly subscription.
+
+It started because I was stood in a gym with two dumbbells and no ideas. Now I can open it there, say what's free, and get on with it.
+
+The hardest part was keeping it that small. Every feature here had a good argument for being bigger, and the app is better for the ones that lost.
