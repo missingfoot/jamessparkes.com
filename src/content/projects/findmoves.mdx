@@ -1,9 +1,9 @@
 ---
 title: "findmoves"
 seoTitle: "designing a gym app around one moment"
-description: "A workout app for the moment you're in the gym, something's busy and you're out of ideas. Say what you want to train and what's free, and see a few good moves straight away. I designed it to be as quick as asking someone who knows, and to work on bad gym wifi."
-summary: "Say what you want to train and what's free, and see a few good moves straight away, showing how I design a whole product around one moment and decide what to leave out."
-tags: ["Product design", "Product thinking", "Interaction design", "Search", "UX writing", "Localisation", "Usability", "Mobile web", "Generative AI", "Claude Code", "JavaScript", "Cloudflare"]
+description: "A workout app for the moment you're in the gym, something's busy and you're out of ideas. Say what you want to train and what's free, and see a few good moves straight away. I took it all the way, from the first idea to the app, the payments and the site that sells it."
+summary: "Say what you want to train and what's free, and see a few good moves straight away, showing how I take a whole product from an idea to something people can buy, and decide what to leave out."
+tags: ["Product design", "Product thinking", "Interaction design", "Search", "UX writing", "Localisation", "Usability", "User research", "Marketing site", "Mobile web", "Generative AI", "Claude Code", "JavaScript", "Astro", "Stripe", "Cloudflare"]
 category: "personal"
 kind: "Tool"
 date: "2026-12"
@@ -58,6 +58,12 @@ import length from '../../assets/images/findmoves-length.jpg';
 import plan from '../../assets/images/findmoves-plan.jpg';
 import progress from '../../assets/images/findmoves-progress.jpg';
 import muscles from '../../assets/images/findmoves-muscles.jpg';
+import storefrontPoster from '../../assets/images/findmoves-storefront-poster.jpg';
+import storefrontKit from '../../assets/images/findmoves-storefront-kit.jpg';
+import storefrontTime from '../../assets/images/findmoves-storefront-time.jpg';
+import storefrontHold from '../../assets/images/findmoves-storefront-hold.jpg';
+import storefrontPrice from '../../assets/images/findmoves-storefront-price.jpg';
+import storefrontPayment from '../../assets/images/findmoves-storefront-payment.jpg';
 
 <InlineVideo eager src="/videos/findmoves.mp4" poster={heroPoster} alt="Three phones side by side: scrolling the feed of exercise clips, starting a workout with its plan, equipment and countdown, and asking for shoulders with dumbbells, then saying the bench is taken" />
 
@@ -73,6 +79,8 @@ I kept coming across the same few animated clips on the web and in Google search
 
 It started as a feed with two rows of filters. Then you could type what you wanted. It's now a live product with its own workouts, progress and three languages, and it still opens on something useful before asking you anything.
 
+This project is a bit different from my others, because I took it all the way from start to finish. Not just the app, but everything around it: the search, the accounts, the servers it runs on, the payments, the logo, and the site that sells it. Designing a good app is one job. Getting it to the point where a stranger could find it, understand it and pay for it is a lot of others, and I wanted to do all of them.
+
 <figure class="project-figure">
   <div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
     <Image src={movesScreen} alt="The Moves screen: a feed of moves, each with its clip, name, muscles and equipment, and the search and navigation in one bar at the bottom" loading="lazy" />
@@ -85,7 +93,7 @@ It started as a feed with two rows of filters. Then you could type what you want
 <KVGroup>
   <KV term="Goal" desc="Say what you want to train and what's free to use, and see the right moves straight away." />
   <KV term="Constraint" desc="It has to work on bad gym wifi, one-handed, between sets, and cost almost nothing to run." />
-  <KV term="My part" desc="The idea, the product decisions, the interaction and visual design, the wording and the testing. I built it with Claude Code." />
+  <KV term="My part" desc="The idea, the product decisions, the interaction and visual design, the wording, the marketing and the testing. I built it with Claude Code." />
 </KVGroup>
 
 ## Who it's for
@@ -323,15 +331,15 @@ And it bends to the day you're having:
 
 ## Making it yours
 
-Once I'd found moves I liked, I wanted to keep them. A heart saves one. The plus puts it in a workout of your own, with an emoji and the days you do it, and Today opens with it on those days.
+Once I'd found moves I liked, I wanted to keep them. The plus puts one in a workout of your own, with an emoji and the days you do it, and Today opens with it on those days. There used to be a heart for saving moves too, but that was two ways to do one thing. Now Favourites is just another workout.
 
 <div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
   <Image src={workouts} alt="The Workouts page: Glutes, Leg day, Push, Pull, and Core and cardio, each with an emoji and a day, then ready-made ones" loading="lazy" />
   <Image src={edit} alt="Editing Leg day: its name and emoji, repeating every Wednesday, how long it lasts, and the rest between sets" loading="lazy" />
-  <Image src={source} alt="Which workout? Today's pick, one made from your favourites, one made from what you have, or your own" loading="lazy" />
+  <Image src={source} alt="Which workout? Today's pick, one made from what you have, your Favourites, or your own" loading="lazy" />
 </div>
 
-You can also have one made from your favourites, or from only the equipment in front of you. What you lift is saved as you go, so progress builds up without any extra logging.
+You can also have one made from only the equipment in front of you. What you lift is saved as you go, so progress builds up without any extra logging.
 
 <div class="stage" style="display: grid; grid-template-columns: repeat(2, minmax(0, 33%)); justify-content: center; gap: clamp(0.5rem, 3%, 1.5rem);">
   <Image src={plan} alt="The plan as a timeline: sets of squats, a rest, then leg press and leg curls" loading="lazy" />
@@ -442,6 +450,62 @@ The equipment works the same way. I made most of the pictures one at a time unti
   <figcaption>Some of the equipment set, made with Gemini.</figcaption>
 </figure>
 
+## Selling it
+
+An app nobody's heard of has to explain itself in a few seconds, so findmoves needed a site of its own. The obvious pitch was the number of moves. I ruled that out straight away. A bigger app will always have a bigger number, and a number doesn't tell you what it's like to use. What's good about findmoves is the experience, so that's what the page had to sell: say what you want, see the move.
+
+<InlineVideo src="/videos/findmoves-storefront.mp4" poster={storefrontPoster} alt="The findmoves website on a computer. Beside the heading Find your next move, big delts, dumbbells is typed into a search and three shoulder moves cut in one after another. Then flicking through the feed, and sliding a bench press weight from 52.5 to 60 kilograms" caption="Parts of the storefront: the opening, the feed, and setting a weight." />
+
+### Finding the words
+
+The copy went through a lot of rounds, and most of them made it shorter.
+
+<KVGroup>
+  <KV term="Start with what you want" desc="It used to open on the bench being taken. That's the true story, but it's a bit of a lame place to start. Now it asks “Want bigger shoulders?” and answers “Find your next move.” The busy bench comes later." />
+  <KV term="Why, straight away" desc="The reason it exists was buried far down the page. Now it's the second thing you read." />
+  <KV term="No comparison table" desc="I made an honest one against the bigger apps, and nearly every row said no for findmoves. It was never trying to win on features, so a table of features was the wrong way to sell it." />
+  <KV term="Say it how people say it" desc="One of the example searches is “bigger ass, only dumbbells”, because that's what someone would really type. The page's own words stay plain." />
+  <KV term="Written on the page" desc="Words read differently at full size on a phone than they do in a document. So the site has an edit mode, where I click a line on the real page and rewrite it there." />
+</KVGroup>
+
+### Films made of the real app
+
+The first videos were screen recordings with a camera zooming in and out. They went blurry up close, and the bouncy movement felt like jelly. I wanted something more like a sports advert: fast in, dead stop, hard cuts, big type.
+
+So there are no recordings any more. Each film is built from the app's own parts and animated by the page itself, which keeps it sharp at any size. The clips still seemed to shake a little as they landed, so now each one waits until everything around it has stopped moving.
+
+Between the films there are small pieces you can play with. They run on the app's own answers, so the page can't show off something the app doesn't do.
+
+<figure class="project-figure">
+  <div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+    <Image src={storefrontKit} alt="See only what you can do: kettlebell, barbell and bench are picked, and the workout underneath uses only those" loading="lazy" />
+    <Image src={storefrontTime} alt="Got 30 minutes? The app's own length slider, with the plan underneath changing to fit" loading="lazy" />
+    <Image src={storefrontHold} alt="Save moves, build workouts: holding the plus opens workouts as emoji bubbles, with Legs picked" loading="lazy" />
+  </div>
+  <figcaption>Pick your equipment, set your time, hold the plus. All on the page, before you've bought anything.</figcaption>
+</figure>
+
+I also tried holding the page still while each film played. It looked clever, and I kept getting stuck halfway down. Now scrolling just scrolls.
+
+### Making it easy to buy
+
+I wanted buying it to ask for as little as possible. There's no sign-up form. You tap the button, pay, and you're in the app, already logged in. You type your email once, and that's your account.
+
+<figure class="project-figure">
+  <div class="stage" style="display: grid; grid-template-columns: repeat(2, minmax(0, 33%)); justify-content: center; gap: clamp(0.5rem, 3%, 1.5rem);">
+    <Image src={storefrontPrice} alt="The red price card: Get findmoves, £5, pay once, no subscription, five things you get, and a Get it now button with 14-day refunds underneath" loading="lazy" />
+    <Image src={storefrontPayment} alt="Stripe's payment page with the findmoves logo and background: £5.00, an Add code button, Apple Pay, an email box and card details" loading="lazy" />
+  </div>
+  <figcaption>The price, and Stripe's page in the same colours.</figcaption>
+</figure>
+
+<KVGroup>
+  <KV term="One round number" desc="£5, €5 or $5 depending on where you are. Pay once, no subscription, and 14 days to get your money back." />
+  <KV term="No waiting" desc="The payment page took about five seconds to be ready, which is plenty of time to change your mind. Now one is prepared before you tap, and it's under two." />
+  <KV term="Tax and receipts" desc="Stripe acts as the seller and handles both, so I didn't have to become an expert in VAT to sell a £5 app." />
+  <KV term="Codes, not invites" desc="Testers get a discount code instead of a special way in. They go through exactly what a buyer goes through, so I find out if any of it is confusing." />
+</KVGroup>
+
 ## How it's built
 
 I built it with Claude Code, in small steps, using each version on my phone before deciding the next one. There's more on that in [how I design with AI](/thoughts/designing-with-ai/).
@@ -451,24 +515,75 @@ It's plain JavaScript with no framework, because it's a small app that has to op
 <KVGroup>
   <KV term="App" desc="Installs from the browser to the home screen. After the first visit it opens and searches with no signal." />
   <KV term="Video" desc="Only the few clips nearest the screen are ever loaded as videos, which is what stopped the stuttering." />
-  <KV term="Cloudflare" desc="Serves the app, keeps accounts and results in a D1 database, and sends the login codes." />
-  <KV term="Login" desc="Invite only, with an emailed code or a passkey. No passwords to forget." />
+  <KV term="Storefront" desc="Astro and Tailwind, with GSAP for the films. It's separate from the app, so changing a headline can't break anyone's workout." />
+  <KV term="Payments" desc="Stripe takes the money. Paying is what makes the account." />
   <KV term="Pictures and clips" desc="Gemini for the images and Kling for the motion, run through fal." />
 </KVGroup>
 
-## What's next
+### Getting it ready for other people
 
-It's live and invite only while I test it at the gym with friends. What I'm watching for is simple: whether they open it again without being asked. After that, in rough order:
+The first version lived on one small server in London, behind a single password. That was fine for me. It wasn't something I could charge anyone for, so I moved the whole thing to Cloudflare.
 
 <KVGroup>
-  <KV term="A better workout maker" desc="Building your own from scratch still takes too long. I want to say what the day is for and get a good first draft to change." />
-  <KV term="Sharing workouts" desc="Send one to a friend and train the same thing." />
-  <KV term="Proper sign-up" desc="Accounts anyone can make, instead of me inviting people one at a time." />
-  <KV term="A real app" desc="Rebuilt in React Native, starting with Android." />
-  <KV term="Better progress and benchmarks" desc="Not only what you lifted, but how far you've come on the workouts you repeat." />
+  <KV term="No single server" desc="The app is served from Cloudflare's network, close to whoever's opening it, instead of from one machine that had to wake up first." />
+  <KV term="An account each" desc="Everyone's workouts and results are their own. You log in with a code sent to your email. I tried passkeys too, and took them out because they caused more trouble than they saved." />
+  <KV term="Private by default" desc="Email addresses are encrypted in the database, and the key is kept somewhere else. A copy of the database on its own wouldn't tell you who anyone is." />
+  <KV term="Whole updates only" desc="My phone once ended up with half of an old version and half of a new one, and wouldn't open. Now it only switches once it has all of it." />
+  <KV term="A way back" desc="The database can be put back to how it was at any point in the last week, and an update can be undone in one step." />
 </KVGroup>
 
-I'd like to sell it one day, without a big monthly subscription.
+## Would anyone pay for it?
+
+I use it, and I like it. But I made it, so I'm the worst person to ask. Everything up to here is me solving my own problem. The next job is finding out if it's anyone else's, before I spend anything on adverts.
+
+The plan is five to ten people who already train. Some will be friends, but not all of them, because friends are polite.
+
+<KVGroup>
+  <KV term="1. Talk first" desc="Before they see anything, I ask about the last time they were stuck at the gym, and what they did about it. If that never happens to them, that's an answer too." />
+  <KV term="2. Watch and say nothing" desc="I give them the storefront and ask what they think it is. Then they find something for shoulders without a bench. Wherever they hesitate is what I fix." />
+  <KV term="3. Leave them alone" desc="They use it in their own workouts for two weeks, with no reminders from me. Then we talk again." />
+  <KV term="4. Ask for the money" desc="Saying you'd buy something is free. So some people get a code, and others see the normal price. One stranger paying £5 tells me more than ten friends saying they would." />
+</KVGroup>
+
+### What I'd ask
+
+“Would you use this?” gets a kind yes. Asking about things people have already done gets something closer to the truth, so each thing I want to know becomes a different question:
+
+<KVGroup>
+  <KV term="Would they use it?" desc="“When were you last stuck for what to do next? What did you do?”" />
+  <KV term="Do they get it?" desc="“How would you describe it to a friend?” If their words are better than mine, they go on the page." />
+  <KV term="Is it worth it?" desc="“If it stopped working tomorrow, what would you use instead?”" />
+  <KV term="What would they pay?" desc="Before they see the price: “What would you expect it to cost? When does it start to feel expensive? When is it so cheap you'd wonder what's wrong with it?” And what they already pay for." />
+  <KV term="What's missing?" desc="“What did you try to do that it couldn't?” That gets a real gap. “What features would you like?” gets a wish list." />
+</KVGroup>
+
+### What I'd do with the answers
+
+<KVGroup>
+  <KV term="They come back on their own" desc="The one that matters most. If at least half open it in the second week without being asked, it's worth selling properly." />
+  <KV term="They like it but don't come back" desc="Then it's a nice demo. I'd work on the reason to open it every time before adding anything new." />
+  <KV term="They don't find a move they'd do" desc="I'd fix the search first. Nothing else matters if that's wrong." />
+  <KV term="The price stops them" desc="I'd try another one, changing only that, so I know what made the difference." />
+  <KV term="Several people ask for the same thing" desc="It moves up the roadmap. If only one person asks, I write it down and wait." />
+</KVGroup>
+
+### The first customers
+
+If that goes well, the next step is small and close to the problem. The app makes sense the moment you see it, so I'd start with short clips of a single search, like “shoulders, no bench”, posted where people already go looking for moves. Then my own gym, where the bench really is taken.
+
+And I'd keep going round: change one thing, see if more people get it, buy it and come back, then change the next.
+
+## What's next
+
+It's live and you can buy it, but I'm not advertising it yet. Testing comes first. After that, in rough order:
+
+<KVGroup>
+  <KV term="An Android app" desc="With every clip saved on the phone, so all of it works with no signal. Then iPhone." />
+  <KV term="Sharing workouts" desc="Send one to a friend as a link and train the same thing." />
+  <KV term="Friends" desc="See who's done today's workout." />
+  <KV term="A weekly plan" desc="Give each day its own workout, and make building one from scratch quicker than it is now." />
+  <KV term="Better progress and benchmarks" desc="Not only what you lifted, but how far you've come on the workouts you repeat." />
+</KVGroup>
 
 It started because I was stood in a gym with two dumbbells and no ideas. Now I can open it there, say what's free, and get on with it.
 
