@@ -1,7 +1,7 @@
 ---
 title: "get text"
 seoTitle: "video to transcript tool for the phone"
-description: "A small web app for my phone: paste a link to a video or post from Instagram, TikTok, YouTube or X and get its transcript back on the clipboard, then share it with Claude as a page with the transcript, comments and frames."
+description: "A small web app for my phone: paste a link to a video or post from Instagram, TikTok, YouTube or X and get its transcript back on the clipboard, then hand the whole video to Claude in one tap: words, comments and frames."
 summary: "Paste a video link on my phone and get its transcript a few seconds later, then hand the whole video to Claude in one tap. It shows how I design a tool around one gesture, then let it grow around what it's really for."
 tags: ["Python", "Flask", "Whisper", "yt-dlp", "FFmpeg", "Tesseract", "Fly.io", "Mobile web", "UI design", "Tooling"]
 category: "personal"
@@ -19,21 +19,30 @@ import { Image } from 'astro:assets';
 import KV from '../../components/KV.astro';
 import KVGroup from '../../components/KVGroup.astro';
 import InlineVideo from '../../components/InlineVideo.astro';
-import transcribePoster from '../../assets/images/get-text-transcribe-poster.jpg';
-import itemPoster from '../../assets/images/get-text-item-poster.jpg';
-import labelPoster from '../../assets/images/get-text-label-poster.jpg';
-import sharePoster from '../../assets/images/get-text-share-poster.jpg';
+import pastePoster from '../../assets/images/get-text-paste-poster.jpg';
+import oneTapPoster from '../../assets/images/get-text-one-tap-poster.jpg';
+import stackPoster from '../../assets/images/get-text-stack-poster.jpg';
+import barPoster from '../../assets/images/get-text-bar-poster.jpg';
+import tabsPoster from '../../assets/images/get-text-tabs-poster.jpg';
+import removePoster from '../../assets/images/get-text-remove-poster.jpg';
+import reachList from '../../assets/images/get-text-thumb-1.jpg';
+import reachItem from '../../assets/images/get-text-thumb-2.jpg';
+import reachSheet from '../../assets/images/get-text-thumb-3.jpg';
+import swipePoster from '../../assets/images/get-text-swipe-poster.jpg';
+import labelsPoster from '../../assets/images/get-text-labels-poster.jpg';
 import getTextEmpty from '../../assets/images/get-text-empty.jpg';
 import getTextWorking from '../../assets/images/get-text-working.jpg';
 import getTextDark from '../../assets/images/get-text-result-dark.jpg';
 import getTextNowList from '../../assets/images/get-text-now-list.jpg';
-import getTextNowInfo from '../../assets/images/get-text-now-info.jpg';
-import getTextNowShare from '../../assets/images/get-text-now-share.jpg';
+import getTextNowStack from '../../assets/images/get-text-now-stack.jpg';
+import getTextNowBar from '../../assets/images/get-text-now-bar.jpg';
+import getTextSheets from '../../assets/images/get-text-contact-sheets.jpg';
+import getTextDesktop from '../../assets/images/get-text-desktop.jpg';
 
 <div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
-  <Image src={getTextNowList} alt="get text's list: the link box and paste and transcribe button, then recent transcripts with their covers and coloured labels" loading="eager" fetchpriority="high" />
-  <Image src={getTextNowInfo} alt="A transcript's info tab: its cover, channel, upload date, length, source and language, with tabs for info, transcript and actions, and a share artefact button along the bottom" loading="eager" />
-  <Image src={getTextNowShare} alt="The share artefact sheet: choose text, text and frames, or just frames, a frame every few seconds, then share with Claude" loading="eager" />
+  <Image src={getTextNowList} alt="get text's list: the link box and paste and transcribe button, then recent transcripts with their covers and labels" loading="eager" fetchpriority="high" />
+  <Image src={getTextNowStack} alt="An open transcript: its cover and details, tabs for info, transcript and actions, and the bottom bar grown to say an artefact is ready to open in Claude, the first of three" loading="eager" />
+  <Image src={getTextNowBar} alt="The list scrolled down, with the same bar and its stack of three finished jobs above paste and transcribe" loading="eager" />
 </div>
 
 Sometimes I'm watching a video about a new technique, for a game, a piece of software or anything really, and I want to ask an AI about it. But a whole Instagram reel or YouTube video is hard to hand to an AI: pasting the link rarely works, and typing out what's said isn't realistic.
@@ -41,6 +50,8 @@ Sometimes I'm watching a video about a new technique, for a game, a piece of sof
 What the AI actually needs is the words, plus a few frames for anything that's shown rather than said.
 
 The other use is finding the thing a video is about. Someone shows off a new app or technique, and the link is buried in the description, lost in the comments, or held back behind "comment WORD and I'll DM it to you". With the transcript and description, an AI can tell me exactly what they're talking about, find the website or GitHub repo, and give me some context on whether it's any good.
+
+That happens more than you'd think. Of the 66 posts I've saved under **dev** so far, 21 ask you to comment a word to get the link.
 
 I looked for a tool that did that and couldn't find one. Plenty do part of it:
 
@@ -62,95 +73,73 @@ So I built my own. You copy a video's link, open the app, tap one button, and a 
   <KV term="Constraint" desc="It had to work entirely from the phone, with nothing to install from an app store, and cost close to nothing when I'm not using it." />
 </KVGroup>
 
-## Auto-copy
+## One tap
 
-One button, **paste and transcribe**, reads the link from the clipboard and copies the transcript back when it's done. On an iPhone that took a small trick, since Safari only allows copying during the tap itself.
+One button, **paste and transcribe**, reads the link from the clipboard and copies the transcript back when it's done. Everything else follows from treating that tap as the whole interaction.
 
-Everything else follows from treating the tap as the whole interaction:
-
-<KVGroup>
-  <KV term="Paste or type" desc="Pasting a link into the box starts straight away. Typing one and tapping the button works too." />
-  <KV term="Home screen" desc="It installs as a home-screen web app, so it opens full screen like any other app, with no App Store involved." />
-  <KV term="Honest progress" desc="The button fills up as the job moves through downloading, transcribing and so on, with a one-line status underneath. It never shows a percentage it doesn't have." />
-  <KV term="Recent list" desc="Every transcript is kept, and synced between my phone and computer, so tapping an old one shows it again instantly, without fetching anything." />
-</KVGroup>
-
-## Transcript header
-
-A transcript on its own loses its context once you paste it somewhere. So the copied text starts with a header: the video's title, the channel, the upload date, its length, the link, its tags, and the whole description or caption, hashtags included. That's often where the link to the thing they're showing is.
-
-Instagram doesn't really have titles. Its "title" is "Video by" and a username, so the app uses the first line of the caption as the title instead.
-
-The look borrows from terminal tools: one monospace font, black and white, with colour kept for what matters, which is green for copied and red for errors. It follows the phone's light or dark setting.
-
-## Stack
-
-It's a small Python web app. The heavy lifting is done by well-known open source tools, and most of my work was in the parts between them.
+<InlineVideo src="/videos/get-text-paste.mp4" poster={pastePoster} alt="Tapping paste and transcribe: the link drops into the box, the button fills as it downloads and transcribes, then the new row slides into the top of the list and the bottom bar grows to offer sharing it with Claude" class="stage video-capped" caption="One tap: the link is pasted, the button shows the progress, and the new row slides into the list." />
 
 <KVGroup>
-  <KV term="Download" desc="yt-dlp fetches the video. It supports over a thousand sites, so the tool isn't tied to any one platform. When it can't read a link, gallery-dl gets a try, and X's photo posts come from its public embed data." />
-  <KV term="Transcribe" desc="FFmpeg pulls out the audio and squeezes it small, then Whisper (through Groq's API) turns it into text with timestamps. It's quick enough that a ten-minute video takes seconds." />
-  <KV term="Run" desc="Flask on Fly.io in London. The server sleeps when nobody's using it and wakes on the first request, so it costs very little to run." />
-  <KV term="Read images" desc="Image posts and carousels are kept whole. Video slides are transcribed, and the words on images are read with Tesseract, slide by slide." />
-  <KV term="Remember" desc="Results are cached by the video's ID, so the same video shared with a different tracking link comes back instantly instead of being transcribed again." />
+  <KV term="Copying without a second tap" desc="Safari on an iPhone only allows copying during the tap itself, long before the text exists. So the app claims the clipboard in that first tap and fills it in when the transcript arrives." />
+  <KV term="Honest progress" desc="Progress lives inside the button, so nothing below it moves. It never shows a percentage it doesn't have." />
+  <KV term="Out of the way" desc="A finished transcript used to open by itself, which got annoying when I was adding a few videos in a row. Now its row slides into the list and I stay where I was." />
+  <KV term="Opens at once" desc="The server sleeps when it isn't needed, and waiting on a blank page while it woke up was the worst part of the app. Now the phone keeps its own copy, opens straight to the list, and a small pill says the server is waking." />
 </KVGroup>
 
-Long jobs run in the background and the page checks in on them, so a phone locking or a flaky connection mid-transcription doesn't lose the work.
+It installs to the home screen like any other app, with no App Store involved.
 
-YouTube was the stubborn one. It blocks most requests from cloud servers, so getting it working reliably meant signing in as a real account and running a helper that answers YouTube's bot checks the way a browser would.
+## Text that keeps its context
 
-## Handing it to an AI
+A transcript on its own loses its meaning once you paste it somewhere. So the copied text starts with a header: the video's title, the channel, the upload date, its length, the link, its tags, and the whole description or caption. The top comments follow at the end, replies included. Between them, that's often where the name of the thing they're showing is.
 
-Some videos are about what's on screen, not what's said. The first version had a **zip** button for those.
+Instagram doesn't really have titles. Its "title" is "Video by" and a username, so the app uses the first line of the caption instead.
+
+Some videos have nobody speaking at all, and those kept coming back as "Thank you." in one language or another. Whisper, the model that does the transcribing, writes a stock phrase when it hears music or silence. So a very short transcript is now checked with a small speech detector, and if nobody's talking the app says so. Longer ones, song lyrics included, are left alone.
+
+## From a zip to one tap
+
+Getting the text was only half of it. What I nearly always do next is ask Claude about it, and some videos are about what's on screen, not what's said.
+
+The first version had a **zip** button for that, with the transcript and a still every few seconds. It worked, but look at what it asked of me: wait for the zip, save it to Files, open Claude, start a chat, find the zip again, attach it, then explain what it was before I could ask anything. On a phone that's most of the effort the app was meant to save.
+
+So the zip became an **artefact**: a web page for that one video, with its details, the timed transcript, the comments and the frames. **Share with Claude** makes the page, then **open in Claude** starts a new chat with the message already written.
+
+<InlineVideo src="/videos/get-text-one-tap.mp4" poster={oneTapPoster} alt="Tapping share with Claude: the bottom bar grows upwards to show it finding the scenes, then offers open in Claude" class="stage video-capped" caption="Share with Claude: one tap, nothing to choose. The wait is sped up here." />
 
 <KVGroup>
-  <KV term="Transcript" desc="The same text and header that gets copied." />
-  <KV term="Frames" desc="A still every few seconds, named by timestamp." />
-  <KV term="Metadata" desc="Each frame's time next to the timestamped transcript, so pictures and words line up." />
+  <KV term="Nothing to carry" desc="Claude gets a link, so there's no file to save, find or upload." />
+  <KV term="Nothing to explain" desc="The message says what the page holds and where to find the frames, so I don't type the same introduction every time." />
+  <KV term="Straight to the question" desc="It ends on “My question:” with the cursor waiting there. I type what I want to know and send it." />
+  <KV term="Nothing to choose" desc="It first opened a sheet asking for text, frames or both. I always wanted everything, so the sheet went." />
 </KVGroup>
 
-The first version decoded the entire video to get those frames. On a small server that was the slowest part of the job.
+This changed how I use the app more than anything else. Asking about a video used to be a small job, so I'd only do it when it mattered. Now it's quick enough to do for anything I'm curious about.
 
-Most of the frames I needed were near keyframes, the points in a video that can be read without decoding anything before them. So now it grabs the keyframes in one quick pass and only seeks to exact times for the gaps. Frame extraction got about seven times faster.
+### Showing a video to something that can't watch
 
-But the zip still meant downloading it, finding it in Files, and uploading it to a new chat. On a phone that's most of the effort the app was meant to save.
+The hard part was choosing the frames. One every few seconds stretched thin on a long video. One per scene left a busy reel with only a handful.
 
-So the zip became an **artefact**: a page with the details, the full transcript with timestamps, the comments, and a gallery of frames, each with its time. One tap, **share with Claude**, makes the page and opens a new Claude chat with its link already typed in, asking it to look at the frames too.
+Now it treats a video like a book. It finds the cuts, calls each scene a chapter, and shares about 40 frames between them by length. Every scene gets one just after its cut, longer scenes get more, and near-identical frames are skipped. There's nothing to set.
 
-When I asked Claude to review an artefact, it pointed out that its page reader couldn't open a single image link, so it had to use its browser to see the frames. So the page now starts with contact sheets: the frames six at a time on one big image, each marked with its number and time. A handful of images shows the whole video.
+Then I asked Claude to review an artefact as the one who has to read it. That turned up problems I'd never have seen from my side:
 
 <KVGroup>
-  <KV term="Frames that matter" desc="Text only, text and frames, or just frames. The video is split at its scene changes like chapters, and about 40 frames are shared out between them by length, so a quick tutorial and a ten-minute talk both get a full picture." />
-  <KV term="Private enough" desc="The page needs no sign-in, but its link is long and unguessable, search engines are told to ignore it, and it's deleted after a day." />
-  <KV term="Any chat" desc="A menu beside the button shares it with ChatGPT or copies the link, and the zip is still there for keeping files." />
+  <KV term="It couldn't open the pictures" desc="Its page reader couldn't load single image links. So the page now starts with contact sheets: six frames to an image, each marked with its number and time. A handful of pictures shows the whole video." />
+  <KV term="Pictures and words were apart" desc="Each frame now has what's being said at that moment written under it." />
+  <KV term="Some times were wrong" desc="A rounding mistake could put a frame's time before the frame in front of it." />
+  <KV term="Long pages get cut short" desc="The same artefact is also there as plain text and as one PDF, for a reader that can't manage the page." />
 </KVGroup>
 
-It's now the main button on every transcript, and the toast that says a transcription is done offers it too.
+<figure class="project-figure">
+  <Image src={getTextSheets} alt="Two contact sheets from one artefact, six numbered and timed frames each: landscapes and a tower collapsing on the first, a city being blown apart on the second" loading="lazy" />
+  <figcaption>Two of the contact sheets Claude gets, from a 46-second reel about Brickadia by Joshua Charles Marr.</figcaption>
+</figure>
 
-<InlineVideo src="/videos/get-text-share.mp4" poster={sharePoster} alt="Sharing a transcript with Claude: the share artefact sheet opens, share with Claude is tapped, a toast shows it finding the scenes, then offers open in Claude" class="stage video-capped" caption="Share with Claude: the artefact is made in the background, then opens in a new chat." />
-
-At first an artefact took a frame every few seconds, capped at 60, so a long video's frames got stretched thin. Then it took one frame per scene, which left a busy reel with only a handful. Now it finds the scene changes on a small copy of the video and treats each scene as a chapter. Every chapter gets a frame just after its cut, and the rest of the roughly 40 frames go to the longest scenes. There's nothing to pick, and a 20-second reel gets about as many as a long video. The zip still lets me choose an exact spacing for when I want every moment.
+The page needs no sign-in, or an AI couldn't read it. So its link is long and unguessable, search engines are told to ignore it, and it's deleted after a day. The link can be copied for any other chat, and the zip is still there for keeping files.
 
 ## From one tap to a small app
 
-The tap still works the same, but daily use kept asking for more around it.
-
-<KVGroup>
-  <KV term="A library" desc="Labels I set myself, like Gmail's, with their own colours, a filter, and covers for every transcript." />
-  <KV term="Gestures" desc="Swipe between a transcript's info, text and actions like cards, swipe right to go back, swipe a row away to remove it, and hold one for its menu." />
-  <KV term="Work in the background" desc="Saving a video, making frames or an artefact runs in a toast while I keep using the app, and several stack." />
-  <KV term="Posts too" desc="Image posts and carousels from Instagram, X, Reddit and others, with a viewer to browse every image or frame and pick the ones I want." />
-</KVGroup>
-
-<InlineVideo src="/videos/get-text-item.mp4" poster={itemPoster} alt="Opening a transcript: it opens on info, then swipes through the transcript and actions like cards, back again, and a swipe right returns to the list" class="stage video-capped" caption="Swiping through a transcript's info, text and actions, then back to the list." />
-
-<InlineVideo src="/videos/get-text-label.mp4" poster={labelPoster} alt="Holding a row opens its sheet; two labels are tapped and tick in, then the sheet is swiped away and the row shows its labels" class="stage video-capped" caption="Hold a row to label it, tap after tap." />
-
-A finished transcription no longer takes over the screen. Its row slides into the top of the list, pushing the rest down, and a toast offers to share it. That keeps me where I was when I pasted the next link.
-
-<InlineVideo src="/videos/get-text-transcribe.mp4" poster={transcribePoster} alt="Transcribing a link: it's typed into the box, the button fills as it fetches, downloads and transcribes, then the new row slides into the top of the list and a toast offers to share it" class="stage video-capped" caption="Progress fills the button, then the new row slides into the list." />
-
-Much of the polish was iPhone Safari. It only allows copying during the tap itself, it tints its bottom bar from whatever touches the screen's edge, and it can swallow the first tap after a long press. Each needed its own small fix.
+The first version was one screen. Using it every day kept asking for more: I wanted to find things again, on any device, and do more than copy them.
 
 <figure class="project-figure">
   <div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
@@ -161,20 +150,103 @@ Much of the polish was iPhone Safari. It only allows copying during the tap itse
   <figcaption>The first version: one screen, one button, the transcript copied.</figcaption>
 </figure>
 
+The idea that unlocked it was WhatsApp. Everyone already knows how a list of chats works: tap one to open it, tap its name for the details, go back to the list. A transcript fits that shape well, so each one got its own screen, with tabs for its info, its text and what you can do with it.
+
+<InlineVideo src="/videos/get-text-swipe.mp4" poster={swipePoster} alt="Opening a transcript: it opens on info, then swipes through the transcript and actions like cards, back again, and a swipe right returns to the list" class="stage video-capped" caption="Info, transcript and actions are cards you swipe between. Swiping back uncovers the list underneath." />
+
+On a computer the same pieces sit side by side, so nothing is hidden behind a tab.
+
 <figure class="project-figure">
-  <div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
-    <Image src={getTextNowList} alt="Now: the list of transcripts with covers and labels" loading="lazy" />
-    <Image src={getTextNowInfo} alt="Now: a transcript's info tab with share artefact along the bottom" loading="lazy" />
-    <Image src={getTextNowShare} alt="Now: the share artefact sheet, ready to share with Claude" loading="lazy" />
-  </div>
-  <figcaption>Now: a list with labels, tabs for each transcript, and sharing it with Claude.</figcaption>
+  <Image src={getTextDesktop} alt="get text on a wide screen in four columns: the list, the transcript with timestamps, the video's info, and every action" loading="lazy" />
+  <figcaption>On a wide screen the tabs become columns.</figcaption>
 </figure>
 
-## Result
-
 <KVGroup>
-  <KV term="In daily use" desc="It's become the way I save anything from a video: copy the link, tap once, paste the text wherever it needs to go." />
-  <KV term="Built from the phone" desc="I built and shipped the first version in a few days, and most of the iteration since has been done on the phone it was made for." />
+  <KV term="Labels" desc="Like Gmail's: a transcript can have several, each with its own colour, and the list filters by one." />
+  <KV term="Every device" desc="The list lives on the server, so what I save on my phone is there on my computer. Changes made offline are sent later." />
+  <KV term="Posts too" desc="Image posts and carousels are kept whole. The words on each image are read, and video slides are transcribed." />
+  <KV term="Every frame" desc="A viewer to browse a video frame by frame, pick the ones I want and save just those." />
 </KVGroup>
 
-The transcription itself is the easy part now; good models do it for you. What made this worth building was everything around it: one tap that works, text that keeps its context, a server that copes with sites that don't want to be scraped, and a way to hand all of it to an AI without leaving the phone.
+<InlineVideo src="/videos/get-text-labels.mp4" poster={labelsPoster} alt="Holding a row opens its sheet with labels first; two labels are tapped and tick in, then the sheet closes and the row shows its new labels" class="stage video-capped" caption="Hold a row to label it." />
+
+## Designed for a thumb
+
+I use this one-handed, usually while I'm in the middle of something else. So everything I reach for often sits at the bottom of the screen, and that decided the layout of the whole app.
+
+<figure class="project-figure">
+  <div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+    <Image src={reachList} alt="The list with everything outside a right thumb's reach dimmed: paste and transcribe, upload, storage and the filter all sit inside it" loading="lazy" />
+    <Image src={reachItem} alt="An open transcript with the same reach: the tabs, back, share with Claude and open in Claude are all inside it" loading="lazy" />
+    <Image src={reachSheet} alt="A transcript's menu open as a sheet from the bottom, with most of its actions inside the thumb's reach" loading="lazy" />
+  </div>
+  <figcaption>Roughly what a right thumb reaches. The list can scroll, the controls stay low.</figcaption>
+</figure>
+
+### One bar that does the work
+
+The centre of it is the bar at the bottom. It's always in the same place, and it changes to suit where you are. On the list it holds **paste and transcribe**, and appears once the main button has scrolled away. Open a transcript and it becomes back, **share with Claude** and the frames.
+
+<InlineVideo src="/videos/get-text-bar.mp4" poster={barPoster} alt="Close-up of the bottom of the screen: scrolling the list brings in the bar with paste and transcribe, opening a transcript turns it into back, share with Claude and frames, and going back returns the first one" class="stage" caption="Close up: the same bar on the list, in a transcript, and back again." />
+
+Background work was the hard part to fit. Saving a video or making an artefact takes a moment, and I wanted to keep using the app while it ran. It took three tries to find where that should live.
+
+<KVGroup>
+  <KV term="First: a message at the top" desc="It stayed clear of the buttons at the bottom, but its own button was the furthest point on the screen from my thumb." />
+  <KV term="Then: a panel that pushed the app down" desc="Nothing was covered any more, but everything on the screen moved each time it opened." />
+  <KV term="Now: the bar itself grows" desc="It opens upwards to make room for the message, and its button lands right where my thumb already is." />
+</KVGroup>
+
+Start a few things and they stack up inside the bar, with a dot for each. Swipe to go between them, or close one and the next takes its place. They come with you too: go back to the list and the stack stays put while the buttons underneath change.
+
+<InlineVideo src="/videos/get-text-stack.mp4" poster={stackPoster} alt="Close-up of the bottom bar with three jobs in it: a third artefact starts and finishes, swipes page between them as the dots follow, going back to the list keeps the stack while the buttons below change, then each is closed and the bar shrinks back" class="stage" caption="Close up: three artefacts stacked in the bar, swiped between, carried back to the list and closed. The wait is sped up here." />
+
+If something fails, it says so in one line in the same place, and the details open only if I ask.
+
+## How it moves
+
+A lot of the work went into how the app feels in the hand. The rule I kept coming back to is that things should follow your finger, and that movement should tell you where something came from or went.
+
+<InlineVideo src="/videos/get-text-tabs.mp4" poster={tabsPoster} alt="Close-up of the tabs: a finger drags the card part of the way and back, and the tab's highlight follows it exactly, then full swipes move through transcript and actions and back" class="stage" caption="Close up: the highlight moves with your finger, and lets you change your mind halfway." />
+
+<KVGroup>
+  <KV term="Swiping between tabs" desc="The next card slides in beside the one you're moving, and the highlight on the tabs travels with it. Let go early and both settle back." />
+  <KV term="Going back" desc="Swiping back moves the whole screen aside, with the list already there underneath, exactly where you left it." />
+  <KV term="Coming and going" desc="A new transcript slides into the top of the list. Removing one is the same movement in reverse." />
+  <KV term="Letting go" desc="Closing a sheet needed too big a swipe, and a small deliberate one bounced back. Now it counts." />
+</KVGroup>
+
+<InlineVideo src="/videos/get-text-remove.mp4" poster={removePoster} alt="Close-up of a row being swiped: a small swipe shows a little red circle and springs back, a full swipe grows it into a remove button" class="stage" caption="Close up: the red circle grows as you swipe, so you can see how far is far enough. It still asks before removing anything." />
+
+## The small things
+
+The look borrows from terminal tools: one monospace font, black and white, with colour kept for what matters. Most of the polish came from things I noticed while using it.
+
+<KVGroup>
+  <KV term="Corners" desc="After a few rounds of changes the app had a mishmash of corner sizes. Now there's one set, and every outer corner follows the curve of what sits inside it." />
+  <KV term="Safari's grey bar" desc="The iPhone's bottom bar kept turning grey when some sheets opened. My first fix made no difference on a real phone, so I took it out. The real cause was the sheets' own background colour, which Safari was copying." />
+  <KV term="Speed" desc="Opening a transcript redrew the whole list behind it. Keeping the rows instead took it from about 730 milliseconds to 54 in a slow-phone test." />
+</KVGroup>
+
+## How it's built
+
+It's a small Python web app. The heavy lifting is done by well-known open source tools, and most of my work was in the parts between them.
+
+<KVGroup>
+  <KV term="Download" desc="yt-dlp fetches the video. It supports over a thousand sites, so the tool isn't tied to any one platform. When it can't read a link, gallery-dl gets a try, and X's photo posts come from its public embed data." />
+  <KV term="Transcribe" desc="FFmpeg pulls out the audio and squeezes it small, then Whisper (through Groq's API) turns it into text with timestamps. Words on images are read with Tesseract." />
+  <KV term="Frames" desc="The first version decoded a whole video to get its stills, the slowest part of the job. Reading the keyframes in one quick pass, and seeking only for the gaps, made it about seven times faster." />
+  <KV term="Remember" desc="Results are kept by the video's ID, so the same video shared with a different tracking link comes back instantly instead of being transcribed again." />
+  <KV term="Run" desc="Flask on Fly.io in London. Jobs run in the background and pick up again by themselves if the server restarts, so a locked phone doesn't lose the work." />
+  <KV term="Check" desc="Every feature is tested on phone and computer sizes against videos made for the purpose, so the tests never touch a real site or account." />
+</KVGroup>
+
+YouTube was the stubborn one. It blocks most requests from cloud servers, so getting it working reliably meant signing in as a real account and running a helper that answers YouTube's bot checks the way a browser would.
+
+## Where it is now
+
+There are 188 transcripts in my list as I write this, and it's become the way I save anything from a video. It's a personal tool behind a password, with one user, and I'm happy with that.
+
+Next is long videos. The transcription service has a limit on how much it takes in one go, so I'm working on using YouTube's own captions when a video is over it.
+
+The transcription itself is the easy part now; good models do it for you. What made this worth building was everything around it: one tap that works, text that keeps its context, and a way to hand all of it to an AI without leaving the phone.
