@@ -1,0 +1,315 @@
+---
+title: "Find Me Flights"
+seoTitle: "designing a flight finder for people who haven't decided yet"
+description: "A flight finder for people who want to go somewhere but don't know where or when. How I turned a friend's complaint into a live product, with one clear idea behind every screen, designed for one hand and careful about where it uses AI."
+summary: "Flight sites want a place and dates first. This one starts from \"somewhere warm in February\". It shows how I find the real problem, hold a product to one idea, and decide where AI belongs."
+tags: ["Product design", "Product thinking", "Interaction design", "AI", "Conversational UI", "Mobile", "JavaScript", "Cloudflare Workers", "APIs"]
+category: "personal"
+kind: "Tool"
+date: "2026-12"
+stage: '#3f6fc4'
+screenRadius: 16
+order: -4
+visible: true
+images: []
+cover: "../../assets/images/find-me-flights-cover.jpg"
+---
+
+import { Image } from 'astro:assets';
+import KV from '../../components/KV.astro';
+import KVGroup from '../../components/KVGroup.astro';
+import InlineVideo from '../../components/InlineVideo.astro';
+import cover from '../../assets/images/find-me-flights-cover.jpg';
+import searchPoster from '../../assets/images/find-me-flights-search-poster.jpg';
+import anywherePoster from '../../assets/images/find-me-flights-anywhere-poster.jpg';
+import whenPoster from '../../assets/images/find-me-flights-when-poster.jpg';
+import matchPoster from '../../assets/images/find-me-flights-match-poster.jpg';
+import placePoster from '../../assets/images/find-me-flights-place-poster.jpg';
+import conciergePoster from '../../assets/images/find-me-flights-concierge-poster.jpg';
+import desktopPoster from '../../assets/images/find-me-flights-desktop-poster.jpg';
+import warm from '../../assets/images/find-me-flights-warm.jpg';
+import snow from '../../assets/images/find-me-flights-snow.jpg';
+import ski from '../../assets/images/find-me-flights-ski.jpg';
+import oktoberfest from '../../assets/images/find-me-flights-oktoberfest.jpg';
+import vsGoogle from '../../assets/images/find-me-flights-vs-google.jpg';
+import vsSkyscanner from '../../assets/images/find-me-flights-vs-skyscanner.jpg';
+import vsKayak from '../../assets/images/find-me-flights-vs-kayak.jpg';
+import vsCard from '../../assets/images/find-me-flights-vs-card.png';
+import cheapestWeekend from '../../assets/images/find-me-flights-cheapest-weekend.jpg';
+import eid from '../../assets/images/find-me-flights-eid.jpg';
+import easter from '../../assets/images/find-me-flights-easter.jpg';
+import bags from '../../assets/images/find-me-flights-bags.jpg';
+import likes from '../../assets/images/find-me-flights-likes.jpg';
+import mauritius from '../../assets/images/find-me-flights-mauritius.jpg';
+import munich from '../../assets/images/find-me-flights-munich.jpg';
+import first from '../../assets/images/find-me-flights-first.jpg';
+import oneHand from '../../assets/images/find-me-flights-one-hand.jpg';
+
+<div class="project-figure"><Image src={cover} alt="Three phone screens over a blue sky: the start screen with the handwritten find me flights logo, a list of places under £80 in March, and a Munich weekend opened up to show both flights and two booking buttons" loading="eager" fetchpriority="high" /></div>
+
+I was talking to a friend who was really frustrated with the flight app they were using. They wanted to go on a trip. They didn't know where, or exactly when, and they were happy to plan it around whatever tickets were a good price. The app's first question was where and when.
+
+The flight sites I'd used all felt the same. Two boxes for places, two boxes for dates, then a long list. Some have a way to browse everywhere, but it's tucked behind that same form. They're good if you've already decided. If you haven't, you end up searching one city and one weekend at a time and keeping the answers in your head.
+
+So I made one that starts from the other end. You say whatever you do know, even if that's only "anywhere under £80 in March", and it finds a few trips that fit.
+
+It's live at [findme.flights](https://findme.flights).
+
+<InlineVideo src="/videos/find-me-flights-anywhere.mp4" poster={anywherePoster} alt="Typing anywhere under £80 in March; the app lists Dublin, Paris and Amsterdam with prices and usual temperatures, then tapping Paris shows weekend flights" class="stage video-capped" caption="No place and no dates, just a budget. Tap a place and its flights follow." />
+
+<KVGroup>
+  <KV term="My part" desc="The idea, product decisions, interaction and visual design, wording and testing. I directed the build, using Claude Code." />
+  <KV term="Goal" desc="Get someone from a vague idea to a few realistic trips without filling in a form." />
+  <KV term="Constraint" desc="It's free to use and makes no money, so nothing in it can be allowed to run up a bill." />
+</KVGroup>
+
+## What to build
+
+My first idea was a more accurate flight search, and I dropped it. Accuracy isn't what my friend was missing, and the big sites are already good at it. They were stuck on the part before that, when you're still deciding.
+
+That gave me something to test every decision against: does this help someone who hasn't made up their mind?
+
+<KVGroup>
+  <KV term="Who it's for" desc="People planning a short break. On a weekend away a bad flight time costs you half the trip, so time matters as much as price." />
+  <KV term="Few, not many" desc="Three or four trips instead of two hundred. The first is the best fit, then the cheapest, then the one with the longest stay. Flights that are nearly the same are left out." />
+  <KV term="Always an answer" desc="Say nothing about dates and it assumes the coming weekend, and shows that it has. Correcting a guess is quicker than filling in a form." />
+  <KV term="Left out" desc="Accounts, payment and seat maps. Booking goes straight to the airline, who already do that part." />
+</KVGroup>
+
+## Chat with widgets
+
+You type like you would to a person, but you don't get paragraphs back. You get flight cards, a list of places, a calendar or a bag picker, with one short line of text at most.
+
+Every message changes the trip you're already looking at, so there's no form to go back to.
+
+<InlineVideo src="/videos/find-me-flights-search.mp4" poster={searchPoster} alt="The logo writes itself on, then a search for Munich next weekend with no early flights, opening a card to see both flights and booking buttons, switching to Barcelona, and asking for cheaper" class="stage video-capped" caption="Munich next weekend, then Barcelona on the same dates, then cheaper." />
+
+The cards and times appear at once and the prices fill in after, because checking a live fare takes a few seconds and an empty screen feels broken.
+
+## One-handed use
+
+People plan trips on the sofa or the train, with something in the other hand. So you should be able to do the whole thing with one thumb.
+
+<figure class="project-figure">
+  <Image src={oneHand} alt="Three screens with everything outside a right thumb's reach dimmed: the reply suggestions and text box, the When? sheet with its drag handles, and the bag picker all sit inside the reach" />
+  <figcaption>Roughly what a right thumb reaches. Results can scroll up out of the way, the main controls stay low.</figcaption>
+</figure>
+
+<KVGroup>
+  <KV term="Controls at the bottom" desc="The text box, suggestions and date button stay low. Dates and bags open as sheets from the bottom edge, with their tabs and main button lowest of all." />
+  <KV term="Tap instead of type" desc="Every answer comes with likely next replies, such as Cheaper, A week later or No red eye, so you can plan a trip with barely any typing." />
+  <KV term="Handles below the line" desc="On the time slider the line is thin so you can be precise, and the round handle hangs underneath it so your thumb doesn't cover what you're setting." />
+  <KV term="No pinching needed" desc="Pinching takes two hands. It works, but you can also hold a handle still to zoom in, or tap Leave or Return." />
+</KVGroup>
+
+The exceptions are the day and night switch and your saved trips, up in the top corner, because you need them least.
+
+On a desktop the same page just gets more sky.
+
+<InlineVideo src="/videos/find-me-flights-desktop.mp4" poster={desktopPoster} alt="The desktop version: the logo writes itself on, a search for somewhere warm in February, then the sky switches from day to night" class="stage" />
+
+## Ways to search
+
+People start planning from very different places. I listed as many as I could think of, searched like each of those people would, and fixed whatever it didn't understand.
+
+### Weather
+
+"Somewhere warm" looks at the usual daytime high for that month. "Somewhere snowy" checks the forecast if it's soon and past winters if it isn't. Skiing looks at the mountains near each airport, since a city can be 6° with deep snow an hour away.
+
+<div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+  <Image src={warm} alt="Somewhere warm in February: Tenerife at 21°, then Seville, Alicante, Malaga and Valencia with prices" />
+  <Image src={snow} alt="Somewhere snowy this time of year, in the night theme: places with snow in the forecast" />
+  <Image src={ski} alt="Skiing in Europe in January: airports listed with the ski resort near them, such as Geneva for Chamonix" />
+</div>
+
+### Occasions
+
+I ran into this one myself recently with Oktoberfest. I had to research it first, work out when it was on and which days suited, and only then go looking for tickets to match. It was frustrating, because I'd have loved to get all of that from the ticket search itself.
+
+Now you can just type “octoberfest”, spelt wrong and with no city or dates. It knows that means Munich and when it's on, and it goes straight to the weekends you could fly. Ask for the cheapest weekend and it prices all three, cheapest first.
+
+It works for other occasions too. Nobody says “26 to 30 March”. They say Easter, Eid, half term, or the second week of February. It knows those, along with public holidays and festivals across Europe. If a public holiday lands in your trip it warns you, because the shops may be shut.
+
+<figure class="project-figure">
+<div class="stage" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: clamp(0.5rem, 3%, 1.5rem);">
+  <Image src={oktoberfest} alt="Just the word octoberfest, answered with Munich, weekends, Oktoberfest, best is Friday 17 September, and three weekend trips" />
+  <Image src={cheapestWeekend} alt="Cheapest weekend for octoberfest, answered with all three weekends, cheapest first, with a price for each" />
+  <Image src={easter} alt="4 days in Lisbon over Easter, answered with three trips from £50" />
+  <Image src={eid} alt="Athens during Eid, answered with trips across the Eid al-Fitr dates" />
+</div>
+  <figcaption>Example fares.</figcaption>
+</figure>
+
+### Matches and concerts
+
+I once had to plan a trip around a Taylor Swift concert, and it was the same problem again. It was last minute, so I had to do it quickly. The date and the place were fixed, and I had to fit the flights around them myself. Making sure all the times lined up was very stressful.
+
+I also live in Germany, near the Allianz Arena, so I know very well what travelling in Munich is like when there's football on.
+
+So here you start with the event. Name a match and it finds the fixture, then picks flights that land comfortably before kick-off and leave after the end. The match is marked in pink on the trip, so you can see how much room there is on either side. Concerts work the same way.
+
+<InlineVideo src="/videos/find-me-flights-match.mp4" poster={matchPoster} alt="Searching PSG v Marseille in February: Paris trips appear with the match marked in pink on each trip's timeline" class="stage video-capped" />
+
+### Places
+
+Paste an address or a hotel and it works out which airport is closest. Going to Kadıköy, that's Sabiha rather than Istanbul's main airport. Far-off airports are still offered when they're cheaper, but lower down, and with the journey into town written on the card. A cheap flight that costs you half a day isn't cheap on a weekend trip.
+
+<InlineVideo src="/videos/find-me-flights-place.mp4" poster={placePoster} alt="Searching for a hotel in Kadıköy, Istanbul: flights to Sabiha airport come first, each showing the journey time to Kadıköy" class="stage video-capped" />
+
+## Flight cards
+
+Here's one weekend in Munich, 8 to 10 January, on three of the big flight sites.
+
+<figure class="project-figure">
+  <div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+    <Image src={vsGoogle} alt="Google Flights on a phone: tabs, filters and small print, then a list of departure and arrival times with emissions labels" loading="lazy" />
+    <Image src={vsSkyscanner} alt="Skyscanner on a phone: average prices and durations, a hotel bundle, then a sponsored easyJet result with four times and four airport codes" loading="lazy" />
+    <Image src={vsKayak} alt="Kayak on a phone: filters and an ad, then results with four times, four airport codes and two durations each" loading="lazy" />
+  </div>
+  <figcaption>Google Flights, Skyscanner and Kayak, non-stop only, on 27 December 2026.</figcaption>
+</figure>
+
+They're good at listing flights, but look at what's left for you to work out. 13:10 to 16:05, then 21:35 to 22:40. How long is that in Munich? Will it be dark when you land? You're doing the sums in between emissions labels, average prices, ads and a hotel bundle, and Google doesn't show the flight home until you've picked one out. I find that really hard to turn into a picture of a weekend.
+
+This is the same easyJet trip on my card:
+
+<figure class="project-figure">
+  <div class="stage">
+    <Image src={vsCard} quality={95} style="border-radius: 5% / 9.7%;" alt="Find Me Flights card: Friday 13:10 from Gatwick, non-stop, £145 round trip, flight duration 1 hr 55 min, there for 2½ days, home at Sunday 22:40, with a day and night bar underneath" loading="lazy" />
+  </div>
+  <figcaption>The same flights and price as above, loaded into the app.</figcaption>
+</figure>
+
+It only shows what I care about when I'm travelling: when I leave, how long the flight is, how long I get there, and when I'm home. Landing times and airport codes are one tap away.
+
+The bar is the whole trip. The background is day and night, yellow is flying and white is being there. I added an hour to each side of a flight, because a two-hour flight never takes two hours out of your day.
+
+The same bar is also how you pick times. Drag the ends to when you can leave and when you need to be home, and zoom in if the hour matters. There's an ordinary calendar one tab over for anyone who'd rather have that.
+
+<InlineVideo src="/videos/find-me-flights-when.mp4" poster={whenPoster} alt="Opening the When? sheet for Lisbon, dragging both ends of the trip, zooming in to set the leaving time, then showing flights that fit" class="stage video-capped" caption="Dragging a weekend into shape. The price updates as you go." />
+
+On long trips each leg gets its own bar, so you can see the size of a layover.
+
+<div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+  <Image src={mauritius} alt="A two-week Mauritius trip opened up, with a bar for each flight showing stops in Istanbul and Paris" />
+  <Image src={bags} alt="The bag picker: small bag, cabin bag or hold bag, with each airline's size limit and fee" />
+  <Image src={likes} alt="Your likes: two saved Athens trips shown as full cards" />
+</div>
+
+Bags are priced in, because a £40 fare with a £60 suitcase isn't a £40 fare. Trips you like can be saved and brought back into the chat.
+
+## Where AI fits
+
+It looks like an AI product, and the easy way to build it would have been to send every message to a large model. I didn't want that. Models are slow for this, cost money on every message, and can make up a flight that doesn't exist. Most of what people type about a trip isn't mysterious either.
+
+So I treated AI as the last resort, and worked down a list of simpler methods first:
+
+<KVGroup>
+  <KV term="1. Parsing" desc="Dates, budgets, airlines, holidays and places are read by ordinary code in the browser. It copes with “minuch”, “not Ryanair” and “10 days is too much, make it 5”. It's instant, free, and gives the same answer every time." />
+  <KV term="2. Data modelling" desc="The trip is one object, and each message only changes part of it. That's why “actually make it Barcelona” keeps your dates. Nothing has to reread the conversation to work out what you meant." />
+  <KV term="3. Weighting" desc="Every trip gets a score from its price, hours there, flight length, changes, and how early or late you'd be travelling. What you ask for shifts the weights: each “cheaper” makes price count for more. About 50,000 combinations take around 20 milliseconds on my computer." />
+  <KV term="4. Look-ups" desc="An address, a fixture or an artist is a fact, so it's looked up, not guessed." />
+  <KV term="5. AI" desc="Only for what's left: messages that need general knowledge about the world." />
+</KVGroup>
+
+"Proper carbonara" is one of those. It isn't a place, a date or a price, but anyone who knows food would say Rome. The app passes it to what I call the concierge, like a call centre putting you through to someone who knows. It's a small open model, because the job is small.
+
+<InlineVideo src="/videos/find-me-flights-concierge.mp4" poster={conciergePoster} alt="In the night theme, typing proper carbonara: the concierge suggests Rome and flights appear, then 3 days in March narrows them down" class="stage video-capped" caption="The model picks Rome. Everything after that is ordinary code and real fares." />
+
+The concierge has limits too. It can only answer with places from a fixed list, so it can't invent a flight or a price. It can't override dates or a budget you've already given. And it has a daily allowance: when that's used up the app says the concierge is off until tomorrow, and everything else carries on.
+
+Knowing when to hand over is the hard part, and it isn't solved. Ask where Da Vinci painted the Last Supper and the parser reads “Vinci” as Venice, so the concierge never gets asked. A confident wrong answer is worse than asking for help, so that's my next fix.
+
+## Stack
+
+About 4,000 lines of plain HTML, CSS and JavaScript, no framework, and one Cloudflare Worker. Most of the work was making separate sources feel like one thing:
+
+<KVGroup>
+  <KV term="Flights" desc="Ignav for live times and fares. Timetables are saved after the first look-up, so cards appear straight away." />
+  <KV term="Weather" desc="Open-Meteo for forecasts and usual temperatures, and NOAA weather stations for snow." />
+  <KV term="Places" desc="OpenStreetMap, for addresses, hotels and landmarks." />
+  <KV term="Events" desc="JamBase for concerts, openfootball for fixtures, Nager.Date for public holidays, and Wikidata to recognise about 10,000 artists by name." />
+  <KV term="AI" desc="Gemma, a small open model, on Cloudflare Workers AI." />
+</KVGroup>
+
+### Cost limits
+
+A public search box that spends money is easy to abuse, and I started with 1,000 free fare look-ups. So there's a bot check, limits per visitor, day and month, and a hard stop before any free plan runs out. When a limit is reached the app says so and shows example prices, instead of failing.
+
+## Design direction
+
+Plenty of apps can search flights. What I wanted was for this one to feel like one thing, so before the details I needed an idea clear enough to say no with.
+
+<figure class="project-quote">
+  <blockquote><p>It's like a chat, but instead of text, a chat with UI widgets. Like a silent guy giving you things as you ask.</p></blockquote>
+  <figcaption>What I typed while working it out, tidied up</figcaption>
+</figure>
+
+Everything follows from that. You ask, it hands you something useful, and it stays quiet. You can change your mind halfway through, because people do, so there's one conversation that moves with you and never a new search to start.
+
+I used Claude Code to build it, and it's very good at building what you ask for. Working out what to ask for is the design. This is the same request before I gave it any direction, and after:
+
+<figure class="project-figure">
+  <div class="stage" style="display: grid; grid-template-columns: repeat(2, minmax(0, 270px)); justify-content: center; gap: clamp(0.75rem, 5%, 2.5rem);">
+    <Image src={first} alt="Before: a blue form titled Describe your trip, with four rows of stacked filters, then a flight written out as 49 h there with times and airports in sentences" loading="lazy" />
+    <Image src={munich} alt="After: a chat over a sky, with three trip cards that each show when you leave, flight duration, how long you're there and when you're home, above a day and night bar" loading="lazy" />
+  </div>
+  <figcaption>The same request. Left: AI with no design direction, suggestion buttons hidden so a flight fits. Right: designed.</figcaption>
+</figure>
+
+The one on the left works. It understands the sentence and finds sensible flights. But it's still a form, with a sentence where the boxes used to be. Half the screen is filters, and one flight takes up most of the rest. These are the decisions in between:
+
+<KVGroup>
+  <KV term="Filters to replies" desc="Everything you said came back as a tag to manage. Now you say the next thing and the trip changes." />
+  <KV term="Hours to days" desc="“49 h there” is correct, but nobody thinks like that. “2 days” is what you'd tell a friend." />
+  <KV term="Sentences to a glance" desc="Every card answers the same four things in the same place, so you can compare trips without reading them." />
+  <KV term="Top to bottom" desc="The search box moved from the top of the screen to where your thumb is." />
+  <KV term="Tool to trip" desc="A sky, a sun and a plane going past. It should feel a bit like going somewhere." />
+</KVGroup>
+
+### Edge cases
+
+An idea like that has to survive real trips, so I kept planning them. The first was Athens, on a weekend in the middle of February, and it ran straight into what annoys me about every flight site: you pick a date, then have to look at the times as well and imagine what time of day you'd be flying. That's why you choose times by dragging a trip across day and night, and why every card shows its answer on the same bar.
+
+Then I went looking for trips that would break it. Australia and Japan did. Two weeks of day labels don't fit on a phone, and you couldn't see where the stops were. So labels thin out as a trip gets longer, and each leg gets a bar of its own.
+
+Real fares changed the design too. They take a few seconds to check, which left you looking at an empty screen. Flight times rarely change, so those show first and only the price is left to load.
+
+Some of it was just listening to the words. I asked for “3 days there” and got trips that were three days from door to door. That isn't what anyone means by it, so now “there” counts.
+
+None of these are big features. They're the same question asked over and over: does this help someone who hasn't made up their mind?
+
+## Testing
+
+I wanted to know if it was any good, or if I just liked it.
+
+I made up six people with different trips, from a student after the cheapest Budapest weekend to someone who refuses to fly from Stansted, and ran each one through four sites on the same evening, with mine running as a local copy. Points were for the first three results fitting, price, getting what that person cared about most, and effort.
+
+<KVGroup>
+  <KV term="Skyscanner" desc="55.5 out of 60" />
+  <KV term="Kayak" desc="53" />
+  <KV term="Google Flights" desc="50.5" />
+  <KV term="Find Me Flights" desc="48.7" />
+</KVGroup>
+
+It came last. The gap is all price: 8 points out of 18, against 17 for Skyscanner. I add up two one-way fares, and airlines like British Airways charge a lot less for a return. On everything except price it came out slightly ahead, 40.7 out of 42 against 39.5 for the next best.
+
+It's early days. I set the scoring myself and six trips is a small test, but it gives me a number to beat and shows where to start: the experience holds up, the prices don't yet.
+
+## Next steps
+
+The first job is getting that score as high as I can.
+
+Six trips I made up by hand won't get me there, so I'm borrowing an idea from [CorridorKey](https://github.com/nikopueringer/CorridorKey), Corridor Crew's green screen tool. It learned from computer-made scenes, where the right answer was already known. I can do the same with trips: generate thousands of them, each with a request and a set of flights where I know which one should win, and score every change against them. Some stay hidden, so I can't tune the app to pass its own test.
+
+Then the same six people go back through the big sites, because that's the score that counts.
+
+<KVGroup>
+  <KV term="Return fares" desc="Price proper returns, since that's where all the lost points are." />
+  <KV term="Famous places" desc="Asking for Da Vinci's Last Supper should take you to Milan, not Venice." />
+  <KV term="Travel itinerary" desc="Once the flights are picked, use the time in between. The app already knows the weather, the holidays and what's on." />
+  <KV term="Sharing with friends" desc="Send someone a trip and let them reply with their own changes. Most trips aren't planned by one person." />
+  <KV term="Multi-leg trips" desc="Travelling around Asia for a month might be six flights, but it's one trip, and it should feel like planning one." />
+</KVGroup>
+
+Try it at [findme.flights](https://findme.flights). Tell it you don't know where you want to go.
