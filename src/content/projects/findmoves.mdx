@@ -25,9 +25,22 @@ import playerPoster from '../../assets/images/findmoves-player-poster.jpg';
 import weightPoster from '../../assets/images/findmoves-weight-slider-poster.jpg';
 import timePoster from '../../assets/images/findmoves-time-slider-poster.jpg';
 import holdPoster from '../../assets/images/findmoves-hold-to-add-poster.jpg';
-import reachMoves from '../../assets/images/findmoves-reach-1.jpg';
-import reachWorkout from '../../assets/images/findmoves-reach-2.jpg';
-import reachSheet from '../../assets/images/findmoves-reach-3.jpg';
+import reachMoves from '../../assets/images/findmoves-thumb-1.jpg';
+import reachWorkout from '../../assets/images/findmoves-thumb-2.jpg';
+import reachSheet from '../../assets/images/findmoves-thumb-3.jpg';
+import movesScreen from '../../assets/images/findmoves-moves-screen.jpg';
+import searchScreen from '../../assets/images/findmoves-search-screen.jpg';
+import todayScreen from '../../assets/images/findmoves-today-screen.jpg';
+import askYoutube from '../../assets/images/findmoves-same-words-youtube.jpg';
+import askFindmoves from '../../assets/images/findmoves-same-words-findmoves.jpg';
+import wikiOpen from '../../assets/images/findmoves-gap-musclewiki-open.jpg';
+import mineOpen from '../../assets/images/findmoves-gap-findmoves-open.jpg';
+import wikiSearch from '../../assets/images/findmoves-gap-musclewiki-search.jpg';
+import mineSearch from '../../assets/images/findmoves-gap-findmoves-search.jpg';
+import detailsOpen from '../../assets/images/findmoves-move-details-open.jpg';
+import wikiWorkouts from '../../assets/images/findmoves-gap-musclewiki-workouts.jpg';
+import mineWorkouts from '../../assets/images/findmoves-gap-findmoves-workouts.jpg';
+import mineWorkoutOpen from '../../assets/images/findmoves-gap-findmoves-workout-open.jpg';
 import characterSheet from '../../assets/images/findmoves-character-sheet.jpg';
 import alternatives from '../../assets/images/findmoves-alternatives.jpg';
 import similar from '../../assets/images/findmoves-similar.jpg';
@@ -57,7 +70,16 @@ So I decided to make my own.
 
 I kept coming across the same few animated clips on the web and in Google searches, which made me wonder if there was a proper library of them. I looked into it, and [MoveKit](https://movekit.com) was by far the best: clear, consistent, and every move shown the same way instead of a mix of random videos. That's what the app is built on.
 
-It started as a feed with two rows of filters. It's now a live product with its own search, workouts, progress and three languages, and it still opens on something useful before asking you anything.
+It started as a feed with two rows of filters. Then you could type what you wanted. It's now a live product with its own workouts, progress and three languages, and it still opens on something useful before asking you anything.
+
+<figure class="project-figure">
+  <div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+    <Image src={movesScreen} alt="The Moves screen: a feed of moves, each with its clip, name, muscles and equipment, and the search and navigation in one bar at the bottom" loading="lazy" />
+    <Image src={searchScreen} alt="Asking for triceps, only dumbbells: one short line, then a Floor Press and a kickback" loading="lazy" />
+    <Image src={todayScreen} alt="The Today screen: a 38 minute core and cardio workout, with its plan on a card and a Next button" loading="lazy" />
+  </div>
+  <figcaption>Moves to scroll through, a search, and today's workout.</figcaption>
+</figure>
 
 <KVGroup>
   <KV term="Goal" desc="Say what you want to train and what's free to use, and see the right moves straight away." />
@@ -69,14 +91,21 @@ It started as a feed with two rows of filters. It's now a live product with its 
 
 I know a bit about training, but I don't know everything. I'd recognise a good shoulder move if I saw one. I just couldn't always tell you what it's called, which makes it hard to look up.
 
-I think a lot of people are there: past needing a beginner's plan, nowhere near needing a coach's spreadsheet. There's plenty made for both ends and not much for the middle, and everything out there is good at a different job:
+I think a lot of people are there: past needing a beginner's plan, nowhere near needing a coach's spreadsheet. Everything out there is good at a different job.
+
+<figure class="project-figure">
+  <div class="stage" style="display: grid; grid-template-columns: repeat(2, minmax(0, 33%)); justify-content: center; gap: clamp(0.5rem, 3%, 1.5rem);">
+    <Image src={askYoutube} alt="YouTube results for dumbbell shoulder moves, scrolled down a little: a three minute video between rows of Shorts" loading="lazy" />
+    <Image src={askFindmoves} alt="findmoves for the same words: five moves for shoulders, starting with a Dumbbell Seated Overhead Press already showing" loading="lazy" />
+  </div>
+  <figcaption>“dumbbell shoulder moves” on YouTube and on findmoves.</figcaption>
+</figure>
 
 <KVGroup>
-  <KV term="Instagram and YouTube" desc="Endless ideas, and great for learning one move properly. Slow when you're standing there wanting five to pick from, and you have to know what to search for." />
-  <KV term="MuscleWiki" desc="The closest to what I wanted, and a really good database of moves. But I was using it on my phone, in the browser, and it was fiddly and janky enough that I'd give up before I found anything." />
-  <KV term="Claude and ChatGPT" desc="They understand anything you ask, and they're better than my app will ever be at a real conversation about training. But you get paragraphs to read, not moves to look at, and they need a connection." />
-  <KV term="Workout trackers" desc="Very good at logging a routine you already have. They assume you know what you're doing today." />
-  <KV term="Coaching apps" desc="They plan everything for you, which is right if you want a plan. I didn't. I wanted an idea for the next ten minutes, without a subscription." />
+  <KV term="Instagram and YouTube" desc="Great for learning one move properly. Slow when you're standing there wanting five to pick from." />
+  <KV term="MuscleWiki" desc="The closest to what I wanted, and a really good database. But in the browser on my phone it was fiddly enough that I'd give up before I found anything." />
+  <KV term="Claude and ChatGPT" desc="Better than my app will ever be at a real conversation about training. But you get paragraphs to read, not moves to look at." />
+  <KV term="Trackers and coaching apps" desc="Fitbod, Hevy and Strong mostly charge for planning and logging. I didn't want a plan. I wanted an idea for the next ten minutes." />
 </KVGroup>
 
 The thing I really wanted to match wasn't an app at all. It was asking someone at the gym who knows their stuff, and them saying a couple of moves right away. No sign-up, no plan, no ten-minute video. Just "try this, or this".
@@ -85,17 +114,51 @@ So findmoves only has to win one moment: you're in the gym, something's busy, an
 
 ## Finding the gap
 
-Once I had a rough version working, I stopped to check it deserved to exist. I looked at what people already pay for, and at anything close to my idea.
-
-<KVGroup>
-  <KV term="The big paid apps" desc="Fitbod, Hevy and Strong mostly charge for planning and logging. The person I had in mind doesn't need much of either." />
-  <KV term="The closest ones" desc="MuscleWiki, Fit Penguin and Make Me Workout already let you find a move and see how it's done, and some of that is free. So being cheap wasn't a good enough reason to exist." />
-  <KV term="What was missing" desc="I didn't find one that led with “I normally do this, what else is there?”, asked in normal words, with one thumb." />
-</KVGroup>
+Once I had a rough version working, I stopped to check it deserved to exist. MuscleWiki, Fit Penguin and Make Me Workout already let you find a move and see how it's done, and some of that is free, so being cheap wasn't a good enough reason. What I didn't find was one that led with "I normally do this, what else is there?", asked in normal words, with one thumb.
 
 Then I opened MuscleWiki next to my own early version. It starts on a diagram of a body, and I didn't know what to do to see a move. Mine started with one already playing. The moves were never the problem. Getting to them was.
 
-That gave me plenty of ideas, too many of them, so they all went into one table. Easy things that make a big difference went at the top and large ones at the bottom, and each had to say how it makes the app better and who it's for. Business jobs like store fees went in a separate list, so they didn't get mixed up with the product.
+<figure class="project-figure">
+  <div class="stage" style="display: grid; grid-template-columns: repeat(2, minmax(0, 33%)); justify-content: center; gap: clamp(0.5rem, 3%, 1.5rem);">
+    <Image src={wikiOpen} alt="MuscleWiki in a phone browser: a large outline of a body, with buttons for Male, Standard, equipment and Generator" loading="lazy" />
+    <Image src={mineOpen} alt="findmoves when it opens: a Neck Extension and a Seated Scapular Retraction, with the search at the bottom" loading="lazy" />
+  </div>
+  <figcaption>Opening MuscleWiki, and opening findmoves today.</figcaption>
+</figure>
+
+Searching was similar. Type "hammer curl" into MuscleWiki and you just get a list of names in tiny text. I wanted to see the moves.
+
+<figure class="project-figure">
+  <div class="stage" style="display: grid; grid-template-columns: repeat(2, minmax(0, 33%)); justify-content: center; gap: clamp(0.5rem, 3%, 1.5rem);">
+    <Image src={wikiSearch} alt="Typing hammer curl on MuscleWiki: a list of names, from Dumbbell Hammer Curl to Cable Rope Hammer Curl, above the keyboard" loading="lazy" />
+    <Image src={mineSearch} alt="Searching hammer curl on findmoves: a Dumbbell Hammer Curl, then a cable one, each shown as a picture of the move" loading="lazy" />
+  </div>
+  <figcaption>“hammer curl” on MuscleWiki and on findmoves.</figcaption>
+</figure>
+
+From there you have to click into a lot of pages to see the move, and then it's a full video. They're good videos, but it isn't instant. It's browsing, clicking and watching, when I wanted to see the move and get it in five seconds.
+
+It isn't this app's job to coach you. It's there to show you moves and give you ideas. When you do want a video, open the move and tap "How to do it", and it finds one on YouTube.
+
+<figure class="project-figure">
+  <div class="stage" style="display: grid; grid-template-columns: minmax(0, 38%); justify-content: center;">
+    <Image src={detailsOpen} alt="The details of a Dumbbell Hammer Curl open over the search: the move, its usual sets and reps, and a How to do it button marked YouTube" loading="lazy" />
+  </div>
+  <figcaption>A move with its details open, and the button to YouTube.</figcaption>
+</figure>
+
+MuscleWiki's workouts take some browsing too. Each one is a photo, some equipment and a body diagram, and a single card nearly fills the screen. Mine are a short list, and one tap shows you the moves.
+
+<figure class="project-figure">
+  <div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+    <Image src={wikiWorkouts} alt="MuscleWiki's list of workouts: a card called Full Body Novice with a photo of someone holding a dumbbell, equipment icons and a body diagram" loading="lazy" />
+    <Image src={mineWorkouts} alt="The Workouts page on findmoves: five workouts with an emoji, how many moves and which day, then a ready-made Full body one" loading="lazy" />
+    <Image src={mineWorkoutOpen} alt="The Full body workout open on findmoves: a Dumbbell Goblet Squat with its sets and reps, then a dumbbell press on the floor, and a Start button" loading="lazy" />
+  </div>
+  <figcaption>Workouts on MuscleWiki, workouts on findmoves, and one tap into Full body.</figcaption>
+</figure>
+
+That gave me too many ideas, so they all went into one table, and each had to say how it makes the app better and who it's for.
 
 <KVGroup>
   <KV term="First" desc="Put the best move at the top of every search. Easy to do, and nothing else matters if that's wrong." />
@@ -184,7 +247,7 @@ The other thing I wanted was variety: keep training the same muscles, without do
   <KV term="Similar moves" desc="Every move lists its other versions and its closest relatives, so one you like leads to the next." />
   <KV term="What it works" desc="The main muscles in red and the helpers in pink. Tap one to see everything else that trains it." />
   <KV term="What to use instead" desc="Each piece of equipment says what can stand in for it." />
-  <KV term="How to do it" desc="One tap opens YouTube for that exact move. A good tutorial is worth watching once you know which move you want, and I'm not a coach." />
+  <KV term="How to do it" desc="One tap opens YouTube for that exact move. A good tutorial is worth watching once you know which move you want." />
 </KVGroup>
 
 ## Getting "no" right
@@ -274,13 +337,14 @@ These screens use made-up results, so the graphs have something to show.
 
 You use this between sets, tired, with a dumbbell or a bottle in the other hand. So from day one the rule was that nine out of ten things should be doable with one thumb, and that decided the layout of the whole app.
 
-<div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
-  <Image src={reachMoves} alt="The Moves screen with a thumb's reach marked: the search, the filter and the navigation all sit inside it" loading="lazy" />
-  <Image src={reachWorkout} alt="A workout with the same reach marked: play, back, next, the weight and the navigation are all inside it" loading="lazy" />
-  <Image src={reachSheet} alt="The equipment filter open as a sheet, with its choices and buttons inside the thumb's reach" loading="lazy" />
-</div>
-
-Everything under the red line is roughly what a right thumb can reach.
+<figure class="project-figure">
+  <div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
+    <Image src={reachMoves} alt="The Moves screen with everything outside a right thumb's reach dimmed: the search, the filter and the navigation all sit inside it" loading="lazy" />
+    <Image src={reachWorkout} alt="A workout with the same reach: play, back, next, the weight and the navigation are all inside it" loading="lazy" />
+    <Image src={reachSheet} alt="The equipment filter open as a sheet, with its choices and buttons inside the thumb's reach" loading="lazy" />
+  </div>
+  <figcaption>Roughly what a right thumb reaches. The moves can scroll, the controls stay low.</figcaption>
+</figure>
 
 <KVGroup>
   <KV term="The dock" desc="Search, navigation and the workout controls live together in one bar at the bottom, and it changes to suit the screen you're on." />
