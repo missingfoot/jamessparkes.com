@@ -30,7 +30,7 @@ import reachWorkout from '../../assets/images/findmoves-thumb-2.jpg';
 import reachSheet from '../../assets/images/findmoves-thumb-3.jpg';
 import movesScreen from '../../assets/images/findmoves-moves-screen.jpg';
 import searchScreen from '../../assets/images/findmoves-search-screen.jpg';
-import todayScreen from '../../assets/images/findmoves-today-screen.jpg';
+import cardSwipe from '../../assets/images/findmoves-card-swipe.jpg';
 import askYoutube from '../../assets/images/findmoves-same-words-youtube.jpg';
 import askFindmoves from '../../assets/images/findmoves-same-words-findmoves.jpg';
 import wikiOpen from '../../assets/images/findmoves-gap-musclewiki-open.jpg';
@@ -76,9 +76,9 @@ It started as a feed with two rows of filters. Then you could type what you want
   <div class="stage" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 3%, 1.5rem);">
     <Image src={movesScreen} alt="The Moves screen: a feed of moves, each with its clip, name, muscles and equipment, and the search and navigation in one bar at the bottom" loading="lazy" />
     <Image src={searchScreen} alt="Asking for triceps, only dumbbells: one short line, then a Floor Press and a kickback" loading="lazy" />
-    <Image src={todayScreen} alt="The Today screen: a 38 minute core and cardio workout, with its plan on a card and a Next button" loading="lazy" />
+    <Image src={cardSwipe} alt="A workout halfway through a swipe: a bench press card sliding away to the left, with the rest card coming forward behind it" loading="lazy" />
   </div>
-  <figcaption>Moves to scroll through, a search, and today's workout.</figcaption>
+  <figcaption>Moves to scroll through, a search, and a workout you swipe through.</figcaption>
 </figure>
 
 <KVGroup>
@@ -292,11 +292,17 @@ I'm not a coach, and I didn't want random moves thrown together. So I looked at 
   <KV term="One that comes back" desc="The full body test repeats twelve days later, so you can see if you've improved." />
 </KVGroup>
 
+It's pretty robust now, but it's still in testing. The workouts I set up myself are the ones I rely on.
+
 ## A workout that runs itself
 
 How you follow it took a few goes. It started as a list. Then it was a feed like Moves, with every set repeated in order, so you never had to count rounds. But scrolling to find your place mid-workout is fiddly.
 
-So it became a stack of cards, one thing at a time: the plan, what to fetch, a countdown, then each set with its clip and reps. Rests are cards too, with their own countdown. You can swipe through them, or press play and they turn themselves while the phone's propped against a bag.
+So it became a stack of cards, one thing at a time: the plan, what to fetch, a countdown, then each set with its clip and reps. Rests are cards too, with their own countdown. You can swipe through them, or press play and they turn themselves, with the screen kept on.
+
+<InlineVideo src="/videos/findmoves-cards.mp4" poster={cardSwipe} alt="Swiping through a workout: the red Get ready card is thrown aside, a bench press card is pulled halfway so the rest card shows behind it, put back, then swiped away, and the rest is swiped on to the next set" class="stage video-capped" caption="Pull a card halfway to peek at what's next, or throw it to move on." />
+
+Mostly I just press play. I set up my workouts with my own moves, on the days I do them, then put the phone on the window ledge and glance at it every so often to make sure I'm on track. Without it, a short rest easily turns into five minutes of scrolling Instagram.
 
 <InlineVideo src="/videos/findmoves-player.mp4" poster={playerPoster} alt="Starting a Push workout: the plan card, ticking off the equipment, the red Go card, a countdown, then the first set of bench press with the timer running at the top" class="stage video-capped" caption="From tapping Start to the first set. The countdown is cut short here." />
 
