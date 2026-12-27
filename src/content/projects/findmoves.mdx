@@ -47,7 +47,8 @@ import similar from '../../assets/images/findmoves-similar.jpg';
 import workouts from '../../assets/images/findmoves-workouts.jpg';
 import edit from '../../assets/images/findmoves-edit.jpg';
 import source from '../../assets/images/findmoves-source.jpg';
-import madePoster from '../../assets/images/findmoves-made-with-ai-poster.jpg';
+import wallWalkPoster from '../../assets/images/findmoves-wall-walk-poster.jpg';
+import equipmentSet from '../../assets/images/findmoves-equipment-set.jpg';
 import searchEn from '../../assets/images/findmoves-en.jpg';
 import searchDe from '../../assets/images/findmoves-de.jpg';
 import searchTr from '../../assets/images/findmoves-tr.jpg';
@@ -418,7 +419,7 @@ I took out as much as I put in. Coaching tips went, because it isn't a coach. An
 
 All 711 exercise clips are MoveKit's, used under their licence, and the app wouldn't look half as good without them. No library has everything though, and I didn't want to be stuck whenever a move was missing. It also needed pictures of equipment, and they all had to look like they belonged together.
 
-<InlineVideo src="/videos/findmoves-made-with-ai.mp4" poster={madePoster} alt="Left: a grey figure walking his feet up a wall into a handstand and back down. Right: 25 pieces of gym equipment in one matching style, from dumbbells and a rowing machine to a chair and a bicycle" caption="A wall walk clip the library didn't have, and the equipment set, made with Gemini." />
+<InlineVideo src="/videos/findmoves-wall-walk.mp4" poster={wallWalkPoster} alt="A grey figure walking his feet up a wall into a handstand and back down, with his shoulders lit up in red" caption="A wall walk, which the library didn't have." />
 
 The hard part of making images with AI is getting the next one to match the last. For the wall walk, my first try moved well but it was the wrong man in front of a blotchy background, and next to the other clips it stood out straight away. So I did what you'd do for any character: drew up a sheet of him first, and made everything else from that.
 
@@ -435,6 +436,11 @@ The hard part of making images with AI is getting the next one to match the last
 </KVGroup>
 
 The equipment works the same way. I made most of the pictures one at a time until the look was right, wrote that look down, and used it for the rest: same angle, same light, no logos.
+
+<figure class="project-figure">
+  <Image src={equipmentSet} alt="24 pieces of gym equipment in one matching style, from dumbbells and a rowing machine to a chair and a bicycle" loading="lazy" />
+  <figcaption>Some of the equipment set, made with Gemini.</figcaption>
+</figure>
 
 ## How it's built
 
