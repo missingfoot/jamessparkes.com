@@ -15,7 +15,7 @@ const projects = defineCollection({
       tags: z.array(z.string()),
       category: z.enum(['work', 'personal']).default('work'),
       // Personal projects only: a small label in the sidebar and homepage listing.
-      kind: z.enum(['Game', 'Mod', 'Tool']).optional(),
+      kind: z.enum(['Game', 'Mod', 'Tool', '3D']).optional(),
       // Personal projects only: the month it was made, e.g. "2026-03", shown as "Mar 2026" on the homepage
       // card. Keep `order` newest first to match, so the list reads as a log of progress.
       date: z.string().regex(/^\d{4}-\d{2}$/).optional(),

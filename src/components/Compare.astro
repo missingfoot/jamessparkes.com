@@ -1,0 +1,41 @@
+---
+// src/components/Compare.astro: two pictures of the same view with a handle to drag between them.
+// The handle is a real range input over the picture, so it works with a mouse, a thumb and the arrow keys.
+// Both pictures need the same shape. `before` is on the left.
+import { Image } from 'astro:assets';
+export interface Props {
+  before: ImageMetadata;
+  after: ImageMetadata;
+  beforeLabel: string;
+  afterLabel: string;
+  // One description of both pictures
+  alt: string;
+  caption?: string;
+  // Where the handle starts, 0 to 100
+  start?: number;
+}
+const { before, after, beforeLabel, afterLabel, alt, caption, start = 50 } = Astro.props;
+---
+<figure class="project-figure">
+  <div class="compare" style={`--split: ${start}%; aspect-ratio: ${after.width} / ${after.height}`}>
+    <Image src={after} alt={alt} loading="lazy" draggable="false" />
+    <Image src={before} alt="" class="compare-before" loading="lazy" draggable="false" />
+    <input class="compare-range" type="range" min="0" max="100" step="0.5" value={start} aria-label={`Slide between ${beforeLabel} and ${afterLabel}`} aria-valuetext={`${start}% ${beforeLabel}`} data-before={beforeLabel} />
+    <span class="compare-line" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 7-5 5 5 5"/><path d="m15 7 5 5-5 5"/></svg></span>
+    <span class="compare-label compare-label-before" aria-hidden="true">{beforeLabel}</span>
+    <span class="compare-label compare-label-after" aria-hidden="true">{afterLabel}</span>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLInputElement>('.compare-range').forEach((range) => {
+    const update = () => {
+      range.parentElement!.style.setProperty('--split', `${range.value}%`);
+      range.setAttribute('aria-valuetext', `${Math.round(Number(range.value))}% ${range.dataset.before}`);
+    };
+    range.addEventListener('input', update);
+    // Going back to the page can bring back the handle's old position
+    update();
+  });
+</script>

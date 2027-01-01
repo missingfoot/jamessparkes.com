@@ -9,12 +9,14 @@ export interface Props {
   title: string;
   poster: ImageMetadata;
   caption?: string;
+  /** A tall video (a YouTube Short) */
+  portrait?: boolean;
 }
-const { id, title, poster, caption } = Astro.props;
+const { id, title, poster, caption, portrait = false } = Astro.props;
 ---
 <figure class="project-figure youtube">
-  <div class="youtube-frame" data-youtube={id} data-title={title}>
-    <Image src={poster} alt="" width={1200} widths={[600, 900, 1200]} sizes="(max-width: 640px) 100vw, 700px" loading="lazy" />
+  <div class:list={["youtube-frame", { portrait }]} data-youtube={id} data-title={title}>
+    <Image src={poster} alt="" width={portrait ? 640 : 1200} widths={portrait ? [320, 640] : [600, 900, 1200]} sizes={portrait ? "320px" : "(max-width: 640px) 100vw, 700px"} loading="lazy" />
     <button type="button" class="video-play youtube-play" aria-label={`Play video: ${title}`}>
       <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M5 21.7232L22.0156 12L5 2.27685L5 21.7232Z"></path></svg>
     </button>

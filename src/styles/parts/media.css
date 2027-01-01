@@ -294,4 +294,103 @@
     overflow: hidden;
     background: #000;
 }
+/* A tall video made for phones */
+.youtube-frame.portrait { aspect-ratio: 9 / 16; max-width: 320px; margin-inline: auto; }
+.project-case-study .youtube-frame.portrait img { height: 100%; }
 .youtube-frame img, .youtube-frame iframe { display: block; width: 100%; height: 100%; object-fit: cover; border: 0; }
+
+/* Two pictures with a handle to drag between them (Compare.astro). The range input lies over the whole picture,
+   invisible, so the drag, the tap and the arrow keys are the browser's own; the line follows --split. */
+.compare {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--media-radius);
+    background: var(--border);
+}
+.project-case-study .project-figure .compare img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.compare-before { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.compare-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;   /* a thumb moving up or down still scrolls the page */
+}
+.compare-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--split);
+    width: 2px;
+    margin-left: -1px;
+    background: #fff;
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+}
+.compare-line svg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+    border-radius: 50%;
+    background: #fff;
+    color: #1a1a18;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.compare-range:focus-visible ~ .compare-line svg { outline: 3px solid var(--accent); outline-offset: 2px; }
+.compare-label {
+    position: absolute;
+    bottom: 10px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    pointer-events: none;
+}
+.compare-label-before { left: 10px; }
+.compare-label-after { right: 10px; }
+
+/* A tight board of reference pictures, each cropped to fill its box (class="pinboard" on a div of images).
+   Clicking one opens it whole in the viewer (scripts/viewer.ts) */
+.pinboard {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+}
+.project-case-study .project-figure .pinboard img {
+    grid-column: span 2;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    cursor: zoom-in;
+}
+.project-case-study .project-figure .pinboard img.wide { grid-column: span 3; aspect-ratio: 3 / 2; }
+.project-case-study .project-figure .pinboard img.tall { grid-column: span 3; aspect-ratio: 6 / 7; }
+@media (max-width: 480px) {
+    .project-case-study .project-figure .pinboard img { grid-column: span 3; }
+    .project-case-study .project-figure .pinboard img.full-phone { grid-column: span 6; aspect-ratio: 3 / 2; }
+}
+
+/* A single picture that opens in the viewer */
+.project-case-study .project-figure.opens img { cursor: zoom-in; }
+
+/* A long list of sources: the name as a link, then what it was used for */
+.project-case-study .sources { margin-bottom: 1.5rem; }
+.project-case-study .sources .kv-row { padding: 0.5rem 0; }
+.project-case-study .sources a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

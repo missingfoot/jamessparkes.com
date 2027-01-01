@@ -57,10 +57,10 @@ const thoughts = (await getCollection('thoughts', ({ data }) => data.visible)).s
 const tabList = [...timelineGroups.map(({ label, category }) => ({ label, category })), ...(thoughts.length ? [{ label: 'Thoughts', category: 'thoughts' }] : [])];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthYear = (d: string) => `${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
-// The Games / Mods / Tools filter above the side projects, with a count for each
+// The Games / Mods / Tools / 3D filter above the side projects, with a count for each
 const sideProjects = timelineGroups.find((g) => g.category === 'personal')!.projects;
-const kindFilters = (['Game', 'Mod', 'Tool'] as const)
-  .map((kind) => ({ kind, label: `${kind}s`, count: sideProjects.filter((p) => p.data.kind === kind).length }))
+const kindFilters = (['Game', 'Mod', 'Tool', '3D'] as const)
+  .map((kind) => ({ kind, label: kind === '3D' ? '3D' : `${kind}s`, count: sideProjects.filter((p) => p.data.kind === kind).length }))
   .filter((f) => f.count > 0);
 ---
 <BaseLayout

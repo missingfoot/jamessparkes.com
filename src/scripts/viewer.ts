@@ -2,6 +2,9 @@
 // already full width, so tapping one does nothing: you swipe the gallery strip instead (galleries.ts).
 // - Gallery images: arrows, keys, one image per wheel or trackpad gesture, and on touch screens a carousel
 //   swipe (the neighbouring images slide in with your finger) or a swipe down to close.
+// - Collages (.pinboard): the same viewer, showing each picture whole instead of cropped. These open on phones
+//   too, because the pictures are small there. Single pictures marked .opens do the same, and all of a page's
+//   make one set, so the arrows step through them in order.
 // - Inline videos: open in the same overlay, playing from the start.
 import { ease, isPhone, onChange, phoneQuery, reducedMotion } from './ui';
 
@@ -48,12 +51,13 @@ function dialogFocus(overlay: HTMLElement) {
 }
 
 // Tablets and desktop: things that open the viewer can be reached and opened from the keyboard.
-// On phones they don't open it, so they stay out of the tab order.
-function keyboardOpener(el: HTMLElement, label: string, open: () => void, role = 'button') {
+// On phones they don't open it, so they stay out of the tab order (unless onPhones is set).
+function keyboardOpener(el: HTMLElement, label: string, open: () => void, role = 'button', onPhones = false) {
+  const off = () => isPhone() && !onPhones;
   // Put back the element's own label on phones (a video's description), rather than leave it unnamed
   const own = el.getAttribute('aria-label');
   const apply = () => {
-    if (isPhone()) {
+    if (off()) {
       el.removeAttribute('tabindex');
       if (role) el.removeAttribute('role');
       if (own) el.setAttribute('aria-label', own); else el.removeAttribute('aria-label');
@@ -66,7 +70,7 @@ function keyboardOpener(el: HTMLElement, label: string, open: () => void, role =
   apply();
   onChange(phoneQuery, apply);
   el.addEventListener('keydown', (e) => {
-    if (isPhone() || (e.key !== 'Enter' && e.key !== ' ')) return;
+    if (off() || (e.key !== 'Enter' && e.key !== ' ')) return;
     e.preventDefault();
     open();
   });
@@ -136,8 +140,9 @@ function videoViewer() {
 }
 
 function imageViewer() {
-  const galleries = [...document.querySelectorAll<HTMLElement>('.project-images')];
-  if (!galleries.length) return;
+  const galleries = [...document.querySelectorAll<HTMLElement>('.project-images, .pinboard')];
+  const singles = [...document.querySelectorAll<HTMLElement>('.project-figure.opens img')];
+  if (!galleries.length && !singles.length) return;
 
   type Item = { src: string; alt: string };
   // Each gallery gets its own set in the viewer, so the arrows only step through that strip
@@ -196,20 +201,24 @@ function imageViewer() {
     focus.closed();
   };
 
-  for (const gallery of galleries) {
-    const thumbs = [...gallery.querySelectorAll<HTMLElement>('.project-thumb')];
+  const addSet = (thumbs: HTMLElement[], onPhones: boolean) => {
     const set = thumbs.map((thumb) => {
-      const im = thumb.querySelector('img')!;
+      const im = thumb instanceof HTMLImageElement ? thumb : thumb.querySelector('img')!;
       return { src: im.currentSrc || im.src, alt: im.alt };
     });
     thumbs.forEach((thumb, i) => {
       thumb.addEventListener('click', () => {
-        if (isPhone()) return; // phones swipe the strip itself; the viewer is for tablets and desktop
+        if (isPhone() && !onPhones) return; // phones swipe the strip itself; the viewer is for tablets and desktop
         open(set, i);
       });
-      keyboardOpener(thumb, `Open image ${i + 1} of ${set.length}: ${set[i].alt}`, () => open(set, i));
+      keyboardOpener(thumb, `Open image ${i + 1} of ${set.length}: ${set[i].alt}`, () => open(set, i), 'button', onPhones);
     });
+  };
+  for (const gallery of galleries) {
+    const collage = gallery.classList.contains('pinboard');
+    addSet([...gallery.querySelectorAll<HTMLElement>(collage ? 'img' : '.project-thumb')], collage);
   }
+  addSet(singles, true);
 
   const button = (name: string) => overlay.querySelector<HTMLButtonElement>(`[data-lb-${name}]`)!;
   button('prev').addEventListener('click', (e) => { e.stopPropagation(); show(current - 1); });

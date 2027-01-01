@@ -36,6 +36,7 @@ const mdxToMarkdown = (body) => body
   .replace(/<figure[\s\S]*?<\/figure>/g, '')
   .replace(/<InlineVideo[^>]*\/>/g, '')
   .replace(/<Image[^>]*\/>/g, '')
+  .replace(/<Compare[^>]*\/>/g, '')
   .replace(/<video[\s\S]*?<\/video>/g, '')
   .replace(/<KVHeading>([\s\S]*?)<\/KVHeading>/g, '**$1**')
   .replace(/<KV term="([^"]*)" desc="([^"]*)"\s*\/>/g, '- **$1:** $2')
@@ -45,6 +46,8 @@ const mdxToMarkdown = (body) => body
   .replace(/<YouTube[^>]*\/>/g, '')
   .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
   .replace(/<svg[\s\S]*?<\/svg>/g, '')
+  // Source lists (class="sources"): each row is a link and what it was for
+  .replace(/<p class="kv-row"><span class="syntax-key"><a href="([^"]*)">([^<]*)<\/a><\/span><span class="syntax-desc">([^<]*)<\/span><\/p>/g, '- [$2]($1): $3')
   .replace(/<\/?(div|p|span)[^>]*>/g, '')
   .replace(/\]\((\/[^)]*)\)/g, `](${site}$1)`)
   // Case study headings sit under the project's own heading in this file, so move them down two levels

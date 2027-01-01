@@ -1,0 +1,227 @@
+---
+title: "Waypointer"
+seoTitle: "turning a venue's printed map into one that walks you there"
+description: "Finding the toilets at a Christmas market shouldn't mean pinching around a PDF. This puts a venue's own illustrated map on your phone, lets you search it, and walks you there, without losing what made the map lovely."
+summary: "At FIXR, venues kept wanting an easy, searchable digital map. That gave me the idea for a simpler product of its own: upload the map you already have, add places and paths, and let visitors find their way."
+tags: ["Product thinking", "Product design", "Interaction design", "Maps", "Mobile", "3D", "TypeScript", "React", "Generative AI", "Claude Code"]
+category: "personal"
+kind: "Tool"
+date: "2026-12"
+stage: '#6d5a94'
+order: -4.5
+visible: true
+images: []
+cover: "../../assets/images/waypointer-cover.jpg"
+---
+
+import scotney from '../../assets/images/waypointer-scotney.jpg';
+import showground from '../../assets/images/waypointer-showground.jpg';
+import mapMaker from '../../assets/images/fixr-map-maker.jpg';
+import { Image } from 'astro:assets';
+import KV from '../../components/KV.astro';
+import KVGroup from '../../components/KVGroup.astro';
+import InlineVideo from '../../components/InlineVideo.astro';
+import Compare from '../../components/Compare.astro';
+import cover from '../../assets/images/waypointer-cover.jpg';
+import phonePoster from '../../assets/images/waypointer-phone-poster.jpg';
+import editorPoster from '../../assets/images/waypointer-editor-poster.jpg';
+import old from '../../assets/images/waypointer-old.jpg';
+import rebuilt from '../../assets/images/waypointer-new.jpg';
+import firstPainting from '../../assets/images/waypointer-first-painting.jpg';
+import thirdPainting from '../../assets/images/waypointer-third-painting.jpg';
+import firstModel from '../../assets/images/waypointer-first-model.jpg';
+import gateway from '../../assets/images/waypointer-gateway.jpg';
+import model from '../../assets/images/waypointer-model.jpg';
+import painted from '../../assets/images/waypointer-painted.jpg';
+import realistic from '../../assets/images/waypointer-realistic.jpg';
+import bigMap from '../../assets/images/waypointer-big-map.jpg';
+import market from '../../assets/images/waypointer-market.jpg';
+import day from '../../assets/images/waypointer-day.jpg';
+import today from '../../assets/images/waypointer-today.jpg';
+import then1215 from '../../assets/images/waypointer-1215.jpg';
+
+<div class="project-figure"><Image src={cover} alt="Three phone screens over a painted map of Rochester: a list of places to search, a route drawn to a candle stall at the Christmas market, and turn-by-turn directions seen from above" loading="eager" fetchpriority="high" /></div>
+
+Picture someone at a Christmas market. It's cold, they've got a drink in one hand, a child needs the toilet, and the map is a PDF. They pinch, they drag, and they still don't know which way they're facing.
+
+It's often a lovely map, too. Somebody drew every stall. Google Maps would show the same place as an empty green shape.
+
+I didn't want to choose between the two. Waypointer keeps the map a venue already has and makes it work like one: you mark what's on it, draw the paths between, and guests can search it and get walked there.
+
+It isn't a map maker. That's the idea I kept coming back to, right up until I needed a map that didn't exist.
+
+<InlineVideo src="/videos/waypointer-phone.mp4" poster={phonePoster} alt="Searching for candles on the painted map, tapping the stall, pressing Take me there, following a purple route out of the castle gateway, then switching to the view from above" class="stage video-capped" caption="Search for candles, tap the stall, and it walks you there. The visitor is simulated, at three times walking speed." />
+
+<KVGroup>
+  <KV term="My part" desc="The idea, product decisions, interaction and visual design, drawing the paths, and testing. I directed the build, using Claude Code." />
+  <KV term="Goal" desc="Let a guest find a place and get there, on the venue's own map, without installing anything from an app store." />
+  <KV term="Where it's at" desc="The editor works. The guest app is a demo for Rochester, tested with a simulated visitor and not yet on foot at the castle." />
+</KVGroup>
+
+## Where it came from
+
+The idea comes from my time at [FIXR](/work/fixr/). A lot of the venues we worked with wanted the same thing: an easy way to give visitors a digital map they could search. I designed Map Maker there, so organisers could do that inside their FIXR app.
+
+<figure class="project-figure">
+  <a href="/work/fixr/"><Image src={mapMaker} alt="FIXR Map Maker: the editor with the Bath &amp; West Showground map and a list of places, and the map on phones with search for parking areas and arenas" loading="lazy" /></a>
+  <figcaption>Map Maker, which I designed at FIXR.</figcaption>
+</figure>
+
+It got me thinking about a product that did only this, for any venue. The software I'd seen on the market was complicated, and most venues don't have a map team. They have a nice drawing and someone busy. So the UX was the product, and it had to fit in four steps.
+
+<KVGroup>
+  <KV term="1. Upload" desc="Start with the map you already have. Nothing to redraw." />
+  <KV term="2. Add places" desc="Click to drop a waypoint, and give it a name and a category." />
+  <KV term="3. Draw paths" desc="Trace where people can walk, so it can work out the way." />
+  <KV term="4. Publish" desc="Put it in an app or on a website, where visitors can search it and find things far more easily." />
+</KVGroup>
+
+The first three work today. Publishing is the one I'm still designing.
+
+## The first try
+
+I made the first version as a prototype and tried it on a real map, the Royal Bath & West Show's. I marked 67 places on it: rings, tents, entrances, car parks, toilets and where to find the sheep.
+
+<figure class="project-figure">
+  <Image src={showground} alt="The first version of Waypointer with the Royal Bath &amp; West Show map open: a list of places down the left, and coloured dots on the rings, tents and toilets" loading="lazy" />
+  <figcaption>The first version. Map artwork by Colour Heroes.</figcaption>
+</figure>
+
+It proved the idea. Marking up a whole showground was simple, and the list could be searched. But it had no paths, so it could show you where something was and not how to get there. Moving around the map felt fiddly too, and one popup would never stay where I put it. So I put it down.
+
+When I picked it up again I didn't patch it. I started from what felt wrong in the hand, and looked for what was behind it.
+
+<KVGroup>
+  <KV term="The popup drifted" desc="Click a pin and the map slid over to centre it, but the popup stayed behind. It could end up 416 pixels away." />
+  <KV term="Clicks got lost" desc="Hold the button a quarter of a second, or move 3 pixels, and nothing was added." />
+  <KV term="Pins got in the way" desc="They grew and shrank with the map, so they were specks when you zoomed out and covered things when you zoomed in." />
+</KVGroup>
+
+They had the same cause. The map's position was kept in several places, and they disagreed. So the rebuild has one rule: there's a single camera, and everything on screen is placed from it. Nothing can drift, because there's nothing to drift from.
+
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={old} alt="The first version: a flat layout with three pins on the map too small to see" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={rebuilt} alt="The rebuilt version: rounded panels, clear pins in category colours, paths between them and a form attached to the new pin" loading="lazy" /></div>
+</div>
+<p class="gallery-caption">The first version, then the rebuilt one, with the same map. There are three pins on the first.</p>
+
+## Paths that join themselves
+
+Directions need paths, and nobody running a venue wants to draw a road network. So you draw a line along the walkway, push it to bend it, and that's about it.
+
+Using it showed me what was missing. You could put a pin right beside a path and it still wasn't connected, so there was no route to it. Now a pin snaps to a line when it's close, and the line lights up first so you know it will.
+
+<InlineVideo src="/videos/waypointer-editor.mp4" poster={editorPoster} alt="Adding a pin called Hot chocolate hut: the nearby path turns orange as the pointer gets close, the pin snaps onto it, and the route from the gateway lights up" class="stage" caption="The path turns orange, the pin joins it, and there's a route to it straight away." />
+
+## Where am I?
+
+I'd never worked out how to put a "you are here" dot on a drawn map. Sensors around the site were one option, but web pages on an iPhone can't pick them up, and every venue would have to buy them. Then I remembered using Europa-Park's app, which shows where you are on the park's own map, and it does that with the phone's normal GPS.
+
+That was the riskiest part of the idea, so it got tested before anything was built on it: how far can a drawing stretch the truth? I lined up a real showground's map with OpenStreetMap using 15 places, then measured how far off the others landed.
+
+<KVGroup>
+  <KV term="As drawn" desc="1.6 metres off, typically. That drawing was nearly to scale." />
+  <KV term="Bent by 30 metres" desc="2.7 metres off, but 23 at worst." />
+  <KV term="Bent by 60 metres" desc="4.9 metres off, and 54 at worst. That's a different field." />
+</KVGroup>
+
+The looser the drawing, the less you can trust the dot. So I wondered if it could work the other way round: a map that looks hand drawn, but is true to scale underneath.
+
+## Rochester, flat
+
+I picked Rochester Castle at Christmas, because I know it and the market fills the gardens with stalls and rides. This is my own project, not something made with the market.
+
+The first one took the layout from OpenStreetMap and the market's brochure, painted over with AI in the style of an illustrated visitor map. I love the ones you get handed at places like Scotney Castle, where somebody has drawn every tree.
+
+<figure class="project-figure">
+  <Image src={scotney} alt="An illustrated visitor map of Scotney Castle, with hand-drawn trees, paths, a walled garden and the old castle in its moat" loading="lazy" />
+  <figcaption>The style I was after: the visitor map for <a href="https://www.nationaltrust.org.uk/visit/kent/scotney-castle">Scotney Castle</a>, National Trust.</figcaption>
+</figure>
+
+My first one looked nice. It was also flat, and Rochester isn't. The castle sits up on a hill over the river.
+
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={firstPainting} alt="The first painted map: a simple cartoon castle on flat green ground with rows of striped stalls" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={thirdPainting} alt="The third try: much more detail in the houses and trees, but the ground is still flat" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={firstModel} alt="The first 3D model: the castle on its mound, with the town, trees and river around it" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={gateway} alt="The second 3D model close up: the castle gateway with its two broken towers and covered stairs, beside the flower terraces" loading="lazy" /></div>
+</div>
+<p class="gallery-caption">The first painting, the third, the first 3D model, and the gateway in the second.</p>
+
+It needed to be a real 3D model with real heights, so I could turn it round and pick the best angle. The government's laser scan of the ground is free, with a reading every metre, and that gave me the hill, the walls, 152 buildings and 648 trees.
+
+The first model got the hill right. I know the walls drop straight down, and that there's a gateway at the corner with covered stairs, so the second one was built from the raw scan, with my reference pictures for the details.
+
+## Painting over facts
+
+This is the part I'm proudest of. The 3D model decides where everything is, and the AI only paints on top.
+
+<Compare before={model} after={painted} beforeLabel="3D model" afterLabel="Painted" alt="Rochester Castle and the Christmas market from the river side. On the left a plain 3D model, on the right the same view as an ink and watercolour painting, with every wall, stall and ride in the same place" caption="Drag it across. Everything stays where it was." />
+
+Nine in ten spots I measured moved by less than 20 centimetres, which is far finer than a phone's GPS. And there's no perspective in the view, so any place on the ground has exactly one place in the picture. That's what lets a dot walk across a painting.
+
+You don't get this from a few prompts. Behind the picture there's a survey, two 3D models, and a lot of decisions. I turned the model round until I found an angle where the keep didn't hide the stalls. I wanted the stalls where they really stand, and the brochure's drawing isn't to scale, so they were traced from a photo taken above the market. The people had to go, because a map full of painted visitors hides the thing you're looking for.
+
+I also tried a realistic one. It's impressive, and I didn't like it. It looks like a photo of somewhere dark, and a map should be easy to read.
+
+<figure class="project-figure">
+  <Image src={realistic} alt="A realistic version of the same view, like a photo from a drone at dusk, with long shadows and dark trees" loading="lazy" />
+  <figcaption>The one I turned down.</figcaption>
+</figure>
+
+## More than the castle
+
+As soon as you walked out of the gate, you fell off the map. And nobody starts at the gate. They start at a car park.
+
+So it grew to take in the High Street, the cathedral, the station, the river and six car parks. It's about eight times the ground, painted in overlapping pieces and blended together, and your phone only loads the bits you're looking at.
+
+<figure class="project-figure">
+  <Image src={bigMap} alt="The whole painted map: the river and bridges at the bottom left, the castle and market above it, the High Street running up through the town, and the railway and car parks beyond" loading="lazy" />
+  <figcaption>The whole map. Painting it cost about $8, counting every try before it.</figcaption>
+</figure>
+
+There are 300 places on it now. They're the things people actually need when they get there: parking, toilets, pubs, food.
+
+## Walking it
+
+I wanted directions like the ones in GTA: a bold line, an arrow, and the map turning as you go. Most of the work after that was noticing what felt off.
+
+<KVGroup>
+  <KV term="The dot was jittery" desc="It chased every wobbly GPS reading and sometimes went backwards. Now it moves at walking pace, keeps to the paths, and can't go through a stall." />
+  <KV term="The arrow tilted" desc="It leaned with the ground and looked broken. Now it stays flat and only turns. If a wall or tree is in front of you, it becomes an outline." />
+  <KV term="The mini map" desc="A small map in the corner was one map too many. It went, and the view from above became a full screen you can switch to." />
+  <KV term="The Google Maps button" desc="Too loud for an app you use on foot. It's a small map icon now, with a choice of Apple or Google." />
+</KVGroup>
+
+Turns use landmarks, because nobody at a market knows what a path is called. "Turn left by the Helicopters" is something you can see.
+
+I sent a simulated visitor to 40 places, once with a good signal and once with a poor one, and they arrived every time. The arrow was typically within 3 metres of them on a good signal, and within 5 on a poor one.
+
+## The same place at another time
+
+The market is only there for a few weeks. So there's a switch, and the gardens go back to grass.
+
+<Compare before={market} after={day} beforeLabel="Christmas market" afterLabel="Everyday" alt="The castle gardens on the painted map. On the left they are full of stalls and fairground rides with pins on them, on the right they are open grass with paths and bare trees" caption="The stalls leave the search as well, and directions stop mentioning rides that aren't there." />
+
+The switch was also a test for a bigger idea. If the map can change from one month to another, it could go back 800 years. All I wanted was a before and after of the castle, and that was the spark for building the old town in 3D.
+
+<Compare before={today} after={then1215} beforeLabel="Today" afterLabel="About 1215" alt="The same painted map of Rochester Castle at two times. Today the keep is a ruin with a Christmas market in the gardens. In about 1215 it is white and whole, with a chalk ditch, vegetable rows and thatched houses around it" caption="The same view, 800 years apart. It isn't in the app yet." />
+
+The old town turned into a project of its own: [Rochester, 1215](/personal/rochester-1215/).
+
+## What's left
+
+<KVGroup>
+  <KV term="Walk it for real" desc="It can use your phone's location, but I haven't tried it at the castle. That's the test that matters." />
+  <KV term="Real names" desc="I couldn't find a public list of the market's traders, so the stall names are examples. The shops come from OpenStreetMap, and some will be out of date." />
+  <KV term="A publish button" desc="The Rochester app was made by hand. A venue should be able to upload a map, draw the paths and get the same thing without any help." />
+</KVGroup>
+
+I looked at what else is out there. Plenty of tools put pins on your own map. The low-cost ones I found don't say they'll walk you to one, and that's the bit I'd want as a guest, so that's the bit I'd build on.
+
+## Sources
+
+<div class="sources">
+  <p class="kv-row"><span class="syntax-key"><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></span><span class="syntax-desc">Buildings, streets, paths, shops and car parks. © OpenStreetMap contributors.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://environment.data.gov.uk/survey">Laser scan of the ground</a></span><span class="syntax-desc">Environment Agency. Heights of the hill, walls, roofs and trees. Open Government Licence.</span></p>
+</div>

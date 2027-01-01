@@ -1,0 +1,556 @@
+---
+title: "Rochester, 1215"
+seoTitle: "rebuilding a medieval town from the evidence"
+description: "I grew up near Rochester Castle, and I've always wondered what it was like in its heyday, when it was new and real people lived in its shadow. I could never quite picture it, so I set out to build it."
+summary: "I grew up near Rochester Castle and always wondered what it was like when it was new. So I set out to make the most accurate model of it I could, with the whole town around it, from real sources and a lifetime of visits."
+tags: ["Art direction", "Design thinking", "Research", "Project management", "3D", "Blender", "Maps", "Generative AI", "Claude Code"]
+category: "personal"
+kind: "3D"
+date: "2027-01"
+order: -5
+visible: true
+images: []
+cover: "../../assets/images/rochester-1215-castle.jpg"
+---
+
+import { Image } from 'astro:assets';
+import KV from '../../components/KV.astro';
+import KVGroup from '../../components/KVGroup.astro';
+import InlineVideo from '../../components/InlineVideo.astro';
+import Compare from '../../components/Compare.astro';
+import YouTube from '../../components/YouTube.astro';
+import heroPoster from '../../assets/images/rochester-1215-flight-poster.jpg';
+import progress1 from '../../assets/images/rochester-1215-progress-1.jpg';
+import progress2 from '../../assets/images/rochester-1215-progress-2.jpg';
+import progress3 from '../../assets/images/rochester-1215-progress-3.jpg';
+import map1588 from '../../assets/images/rochester-1215-src-1588-map.jpg';
+import map1611 from '../../assets/images/rochester-1215-src-1611-map.jpg';
+import plan1859 from '../../assets/images/rochester-1215-src-1859-plan.jpg';
+import today from '../../assets/images/waypointer-today.jpg';
+import then1215 from '../../assets/images/waypointer-1215.jpg';
+import survey from '../../assets/images/rochester-1215-src-1860s-survey.jpg';
+import buck from '../../assets/images/rochester-1215-src-1735-buck.jpg';
+import girtin from '../../assets/images/rochester-1215-src-1790-girtin.jpg';
+import dayes from '../../assets/images/rochester-1215-src-1799-dayes.jpg';
+import keepPlan from '../../assets/images/rochester-1215-src-keep-plan.jpg';
+import espin from '../../assets/images/rochester-1215-insp-espin.jpg';
+import modelPhoto from '../../assets/images/rochester-1215-insp-model.jpg';
+import lego from '../../assets/images/rochester-1215-insp-lego.jpg';
+import legoMine from '../../assets/images/rochester-1215-insp-mine.jpg';
+import museumYard from '../../assets/images/rochester-1215-src-museum-yard.jpg';
+import museumKeep from '../../assets/images/rochester-1215-src-museum-keep.jpg';
+import museumGate from '../../assets/images/rochester-1215-src-museum-gate.jpg';
+import tents from '../../assets/images/rochester-1215-src-tents.jpg';
+import cottage from '../../assets/images/rochester-1215-src-cottage.jpg';
+import thrower from '../../assets/images/rochester-1215-src-thrower.jpg';
+import stoneHouse from '../../assets/images/rochester-1215-src-stone-house.jpg';
+import wattle from '../../assets/images/rochester-1215-src-wattle.jpg';
+import cityWall from '../../assets/images/rochester-1215-src-wall.jpg';
+import cart from '../../assets/images/rochester-1215-src-cart.jpg';
+import town from '../../assets/images/rochester-1215-town.jpg';
+import townSure from '../../assets/images/rochester-1215-town-sure.jpg';
+import ditchBefore from '../../assets/images/rochester-1215-ditch-before.jpg';
+import ditchAfter from '../../assets/images/rochester-1215-ditch-after.jpg';
+import yard from '../../assets/images/rochester-1215-yard.jpg';
+import green from '../../assets/images/rochester-1215-green.jpg';
+import bridge from '../../assets/images/rochester-1215-bridge.jpg';
+import bankBefore from '../../assets/images/rochester-1215-bank-before.jpg';
+import river from '../../assets/images/rochester-1215-river.jpg';
+import whiteKeep from '../../assets/images/rochester-1215-white-keep.jpg';
+import roundTower from '../../assets/images/rochester-1215-round-tower.jpg';
+import engines from '../../assets/images/rochester-1215-engines.jpg';
+import cathedral from '../../assets/images/rochester-1215-cathedral.jpg';
+import hills from '../../assets/images/rochester-1215-hills.jpg';
+import aiRender from '../../assets/images/rochester-1215-ai-render.jpg';
+import aiPicture from '../../assets/images/rochester-1215-ai-picture.jpg';
+import riverNow from '../../assets/images/rochester-1215-drone-from-the-river-now.jpg';
+import river1215 from '../../assets/images/rochester-1215-drone-from-the-river-1215.jpg';
+import keepNow from '../../assets/images/rochester-1215-drone-keep-and-cathedral-now.jpg';
+import keep1215 from '../../assets/images/rochester-1215-drone-keep-and-cathedral-1215.jpg';
+import bridgeNow from '../../assets/images/rochester-1215-drone-bridge-now.jpg';
+import bridge1215 from '../../assets/images/rochester-1215-drone-bridge-1215.jpg';
+import pigsVideo from '../../assets/images/rochester-1215-video-pigs.jpg';
+import learnRiver from '../../assets/images/rochester-1215-learn-river.jpg';
+import learnDeck from '../../assets/images/rochester-1215-learn-deck.jpg';
+import learnJunction from '../../assets/images/rochester-1215-learn-junction.jpg';
+import learnRoad from '../../assets/images/rochester-1215-learn-london.jpg';
+import learnLand from '../../assets/images/rochester-1215-learn-keep-top.jpg';
+import learnMine from '../../assets/images/rochester-1215-learn-mine.jpg';
+import learnDitch from '../../assets/images/rochester-1215-learn-ditch.jpg';
+import learnPier from '../../assets/images/rochester-1215-learn-pier.jpg';
+import learnBeams from '../../assets/images/rochester-1215-learn-beams.jpg';
+import learnNine from '../../assets/images/rochester-1215-learn-nine.jpg';
+
+<InlineVideo eager src="/videos/rochester-1215-flight.mp4" poster={heroPoster} alt="A slow flight around the model: a white castle keep inside a long stone wall, the cathedral beside it, a town of thatched houses along one street, and the river Medway with fields beyond" />
+
+I've been coming here my whole life, and one thing always annoyed me. However much I read, and however many old paintings I looked at, I could barely imagine that world. What came to mind was mostly Game of Thrones and The Lord of the Rings.
+
+The closest I ever got was the old model they had on display. On my most recent visit, it was gone. That's what made me want to make my own.
+
+I'd just been [making a map of Rochester](/personal/waypointer/), and that pushed me further. I didn't only want the castle. I wanted the most accurate map and model of Rochester at that time that anyone had seen, and so I set out on my quest.
+
+This is where it's got to: a hot, sunny day at the end of summer, a few weeks before King John's siege. The keep is being painted white, vegetables are growing in the yard, and there are pilgrims on the road to the cathedral. Nobody is fighting. They're just living there, which is the part I could never picture.
+
+Everything in it was checked against a real source or marked as a best guess.
+
+I haven't come across another 3D model of the whole town at this date, so I can't tell you where it ranks. What I can show is where everything in it came from, and how sure I am of each part.
+
+<KVGroup>
+  <KV term="Goal" desc="The most accurate model of Rochester around 1215 that I could make, that also feels like a real place." />
+  <KV term="Rule" desc="Anything that still stands is measured. Anything that doesn't needs a source, or gets marked as a best guess." />
+  <KV term="My part" desc="The idea, the scope, the research direction, the art direction, and the final call on what was right. Built in Blender with Claude Code." />
+</KVGroup>
+
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={progress1} alt="The model open in Blender early on: a plain grey castle with a vegetable field, tents and sheds inside the walls, on empty green ground" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={progress2} alt="The model open in Blender further on: a town of thatched houses inside a wall, the cathedral, and a timber bridge on old stone piers leading to it" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={progress3} alt="The model open in Blender at the end: the whole walled town with a white keep and a cathedral under scaffolding, a new ditch outside the wall, hedged fields and the river winding away" loading="lazy" /></div>
+</div>
+<p class="gallery-caption">The same file at three stages: the castle, then the town, then the land around it.</p>
+
+## A sunny day
+
+In films, the medieval period is always dark, gloomy and depressing. Everything is grey or brown, and it's usually raining. I wanted this to feel real, and real places have nice days.
+
+So the sun is out. The fields are green, the walls are bright and the river shines. I wanted to show my city at a time when people lived simple lives, worked the fields and ate good, fresh food they'd grown themselves. I'd never seen that shown of anywhere, let alone Rochester.
+
+## Inspiration
+
+Other people had pictured it before me, and I kept going back to three of them.
+
+<figure class="project-figure">
+  <div class="pinboard">
+    <Image class="wide full-phone" src={espin} alt="A painted aerial view of Rochester Castle during the siege of 1215, with the town and cathedral behind and siege engines outside the wall" loading="lazy" />
+    <Image class="wide full-phone" src={modelPhoto} alt="The old display model of the castle: a green yard with carts, sheep, tents and lines of archers inside the wall, and the grey keep behind" loading="lazy" />
+  </div>
+  <figcaption><a href="https://www.worldhistory.org/image/13640/siege-of-rochester-castle-1215-ce/">The siege of 1215</a>, painted by Rocío Espín for Medieval Warfare magazine. <a href="https://commons.wikimedia.org/wiki/File:Rochester_Castle_model7028c.JPG">The old display model</a>, photo by Clem Rutter (CC BY 3.0). Cropped here.</figcaption>
+</figure>
+
+The painting has the life I was after: paths worn into the grass, gardens, and a town just over the wall. The model is the one I grew up with. I used both for the feeling, and the sources for the facts.
+
+The third is made of LEGO. As funny as it is, it may be one of the most accurate of the lot. Nearly everyone shows the keep as rough, bare stone. But a royal order from 1239 says to whitewash the parts of the tower that hadn't been done yet, so some of it was white already. It doesn't say inside or out, so a white keep is likely and not proven. But if it was, it would have looked smooth and bright, which is exactly what you get from white bricks.
+
+<figure class="project-figure">
+  <div class="pinboard">
+    <Image class="tall" src={lego} alt="A LEGO model of Rochester Castle's keep in smooth white bricks, with a red roof and small LEGO soldiers on the walls" loading="lazy" />
+    <Image class="tall" src={legoMine} alt="My model of the keep from the same angle: white walls, the same entrance tower and steps, and scaffolding where the whitewash isn't finished" loading="lazy" />
+  </div>
+  <figcaption>The LEGO keep and mine, from the same angle. I couldn't find out who built or photographed the LEGO one. If it's yours, tell me and I'll credit you.</figcaption>
+</figure>
+
+## It started with a map
+
+The map I was making shows Rochester as it is today, and the castle on it is a ruin. I still had my photos of the old model, showing it whole. What if you could switch the map back to when it was new and people lived there? Google Maps can't do that.
+
+<Compare before={today} after={then1215} beforeLabel="Today" afterLabel="About 1215" alt="The same painted map of Rochester Castle at two times. Today the keep is a ruin with a Christmas market in the gardens and brick streets around it. In about 1215 the keep is white and whole, with a chalk ditch, vegetable rows, haystacks and thatched houses" caption="This is what I wanted it for. The same view and the same painted style, 800 years apart." />
+
+The map is a project of its own. It began as a tool for putting a venue's printed map online, and it's where I first built Rochester in 3D from laser scans and turned it into a painted map. That story is in [Waypointer](/personal/waypointer/).
+
+## How I ran it
+
+A whole town is a project with no natural end, so the decisions about what to do, and in what order, mattered as much as the modelling.
+
+<KVGroup>
+  <KV term="Fixed points first" desc="The castle and the High Street haven't moved, so they went in first. Everything else is placed from them." />
+  <KV term="A rule for what gets in" desc="It's measured, it has a source, or it's marked as a best guess. That settled most questions before they became arguments." />
+  <KV term="A list, and a limit" desc="Every interesting extra went into a table with its date and how sure we could be. I picked from that and set a cut-off, so the scope grew on purpose." />
+  <KV term="Small tests" desc="New ideas got one picture first. If it held up I carried on, and if it didn't, little was lost." />
+  <KV term="Knowing when to pause" desc="The realistic pictures looked great early, but the model wasn't ready for them. I parked them and went back to the groundwork." />
+</KVGroup>
+
+## Starting with research
+
+Before anything was modelled I put together a pack of everything I could find: old maps, paintings, a Victorian survey of the keep, a list of dates, and my own photos.
+
+<figure class="project-figure">
+  <div class="pinboard">
+    <Image class="wide" src={survey} alt="A survey map of Rochester from the 1860s, with the castle wall marked in red and the town wall in blue" loading="lazy" />
+    <Image class="wide" src={buck} alt="A 1735 drawing of Rochester Castle from the south-east, with the keep, the long wall and the gatehouse" loading="lazy" />
+    <Image src={map1588} alt="A hand-painted map of Rochester from 1588, with red roofs, the castle and ships on a winding river" loading="lazy" />
+    <Image src={map1611} alt="John Speed's engraved town plan of 1611, with the castle on its mound beside the High Street" loading="lazy" />
+    <Image src={keepPlan} alt="Floor plans of the keep from a survey published in 1884" loading="lazy" />
+    <Image src={girtin} alt="A watercolour of about 1790 with the castle, the cathedral and the stone bridge seen across the river" loading="lazy" />
+    <Image src={dayes} alt="A painting of 1799 with the castle and the old stone bridge at sunset" loading="lazy" />
+    <Image src={plan1859} alt="A plan of Rochester's walls, gates and ditches published in 1859" loading="lazy" />
+  </div>
+  <figcaption>Ordnance Survey 1861–64, <a href="https://maps.nls.uk/os/townplans-england/chatham.html">National Library of Scotland</a> (CC BY), with features marked on top. <a href="https://commons.wikimedia.org/wiki/File:Samuel_and_Nathaniel_Buck_-_The_South-East_View_of_Rochester_Castle_-_B1977.14.5211_-_Yale_Center_for_British_Art.jpg">S. and N. Buck, 1735</a>. <a href="https://commons.wikimedia.org/wiki/File:William_Smith_Rochester%2C_Kent_1588.png">William Smith, 1588</a>. <a href="https://commons.wikimedia.org/wiki/File:Kent_with_her_cities_and_earles_described_and_observed_-_btv1b53056638x_%281_of_2%29.jpg">John Speed, 1611</a>. <a href="https://www.gutenberg.org/files/65261/65261-h/65261-h.htm">G. T. Clark, 1884</a>. <a href="https://commons.wikimedia.org/wiki/File:Thomas_Girtin_-_Rochester%2C_Kent-_from_the_North_-_Google_Art_Project.jpg">Thomas Girtin, about 1790</a>. <a href="https://commons.wikimedia.org/wiki/File:Edward_Dayes_-_Rochester_-_Google_Art_Project.jpg">Edward Dayes, 1799</a>. <a href="https://commons.wikimedia.org/wiki/File:Archaeologia_cantiana_%281859%29_%2814776224551%29.jpg">B. Poste, 1859</a>. All out of copyright except the survey scan.</figcaption>
+</figure>
+
+Then I needed something to hang it all on. The castle hasn't moved, and I didn't think the High Street could have either, so those two were fixed first and everything else was placed from them. The digs agree about the street: it's the Roman road.
+
+<KVGroup>
+  <KV term="Laser scan of the ground" desc="The height of the land, the line of the castle walls, and where the keep stands." />
+  <KV term="1884 survey of the keep" desc="Floor heights, wall thickness, windows, stairs, and how you got in." />
+  <KV term="1860s town survey" desc="Streets, plots and the surviving town wall, before the railways and car parks." />
+  <KV term="Old paintings" desc="What was still standing 200 to 400 years ago. Useful for shapes, never for measurements." />
+  <KV term="The display model" desc="How the castle yard was probably laid out: sheds along the walls, tracks, carts and animals." />
+</KVGroup>
+
+<figure class="project-figure">
+  <div class="pinboard">
+    <Image class="full-phone" src={museumYard} alt="The display model of the castle from above: sheds along the wall, carts, people and animals on the grass" loading="lazy" />
+    <Image src={museumKeep} alt="A cutaway display model of the keep, showing its floors, stairs and rooms" loading="lazy" />
+    <Image src={museumGate} alt="The display model's twin-towered gatehouse, with the castle yard behind" loading="lazy" />
+  </div>
+  <figcaption>My photos of the old display models.</figcaption>
+</figure>
+
+## How sure is sure?
+
+Almost nobody wrote down what an ordinary house in Rochester looked like in 1215. So every part of the model has a grade, its source and a note, and the whole town can be coloured by it. Drag the handle to see.
+
+<Compare before={town} after={townSure} beforeLabel="The model" afterLabel="How sure" start={35} alt="The town from the north. On the right the land is pale grey and the buildings are coloured by certainty: the keep is dark green, the castle, town and cathedral walls green, most houses amber, and the castle gatehouse, sheds and gardens red" caption="Dark green is measured or still standing, light green is on record, amber is likely, red is a best guess. The land, water and trees are left grey." />
+
+Of the 349 parts, 15 are measured, 75 are on record, 100 are likely and 159 are best guesses. The castle and the town walls are green.
+
+Red doesn't mean made up. It mostly means we know something had to be there, but not exactly what. People lived on these plots, so there were houses. The castle had to store its food, keep its animals and feed everyone inside. Nobody wrote down which shed stood where, so what you see is the most likely thing, or something like it.
+
+To work out what was likely, I looked at what other places had at the time. The ditch takes after one at Canterbury. The High Street is surfaced like streets dug up in Canterbury and Winchester, with a gutter down the middle like Oxford's. The practice day on the green comes from a description of London. If places like Rochester had it, Rochester probably did too.
+
+I'd rather show you that than leave a gap, or pretend it's all fact.
+
+## What I knew, and what checked out
+
+This is where knowing the area helped most. Something I remembered, or a question about a wall or a riverbank, would set the direction, and the research took it from there. Often it turned up more than I expected.
+
+- **A dry ditch** That's how I remembered most of it. The [1976 dig](https://kentarchaeology.org.uk/journal/94/rochester-castle-1976) and the [height of the chalk](https://www.kentarchaeology.org.uk/papers/rochester-castle-in-the-time-of-odo-and-gundulf-1067-1088) put its floor well above the river, so only the two ends would have been muddy.
+- **A chalk hill** This matters because it changes what a fresh ditch looks like. It's chalk on the keep's side and gravel on the town side.
+- **The same road** I didn't think the High Street could have moved. It hasn't: [digs](https://heritage.kent.gov.uk/Monument/MKE2419) found the Roman road under it.
+- **The holes in the river wall** There's a row of big square ones today. I thought they'd held beams for a walkway, and a report on the wall does describe a ledge for one, so it went in.
+- **A building behind them** That many holes suggested something bigger had stood there too. It had: rooms for the king, built in the 1220s. Most of those holes were for its floor.
+- **The thickness of the wall** I know how solid it is in real life. It stands on the Roman town wall, and the base is over 2 metres thick.
+- **The mud** The Medway is brown, silty and shiny when the tide's out. Anyone who lives round here knows it, so that's how the riverbank looks.
+
+<figure class="project-figure">
+  <div class="pinboard">
+    <Image class="wide" src={bankBefore} alt="The riverbank before: a tidy strip of grass and a hard edge to flat grey water" loading="lazy" />
+    <Image class="wide" src={river} alt="The riverbank now: brown water and a muddy shore below the castle wall, with the king's rooms and the white keep behind" loading="lazy" />
+  </div>
+  <figcaption>The riverbank early on, and with the mud in.</figcaption>
+</figure>
+
+It worked the other way as well. I'd pictured tournaments on the green and forest all around, and the sources had something more interesting for both.
+
+## What one ditch takes
+
+All the big parts of the model went through something like this. Here's the ditch around the castle, from first thought to finished.
+
+<KVGroup>
+  <KV term="What I remembered" desc="A dry ditch, not a moat, running down into the river mud at each end." />
+  <KV term="What the digs say" desc="It was cut through solid chalk on one side and gravel on the other, so a fresh one would have been white and stony, not grassy." />
+  <KV term="How chalk behaves" desc="It stands up steeply when it's freshly cut. The soft, rounded banks you see today are 800 years of weather." />
+  <KV term="How you'd defend it" desc="I've seen a lot of castle ditches, and thinking about a siege, a V makes the most sense. There's no flat floor to stand on, so anyone who gets in is stuck on a steep slope in full view of the wall." />
+  <KV term="What others looked like" desc="A Norman ditch dug at Canterbury was V-shaped. Another one there had a flat bottom, so it isn't certain, but a V is my best guess." />
+  <KV term="Who it was for" desc="It's deepest by the keep, the side most likely to be attacked. It's narrower by the town, where houses needed the land." />
+  <KV term="Would it stand up?" desc="A wall that heavy needs firm ground, so there's a ledge about 2 metres wide below it. One report on the dig suggests there was one." />
+</KVGroup>
+
+<figure class="project-figure">
+  <div class="pinboard">
+    <Image class="wide" src={ditchBefore} alt="The ditch early on: a soft green dip beside a plain grey castle" loading="lazy" />
+    <Image class="wide" src={ditchAfter} alt="The ditch now: a steep white chalk cutting with a timber bridge across it, opening onto wet brown mud" loading="lazy" />
+  </div>
+  <figcaption>From nearly the same spot, early on and now.</figcaption>
+</figure>
+
+The width was my call. One estimate makes the ditch quite narrow. But I've stood there many times, and there's a dip in the grass where the filled-in ditch has sagged over the years. It looks wider than that to me. Then another source suggested it was wider too, so I went with wider. That's gut feeling and art direction kicking in, and it's written down that way.
+
+It's a hole in the ground, and most people will fly straight past it. But if it's wrong the whole castle feels wrong, even if you couldn't say why.
+
+## Life inside the walls
+
+Once the walls were right, the castle looked empty. Why would they need all that space for a few huts?
+
+My thinking was food. That's a lot of ground, and a castle had a lot of people to feed: the household, the guards, the soldiers and everyone who worked for them. They'd have had sacks of grain in the stores, but nobody lives on grain alone. If a siege came they'd want meat and vegetables too, rationed to last. So I pictured vegetables growing in the yard, animals kept at the edges, paths worn by people walking to work, and room left for training.
+
+It turns out somebody wrote the shopping list. Alexander Neckam, an English scholar born in the same year as King Richard, described how to stock a castle so a siege couldn't force it to surrender:
+
+<figure class="project-quote">
+  <blockquote><p>Grain, wine, hams, bacon, salted meat, sausages, pork, mutton, beef, and different kinds of beans and peas.</p></blockquote>
+  <figcaption>Alexander Neckam, about 1180 to 1200. Translated from the Latin with AI, and shortened.</figcaption>
+</figure>
+
+He adds a spring that never runs dry. So it was meat, grain and veg, just as I'd pictured.
+
+This is one of my favourite finds. It didn't come up in any ordinary search. It was on page 104 of a book printed in 1857, still in Latin, and it took a lot of poking around to get to. Even then you can pick out the bacon: *baconibus*.
+
+Rochester shows what happened without it. When the rebels took the castle in the autumn of 1215, the chronicler Roger of Wendover says they found no food there at all. They had time to grab only what was in the town. They ended up eating their horses. After about seven weeks there was nothing left, and hunger finished what the king's army couldn't.
+
+So I may have given them too much credit. I still find it absurd that you'd build walls like these and not make sure you could feed yourself behind them. But nobody recorded vegetables growing in here, and a field that size wouldn't feed a garrison by itself. For now the plots are marked as a best guess. This is the castle in a good year, looked after by people who were thinking ahead.
+
+The training changed a bit too. I'd pictured tournaments, but around 1200 those were mock battles fought across miles of open country, and none of the places licensed for them was in Kent. So the green has a practice day instead, with archery, wrestling and throwing stones, all of which a writer described in London in the 1170s.
+
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={yard} alt="The castle yard: a fenced vegetable field, a cart, open-fronted sheds along the wall, and the river behind" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={green} alt="A practice day on the castle green: people wrestling and watching, archers in a line, and two striped tents" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={engines} alt="Carpenters building wooden stone-throwers in the castle yard" loading="lazy" /></div>
+</div>
+<p class="gallery-caption">The vegetable field, a practice day on the green, and carpenters building stone-throwers.</p>
+
+<figure class="project-figure">
+  <div class="pinboard">
+    <Image class="wide" src={tents} alt="A painting from the 1240s of a battle in front of round striped tents" loading="lazy" />
+    <Image class="wide" src={thrower} alt="A full-size copy of a light medieval stone-thrower at Castelnaud in France" loading="lazy" />
+    <Image src={cottage} alt="A rebuilt flint and thatch cottage of the 1200s at a museum in Sussex" loading="lazy" />
+    <Image src={stoneHouse} alt="A stone town house of the 1100s, still standing in Lincoln" loading="lazy" />
+    <Image class="full-phone" src={wattle} alt="A close-up of a wattle and daub wall, woven sticks covered in clay" loading="lazy" />
+    <Image class="wide" src={cityWall} alt="A surviving stretch of Rochester's town wall" loading="lazy" />
+    <Image class="wide" src={cart} alt="A two-wheeled cart and wooden hurdles in a rebuilt medieval barn" loading="lazy" />
+  </div>
+  <figcaption>What things were made of and how they looked. <a href="https://commons.wikimedia.org/wiki/File:Morgan-bible-folio-3.jpg">Painted tents, 1240s</a> (public domain). <a href="https://commons.wikimedia.org/wiki/File:Tr%C3%A9buchet_Castelnaud.jpg">Stone-thrower</a>, Jebulon (CC0). <a href="https://commons.wikimedia.org/wiki/File:Mediaeval_Cottage_at_Weald_and_Downland_Museum%2C_Singleton%2C_West_Sussex_-_geograph.org.uk_-_943135.jpg">Flint cottage</a>, Oast House Archive (CC BY-SA 2.0). <a href="https://commons.wikimedia.org/wiki/File:Jew%27s_House%2C_June_2013.jpg">Stone house</a>, Richard Nevell (CC BY-SA 3.0). <a href="https://commons.wikimedia.org/wiki/File:Wattle_and_daub_construction.jpg">Wattle and daub</a>, MrPanyGoff (CC BY-SA 3.0). <a href="https://commons.wikimedia.org/wiki/File:Rochester%27s_old_city_wall_-_geograph.org.uk_-_4010113.jpg">Town wall</a>, Chris Whippet (CC BY-SA 2.0). <a href="https://commons.wikimedia.org/wiki/File:Cosmeston_Medieval_Village_%284717%29.jpg">Cart</a>, Nilfanion (CC BY-SA 4.0). Pictures are cropped here.</figcaption>
+</figure>
+
+## The town and the bridge
+
+For the town I had a good model to look at, but it showed Rochester in 1500. I wanted nearly 300 years earlier, so the houses came down in size, most of them to one storey with a thatched roof, and the stone bridge had to go. It wasn't built until 1391.
+
+The crossing before it was a timber road laid across stone piers the Romans had left in the river. So here the piers are worn and covered in weed, and the wood is newer. There's more about that [further down](#the-bridge-that-was-ancient-even-to-them).
+
+<figure class="project-figure">
+  <Image src={bridge} alt="The timber bridge on its row of old stone piers, leading across the river to the town gate, with the High Street running on through the town" loading="lazy" />
+  <figcaption>The bridge lines up with the High Street. Later bridges moved about 40 yards towards the castle, then back again.</figcaption>
+</figure>
+
+It changed how I saw the whole place. Today everything in Rochester looks old. In 1215 the keep was about 90 years old, most of the houses were new, and only the Roman work was ancient. So everything looks newly made, unless it's Roman.
+
+## A feeling, not a date
+
+The king's rooms went up a few years after 1215. Leaving them out would have been stricter. But I was after the feel of the time, not one exact day, so everything interesting from a few years either side went into a table with its date, and I judged each one.
+
+Then I set the limit at about 1250. After that the town starts to look like the one you can visit now, and I wanted the version that's most different from today. A few things from the years after 1215 are in there as building sites, which also makes it feel like a place that's still going up.
+
+<div class="project-images project-images-inline">
+  <div class="project-thumb"><Image src={whiteKeep} alt="The keep half painted white, with scaffolding up its side" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={roundTower} alt="A round corner tower wrapped in scaffolding beside the white keep" loading="lazy" /></div>
+  <div class="project-thumb"><Image src={cathedral} alt="The west front of the cathedral with its carved towers, and pilgrims on the road outside" loading="lazy" /></div>
+</div>
+<p class="gallery-caption">The keep being whitewashed (ordered in 1239), the round tower going up (1220s), and the cathedral's west front.</p>
+
+<KVGroup>
+  <KV term="In" desc="The king's rooms, a bigger gatehouse, lime kilns, the town's new ditch, pilgrims on the road, and the Knights Templar's manor at Strood." />
+  <KV term="Out" desc="The cathedral's tower (1343), square towers on the castle wall (1367) and the stone bridge (1391)." />
+  <KV term="Kept square" desc="One corner of the keep is round today, because John's men brought the old one down in the siege. Here it's still square. This is life just before it." />
+</KVGroup>
+
+## Out to the horizon
+
+By now the town looked good, but it was sitting on a green board. It needed real land around it, far enough that you'd never see an edge.
+
+The hills, the river and the oldest woods come from map data. What grew on them comes from the Domesday Book, which counted the ploughs, meadow and woodland in each village in 1086. That says the land close to Rochester was about half ploughed and had hardly any wood, which surprised me, because I'd expected forest. The woods get thicker further out. The hedges and the shapes of the fields are made up.
+
+<figure class="project-figure">
+  <Image src={hills} alt="The town and castle from the north, with hedged fields running to the horizon and the wide river on the right" loading="lazy" />
+</figure>
+
+Then the roads. A path back then was just ground that people had walked on, so I wanted them to be lines we draw, with rules that turn the ground along them into a road. Move a line and the road moves with it, wider roads win where two meet, and mud gets carried across the junction.
+
+## Checking it
+
+It's easy to knock something out of place while fixing something else. So after each round the model is measured against its sources: 52 checks on things like floor heights, wall thickness and ditch width, and 12 more on the land.
+
+Numbers only go so far, so I also went round it by eye after each one, the way you'd walk round somewhere you know.
+
+All but one of the checks pass. The gap between the keep and the south wall comes out wider than the 1884 survey says. I don't know which is right, so it's listed as a miss.
+
+## Then and now
+
+With the model solid, I tried one more idea. I took frames from a drone video of Rochester today, matched the camera in the model to each one, and used an AI image tool to turn the matching view into something like a photo.
+
+<Compare before={river1215} after={riverNow} beforeLabel="About 1215" afterLabel="Today" alt="Rochester Castle from above the river. In about 1215 there are gardens, sheds and a white keep inside a complete wall on chalk slopes. Today it is a ruin with a park inside and a road with parked cars below" />
+
+<Compare before={keep1215} after={keepNow} beforeLabel="About 1215" afterLabel="Today" alt="The keep and the cathedral from the air. In about 1215 the keep is white with scaffolding and the town is thatched. Today the keep is bare stone, the cathedral has a spire and the town is brick" />
+
+<Compare before={bridge1215} after={bridgeNow} beforeLabel="About 1215" afterLabel="Today" alt="The river crossing. In about 1215 a low timber bridge on stone piers leads to marsh and fields. Today steel road and rail bridges lead to a built-up Strood" caption="Today: drone video by Airbourne Lens. About 1215: AI pictures made from my model, from an earlier version than the one above." />
+
+This is what I'd been hunting for. Photos, or as close as you can get, of an ordinary day in medieval Rochester. Somewhere I know, in that much detail. I'd never seen that before.
+
+Yes, they're AI, but I think this is the best use of it. Ask AI for a medieval town and you get its guess, mashed together from films, games and TV. These are designed and curated. The castle, the streets, the ditch and the fields were all researched and placed before the AI saw any of it.
+
+Seeing them spurred me on to make the model even better. Where it's detailed, the picture follows it closely. Where it's plain, the AI fills in the gaps, so that showed me where to go next.
+
+<Compare before={aiRender} after={aiPicture} beforeLabel="My model" afterLabel="AI picture" start={40} alt="A crossroads in the town with the white keep behind. On the left the model, with simple people and plain thatch. On the right the AI picture, with detailed people, a dog, rough thatch and worn plaster" caption="The model decides where everything is. The AI only adds the surface." />
+
+So I went back to the model and added more for it to follow: a properly detailed cathedral, people in different poses, eight kinds of vegetable, and Strood. That's the order I'd do it in again. Get the facts right first, then make it pretty.
+
+## What it taught me
+
+I started this to see the castle. I ended up understanding the town.
+
+### Why Rochester is here at all
+
+In all my years of visiting and reading about this place, I'd never understood something so basic. Nobody really goes back to explain why a city is there at all. It starts with "here's a city, and here's who ruled it".
+
+Then I pulled back from the model far enough to see the whole river, and it was obvious. This is the last good place to cross the Medway before it opens out into the estuary. So the Romans put their bridge here, and the road from London to Dover had to come through it.
+
+<figure class="project-figure opens">
+  <Image src={learnRiver} alt="The model from high above: the Medway winding out to the estuary, pinched narrow at Rochester where the bridge crosses, with the white keep and the town beside it" loading="lazy" />
+  <figcaption>The whole river in the model. The bridge crosses where it narrows, and the estuary opens out behind.</figcaption>
+</figure>
+
+Whoever held that crossing held the road, and everyone on it: merchants, pilgrims, armies and kings. My first thought was that you'd get very rich charging them. There was money in it. The people of Rochester paid the king £25 a year to run the city and collect its tolls themselves. In 1155 the cathedral's monks were promised a quarter of the ferry money whenever the bridge was broken. The first toll we know of on the bridge itself is much later, in 1383.
+
+<figure class="project-figure opens">
+  <Image src={learnDeck} alt="Standing on the timber bridge, with two travellers on the planks, the wooden tower and town gate ahead, and the white keep above the walls on the right" loading="lazy" />
+  <figcaption>Coming in from London, with the castle watching.</figcaption>
+</figure>
+
+So the crossing came first, then the town, then the walls. The Normans tucked their castle into the corner of the old Roman ones, just to the side of the road, looking down on the bridge, the river and the High Street all at once. It was like holding a motorway junction.
+
+<figure class="project-figure opens">
+  <Image src={learnJunction} alt="The castle from above, with the keep and yard in front, the town to the right, and the river and bridge just beyond" loading="lazy" />
+  <figcaption>The castle sits in the corner, with the river, the bridge and the town all in view.</figcaption>
+</figure>
+
+It's also why 1215 happened here. The rebels had London and the king still had Dover, with Rochester on the road between them. Of course they fought over it. I'd known about that siege since I was a kid, and it took building the place to see what it was for.
+
+<figure class="project-figure opens">
+  <Image src={learnRoad} alt="The bridge seen from above the town end, with the road running on across the river and over the marsh towards London" loading="lazy" />
+  <figcaption>The road to London, from the town end of the bridge. Dover is behind you.</figcaption>
+</figure>
+
+When you only read facts, dates and events, it's hard to picture the grand scheme of it. You learn what happened, but not why. That came when I could see the land they saw, and the opportunities they saw in it.
+
+<figure class="project-figure opens">
+  <Image src={learnLand} alt="The view from the top of the keep: the castle yard below, the river, the bridge with the road to London beyond it, and the town on the right" loading="lazy" />
+  <figcaption>What they could see from the top of the keep.</figcaption>
+</figure>
+
+### How the pigs brought down the tower
+
+Everyone here knows the story of King John and the pigs. People say they exploded, but they didn't. His miners dug under the corner of the keep and held it up with timber props. Then the king sent for forty of the fattest pigs, and the fat was burned to set the props on fire. When they went, so did the corner.
+
+<figure class="project-figure opens">
+  <Image src={learnMine} alt="A cutaway through the ground beside the keep. A tunnel runs from the bottom of the ditch, under the castle wall, to a chamber held up by timber props under the corner of the keep. Pigs wait in the ditch" loading="lazy" />
+  <figcaption>The mine, cut in half so you can see inside. The keep, the wall and the ditch are where the model has them. The tunnel, and how deep the keep goes, are my best guess. The round tower is left out, because it was built after the siege.</figcaption>
+</figure>
+
+What I never understood was how you burrow under something that big. In the model it's clear. The ditch is dry, so you can stand in it. It cuts down deep right beside that corner of the keep, so you're already most of the way there. And the ground is chalk, which you can dig with a pick and which holds its shape while you do. The day after King John arrived, he ordered the smiths in Canterbury to make pickaxes, day and night.
+
+<figure class="project-figure opens">
+  <Image src={learnDitch} alt="Standing at the bottom of the dry chalk ditch, looking up its steep white side to the castle wall and the keep" loading="lazy" />
+  <figcaption>Standing in the ditch, looking up.</figcaption>
+</figure>
+
+Nobody recorded exactly where the tunnel started, so the ditch is my best guess. But I can finally picture it without it seeming absurd.
+
+### The bridge that was ancient even to them
+
+I had no idea about the bridge. I'd assumed a medieval town had a medieval bridge. But the stone piers were Roman, built soon after they arrived in AD 43. By 1215 they'd been standing in the river for over a thousand years. That's further back for them than the siege is for us.
+
+<figure class="project-figure opens">
+  <Image src={learnPier} alt="A close view of a worn stone pier standing in the river, green with weed up to the tide line, with the timber bridge resting on top" loading="lazy" />
+  <figcaption>One of the Roman piers, green up to the tide line.</figcaption>
+</figure>
+
+The Romans built those piers to last, so the town just kept using them. Huge timber beams went from pier to pier, three to most gaps, with thick planks laid across the top. Wood doesn't last like stone, so the deck must have been patched and replaced again and again, on the same piers.
+
+<figure class="project-figure opens">
+  <Image src={learnBeams} alt="The bridge from water level, with long timber beams reaching from one stone pier to the next and people crossing above" loading="lazy" />
+  <figcaption>Stone below, timber above.</figcaption>
+</figure>
+
+And it was somebody's job. A list written down at the cathedral splits the bridge into sections and says who had to look after each one: the king, the archbishop, the bishop, and villages for miles around. That's how it was kept up for centuries, until ice and floods finally took it in 1381. There's still a [Rochester Bridge Trust](https://rbt.org.uk/history-and-archives/historical-crossings/) looking after the crossing today.
+
+<figure class="project-figure opens">
+  <Image src={learnNine} alt="The bridge with each of its nine sections in the colour of whoever looked after it, labelled: the bishop, Gillingham and Chatham, the king, the archbishop, Hollingbourne and Hoo" loading="lazy" />
+  <figcaption>Who looked after each section, from the cathedral's list. Hoo had two.</figcaption>
+</figure>
+
+## What makes it Rochester
+
+Anyone can get a medieval town out of AI with a few prompts. It would look good, and it could be anywhere. Getting to this one took research, knowing the place, and going back over it again and again. Most of all it took choices.
+
+- **An ordinary day** The siege is the famous part. I chose the weeks before it, because people growing beans next to a castle tells you more about the place than an army does.
+- **Sunshine, not gloom** People had hot days in 1215 too. Good light and real colour make it a place you'd want to walk around.
+- **New, not old** We only know it worn down. Here the keep is freshly white, the thatch is clean, and only the Roman stones are ancient.
+- **The mud** A tidy green riverbank would have been prettier. It wouldn't have been the Medway.
+- **Showing the guesses** The model tells you which parts are best guesses. I'd rather be trusted than look certain.
+
+I couldn't have made it without AI, and I love what it opens up. Claude Code searched the archives, did the measuring and wrote the scripts that build it in Blender. Something this size would once have taken a team of historians, surveyors, 3D artists and programmers, and probably years. Now one person with an idea they care about can go and make it, and keep refining until it feels right.
+
+It's how I work on products too, and I've written more about that in [How I design with AI](/thoughts/designing-with-ai/).
+
+## One idea led to the next
+
+All I wanted at first was a before and after for [the map](/personal/waypointer/): the castle now, and the castle then. That was the spark for making it in 3D. If I was making it in 3D, I wanted it good enough to use for other things. Then once the model was solid, I could match it to a view of today and turn it into something like a photo. Each step made the next one possible, and there are plenty left.
+
+## What's next
+
+I'd love this to become good enough, and well researched enough, to be a proper way to learn about the city. Most of what I found is buried in dig reports, old surveys and Latin. It's fascinating, but hardly anyone is going to read it. Walking around the place, and asking why that wall is there, is a much friendlier way in.
+
+It's a kind of preservation too. The old model I loved is gone. This one can keep what we know about Rochester in one place, show where it came from, and keep getting better as I find out more.
+
+I'm not an expert. I'm just a local with an interest, and this is how far that got me. Imagine how good it could be with people who really know their stuff advising and helping. I'd love to sit down with the historians and archaeologists who've spent years on this, hear what I've got wrong, and put it right with them. The model would be better for it, and I'd learn even more.
+
+It could be a map, a guide, a game or short videos. They'd all run on the same model and the same research, so whatever makes one better helps the others.
+
+This video is a good example. Somebody else made it, and it tells the story of the pigs in about a minute. I could tell stories like that from inside my model, with the real ditch, the real town and the river behind.
+
+<YouTube id="BbJ71R2oTPw" title="Why Rochester Castle Has One Round Tower: King John's 40 Pigs" poster={pigsVideo} portrait caption="By SlideshowHistorian on YouTube." />
+
+To get there:
+
+<KVGroup>
+  <KV term="The map" desc="Paint the whole of Rochester in 1215, not only the castle, and put it in Waypointer. Then you can stand in the castle gardens and switch between now and 800 years ago." />
+  <KV term="A guide" desc="Carry it round the city. Stand by the keep or on the bridge, see what was there in 1215, and hear the story of that spot." />
+  <KV term="A world to explore" desc="Turn the model into a game world you can walk around. It stops just before the siege, with the king's army on its way and a town going about its day, which would make a great set piece in the style of Kingdom Come: Deliverance." />
+  <KV term="Short videos" desc="One story at a time, told from inside the model: the pigs, the bridge, why the city is here at all." />
+  <KV term="The keep and cathedral" desc="These are the two buildings people know best, and I can see things that aren't right yet, like some of the windows. Historic England has measured drawings of the keep that I haven't seen, which would help." />
+  <KV term="Going inside" desc="Both are only finished from the outside. I want to build the rooms, so you can walk into the great hall of the keep and down the length of the cathedral." />
+  <KV term="The castle yard" desc="Bring it closer to the research: less growing, more storing, with the field cut down to a kitchen garden. I'll keep looking for a castle that did grow its own, because I'm not ready to let that one go." />
+</KVGroup>
+
+## Sources
+
+These did most of the work, and this is what each was for.
+
+### The castle
+
+<div class="sources">
+  <p class="kv-row"><span class="syntax-key"><a href="https://environment.data.gov.uk/survey">Laser scan of the ground</a></span><span class="syntax-desc">Environment Agency. The shape of the hill, the keep and the walls that still stand.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://www.gutenberg.org/files/65261/65261-h/65261-h.htm">Clark, 1884</a></span><span class="syntax-desc">The measured survey of the keep: floors, walls, windows, stairs and the way in.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://kentarchaeology.org.uk/journal/94/rochester-castle-1976">Flight and Harrison, 1978</a></span><span class="syntax-desc">The 1976 dig: where the ditch ran, and what it was cut through.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://www.kentarchaeology.org.uk/papers/rochester-castle-in-the-time-of-odo-and-gundulf-1067-1088">Alan Ward</a></span><span class="syntax-desc">The earliest castle, how deep the chalk is, and the walkway on the river wall.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://www.kentarchaeology.org.uk/journal/124/refortification-rochester-1220s-publicprivate-partnership">Renn, 2004</a></span><span class="syntax-desc">The ditch on the cathedral side, the ledge under the wall, and the repairs of the 1220s.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://heritage.kent.gov.uk/Monument/MKE97267">Canterbury's ditches</a></span><span class="syntax-desc">Kent's heritage records. What a Norman ditch nearby looked like when it was dug out.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://www.english-heritage.org.uk/visit/places/rochester-castle/history/">English Heritage</a></span><span class="syntax-desc">Dates, a plan, and the later buildings in the castle.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://www.medievalists.net/2026/10/sports-and-games-in-medieval-london/">Sports in medieval London</a></span><span class="syntax-desc">What people did on a summer feast day, for the practice day on the green.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://www.mercian-as.co.uk/jousting.html">Tournaments</a></span><span class="syntax-desc">Why there isn't one.</span></p>
+</div>
+
+### The town, bridge and cathedral
+
+<div class="sources">
+  <p class="kv-row"><span class="syntax-key"><a href="https://maps.nls.uk/os/townplans-england/chatham.html">Town survey, 1861–64</a></span><span class="syntax-desc">National Library of Scotland. Streets, the town wall and the plan of the cathedral.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://rbt.org.uk/history-and-archives/historical-crossings/">Rochester Bridge Trust</a></span><span class="syntax-desc">The Roman bridge, who repaired it, and how it was lost in 1381.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://kentarchaeology.org.uk/journal/35/earliest-rochester-bridge-was-it-built-romans">The earliest Rochester bridge</a></span><span class="syntax-desc">The beams, the planks and the piers, from a list of about 1115.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://durobrivis.net/rochester/bridge/erb.pdf">Colin Flight on the bridge</a></span><span class="syntax-desc">Where the old bridge stood, how many piers it had (still argued over), and who made money from the crossing.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://www.durobrivis.net/rochester/city/ccr-defences-southern-plan.pdf">Flight's wall plan</a></span><span class="syntax-desc">The line of the town's south wall.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://durobrivis.net/rochester/cathedral/bibliography/hope-1898.pdf">Hope, 1898</a></span><span class="syntax-desc">Which parts of the cathedral were finished by 1215, and which weren't.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://kentarchaeology.org.uk/journal/94/second-thoughts-stroods-causeway">Thornhill, 1979</a></span><span class="syntax-desc">The road to Strood, layer by layer.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://memo.imareal.sbg.ac.at/?edmc=3815">Carr-Riegel, Paving Towns</a></span><span class="syntax-desc">What medieval streets were made of, and where the gutters went.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://heritage.kent.gov.uk/Monument/MKE77242">Temple Manor, Strood</a></span><span class="syntax-desc">Kent's heritage records. The Knights Templar's house.</span></p>
+</div>
+
+### Then and now
+
+<div class="sources">
+  <p class="kv-row"><span class="syntax-key"><a href="https://www.youtube.com/watch?v=pIXfPMJMfpA">Airbourne Lens</a></span><span class="syntax-desc">The drone video behind today's side of the then and now pictures.</span></p>
+</div>
+
+### Food and sieges
+
+<div class="sources">
+  <p class="kv-row"><span class="syntax-key"><a href="https://archive.org/details/avolumevocabula01wriggoog">Alexander Neckam</a></span><span class="syntax-desc">How to build and stock a castle, in Latin, printed by Thomas Wright in 1857 (page 104).</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://www.melocki.org.uk/wendover/Flowers2.html">Roger of Wendover</a></span><span class="syntax-desc">A chronicle of the time. The empty stores, the horses and the surrender.</span></p>
+</div>
+
+### The countryside
+
+<div class="sources">
+  <p class="kv-row"><span class="syntax-key"><a href="https://opendomesday.org/place/TQ7469/frindsbury/">Domesday Book, 1086</a></span><span class="syntax-desc">How much land was ploughed, grazed or wooded, village by village.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://www.medievalists.net/2011/12/the-woodland-economy-of-kent-1066-1348/">Witney, 1990</a></span><span class="syntax-desc">How wooded Kent was, and how the woods were used.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://osdatahub.os.uk/downloads/open">Ordnance Survey open data</a></span><span class="syntax-desc">Hills, river and mudflats. Contains OS data © Crown copyright and database right 2026.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://www.data.gov.uk/dataset/9461f463-c363-4309-ae77-fdcd7e9df7d3/ancient-woodland-england">Ancient woodland</a></span><span class="syntax-desc">Natural England. Woods over 400 years old, under the Open Government Licence.</span></p>
+  <p class="kv-row"><span class="syntax-key"><a href="https://polyhaven.com/">Poly Haven</a></span><span class="syntax-desc">Scanned stone, thatch, timber and sky. Free for anyone to use.</span></p>
+</div>
