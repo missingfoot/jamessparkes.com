@@ -10,7 +10,7 @@ date: "2027-01"
 order: -5
 visible: true
 images: []
-cover: "../../assets/images/rochester-1215-castle.jpg"
+cover: "../../assets/images/rochester-1215-cover.jpg"
 ---
 
 import { Image } from 'astro:assets';
@@ -19,6 +19,7 @@ import KVGroup from '../../components/KVGroup.astro';
 import InlineVideo from '../../components/InlineVideo.astro';
 import Compare from '../../components/Compare.astro';
 import YouTube from '../../components/YouTube.astro';
+import cover from '../../assets/images/rochester-1215-cover.jpg';
 import heroPoster from '../../assets/images/rochester-1215-flight-poster.jpg';
 import progress1 from '../../assets/images/rochester-1215-progress-1.jpg';
 import progress2 from '../../assets/images/rochester-1215-progress-2.jpg';
@@ -81,7 +82,9 @@ import learnPier from '../../assets/images/rochester-1215-learn-pier.jpg';
 import learnBeams from '../../assets/images/rochester-1215-learn-beams.jpg';
 import learnNine from '../../assets/images/rochester-1215-learn-nine.jpg';
 
-<InlineVideo eager src="/videos/rochester-1215-flight.mp4" poster={heroPoster} alt="A slow flight around the model: a white castle keep inside a long stone wall, the cathedral beside it, a town of thatched houses along one street, and the river Medway with fields beyond" />
+<figure class="project-figure opens">
+  <Image src={cover} alt="The whole model in late afternoon sun: the river and its timber bridge in front, the castle yard with its tall white keep, the thatched town inside its wall with the cathedral, and the Medway winding away through fields" loading="eager" fetchpriority="high" />
+</figure>
 
 I've been coming here my whole life, and one thing always annoyed me. However much I read, and however many old paintings I looked at, I could barely imagine that world. What came to mind was mostly Game of Thrones and The Lord of the Rings.
 
@@ -90,6 +93,8 @@ The closest I ever got was the old model they had on display. On my most recent 
 I'd just been [making a map of Rochester](/personal/waypointer/), and that pushed me further. I didn't only want the castle. I wanted the most accurate map and model of Rochester at that time that anyone had seen, and so I set out on my quest.
 
 This is where it's got to: a hot, sunny day at the end of summer, a few weeks before King John's siege. The keep is being painted white, vegetables are growing in the yard, and there are pilgrims on the road to the cathedral. Nobody is fighting. They're just living there, which is the part I could never picture.
+
+<InlineVideo src="/videos/rochester-1215-flight.mp4" poster={heroPoster} alt="A slow flight around the model: a white castle keep inside a long stone wall, the cathedral beside it, a town of thatched houses along one street, and the river Medway with fields beyond" />
 
 Everything in it was checked against a real source or marked as a best guess.
 
